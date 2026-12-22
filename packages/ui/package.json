@@ -1,0 +1,22 @@
+{
+  "name": "@qrdine/ui",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    "./utils": "./src/utils.ts",
+    "./Badge": "./src/Badge.tsx",
+    "./Modal": "./src/Modal.tsx",
+    "./urls": "./src/urls.ts",
+    "./PortalLoginForm": "./src/PortalLoginForm.tsx",
+    "./restaurant/PosMenuTab": "./src/restaurant/PosMenuTab.tsx",
+    "./restaurant/TablesPaymentsTab": "./src/restaurant/TablesPaymentsTab.tsx",
+    "./restaurant/FloorPlanEditor": "./src/restaurant/FloorPlanEditor.tsx"
+  },
+  "peerDependencies": {
+    "clsx": "*",
+    "lucide-react": "*",
+    "next": "*",
+    "react": "*",
+    "tailwind-merge": "*"
+  }
+}

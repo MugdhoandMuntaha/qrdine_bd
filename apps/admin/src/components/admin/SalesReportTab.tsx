@@ -1,0 +1,419 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+} from 'recharts';
+import { Download, Printer, Loader2, TrendingUp, AlertCircle } from 'lucide-react';
+
+function fmt(poisha: number | string) {
+  return '৳' + (Number(poisha) / 100).toLocaleString('en-BD', { minimumFractionDigits: 0 });
+}
+
+interface AnalyticsData {
+  periodDays: number;
+  summary: {
+    grossSalesPoisha: number;
+    discountsPoisha: number;
+    refundsPoisha: number;
+    netSalesPoisha: number;
+    orderCount: number;
+    completedCount: number;
+    cancelledCount: number;
+    avgOrderValuePoisha: number;
+    avgPrepMinutes: number;
+    estimatedProfitPoisha: number | null;
+    profitIsEstimate: boolean;
+  };
+  dailyTrend: Array<{ date: string; orders: number; revenue_poisha: number | string }>;
+  paymentMix: Array<{ method: string; count: number; total_poisha: number | string }>;
+  sourceMix?: Array<{ source: string; orders: number; revenue_poisha: number | string }>;
+  hourlyDistribution?: Array<{ hour: number; orders: number; revenue_poisha: number | string }>;
+  categoryPerformance?: Array<{ category: string; qty_sold: number; revenue_poisha: number | string }>;
+  itemPerformance: Array<{ name: string; qty_sold: number; revenue_poisha: number | string }>;
+  insights: Array<{ type: string; title: string; detail: string }>;
+}
+
+const PERIOD_OPTIONS = [7, 14, 30, 90] as const;
+
+export function SalesReportTab() {
+  const [days, setDays] = useState<number>(14);
+  const [data, setData] = useState<AnalyticsData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    fetch(`/api/restaurant/analytics?days=${days}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (active) setData(d);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [days]);
+
+  if (loading) {
+    return (
+      <div className="flex items-center gap-2 py-8 text-sm text-zinc-500">
+        <Loader2 className="h-5 w-5 animate-spin text-[#C2410C]" />
+        Loading sales report...
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div className="rounded-xl border border-zinc-200 bg-white p-6 text-sm text-zinc-500">
+        Sales report unavailable for your role.
+      </div>
+    );
+  }
+
+  const s = data.summary;
+  const completionRate =
+    s.orderCount > 0 ? Math.round((s.completedCount / s.orderCount) * 100) : 0;
+
+  const trendChartData = data.dailyTrend.map((d) => ({
+    label: d.date.slice(5),
+    revenueBdt: Math.round(Number(d.revenue_poisha) / 100),
+    orders: d.orders,
+  }));
+
+  const hourlyChartData = Array.from({ length: 24 }, (_, hour) => {
+    const match = (data.hourlyDistribution || []).find((h) => Number(h.hour) === hour);
+    return {
+      label: `${String(hour).padStart(2, '0')}h`,
+      orders: match ? Number(match.orders) : 0,
+    };
+  });
+
+  const paymentTotal = data.paymentMix.reduce((acc, p) => acc + Number(p.total_poisha), 0);
+  const sourceMix = data.sourceMix || [];
+  const sourceTotal = sourceMix.reduce((acc, src) => acc + Number(src.revenue_poisha), 0);
+  const categoryPerf = data.categoryPerformance || [];
+
+  return (
+    <div className="space-y-6">
+      {/* Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex rounded-lg border border-zinc-200 bg-white p-0.5">
+          {PERIOD_OPTIONS.map((p) => (
+            <button
+              key={p}
+              onClick={() => setDays(p)}
+              className={`min-h-[34px] rounded-md px-3 text-xs font-semibold transition ${
+                days === p
+                  ? 'bg-zinc-900 text-white'
+                  : 'text-zinc-600 hover:text-zinc-900'
+              }`}
+            >
+              {p}d
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2 print:hidden">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+          >
+            <Printer className="h-3.5 w-3.5" />
+            Print Report
+          </button>
+          <a
+            href={`/api/restaurant/analytics?days=${days}&export=csv`}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#C2410C] px-3 text-xs font-semibold text-white hover:bg-[#9A3412]"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Export CSV
+          </a>
+        </div>
+      </div>
+
+      {/* KPI Strip */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-xl border border-zinc-200 bg-white p-5">
+          <p className="text-xs font-medium text-zinc-500">Net Sales ({days}d)</p>
+          <p className="mt-1.5 font-mono text-2xl font-bold text-zinc-900 tabular-nums">
+            {fmt(s.netSalesPoisha)}
+          </p>
+          <p className="mt-1 text-xs text-zinc-500 tabular-nums">
+            Gross {fmt(s.grossSalesPoisha)} · Disc {fmt(s.discountsPoisha)}
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-zinc-200 bg-white p-5">
+          <p className="text-xs font-medium text-zinc-500">Orders &amp; AOV</p>
+          <p className="mt-1.5 font-mono text-2xl font-bold text-zinc-900 tabular-nums">
+            {s.orderCount}
+          </p>
+          <p className="mt-1 text-xs text-zinc-500 tabular-nums">
+            Avg ticket {fmt(s.avgOrderValuePoisha)}
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-zinc-200 bg-white p-5">
+          <p className="text-xs font-medium text-zinc-500">Prep SLA &amp; Completion</p>
+          <p className="mt-1.5 font-mono text-2xl font-bold text-zinc-900 tabular-nums">
+            {s.avgPrepMinutes} min
+          </p>
+          <p className="mt-1 text-xs text-zinc-500 tabular-nums">
+            {completionRate}% completed · {s.cancelledCount} cancelled
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-zinc-200 bg-white p-5">
+          <p className="text-xs font-medium text-zinc-500">
+            {s.estimatedProfitPoisha !== null ? 'Estimated Profit' : 'Refunds Issued'}
+          </p>
+          <p className={`mt-1.5 font-mono text-2xl font-bold tabular-nums ${s.estimatedProfitPoisha !== null ? 'text-emerald-700' : 'text-zinc-900'}`}>
+            {s.estimatedProfitPoisha !== null ? fmt(s.estimatedProfitPoisha) : fmt(s.refundsPoisha)}
+          </p>
+          <p className="mt-1 text-xs text-zinc-500">
+            {s.estimatedProfitPoisha !== null
+              ? s.profitIsEstimate
+                ? 'Partial cost data tracked'
+                : 'Full recipe cost tracked'
+              : 'Across selected window'}
+          </p>
+        </div>
+      </div>
+
+      {/* Actionable Insights */}
+      {data.insights.length > 0 && (
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+          {data.insights.map((ins, idx) => (
+            <div
+              key={idx}
+              className="flex items-start gap-2.5 rounded-xl border border-orange-200/80 bg-orange-50/50 p-4"
+            >
+              {ins.type === 'operations' ? (
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#C2410C]" />
+              ) : (
+                <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-[#C2410C]" />
+              )}
+              <div>
+                <p className="text-xs font-semibold text-zinc-900">{ins.title}</p>
+                <p className="mt-0.5 text-xs text-zinc-600">{ins.detail}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Charts */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="rounded-xl border border-zinc-200 bg-white p-5">
+          <div className="mb-4 flex items-baseline justify-between">
+            <h3 className="text-sm font-semibold text-zinc-900">Daily Revenue Trend</h3>
+            <span className="text-[11px] text-zinc-500">BDT per day</span>
+          </div>
+          <div className="h-[240px] w-full">
+            {mounted && trendChartData.length > 0 ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={trendChartData} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+                  <CartesianGrid stroke="#E4E4E7" strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#71717A' }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fontSize: 11, fill: '#71717A' }} axisLine={false} tickLine={false} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#FFFFFF',
+                      border: '1px solid #E4E4E7',
+                      borderRadius: '8px',
+                      fontSize: '12px',
+                    }}
+                    formatter={(value) => [`৳${Number(value).toLocaleString('en-BD')}`, 'Revenue']}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="revenueBdt"
+                    stroke="#C2410C"
+                    strokeWidth={2}
+                    fill="#FED7AA"
+                    fillOpacity={0.35}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="flex h-full items-center justify-center text-xs text-zinc-400">
+                No sales trend data in this period.
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-zinc-200 bg-white p-5">
+          <div className="mb-4 flex items-baseline justify-between">
+            <h3 className="text-sm font-semibold text-zinc-900">Peak Ordering Hours</h3>
+            <span className="text-[11px] text-zinc-500">Orders by hour</span>
+          </div>
+          <div className="h-[240px] w-full">
+            {mounted && (data.hourlyDistribution || []).length > 0 ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={hourlyChartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                  <CartesianGrid stroke="#E4E4E7" strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="label" tick={{ fontSize: 10, fill: '#71717A' }} axisLine={false} tickLine={false} interval={2} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#71717A' }} axisLine={false} tickLine={false} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#FFFFFF',
+                      border: '1px solid #E4E4E7',
+                      borderRadius: '8px',
+                      fontSize: '12px',
+                    }}
+                  />
+                  <Bar dataKey="orders" fill="#18181B" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="flex h-full items-center justify-center text-xs text-zinc-400">
+                No hourly order data yet.
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Mix Breakdown Bars */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="rounded-xl border border-zinc-200 bg-white p-5">
+          <h3 className="text-sm font-semibold text-zinc-900">Payment Method Mix</h3>
+          <div className="mt-4 space-y-3">
+            {data.paymentMix.length === 0 ? (
+              <p className="text-xs text-zinc-400">No ledger collections in this period.</p>
+            ) : (
+              data.paymentMix.map((p) => {
+                const amt = Number(p.total_poisha);
+                const pct = paymentTotal > 0 ? Math.round((amt / paymentTotal) * 100) : 0;
+                return (
+                  <div key={p.method}>
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-medium capitalize text-zinc-800">{p.method.replace('_', ' ')}</span>
+                      <span className="font-mono text-zinc-600 tabular-nums">
+                        {p.count} tx · <strong className="text-zinc-900">{fmt(amt)}</strong> ({pct}%)
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-zinc-100">
+                      <div className="h-full rounded-full bg-[#C2410C]" style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-zinc-200 bg-white p-5">
+          <h3 className="text-sm font-semibold text-zinc-900">Order Source Mix</h3>
+          <div className="mt-4 space-y-3">
+            {sourceMix.length === 0 ? (
+              <p className="text-xs text-zinc-400">No order source data in this period.</p>
+            ) : (
+              sourceMix.map((src) => {
+                const amt = Number(src.revenue_poisha);
+                const pct = sourceTotal > 0 ? Math.round((amt / sourceTotal) * 100) : 0;
+                return (
+                  <div key={src.source}>
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-medium capitalize text-zinc-800">{src.source.replace(/_/g, ' ')}</span>
+                      <span className="font-mono text-zinc-600 tabular-nums">
+                        {src.orders} orders · <strong className="text-zinc-900">{fmt(amt)}</strong> ({pct}%)
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-zinc-100">
+                      <div className="h-full rounded-full bg-zinc-900" style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Tables */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white">
+          <div className="border-b border-zinc-200 px-5 py-3.5">
+            <h3 className="text-sm font-semibold text-zinc-900">Category Performance</h3>
+          </div>
+          <table className="w-full text-left text-xs">
+            <thead className="border-b border-zinc-100 bg-zinc-50/70 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
+              <tr>
+                <th className="px-5 py-2.5">Category</th>
+                <th className="px-5 py-2.5 text-right">Units</th>
+                <th className="px-5 py-2.5 text-right">Revenue</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-zinc-100">
+              {categoryPerf.map((c) => (
+                <tr key={c.category}>
+                  <td className="px-5 py-2.5 font-medium text-zinc-900">{c.category}</td>
+                  <td className="px-5 py-2.5 text-right font-mono text-zinc-600 tabular-nums">{c.qty_sold}</td>
+                  <td className="px-5 py-2.5 text-right font-mono font-semibold text-zinc-900 tabular-nums">{fmt(c.revenue_poisha)}</td>
+                </tr>
+              ))}
+              {categoryPerf.length === 0 && (
+                <tr>
+                  <td colSpan={3} className="px-5 py-6 text-center text-zinc-400">
+                    No category sales yet.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white">
+          <div className="border-b border-zinc-200 px-5 py-3.5">
+            <h3 className="text-sm font-semibold text-zinc-900">Top Selling Items</h3>
+          </div>
+          <table className="w-full text-left text-xs">
+            <thead className="border-b border-zinc-100 bg-zinc-50/70 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
+              <tr>
+                <th className="px-5 py-2.5">Item</th>
+                <th className="px-5 py-2.5 text-right">Sold</th>
+                <th className="px-5 py-2.5 text-right">Revenue</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-zinc-100">
+              {data.itemPerformance.map((it) => (
+                <tr key={it.name}>
+                  <td className="px-5 py-2.5 font-medium text-zinc-900">{it.name}</td>
+                  <td className="px-5 py-2.5 text-right font-mono text-zinc-600 tabular-nums">{it.qty_sold}</td>
+                  <td className="px-5 py-2.5 text-right font-mono font-semibold text-zinc-900 tabular-nums">{fmt(it.revenue_poisha)}</td>
+                </tr>
+              ))}
+              {data.itemPerformance.length === 0 && (
+                <tr>
+                  <td colSpan={3} className="px-5 py-6 text-center text-zinc-400">
+                    No item sales yet.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
