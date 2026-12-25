@@ -366,7 +366,7 @@ export function SecurityCenterPanel() {
 
   if (loading && !overview) {
     return (
-      <div className="rounded-2xl border border-zinc-200 bg-white p-8 text-center text-sm text-zinc-500">
+      <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-8 text-center text-sm text-[var(--label-2)]">
         Loading Security & Audit Center...
       </div>
     );
@@ -376,15 +376,15 @@ export function SecurityCenterPanel() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg font-bold text-zinc-900">Security & Audit Center</h2>
-          <p className="text-xs text-zinc-500">
+          <h2 className="text-lg font-bold text-[var(--label)]">Security & Audit Center</h2>
+          <p className="text-xs text-[var(--label-2)]">
             Evidence-based security telemetry, RLS verification, incident investigation, and immutable audit logs.
           </p>
         </div>
         <button
           type="button"
           onClick={() => void loadOverview()}
-          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] px-3 text-xs font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
         >
           <RefreshCw className="h-3.5 w-3.5" />
           Refresh
@@ -404,7 +404,7 @@ export function SecurityCenterPanel() {
         </div>
       )}
 
-      <div className="flex flex-wrap gap-2 rounded-2xl border border-zinc-200 bg-white p-2">
+      <div className="flex flex-wrap gap-2 rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-2">
         {navItems.map((item) => (
           <button
             key={item.id}
@@ -413,7 +413,7 @@ export function SecurityCenterPanel() {
             className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
               section === item.id
                 ? 'bg-teal-700 text-white'
-                : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900'
+                : 'text-[var(--label-2)] hover:bg-[var(--fill-2)] hover:text-[var(--label)]'
             }`}
           >
             {item.icon}
@@ -429,64 +429,64 @@ export function SecurityCenterPanel() {
             <button
               type="button"
               onClick={() => setSection('alerts')}
-              className="rounded-2xl border border-zinc-200 bg-white p-4 text-left hover:border-teal-600"
+              className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-4 text-left hover:border-teal-600"
             >
-              <p className="text-xs font-medium text-zinc-500">Unresolved Alerts</p>
-              <p className="mt-1 font-mono text-2xl font-bold text-zinc-900">{overview.metrics.openAlerts}</p>
+              <p className="text-xs font-medium text-[var(--label-2)]">Unresolved Alerts</p>
+              <p className="mt-1 font-mono text-2xl font-bold text-[var(--label)]">{overview.metrics.openAlerts}</p>
               <p className="mt-1 text-xs text-rose-700">{overview.metrics.criticalHighAlerts} high / critical</p>
             </button>
             <button
               type="button"
               onClick={() => setSection('auth')}
-              className="rounded-2xl border border-zinc-200 bg-white p-4 text-left hover:border-teal-600"
+              className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-4 text-left hover:border-teal-600"
             >
-              <p className="text-xs font-medium text-zinc-500">Failed Logins (24h)</p>
-              <p className="mt-1 font-mono text-2xl font-bold text-zinc-900">{overview.metrics.failedLogins24h}</p>
-              <p className="mt-1 text-xs text-zinc-500">{overview.metrics.lockedAccounts} locked accounts</p>
+              <p className="text-xs font-medium text-[var(--label-2)]">Failed Logins (24h)</p>
+              <p className="mt-1 font-mono text-2xl font-bold text-[var(--label)]">{overview.metrics.failedLogins24h}</p>
+              <p className="mt-1 text-xs text-[var(--label-2)]">{overview.metrics.lockedAccounts} locked accounts</p>
             </button>
             <button
               type="button"
               onClick={() => setSection('events')}
-              className="rounded-2xl border border-zinc-200 bg-white p-4 text-left hover:border-teal-600"
+              className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-4 text-left hover:border-teal-600"
             >
-              <p className="text-xs font-medium text-zinc-500">API / Access Blocks (24h)</p>
-              <p className="mt-1 font-mono text-2xl font-bold text-zinc-900">
+              <p className="text-xs font-medium text-[var(--label-2)]">API / Access Blocks (24h)</p>
+              <p className="mt-1 font-mono text-2xl font-bold text-[var(--label)]">
                 {overview.metrics.rateLimitEvents24h + overview.metrics.unauthorizedAttempts24h}
               </p>
-              <p className="mt-1 text-xs text-zinc-500">
+              <p className="mt-1 text-xs text-[var(--label-2)]">
                 {overview.metrics.rateLimitEvents24h} rate-limit · {overview.metrics.unauthorizedAttempts24h} unauth
               </p>
             </button>
             <button
               type="button"
               onClick={() => setSection('privileged')}
-              className="rounded-2xl border border-zinc-200 bg-white p-4 text-left hover:border-teal-600"
+              className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-4 text-left hover:border-teal-600"
             >
-              <p className="text-xs font-medium text-zinc-500">Privileged Activity (24h)</p>
-              <p className="mt-1 font-mono text-2xl font-bold text-zinc-900">{overview.metrics.superAdminActions24h}</p>
-              <p className="mt-1 text-xs text-zinc-500">{overview.metrics.activeSupportGrants} active support grants</p>
+              <p className="text-xs font-medium text-[var(--label-2)]">Privileged Activity (24h)</p>
+              <p className="mt-1 font-mono text-2xl font-bold text-[var(--label)]">{overview.metrics.superAdminActions24h}</p>
+              <p className="mt-1 text-xs text-[var(--label-2)]">{overview.metrics.activeSupportGrants} active support grants</p>
             </button>
             <button
               type="button"
               onClick={() => setSection('config')}
-              className="rounded-2xl border border-zinc-200 bg-white p-4 text-left hover:border-teal-600"
+              className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-4 text-left hover:border-teal-600"
             >
-              <p className="text-xs font-medium text-zinc-500">Config Warnings</p>
-              <p className="mt-1 font-mono text-2xl font-bold text-zinc-900">{overview.configWarnings}</p>
-              <p className="mt-1 text-xs text-zinc-500">{overview.systemHealth.externalMonitoring}</p>
+              <p className="text-xs font-medium text-[var(--label-2)]">Config Warnings</p>
+              <p className="mt-1 font-mono text-2xl font-bold text-[var(--label)]">{overview.configWarnings}</p>
+              <p className="mt-1 text-xs text-[var(--label-2)]">{overview.systemHealth.externalMonitoring}</p>
             </button>
           </div>
 
           <div className="grid gap-6 lg:grid-cols-2">
-            <div className="rounded-2xl border border-zinc-200 bg-white p-5">
+            <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-zinc-900">Active Security Alerts</h3>
+                <h3 className="text-sm font-bold text-[var(--label)]">Active Security Alerts</h3>
                 <button type="button" onClick={() => setSection('alerts')} className="text-xs font-semibold text-teal-700">
                   View all
                 </button>
               </div>
               {overview.activeAlerts.length === 0 ? (
-                <p className="mt-4 text-xs text-zinc-500">No unresolved security alerts.</p>
+                <p className="mt-4 text-xs text-[var(--label-2)]">No unresolved security alerts.</p>
               ) : (
                 <div className="mt-3 space-y-2">
                   {overview.activeAlerts.map((a) => (
@@ -495,17 +495,17 @@ export function SecurityCenterPanel() {
                       className={`rounded-xl border p-3 text-xs ${
                         a.severity === 'critical' || a.severity === 'high'
                           ? 'border-rose-200 bg-rose-50/50'
-                          : 'border-zinc-200 bg-stone-50/60'
+                          : 'border-[var(--separator)] bg-stone-50/60'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-zinc-900">{a.title}</span>
+                        <span className="font-semibold text-[var(--label)]">{a.title}</span>
                         <div className="flex items-center gap-1.5">
                           <StatusBadge tone={severityTone(a.severity)}>{a.severity}</StatusBadge>
                           <StatusBadge tone="neutral">{a.status}</StatusBadge>
                         </div>
                       </div>
-                      <p className="mt-1 text-zinc-600">
+                      <p className="mt-1 text-[var(--label-2)]">
                         Events: {a.related_event_count} · Last: {new Date(a.last_event_at).toLocaleString()}
                       </p>
                     </div>
@@ -514,24 +514,24 @@ export function SecurityCenterPanel() {
               )}
             </div>
 
-            <div className="rounded-2xl border border-zinc-200 bg-white p-5">
+            <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-zinc-900">Recent Security Events</h3>
+                <h3 className="text-sm font-bold text-[var(--label)]">Recent Security Events</h3>
                 <button type="button" onClick={() => setSection('events')} className="text-xs font-semibold text-teal-700">
                   View all
                 </button>
               </div>
               {overview.recentEvents.length === 0 ? (
-                <p className="mt-4 text-xs text-zinc-500">No security events recorded yet.</p>
+                <p className="mt-4 text-xs text-[var(--label-2)]">No security events recorded yet.</p>
               ) : (
                 <div className="mt-3 space-y-2">
                   {overview.recentEvents.map((ev) => (
-                    <div key={ev.id} className="rounded-xl border border-zinc-200 bg-stone-50/40 p-3 text-xs">
+                    <div key={ev.id} className="rounded-xl border border-[var(--separator)] bg-stone-50/40 p-3 text-xs">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono font-semibold text-zinc-900">{ev.event_type}</span>
+                        <span className="font-mono font-semibold text-[var(--label)]">{ev.event_type}</span>
                         <StatusBadge tone={severityTone(ev.severity)}>{ev.severity}</StatusBadge>
                       </div>
-                      <p className="mt-1 text-zinc-600">{ev.summary}</p>
+                      <p className="mt-1 text-[var(--label-2)]">{ev.summary}</p>
                     </div>
                   ))}
                 </div>
@@ -543,9 +543,9 @@ export function SecurityCenterPanel() {
 
       {/* 2. Security Events */}
       {section === 'events' && (
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 space-y-4">
+        <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-sm font-bold text-zinc-900">Security Events Log</h3>
+            <h3 className="text-sm font-bold text-[var(--label)]">Security Events Log</h3>
             <div className="flex flex-wrap gap-2">
               <input
                 type="text"
@@ -555,7 +555,7 @@ export function SecurityCenterPanel() {
                   setEvSearch(e.target.value);
                   setEvPage(1);
                 }}
-                className="rounded-xl border border-zinc-200 px-3 py-1.5 text-xs"
+                className="rounded-xl border border-[var(--separator)] px-3 py-1.5 text-xs"
               />
               <select
                 value={evCat}
@@ -563,7 +563,7 @@ export function SecurityCenterPanel() {
                   setEvCat(e.target.value);
                   setEvPage(1);
                 }}
-                className="rounded-xl border border-zinc-200 px-3 py-1.5 text-xs"
+                className="rounded-xl border border-[var(--separator)] px-3 py-1.5 text-xs"
               >
                 <option value="">All Categories</option>
                 <option value="authentication">Authentication</option>
@@ -578,7 +578,7 @@ export function SecurityCenterPanel() {
                   setEvSev(e.target.value);
                   setEvPage(1);
                 }}
-                className="rounded-xl border border-zinc-200 px-3 py-1.5 text-xs"
+                className="rounded-xl border border-[var(--separator)] px-3 py-1.5 text-xs"
               >
                 <option value="">All Severities</option>
                 <option value="critical">Critical</option>
@@ -590,12 +590,12 @@ export function SecurityCenterPanel() {
           </div>
 
           {events.length === 0 ? (
-            <p className="py-8 text-center text-xs text-zinc-500">No security events match your filters.</p>
+            <p className="py-8 text-center text-xs text-[var(--label-2)]">No security events match your filters.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-zinc-200 text-zinc-500">
+                  <tr className="border-b border-[var(--separator)] text-[var(--label-2)]">
                     <th className="py-2 pr-3">Time</th>
                     <th className="py-2 pr-3">Severity</th>
                     <th className="py-2 pr-3">Category</th>
@@ -605,20 +605,20 @@ export function SecurityCenterPanel() {
                     <th className="py-2 text-right">Details</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-100">
+                <tbody className="divide-y divide-[var(--separator)]">
                   {events.map((ev) => (
                     <tr key={ev.id}>
-                      <td className="py-2.5 pr-3 text-zinc-500">{new Date(ev.created_at).toLocaleString()}</td>
+                      <td className="py-2.5 pr-3 text-[var(--label-2)]">{new Date(ev.created_at).toLocaleString()}</td>
                       <td className="py-2.5 pr-3"><StatusBadge tone={severityTone(ev.severity)}>{ev.severity}</StatusBadge></td>
-                      <td className="py-2.5 pr-3 font-mono text-zinc-600">{ev.category}</td>
-                      <td className="py-2.5 pr-3 font-mono font-semibold text-zinc-900">{ev.event_type}</td>
-                      <td className="py-2.5 pr-3 text-zinc-600">{ev.actor_email || ev.ip_address || 'system'}</td>
-                      <td className="py-2.5 pr-3 text-zinc-700">{ev.summary}</td>
+                      <td className="py-2.5 pr-3 font-mono text-[var(--label-2)]">{ev.category}</td>
+                      <td className="py-2.5 pr-3 font-mono font-semibold text-[var(--label)]">{ev.event_type}</td>
+                      <td className="py-2.5 pr-3 text-[var(--label-2)]">{ev.actor_email || ev.ip_address || 'system'}</td>
+                      <td className="py-2.5 pr-3 text-[var(--label)]">{ev.summary}</td>
                       <td className="py-2.5 text-right">
                         <button
                           type="button"
                           onClick={() => setSelectedEvent(ev)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2 py-1 text-[11px] font-semibold text-zinc-700"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--separator)] px-2 py-1 text-[12px] font-semibold text-[var(--label)]"
                         >
                           <Eye className="h-3 w-3" /> Inspect
                         </button>
@@ -630,11 +630,11 @@ export function SecurityCenterPanel() {
             </div>
           )}
 
-          <div className="flex items-center justify-between text-xs text-zinc-500">
+          <div className="flex items-center justify-between text-xs text-[var(--label-2)]">
             <span>Page {evPage} of {evTotalPages}</span>
             <div className="flex gap-2">
-              <button type="button" disabled={evPage <= 1} onClick={() => setEvPage((p) => p - 1)} className="rounded-lg border border-zinc-200 px-3 py-1 disabled:opacity-40">Prev</button>
-              <button type="button" disabled={evPage >= evTotalPages} onClick={() => setEvPage((p) => p + 1)} className="rounded-lg border border-zinc-200 px-3 py-1 disabled:opacity-40">Next</button>
+              <button type="button" disabled={evPage <= 1} onClick={() => setEvPage((p) => p - 1)} className="rounded-lg border border-[var(--separator)] px-3 py-1 disabled:opacity-40">Prev</button>
+              <button type="button" disabled={evPage >= evTotalPages} onClick={() => setEvPage((p) => p + 1)} className="rounded-lg border border-[var(--separator)] px-3 py-1 disabled:opacity-40">Next</button>
             </div>
           </div>
         </div>
@@ -642,11 +642,11 @@ export function SecurityCenterPanel() {
 
       {/* 3. Alerts & Incidents */}
       {section === 'alerts' && (
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 space-y-4">
+        <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-sm font-bold text-zinc-900">Security Alerts & Incidents</h3>
+            <h3 className="text-sm font-bold text-[var(--label)]">Security Alerts & Incidents</h3>
             <div className="flex flex-wrap gap-2">
-              <select value={alStatus} onChange={(e) => { setAlStatus(e.target.value); setAlPage(1); }} className="rounded-xl border border-zinc-200 px-3 py-1.5 text-xs">
+              <select value={alStatus} onChange={(e) => { setAlStatus(e.target.value); setAlPage(1); }} className="rounded-xl border border-[var(--separator)] px-3 py-1.5 text-xs">
                 <option value="">All Statuses</option>
                 <option value="new">New</option>
                 <option value="acknowledged">Acknowledged</option>
@@ -654,7 +654,7 @@ export function SecurityCenterPanel() {
                 <option value="resolved">Resolved</option>
                 <option value="dismissed">Dismissed</option>
               </select>
-              <select value={alSev} onChange={(e) => { setAlSev(e.target.value); setAlPage(1); }} className="rounded-xl border border-zinc-200 px-3 py-1.5 text-xs">
+              <select value={alSev} onChange={(e) => { setAlSev(e.target.value); setAlPage(1); }} className="rounded-xl border border-[var(--separator)] px-3 py-1.5 text-xs">
                 <option value="">All Severities</option>
                 <option value="critical">Critical</option>
                 <option value="high">High</option>
@@ -665,7 +665,7 @@ export function SecurityCenterPanel() {
           </div>
 
           {alerts.length === 0 ? (
-            <p className="py-8 text-center text-xs text-zinc-500">No security alerts found.</p>
+            <p className="py-8 text-center text-xs text-[var(--label-2)]">No security alerts found.</p>
           ) : (
             <div className="space-y-2.5">
               {alerts.map((a) => (
@@ -674,17 +674,17 @@ export function SecurityCenterPanel() {
                   className={`flex flex-wrap items-center justify-between gap-4 rounded-xl border p-4 text-xs ${
                     a.severity === 'critical' || a.severity === 'high'
                       ? 'border-rose-200 bg-rose-50/40'
-                      : 'border-zinc-200 bg-stone-50/40'
+                      : 'border-[var(--separator)] bg-stone-50/40'
                   }`}
                 >
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-bold text-zinc-900">{a.title}</span>
+                      <span className="text-sm font-bold text-[var(--label)]">{a.title}</span>
                       <StatusBadge tone={severityTone(a.severity)}>{a.severity}</StatusBadge>
                       <StatusBadge tone={a.status === 'resolved' ? 'success' : 'warning'}>{a.status}</StatusBadge>
                     </div>
-                    <p className="text-zinc-600">{a.evidence_summary}</p>
-                    <p className="text-[11px] text-zinc-500">
+                    <p className="text-[var(--label-2)]">{a.evidence_summary}</p>
+                    <p className="text-[12px] text-[var(--label-2)]">
                       Events: {a.related_event_count} · Created: {new Date(a.created_at).toLocaleString()}
                     </p>
                   </div>
@@ -700,11 +700,11 @@ export function SecurityCenterPanel() {
             </div>
           )}
 
-          <div className="flex items-center justify-between text-xs text-zinc-500">
+          <div className="flex items-center justify-between text-xs text-[var(--label-2)]">
             <span>Page {alPage} of {alTotalPages}</span>
             <div className="flex gap-2">
-              <button type="button" disabled={alPage <= 1} onClick={() => setAlPage((p) => p - 1)} className="rounded-lg border border-zinc-200 px-3 py-1 disabled:opacity-40">Prev</button>
-              <button type="button" disabled={alPage >= alTotalPages} onClick={() => setAlPage((p) => p + 1)} className="rounded-lg border border-zinc-200 px-3 py-1 disabled:opacity-40">Next</button>
+              <button type="button" disabled={alPage <= 1} onClick={() => setAlPage((p) => p - 1)} className="rounded-lg border border-[var(--separator)] px-3 py-1 disabled:opacity-40">Prev</button>
+              <button type="button" disabled={alPage >= alTotalPages} onClick={() => setAlPage((p) => p + 1)} className="rounded-lg border border-[var(--separator)] px-3 py-1 disabled:opacity-40">Next</button>
             </div>
           </div>
         </div>
@@ -712,35 +712,35 @@ export function SecurityCenterPanel() {
 
       {/* 4. Authentication Security */}
       {section === 'auth' && access && (
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 space-y-4">
+        <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-6 space-y-4">
           <div>
-            <h3 className="text-sm font-bold text-zinc-900">Authentication Security & Lockouts</h3>
-            <p className="text-xs text-zinc-500">Accounts with failed login attempts or active lockouts.</p>
+            <h3 className="text-sm font-bold text-[var(--label)]">Authentication Security & Lockouts</h3>
+            <p className="text-xs text-[var(--label-2)]">Accounts with failed login attempts or active lockouts.</p>
           </div>
           {access.lockedUsers.length === 0 ? (
-            <p className="py-6 text-center text-xs text-zinc-500">No locked accounts or recent failed login counters.</p>
+            <p className="py-6 text-center text-xs text-[var(--label-2)]">No locked accounts or recent failed login counters.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-zinc-200 text-zinc-500">
+                  <tr className="border-b border-[var(--separator)] text-[var(--label-2)]">
                     <th className="py-2 pr-3">Email</th>
                     <th className="py-2 pr-3">Failed Attempts</th>
                     <th className="py-2 pr-3">Locked Until</th>
                     <th className="py-2 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-100">
+                <tbody className="divide-y divide-[var(--separator)]">
                   {access.lockedUsers.map((u) => (
                     <tr key={u.id}>
-                      <td className="py-2.5 pr-3 font-medium text-zinc-900">{u.email}</td>
+                      <td className="py-2.5 pr-3 font-medium text-[var(--label)]">{u.email}</td>
                       <td className="py-2.5 pr-3 font-mono">{u.failed_login_attempts}</td>
-                      <td className="py-2.5 pr-3 text-zinc-600">{u.locked_until ? new Date(u.locked_until).toLocaleString() : 'Not locked'}</td>
+                      <td className="py-2.5 pr-3 text-[var(--label-2)]">{u.locked_until ? new Date(u.locked_until).toLocaleString() : 'Not locked'}</td>
                       <td className="py-2.5 text-right">
                         <button
                           type="button"
                           onClick={() => void runAccessAction({ action: 'unlock_user', userId: u.id, reason: 'Super Admin security review unlock' }, `Unlocked ${u.email}`)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--separator)] px-2.5 py-1 text-xs font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
                         >
                           <Unlock className="h-3 w-3" /> Unlock / Reset Counter
                         </button>
@@ -757,12 +757,12 @@ export function SecurityCenterPanel() {
       {/* 5. Admin & Privileged Access */}
       {section === 'privileged' && access && (
         <div className="space-y-6">
-          <div className="rounded-2xl border border-zinc-200 bg-white p-6 space-y-4">
-            <h3 className="text-sm font-bold text-zinc-900">Super Admin Accounts & Sessions</h3>
+          <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-6 space-y-4">
+            <h3 className="text-sm font-bold text-[var(--label)]">Super Admin Accounts & Sessions</h3>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-zinc-200 text-zinc-500">
+                  <tr className="border-b border-[var(--separator)] text-[var(--label-2)]">
                     <th className="py-2 pr-3">Admin</th>
                     <th className="py-2 pr-3">2FA</th>
                     <th className="py-2 pr-3">Active Sessions</th>
@@ -770,22 +770,22 @@ export function SecurityCenterPanel() {
                     <th className="py-2 text-right">Session Control</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-100">
+                <tbody className="divide-y divide-[var(--separator)]">
                   {access.superAdmins.map((sa) => (
                     <tr key={sa.id}>
-                      <td className="py-2.5 pr-3 font-medium text-zinc-900">{sa.email}</td>
+                      <td className="py-2.5 pr-3 font-medium text-[var(--label)]">{sa.email}</td>
                       <td className="py-2.5 pr-3">
                         <StatusBadge tone={sa.totp_enabled ? 'success' : 'warning'}>
                           {sa.totp_enabled ? '2FA Enabled' : '2FA Not Enrolled'}
                         </StatusBadge>
                       </td>
                       <td className="py-2.5 pr-3 font-mono">{sa.active_sessions}</td>
-                      <td className="py-2.5 pr-3 text-zinc-600">{sa.last_login_at ? new Date(sa.last_login_at).toLocaleString() : '—'}</td>
+                      <td className="py-2.5 pr-3 text-[var(--label-2)]">{sa.last_login_at ? new Date(sa.last_login_at).toLocaleString() : '—'}</td>
                       <td className="py-2.5 text-right">
                         <button
                           type="button"
                           onClick={() => void runAccessAction({ action: 'revoke_user_sessions', userId: sa.id, reason: 'Privileged session audit revocation' }, `Revoked sessions for ${sa.email}`)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--separator)] px-2.5 py-1 text-xs font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
                         >
                           <Lock className="h-3 w-3" /> Revoke Sessions
                         </button>
@@ -797,15 +797,15 @@ export function SecurityCenterPanel() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-zinc-200 bg-white p-6 space-y-4">
-            <h3 className="text-sm font-bold text-zinc-900">Time-Limited Support Access Grants</h3>
+          <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-6 space-y-4">
+            <h3 className="text-sm font-bold text-[var(--label)]">Time-Limited Support Access Grants</h3>
             {access.supportGrants.length === 0 ? (
-              <p className="text-xs text-zinc-500">No support access grants recorded.</p>
+              <p className="text-xs text-[var(--label-2)]">No support access grants recorded.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-zinc-200 text-zinc-500">
+                    <tr className="border-b border-[var(--separator)] text-[var(--label-2)]">
                       <th className="py-2 pr-3">Restaurant</th>
                       <th className="py-2 pr-3">Granted To</th>
                       <th className="py-2 pr-3">Reason</th>
@@ -813,15 +813,15 @@ export function SecurityCenterPanel() {
                       <th className="py-2 text-right">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-100">
+                  <tbody className="divide-y divide-[var(--separator)]">
                     {access.supportGrants.map((g) => {
                       const active = !g.revoked_at && new Date(g.expires_at) > new Date();
                       return (
                         <tr key={g.id}>
-                          <td className="py-2.5 pr-3 font-medium text-zinc-900">{g.restaurant_name}</td>
+                          <td className="py-2.5 pr-3 font-medium text-[var(--label)]">{g.restaurant_name}</td>
                           <td className="py-2.5 pr-3">{g.granted_to_email}</td>
-                          <td className="py-2.5 pr-3 text-zinc-600">{g.reason}</td>
-                          <td className="py-2.5 pr-3 text-zinc-500">{new Date(g.expires_at).toLocaleString()}</td>
+                          <td className="py-2.5 pr-3 text-[var(--label-2)]">{g.reason}</td>
+                          <td className="py-2.5 pr-3 text-[var(--label-2)]">{new Date(g.expires_at).toLocaleString()}</td>
                           <td className="py-2.5 text-right">
                             {active ? (
                               <button
@@ -848,12 +848,12 @@ export function SecurityCenterPanel() {
 
       {/* 6. Tenant Access Oversight */}
       {section === 'tenants' && access && (
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 space-y-4">
-          <h3 className="text-sm font-bold text-zinc-900">Tenant Access Oversight</h3>
+        <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-6 space-y-4">
+          <h3 className="text-sm font-bold text-[var(--label)]">Tenant Access Oversight</h3>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-zinc-200 text-zinc-500">
+                <tr className="border-b border-[var(--separator)] text-[var(--label-2)]">
                   <th className="py-2 pr-3">Restaurant</th>
                   <th className="py-2 pr-3">Onboarding</th>
                   <th className="py-2 pr-3">Operational</th>
@@ -861,12 +861,12 @@ export function SecurityCenterPanel() {
                   <th className="py-2 pr-3">Active Sessions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-100">
+              <tbody className="divide-y divide-[var(--separator)]">
                 {access.tenantOverview.map((t) => (
                   <tr key={t.id}>
-                    <td className="py-2.5 pr-3 font-medium text-zinc-900">{t.name}</td>
+                    <td className="py-2.5 pr-3 font-medium text-[var(--label)]">{t.name}</td>
                     <td className="py-2.5 pr-3"><StatusBadge tone={t.onboarding_status === 'approved' ? 'success' : 'warning'}>{t.onboarding_status}</StatusBadge></td>
-                    <td className="py-2.5 pr-3 font-mono text-zinc-600">{t.operational_status}</td>
+                    <td className="py-2.5 pr-3 font-mono text-[var(--label-2)]">{t.operational_status}</td>
                     <td className="py-2.5 pr-3 font-mono">{t.active_staff_count} / {t.disabled_staff_count}</td>
                     <td className="py-2.5 pr-3 font-mono">{t.active_sessions}</td>
                   </tr>
@@ -879,25 +879,25 @@ export function SecurityCenterPanel() {
 
       {/* 7. Audit Investigation */}
       {section === 'audit' && (
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 space-y-4">
+        <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-sm font-bold text-zinc-900">Audit Log Investigation</h3>
+            <h3 className="text-sm font-bold text-[var(--label)]">Audit Log Investigation</h3>
             <div className="flex flex-wrap gap-2">
               <input
                 type="text"
                 placeholder="Search action, actor, reason..."
                 value={auditSearch}
                 onChange={(e) => { setAuditSearch(e.target.value); setAuditPage(1); }}
-                className="rounded-xl border border-zinc-200 px-3 py-1.5 text-xs"
+                className="rounded-xl border border-[var(--separator)] px-3 py-1.5 text-xs"
               />
-              <select value={auditType} onChange={(e) => { setAuditType(e.target.value); setAuditPage(1); }} className="rounded-xl border border-zinc-200 px-3 py-1.5 text-xs">
+              <select value={auditType} onChange={(e) => { setAuditType(e.target.value); setAuditPage(1); }} className="rounded-xl border border-[var(--separator)] px-3 py-1.5 text-xs">
                 <option value="">All Entity Types</option>
                 {auditTypes.map((et) => <option key={et} value={et}>{et}</option>)}
               </select>
               <button
                 type="button"
                 onClick={exportAuditJson}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--separator)] px-3 py-1.5 text-xs font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
               >
                 <Download className="h-3.5 w-3.5" /> Export Page JSON
               </button>
@@ -907,7 +907,7 @@ export function SecurityCenterPanel() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-zinc-200 text-zinc-500">
+                <tr className="border-b border-[var(--separator)] text-[var(--label-2)]">
                   <th className="py-2 pr-3">Time</th>
                   <th className="py-2 pr-3">Action</th>
                   <th className="py-2 pr-3">Actor</th>
@@ -916,19 +916,19 @@ export function SecurityCenterPanel() {
                   <th className="py-2 text-right">Diff</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-100">
+              <tbody className="divide-y divide-[var(--separator)]">
                 {auditLogs.map((l) => (
                   <tr key={l.id}>
-                    <td className="py-2.5 pr-3 text-zinc-500">{new Date(l.created_at).toLocaleString()}</td>
-                    <td className="py-2.5 pr-3 font-mono font-semibold text-zinc-900">{l.action}</td>
-                    <td className="py-2.5 pr-3 text-zinc-700">{l.actor_email || l.actor_role}</td>
-                    <td className="py-2.5 pr-3 font-mono text-zinc-600">{l.entity_type}</td>
-                    <td className="py-2.5 pr-3 text-zinc-600">{l.restaurant_name || 'Platform'}</td>
+                    <td className="py-2.5 pr-3 text-[var(--label-2)]">{new Date(l.created_at).toLocaleString()}</td>
+                    <td className="py-2.5 pr-3 font-mono font-semibold text-[var(--label)]">{l.action}</td>
+                    <td className="py-2.5 pr-3 text-[var(--label)]">{l.actor_email || l.actor_role}</td>
+                    <td className="py-2.5 pr-3 font-mono text-[var(--label-2)]">{l.entity_type}</td>
+                    <td className="py-2.5 pr-3 text-[var(--label-2)]">{l.restaurant_name || 'Platform'}</td>
                     <td className="py-2.5 text-right">
                       <button
                         type="button"
                         onClick={() => setSelectedAudit(l)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2 py-1 text-[11px] font-semibold"
+                        className="inline-flex items-center gap-1 rounded-lg border border-[var(--separator)] px-2 py-1 text-[12px] font-semibold"
                       >
                         <Eye className="h-3 w-3" /> View
                       </button>
@@ -939,11 +939,11 @@ export function SecurityCenterPanel() {
             </table>
           </div>
 
-          <div className="flex items-center justify-between text-xs text-zinc-500">
+          <div className="flex items-center justify-between text-xs text-[var(--label-2)]">
             <span>Page {auditPage} of {auditTotalPages}</span>
             <div className="flex gap-2">
-              <button type="button" disabled={auditPage <= 1} onClick={() => setAuditPage((p) => p - 1)} className="rounded-lg border border-zinc-200 px-3 py-1 disabled:opacity-40">Prev</button>
-              <button type="button" disabled={auditPage >= auditTotalPages} onClick={() => setAuditPage((p) => p + 1)} className="rounded-lg border border-zinc-200 px-3 py-1 disabled:opacity-40">Next</button>
+              <button type="button" disabled={auditPage <= 1} onClick={() => setAuditPage((p) => p - 1)} className="rounded-lg border border-[var(--separator)] px-3 py-1 disabled:opacity-40">Prev</button>
+              <button type="button" disabled={auditPage >= auditTotalPages} onClick={() => setAuditPage((p) => p + 1)} className="rounded-lg border border-[var(--separator)] px-3 py-1 disabled:opacity-40">Next</button>
             </div>
           </div>
         </div>
@@ -953,17 +953,17 @@ export function SecurityCenterPanel() {
       {section === 'config' && overview && (
         <div className="space-y-3">
           {overview.configChecks.map((c) => (
-            <div key={c.key} className="rounded-2xl border border-zinc-200 bg-white p-5">
+            <div key={c.key} className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-sm font-bold text-zinc-900">{c.name}</h4>
+                <h4 className="text-sm font-bold text-[var(--label)]">{c.name}</h4>
                 <StatusBadge tone={checkTone(c.status)}>{c.status}</StatusBadge>
               </div>
-              <p className="mt-1 text-xs text-zinc-600">{c.explanation}</p>
+              <p className="mt-1 text-xs text-[var(--label-2)]">{c.explanation}</p>
               <div className="mt-3 grid gap-2 rounded-xl bg-stone-50 p-3 text-xs sm:grid-cols-2">
-                <div><span className="font-semibold text-zinc-500">Actual Result:</span> {c.actualResult}</div>
-                <div><span className="font-semibold text-zinc-500">Evidence:</span> {c.evidence}</div>
+                <div><span className="font-semibold text-[var(--label-2)]">Actual Result:</span> {c.actualResult}</div>
+                <div><span className="font-semibold text-[var(--label-2)]">Evidence:</span> {c.evidence}</div>
               </div>
-              <p className="mt-2 text-xs text-zinc-500">Remediation: {c.remediation}</p>
+              <p className="mt-2 text-xs text-[var(--label-2)]">Remediation: {c.remediation}</p>
             </div>
           ))}
         </div>
@@ -980,9 +980,9 @@ export function SecurityCenterPanel() {
             { label: 'Database Engine', val: overview.systemHealth.databaseMode },
             { label: 'External SIEM / Monitoring', val: overview.systemHealth.externalMonitoring },
           ].map((h) => (
-            <div key={h.label} className="rounded-2xl border border-zinc-200 bg-white p-5">
-              <p className="text-xs font-medium text-zinc-500">{h.label}</p>
-              <p className="mt-1 font-mono text-sm font-bold text-zinc-900">{h.val}</p>
+            <div key={h.label} className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
+              <p className="text-xs font-medium text-[var(--label-2)]">{h.label}</p>
+              <p className="mt-1 font-mono text-sm font-bold text-[var(--label)]">{h.val}</p>
             </div>
           ))}
         </div>
@@ -992,9 +992,9 @@ export function SecurityCenterPanel() {
       <Modal open={Boolean(selectedEvent)} onClose={() => setSelectedEvent(null)} title="Security Event Detail">
         {selectedEvent && (
           <div className="space-y-3 text-xs">
-            <p className="font-mono font-bold text-zinc-900">{selectedEvent.event_type}</p>
-            <p className="text-zinc-600">{selectedEvent.summary}</p>
-            <pre className="max-h-64 overflow-auto rounded-xl bg-zinc-100 p-3 font-mono text-[11px]">
+            <p className="font-mono font-bold text-[var(--label)]">{selectedEvent.event_type}</p>
+            <p className="text-[var(--label-2)]">{selectedEvent.summary}</p>
+            <pre className="max-h-64 overflow-auto rounded-xl bg-[var(--fill-2)] p-3 font-mono text-[12px]">
               {JSON.stringify(selectedEvent.metadata ?? {}, null, 2)}
             </pre>
           </div>
@@ -1005,17 +1005,17 @@ export function SecurityCenterPanel() {
       <Modal open={Boolean(alertModal)} onClose={() => setAlertModal(null)} title="Security Alert Investigation" maxWidth="max-w-2xl">
         {alertModal && (
           <div className="space-y-4 text-xs">
-            <div className="rounded-xl border border-zinc-200 bg-stone-50 p-3">
-              <p className="font-bold text-zinc-900">{alertModal.alert.title}</p>
-              <p className="mt-1 text-zinc-600">{alertModal.alert.evidence_summary}</p>
+            <div className="rounded-xl border border-[var(--separator)] bg-stone-50 p-3">
+              <p className="font-bold text-[var(--label)]">{alertModal.alert.title}</p>
+              <p className="mt-1 text-[var(--label-2)]">{alertModal.alert.evidence_summary}</p>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block font-semibold text-zinc-700">
+              <label className="block font-semibold text-[var(--label)]">
                 Status
                 <select
                   value={nextAlertStatus}
                   onChange={(e) => setNextAlertStatus(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-xs"
+                  className="mt-1 w-full rounded-xl border border-[var(--separator)] px-3 py-2 text-xs"
                 >
                   <option value="new">New</option>
                   <option value="acknowledged">Acknowledged</option>
@@ -1024,35 +1024,35 @@ export function SecurityCenterPanel() {
                   <option value="dismissed">Dismissed</option>
                 </select>
               </label>
-              <label className="block font-semibold text-zinc-700">
+              <label className="block font-semibold text-[var(--label)]">
                 Reason / Resolution Note {(nextAlertStatus === 'resolved' || nextAlertStatus === 'dismissed') ? '(Required)' : ''}
                 <input
                   type="text"
                   value={alertReason}
                   onChange={(e) => setAlertReason(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-xs"
+                  className="mt-1 w-full rounded-xl border border-[var(--separator)] px-3 py-2 text-xs"
                 />
               </label>
             </div>
-            <label className="block font-semibold text-zinc-700">
+            <label className="block font-semibold text-[var(--label)]">
               Investigation Notes
               <textarea
                 rows={2}
                 value={alertNotes}
                 onChange={(e) => setAlertNotes(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-xs"
+                className="mt-1 w-full rounded-xl border border-[var(--separator)] px-3 py-2 text-xs"
               />
             </label>
-            <div className="max-h-36 overflow-auto rounded-xl border border-zinc-200 p-2.5">
-              <p className="mb-1 font-semibold text-zinc-500">Status History</p>
+            <div className="max-h-36 overflow-auto rounded-xl border border-[var(--separator)] p-2.5">
+              <p className="mb-1 font-semibold text-[var(--label-2)]">Status History</p>
               {alertModal.history.map((h) => (
-                <p key={h.id} className="text-[11px] text-zinc-600">
+                <p key={h.id} className="text-[12px] text-[var(--label-2)]">
                   {new Date(h.created_at).toLocaleString()} · {h.from_status ?? 'init'} → {h.to_status} ({h.actor_email || 'system'}) {h.note ? `— ${h.note}` : ''}
                 </p>
               ))}
             </div>
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setAlertModal(null)} className="rounded-xl border border-zinc-200 px-3 py-2 font-semibold">Close</button>
+              <button type="button" onClick={() => setAlertModal(null)} className="rounded-xl border border-[var(--separator)] px-3 py-2 font-semibold">Close</button>
               <button type="button" onClick={() => void updateAlertStatus()} className="rounded-xl bg-teal-700 px-4 py-2 font-semibold text-white">Save Update</button>
             </div>
           </div>
@@ -1065,10 +1065,10 @@ export function SecurityCenterPanel() {
           <div className="space-y-3 text-xs">
             <p className="font-mono font-bold">{selectedAudit.action} · {selectedAudit.entity_type}</p>
             <div className="grid gap-3 sm:grid-cols-2">
-              <pre className="max-h-60 overflow-auto rounded-xl bg-zinc-100 p-3 font-mono text-[11px]">
+              <pre className="max-h-60 overflow-auto rounded-xl bg-[var(--fill-2)] p-3 font-mono text-[12px]">
                 {JSON.stringify(selectedAudit.before_data, null, 2)}
               </pre>
-              <pre className="max-h-60 overflow-auto rounded-xl bg-zinc-100 p-3 font-mono text-[11px]">
+              <pre className="max-h-60 overflow-auto rounded-xl bg-[var(--fill-2)] p-3 font-mono text-[12px]">
                 {JSON.stringify(selectedAudit.after_data, null, 2)}
               </pre>
             </div>

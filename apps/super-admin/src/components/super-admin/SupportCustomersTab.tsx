@@ -380,7 +380,7 @@ export function SupportCustomersPanel({
     loadAll();
   }
 
-  if (loading) return <Loader2 className="h-6 w-6 animate-spin text-[#C2410C]" />;
+  if (loading) return <Loader2 className="h-6 w-6 animate-spin text-[var(--accent-text)]" />;
 
   return (
     <div className="space-y-6">
@@ -407,7 +407,7 @@ export function SupportCustomersPanel({
               key={t.id}
               onClick={() => setSubTab(t.id as typeof subTab)}
               className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition ${
-                subTab === t.id ? 'bg-[#C2410C] text-white' : 'bg-white text-zinc-700 hover:bg-zinc-100'
+                subTab === t.id ? 'bg-[var(--accent-fill)] text-white' : 'bg-[var(--bg-cell)] text-[var(--label)] hover:bg-[var(--fill-2)]'
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -420,17 +420,17 @@ export function SupportCustomersPanel({
       {/* 1. Owners & Customers Directory */}
       {subTab === 'customers' && (
         <div className="space-y-4">
-          <div className="flex flex-wrap gap-2 rounded-2xl border border-zinc-200 bg-white p-3">
+          <div className="flex flex-wrap gap-2 rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-3">
             <div className="relative min-w-[200px] flex-1">
-              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[var(--label-3)]" />
               <input
                 value={custSearch}
                 onChange={(e) => setCustSearch(e.target.value)}
                 placeholder="Search name, email, phone, or restaurant..."
-                className="h-9 w-full rounded-xl border border-zinc-300 pl-9 pr-3 text-xs"
+                className="h-9 w-full rounded-xl border border-[var(--separator)] pl-9 pr-3 text-xs"
               />
             </div>
-            <select value={custStatus} onChange={(e) => setCustStatus(e.target.value)} className="h-9 rounded-xl border border-zinc-300 px-3 text-xs">
+            <select value={custStatus} onChange={(e) => setCustStatus(e.target.value)} className="h-9 rounded-xl border border-[var(--separator)] px-3 text-xs">
               <option value="">All Accounts</option>
               <option value="active">Active</option>
               <option value="locked">Locked</option>
@@ -438,10 +438,10 @@ export function SupportCustomersPanel({
             </select>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+          <div className="overflow-hidden rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)]">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-zinc-50 font-semibold uppercase text-zinc-500">
+                <thead className="bg-[var(--fill-2)]/55 font-semibold uppercase text-[var(--label-2)]">
                   <tr>
                     <th className="px-4 py-2.5">User / Contact</th>
                     <th className="px-4 py-2.5">Linked Restaurants</th>
@@ -450,31 +450,31 @@ export function SupportCustomersPanel({
                     <th className="px-4 py-2.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-100">
+                <tbody className="divide-y divide-[var(--separator)]">
                   {customers.map((c) => {
                     const isLocked = Boolean(c.locked_until && new Date(c.locked_until) > new Date());
                     return (
                       <tr key={c.id}>
                         <td className="px-4 py-3">
-                          <p className="font-semibold text-zinc-900">{c.full_name || c.email}</p>
-                          <p className="font-mono text-zinc-500">
+                          <p className="font-semibold text-[var(--label)]">{c.full_name || c.email}</p>
+                          <p className="font-mono text-[var(--label-2)]">
                             {c.email} · {c.phone || '—'}
                           </p>
                         </td>
-                        <td className="px-4 py-3 text-zinc-700">{c.linked_restaurants || 'Registered Customer'}</td>
+                        <td className="px-4 py-3 text-[var(--label)]">{c.linked_restaurants || 'Registered Customer'}</td>
                         <td className="px-4 py-3">
                           <StatusBadge tone={!c.is_active ? 'danger' : isLocked ? 'warning' : 'success'}>
                             {!c.is_active ? 'disabled' : isLocked ? 'locked' : 'active'}
                           </StatusBadge>
                         </td>
-                        <td className="px-4 py-3 font-mono text-zinc-600">
+                        <td className="px-4 py-3 font-mono text-[var(--label-2)]">
                           {c.order_count} orders · {c.ticket_count} tickets
                         </td>
                         <td className="px-4 py-3 text-right">
                           <div className="inline-flex flex-wrap justify-end gap-1.5">
                             <button
                               onClick={() => openCustomer(c.id)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1 font-semibold text-zinc-700 hover:bg-zinc-50"
+                              className="inline-flex items-center gap-1 rounded-lg border border-[var(--separator)] px-2.5 py-1 font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
                             >
                               <Eye className="h-3 w-3" />
                               Profile
@@ -519,14 +519,14 @@ export function SupportCustomersPanel({
       {/* 2. Platform Staff Directory */}
       {subTab === 'staff' && (
         <div className="space-y-4">
-          <div className="flex flex-wrap gap-2 rounded-2xl border border-zinc-200 bg-white p-3">
+          <div className="flex flex-wrap gap-2 rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-3">
             <input
               value={staffSearch}
               onChange={(e) => setStaffSearch(e.target.value)}
               placeholder="Search staff name, email, or restaurant..."
-              className="h-9 min-w-[200px] flex-1 rounded-xl border border-zinc-300 px-3 text-xs"
+              className="h-9 min-w-[200px] flex-1 rounded-xl border border-[var(--separator)] px-3 text-xs"
             />
-            <select value={staffRestFilter} onChange={(e) => setStaffRestFilter(e.target.value)} className="h-9 rounded-xl border border-zinc-300 px-3 text-xs">
+            <select value={staffRestFilter} onChange={(e) => setStaffRestFilter(e.target.value)} className="h-9 rounded-xl border border-[var(--separator)] px-3 text-xs">
               <option value="">All Restaurants</option>
               {restaurants.map((r) => (
                 <option key={r.id} value={r.id}>
@@ -534,7 +534,7 @@ export function SupportCustomersPanel({
                 </option>
               ))}
             </select>
-            <select value={staffRoleFilter} onChange={(e) => setStaffRoleFilter(e.target.value)} className="h-9 rounded-xl border border-zinc-300 px-3 text-xs">
+            <select value={staffRoleFilter} onChange={(e) => setStaffRoleFilter(e.target.value)} className="h-9 rounded-xl border border-[var(--separator)] px-3 text-xs">
               <option value="">All Roles</option>
               <option value="owner">Owner</option>
               <option value="manager">Manager</option>
@@ -544,10 +544,10 @@ export function SupportCustomersPanel({
             </select>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+          <div className="overflow-hidden rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)]">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-zinc-50 font-semibold uppercase text-zinc-500">
+                <thead className="bg-[var(--fill-2)]/55 font-semibold uppercase text-[var(--label-2)]">
                   <tr>
                     <th className="px-4 py-2.5">Staff Member</th>
                     <th className="px-4 py-2.5">Restaurant / Branches</th>
@@ -556,16 +556,16 @@ export function SupportCustomersPanel({
                     <th className="px-4 py-2.5 text-right">Oversight</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-100">
+                <tbody className="divide-y divide-[var(--separator)]">
                   {staffRows.map((s) => (
                     <tr key={s.membership_id}>
                       <td className="px-4 py-3">
-                        <p className="font-semibold text-zinc-900">{s.full_name || s.email}</p>
-                        <p className="font-mono text-zinc-500">{s.email}</p>
+                        <p className="font-semibold text-[var(--label)]">{s.full_name || s.email}</p>
+                        <p className="font-mono text-[var(--label-2)]">{s.email}</p>
                       </td>
                       <td className="px-4 py-3">
-                        <p className="font-semibold text-zinc-800">{s.restaurant_name}</p>
-                        <p className="font-mono text-[11px] text-zinc-500">Branches: {s.branch_codes || 'MAIN'}</p>
+                        <p className="font-semibold text-[var(--label)]">{s.restaurant_name}</p>
+                        <p className="font-mono text-[12px] text-[var(--label-2)]">Branches: {s.branch_codes || 'MAIN'}</p>
                       </td>
                       <td className="px-4 py-3">
                         <StatusBadge tone="accent">{s.role_code}</StatusBadge>
@@ -579,7 +579,7 @@ export function SupportCustomersPanel({
                         <div className="inline-flex gap-1.5">
                           <button
                             onClick={() => staffAction(s.membership_id, 'revoke_sessions')}
-                            className="rounded-lg border border-zinc-200 px-2.5 py-1 font-semibold text-zinc-700 hover:bg-zinc-50"
+                            className="rounded-lg border border-[var(--separator)] px-2.5 py-1 font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
                           >
                             Revoke Sessions
                           </button>
@@ -614,27 +614,27 @@ export function SupportCustomersPanel({
         <div className="space-y-6">
           {analytics && (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-2xl border border-zinc-200 bg-white p-4">
-                <p className="text-xs text-zinc-500">Total / Open Tickets</p>
-                <p className="mt-1 font-mono text-xl font-bold text-zinc-900">
+              <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-4">
+                <p className="text-xs text-[var(--label-2)]">Total / Open Tickets</p>
+                <p className="mt-1 font-mono text-xl font-bold text-[var(--label)]">
                   {analytics.totalTickets} ({analytics.openTickets} open)
                 </p>
               </div>
-              <div className="rounded-2xl border border-zinc-200 bg-white p-4">
-                <p className="text-xs text-zinc-500">Overdue / Resolved</p>
+              <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-4">
+                <p className="text-xs text-[var(--label-2)]">Overdue / Resolved</p>
                 <p className="mt-1 font-mono text-xl font-bold text-amber-700">
                   {analytics.overdueTickets} overdue · {analytics.resolvedTickets} resolved
                 </p>
               </div>
-              <div className="rounded-2xl border border-zinc-200 bg-white p-4">
-                <p className="text-xs text-zinc-500">Avg First Response / Resolution</p>
-                <p className="mt-1 font-mono text-base font-bold text-zinc-900">
+              <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-4">
+                <p className="text-xs text-[var(--label-2)]">Avg First Response / Resolution</p>
+                <p className="mt-1 font-mono text-base font-bold text-[var(--label)]">
                   {analytics.avgFirstResponseMinutes ?? '—'}m / {analytics.avgResolutionMinutes ?? '—'}m
                 </p>
               </div>
-              <div className="rounded-2xl border border-zinc-200 bg-white p-4">
-                <p className="text-xs text-zinc-500">Top Categories</p>
-                <p className="mt-1 text-xs text-zinc-700">
+              <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-4">
+                <p className="text-xs text-[var(--label-2)]">Top Categories</p>
+                <p className="mt-1 text-xs text-[var(--label)]">
                   {analytics.categoryBreakdown.length === 0
                     ? 'No tickets yet'
                     : analytics.categoryBreakdown.map((c) => `${c.category} (${c.count})`).join(', ')}
@@ -644,10 +644,10 @@ export function SupportCustomersPanel({
           )}
 
           {/* Create Ticket */}
-          <form onSubmit={createTicket} className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4">
-            <p className="text-xs font-bold uppercase text-zinc-500">Create Support Ticket</p>
+          <form onSubmit={createTicket} className="space-y-3 rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-4">
+            <p className="text-xs font-bold uppercase text-[var(--label-2)]">Create Support Ticket</p>
             <div className="grid gap-2 sm:grid-cols-4">
-              <select value={newTktRestId} onChange={(e) => setNewTktRestId(e.target.value)} className="h-9 rounded-xl border border-zinc-300 px-3 text-xs">
+              <select value={newTktRestId} onChange={(e) => setNewTktRestId(e.target.value)} className="h-9 rounded-xl border border-[var(--separator)] px-3 text-xs">
                 <option value="">Platform / General</option>
                 {restaurants.map((r) => (
                   <option key={r.id} value={r.id}>
@@ -655,7 +655,7 @@ export function SupportCustomersPanel({
                   </option>
                 ))}
               </select>
-              <select value={newTktCat} onChange={(e) => setNewTktCat(e.target.value as typeof newTktCat)} className="h-9 rounded-xl border border-zinc-300 px-3 text-xs">
+              <select value={newTktCat} onChange={(e) => setNewTktCat(e.target.value as typeof newTktCat)} className="h-9 rounded-xl border border-[var(--separator)] px-3 text-xs">
                 <option value="onboarding">Onboarding</option>
                 <option value="billing">Billing</option>
                 <option value="technical">Technical</option>
@@ -663,7 +663,7 @@ export function SupportCustomersPanel({
                 <option value="account">Account</option>
                 <option value="other">Other</option>
               </select>
-              <select value={newTktPri} onChange={(e) => setNewTktPri(e.target.value as typeof newTktPri)} className="h-9 rounded-xl border border-zinc-300 px-3 text-xs">
+              <select value={newTktPri} onChange={(e) => setNewTktPri(e.target.value as typeof newTktPri)} className="h-9 rounded-xl border border-[var(--separator)] px-3 text-xs">
                 <option value="low">Low</option>
                 <option value="normal">Normal</option>
                 <option value="high">High</option>
@@ -674,7 +674,7 @@ export function SupportCustomersPanel({
                 placeholder="Ticket subject"
                 value={newTktSubj}
                 onChange={(e) => setNewTktSubj(e.target.value)}
-                className="h-9 rounded-xl border border-zinc-300 px-3 text-xs"
+                className="h-9 rounded-xl border border-[var(--separator)] px-3 text-xs"
               />
             </div>
             <div className="flex gap-2">
@@ -683,9 +683,9 @@ export function SupportCustomersPanel({
                 placeholder="Describe issue or request..."
                 value={newTktDesc}
                 onChange={(e) => setNewTktDesc(e.target.value)}
-                className="h-9 flex-1 rounded-xl border border-zinc-300 px-3 text-xs"
+                className="h-9 flex-1 rounded-xl border border-[var(--separator)] px-3 text-xs"
               />
-              <button type="submit" className="inline-flex h-9 items-center gap-1 rounded-xl bg-[#C2410C] px-4 text-xs font-semibold text-white">
+              <button type="submit" className="inline-flex h-9 items-center gap-1 rounded-xl bg-[var(--accent-fill)] px-4 text-xs font-semibold text-white">
                 <Plus className="h-3.5 w-3.5" />
                 Create Ticket
               </button>
@@ -693,14 +693,14 @@ export function SupportCustomersPanel({
           </form>
 
           {/* Ticket Filters + Table */}
-          <div className="flex flex-wrap gap-2 rounded-2xl border border-zinc-200 bg-white p-3">
+          <div className="flex flex-wrap gap-2 rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-3">
             <input
               value={tktSearch}
               onChange={(e) => setTktSearch(e.target.value)}
               placeholder="Search ticket #, subject, or restaurant..."
-              className="h-9 min-w-[200px] flex-1 rounded-xl border border-zinc-300 px-3 text-xs"
+              className="h-9 min-w-[200px] flex-1 rounded-xl border border-[var(--separator)] px-3 text-xs"
             />
-            <select value={tktStatus} onChange={(e) => setTktStatus(e.target.value)} className="h-9 rounded-xl border border-zinc-300 px-3 text-xs">
+            <select value={tktStatus} onChange={(e) => setTktStatus(e.target.value)} className="h-9 rounded-xl border border-[var(--separator)] px-3 text-xs">
               <option value="">All Statuses</option>
               <option value="open">Open</option>
               <option value="pending">Pending</option>
@@ -708,7 +708,7 @@ export function SupportCustomersPanel({
               <option value="resolved">Resolved</option>
               <option value="closed">Closed</option>
             </select>
-            <select value={tktPriority} onChange={(e) => setTktPriority(e.target.value)} className="h-9 rounded-xl border border-zinc-300 px-3 text-xs">
+            <select value={tktPriority} onChange={(e) => setTktPriority(e.target.value)} className="h-9 rounded-xl border border-[var(--separator)] px-3 text-xs">
               <option value="">All Priorities</option>
               <option value="urgent">Urgent</option>
               <option value="high">High</option>
@@ -717,10 +717,10 @@ export function SupportCustomersPanel({
             </select>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+          <div className="overflow-hidden rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)]">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-zinc-50 font-semibold uppercase text-zinc-500">
+                <thead className="bg-[var(--fill-2)]/55 font-semibold uppercase text-[var(--label-2)]">
                   <tr>
                     <th className="px-4 py-2.5">Ticket</th>
                     <th className="px-4 py-2.5">Tenant / User</th>
@@ -729,10 +729,10 @@ export function SupportCustomersPanel({
                     <th className="px-4 py-2.5 text-right">Manage</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-100">
+                <tbody className="divide-y divide-[var(--separator)]">
                   {tickets.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-4 py-6 text-center text-zinc-400">
+                      <td colSpan={5} className="px-4 py-6 text-center text-[var(--label-3)]">
                         No support tickets match the current filter.
                       </td>
                     </tr>
@@ -740,10 +740,10 @@ export function SupportCustomersPanel({
                     tickets.map((t) => (
                       <tr key={t.id}>
                         <td className="px-4 py-3">
-                          <p className="font-mono font-bold text-zinc-900">{t.ticket_number}</p>
-                          <p className="font-medium text-zinc-800">{t.subject}</p>
+                          <p className="font-mono font-bold text-[var(--label)]">{t.ticket_number}</p>
+                          <p className="font-medium text-[var(--label)]">{t.subject}</p>
                         </td>
-                        <td className="px-4 py-3 text-zinc-600">
+                        <td className="px-4 py-3 text-[var(--label-2)]">
                           {t.restaurant_name || 'Platform'} · {t.user_email || '—'}
                         </td>
                         <td className="px-4 py-3">
@@ -775,20 +775,20 @@ export function SupportCustomersPanel({
       {/* 4. Complaints & Feedback */}
       {subTab === 'complaints' && (
         <div className="grid gap-6 lg:grid-cols-2">
-          <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-            <h3 className="text-sm font-bold text-zinc-900">Restaurant Complaints ({complaints.length})</h3>
+          <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
+            <h3 className="text-sm font-bold text-[var(--label)]">Restaurant Complaints ({complaints.length})</h3>
             <div className="mt-3 space-y-2.5 text-xs">
               {complaints.length === 0 ? (
-                <p className="text-zinc-400">No complaints recorded.</p>
+                <p className="text-[var(--label-3)]">No complaints recorded.</p>
               ) : (
                 complaints.map((c) => (
-                  <div key={c.id} className="rounded-xl border border-zinc-100 p-3">
+                  <div key={c.id} className="rounded-xl border border-[var(--separator)] p-3">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="font-semibold text-zinc-900">
+                        <p className="font-semibold text-[var(--label)]">
                           {c.restaurant_name} {c.token_number ? `· #${c.token_number}` : ''} — {c.subject}
                         </p>
-                        <p className="mt-1 text-zinc-600">{c.description}</p>
+                        <p className="mt-1 text-[var(--label-2)]">{c.description}</p>
                       </div>
                       <StatusBadge tone={orderStatusTone(c.status)}>{c.status}</StatusBadge>
                     </div>
@@ -796,18 +796,18 @@ export function SupportCustomersPanel({
                       {!c.linked_ticket_number ? (
                         <button
                           onClick={() => complaintAction(c.id, 'escalate_to_ticket')}
-                          className="inline-flex items-center gap-1 rounded-lg bg-[#C2410C] px-2.5 py-1 font-semibold text-white"
+                          className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent-fill)] px-2.5 py-1 font-semibold text-white"
                         >
                           <ArrowUpRight className="h-3 w-3" />
                           Escalate to Ticket
                         </button>
                       ) : (
-                        <span className="font-mono text-[11px] text-zinc-500">Ticket: {c.linked_ticket_number}</span>
+                        <span className="font-mono text-[12px] text-[var(--label-2)]">Ticket: {c.linked_ticket_number}</span>
                       )}
                       {c.status !== 'resolved' && (
                         <button
                           onClick={() => complaintAction(c.id, 'update_status', 'resolved')}
-                          className="rounded-lg border border-zinc-200 px-2.5 py-1 font-semibold text-zinc-700"
+                          className="rounded-lg border border-[var(--separator)] px-2.5 py-1 font-semibold text-[var(--label)]"
                         >
                           Mark Resolved
                         </button>
@@ -819,19 +819,19 @@ export function SupportCustomersPanel({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-            <h3 className="text-sm font-bold text-zinc-900">Recent Customer Feedback ({feedback.length})</h3>
+          <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
+            <h3 className="text-sm font-bold text-[var(--label)]">Recent Customer Feedback ({feedback.length})</h3>
             <div className="mt-3 space-y-2 text-xs">
               {feedback.length === 0 ? (
-                <p className="text-zinc-400">No customer feedback submitted yet.</p>
+                <p className="text-[var(--label-3)]">No customer feedback submitted yet.</p>
               ) : (
                 feedback.map((f) => (
-                  <div key={f.id} className="rounded-xl border border-zinc-100 p-3">
-                    <div className="flex justify-between font-semibold text-zinc-900">
+                  <div key={f.id} className="rounded-xl border border-[var(--separator)] p-3">
+                    <div className="flex justify-between font-semibold text-[var(--label)]">
                       <span>{f.restaurant_name} {f.token_number ? `· #${f.token_number}` : ''}</span>
-                      <span className="font-mono text-[#C2410C]">{f.food_rating}/5 ★</span>
+                      <span className="font-mono text-[var(--accent-text)]">{f.food_rating}/5 ★</span>
                     </div>
-                    {f.comment && <p className="mt-1 text-zinc-600">{f.comment}</p>}
+                    {f.comment && <p className="mt-1 text-[var(--label-2)]">{f.comment}</p>}
                   </div>
                 ))
               )}
@@ -843,27 +843,27 @@ export function SupportCustomersPanel({
       {/* 5. Platform Announcements */}
       {subTab === 'announcements' && (
         <div className="space-y-6">
-          <form onSubmit={createAnnouncement} className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-5">
-            <h3 className="text-sm font-bold text-zinc-900">Publish Platform Announcement</h3>
+          <form onSubmit={createAnnouncement} className="space-y-3 rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
+            <h3 className="text-sm font-bold text-[var(--label)]">Publish Platform Announcement</h3>
             <div className="grid gap-2 sm:grid-cols-3">
               <input
                 required
                 placeholder="Announcement title"
                 value={annTitle}
                 onChange={(e) => setAnnTitle(e.target.value)}
-                className="h-9 rounded-xl border border-zinc-300 px-3 text-xs sm:col-span-2"
+                className="h-9 rounded-xl border border-[var(--separator)] px-3 text-xs sm:col-span-2"
               />
-              <select value={annPriority} onChange={(e) => setAnnPriority(e.target.value as typeof annPriority)} className="h-9 rounded-xl border border-zinc-300 px-3 text-xs">
+              <select value={annPriority} onChange={(e) => setAnnPriority(e.target.value as typeof annPriority)} className="h-9 rounded-xl border border-[var(--separator)] px-3 text-xs">
                 <option value="info">Info</option>
                 <option value="warning">Warning</option>
                 <option value="urgent">Urgent</option>
               </select>
-              <select value={annScope} onChange={(e) => setAnnScope(e.target.value as 'all' | 'selected')} className="h-9 rounded-xl border border-zinc-300 px-3 text-xs">
+              <select value={annScope} onChange={(e) => setAnnScope(e.target.value as 'all' | 'selected')} className="h-9 rounded-xl border border-[var(--separator)] px-3 text-xs">
                 <option value="all">Target All Restaurants</option>
                 <option value="selected">Selected Restaurant</option>
               </select>
               {annScope === 'selected' && (
-                <select value={annTargetRestId} onChange={(e) => setAnnTargetRestId(e.target.value)} className="h-9 rounded-xl border border-zinc-300 px-3 text-xs">
+                <select value={annTargetRestId} onChange={(e) => setAnnTargetRestId(e.target.value)} className="h-9 rounded-xl border border-[var(--separator)] px-3 text-xs">
                   <option value="">Select restaurant...</option>
                   {restaurants.map((r) => (
                     <option key={r.id} value={r.id}>
@@ -879,10 +879,10 @@ export function SupportCustomersPanel({
               placeholder="Notice message to restaurant owners & staff..."
               value={annBody}
               onChange={(e) => setAnnBody(e.target.value)}
-              className="w-full rounded-xl border border-zinc-300 p-3 text-xs"
+              className="w-full rounded-xl border border-[var(--separator)] p-3 text-xs"
             />
             <div className="flex justify-end">
-              <button type="submit" className="min-h-[38px] rounded-xl bg-[#C2410C] px-4 text-xs font-semibold text-white">
+              <button type="submit" className="min-h-[38px] rounded-xl bg-[var(--accent-fill)] px-4 text-xs font-semibold text-white">
                 Publish Announcement
               </button>
             </div>
@@ -890,21 +890,21 @@ export function SupportCustomersPanel({
 
           <div className="space-y-2">
             {announcements.map((a) => (
-              <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-200 bg-white p-4 text-xs">
+              <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-4 text-xs">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-zinc-900">{a.title}</span>
+                    <span className="font-bold text-[var(--label)]">{a.title}</span>
                     <StatusBadge tone={a.priority === 'urgent' ? 'danger' : a.priority === 'warning' ? 'warning' : 'info'}>
                       {a.priority}
                     </StatusBadge>
-                    <span className="font-mono text-zinc-500">Reads: {a.read_count}</span>
+                    <span className="font-mono text-[var(--label-2)]">Reads: {a.read_count}</span>
                   </div>
-                  <p className="mt-1 text-zinc-600">{a.body}</p>
+                  <p className="mt-1 text-[var(--label-2)]">{a.body}</p>
                 </div>
                 <button
                   onClick={() => toggleAnnouncement(a.id, !a.is_published)}
                   className={`rounded-lg px-3 py-1.5 font-semibold ${
-                    a.is_published ? 'bg-emerald-50 text-emerald-700' : 'bg-zinc-100 text-zinc-600'
+                    a.is_published ? 'bg-emerald-50 text-emerald-700' : 'bg-[var(--fill-2)] text-[var(--label-2)]'
                   }`}
                 >
                   {a.is_published ? 'Published' : 'Archived'}
@@ -919,29 +919,29 @@ export function SupportCustomersPanel({
       <Modal open={custModalOpen} onClose={() => setCustModalOpen(false)} title="Customer / Owner Profile" maxWidth="max-w-2xl">
         {!custDetail ? (
           <div className="flex justify-center py-8">
-            <Loader2 className="h-6 w-6 animate-spin text-[#C2410C]" />
+            <Loader2 className="h-6 w-6 animate-spin text-[var(--accent-text)]" />
           </div>
         ) : (
           <div className="space-y-4 text-xs">
-            <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3">
-              <p className="font-bold text-zinc-900">
+            <div className="rounded-xl border border-[var(--separator)] bg-[var(--fill-2)]/55 p-3">
+              <p className="font-bold text-[var(--label)]">
                 {(custDetail.user as CustomerRow).full_name || (custDetail.user as CustomerRow).email}
               </p>
-              <p className="font-mono text-zinc-600">
+              <p className="font-mono text-[var(--label-2)]">
                 {(custDetail.user as CustomerRow).email} · {(custDetail.user as CustomerRow).phone || '—'}
               </p>
             </div>
             {(custDetail.restaurants as Array<{ id: string; name: string; role_code: string; plan_name: string | null }>).length > 0 && (
               <div className="space-y-2">
-                <p className="font-bold uppercase text-zinc-500">Linked Restaurants</p>
+                <p className="font-bold uppercase text-[var(--label-2)]">Linked Restaurants</p>
                 {(custDetail.restaurants as Array<{ id: string; name: string; role_code: string; plan_name: string | null }>).map((r) => (
-                  <div key={r.id} className="flex items-center justify-between rounded-xl border border-zinc-100 p-2.5">
+                  <div key={r.id} className="flex items-center justify-between rounded-xl border border-[var(--separator)] p-2.5">
                     <span>
                       <strong>{r.name}</strong> ({r.role_code}) · {r.plan_name || 'No Plan'}
                     </span>
                     <button
                       onClick={() => grantSupportAccess(r.id)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1 font-semibold text-zinc-700"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[var(--separator)] px-2.5 py-1 font-semibold text-[var(--label)]"
                     >
                       <ShieldAlert className="h-3 w-3" />
                       4h Support Access
@@ -963,16 +963,16 @@ export function SupportCustomersPanel({
       >
         {!tktDetail ? (
           <div className="flex justify-center py-8">
-            <Loader2 className="h-6 w-6 animate-spin text-[#C2410C]" />
+            <Loader2 className="h-6 w-6 animate-spin text-[var(--accent-text)]" />
           </div>
         ) : (
           <div className="space-y-4 text-xs">
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-zinc-50 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--separator)] bg-[var(--fill-2)]/55 p-3">
               <div>
-                <p className="font-semibold text-zinc-900">
+                <p className="font-semibold text-[var(--label)]">
                   {tktDetail.ticket.restaurant_name || 'Platform'} · {tktDetail.ticket.user_email || 'No email'}
                 </p>
-                <p className="mt-1 text-zinc-600">{tktDetail.ticket.description}</p>
+                <p className="mt-1 text-[var(--label-2)]">{tktDetail.ticket.description}</p>
               </div>
               <div className="flex flex-wrap gap-2">
                 <select
@@ -980,7 +980,7 @@ export function SupportCustomersPanel({
                   onChange={(e) =>
                     updateOrReplyTicket({ ticketId: tktDetail.ticket.id, status: e.target.value })
                   }
-                  className="h-8 rounded-lg border border-zinc-300 bg-white px-2"
+                  className="h-8 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-2"
                 >
                   <option value="open">Open</option>
                   <option value="pending">Pending</option>
@@ -996,7 +996,7 @@ export function SupportCustomersPanel({
                       assignedToUserId: e.target.value || null,
                     })
                   }
-                  className="h-8 rounded-lg border border-zinc-300 bg-white px-2"
+                  className="h-8 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-2"
                 >
                   <option value="">Unassigned</option>
                   {admins.map((a) => (
@@ -1008,27 +1008,27 @@ export function SupportCustomersPanel({
               </div>
             </div>
 
-            <div className="max-h-60 space-y-2 overflow-y-auto rounded-xl border border-zinc-100 p-3">
+            <div className="max-h-60 space-y-2 overflow-y-auto rounded-xl border border-[var(--separator)] p-3">
               {tktDetail.messages.length === 0 ? (
-                <p className="text-zinc-400">No replies or internal notes yet.</p>
+                <p className="text-[var(--label-3)]">No replies or internal notes yet.</p>
               ) : (
                 tktDetail.messages.map((m) => (
                   <div
                     key={m.id}
                     className={`rounded-xl border p-3 ${
-                      m.is_internal_note ? 'border-amber-200 bg-amber-50' : 'border-zinc-200 bg-white'
+                      m.is_internal_note ? 'border-amber-200 bg-amber-50' : 'border-[var(--separator)] bg-[var(--bg-cell)]'
                     }`}
                   >
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="font-semibold text-zinc-900">
+                    <div className="flex items-center justify-between text-[12px]">
+                      <span className="font-semibold text-[var(--label)]">
                         {m.is_internal_note ? 'Internal Admin Note' : 'Customer-Visible Reply'} · {m.sender_email || m.sender_role}
                       </span>
-                      <span className="font-mono text-zinc-500">
+                      <span className="font-mono text-[var(--label-2)]">
                         {!m.is_internal_note && m.email_delivery_status ? `email: ${m.email_delivery_status} · ` : ''}
                         {new Date(m.created_at).toLocaleString()}
                       </span>
                     </div>
-                    <p className="mt-1 whitespace-pre-wrap text-zinc-800">{m.message}</p>
+                    <p className="mt-1 whitespace-pre-wrap text-[var(--label)]">{m.message}</p>
                   </div>
                 ))
               )}
@@ -1053,10 +1053,10 @@ export function SupportCustomersPanel({
                 placeholder={replyInternal ? 'Write internal admin note (hidden from customer)...' : 'Write customer-visible reply...'}
                 value={replyText}
                 onChange={(e) => setReplyText(e.target.value)}
-                className="w-full rounded-xl border border-zinc-300 p-3 text-xs"
+                className="w-full rounded-xl border border-[var(--separator)] p-3 text-xs"
               />
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="inline-flex items-center gap-2 font-medium text-zinc-700">
+                <label className="inline-flex items-center gap-2 font-medium text-[var(--label)]">
                   <input
                     type="checkbox"
                     checked={replyInternal}
@@ -1066,7 +1066,7 @@ export function SupportCustomersPanel({
                 </label>
                 <button
                   type="submit"
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-[#C2410C] px-4 text-xs font-semibold text-white"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-[var(--accent-fill)] px-4 text-xs font-semibold text-white"
                 >
                   <Send className="h-3.5 w-3.5" />
                   {replyInternal ? 'Save Internal Note' : 'Send Reply'}

@@ -612,8 +612,8 @@ export function EmployeeManagementTab() {
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2 py-10 text-sm text-zinc-500">
-        <Loader2 className="h-5 w-5 animate-spin text-[#C2410C]" />
+      <div className="flex items-center gap-2 py-10 text-sm text-[var(--label-2)]">
+        <Loader2 className="h-5 w-5 animate-spin text-[var(--accent-text)]" />
         Loading employees...
       </div>
     );
@@ -623,21 +623,21 @@ export function EmployeeManagementTab() {
     <div className="space-y-5">
       {/* Compact KPI Strip */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-xl border border-zinc-200 bg-white px-4 py-3">
-          <p className="text-[11px] font-medium text-zinc-500">Total Staff</p>
-          <p className="mt-0.5 font-mono text-xl font-bold text-zinc-900 tabular-nums">{staff.length}</p>
+        <div className="rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] px-4 py-3">
+          <p className="text-[12px] font-medium text-[var(--label-2)]">Total Staff</p>
+          <p className="mt-0.5 font-mono text-xl font-bold text-[var(--label)] tabular-nums">{staff.length}</p>
         </div>
-        <div className="rounded-xl border border-zinc-200 bg-white px-4 py-3">
-          <p className="text-[11px] font-medium text-zinc-500">Active</p>
+        <div className="rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] px-4 py-3">
+          <p className="text-[12px] font-medium text-[var(--label-2)]">Active</p>
           <p className="mt-0.5 font-mono text-xl font-bold text-emerald-700 tabular-nums">{activeCount}</p>
         </div>
-        <div className="rounded-xl border border-zinc-200 bg-white px-4 py-3">
-          <p className="text-[11px] font-medium text-zinc-500">Clocked In</p>
-          <p className="mt-0.5 font-mono text-xl font-bold text-[#C2410C] tabular-nums">{clockedInCount}</p>
+        <div className="rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] px-4 py-3">
+          <p className="text-[12px] font-medium text-[var(--label-2)]">Clocked In</p>
+          <p className="mt-0.5 font-mono text-xl font-bold text-[var(--accent-text)] tabular-nums">{clockedInCount}</p>
         </div>
-        <div className="rounded-xl border border-zinc-200 bg-white px-4 py-3">
-          <p className="text-[11px] font-medium text-zinc-500">Scheduled Shifts</p>
-          <p className="mt-0.5 font-mono text-xl font-bold text-zinc-900 tabular-nums">{shifts.length}</p>
+        <div className="rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] px-4 py-3">
+          <p className="text-[12px] font-medium text-[var(--label-2)]">Scheduled Shifts</p>
+          <p className="mt-0.5 font-mono text-xl font-bold text-[var(--label)] tabular-nums">{shifts.length}</p>
         </div>
       </div>
 
@@ -656,22 +656,22 @@ export function EmployeeManagementTab() {
       )}
 
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-zinc-200 bg-white p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] p-3">
         <div className="flex flex-1 flex-wrap items-center gap-2">
           <div className="relative min-w-[180px] max-w-xs flex-1">
-            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-zinc-400" />
+            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[var(--label-3)]" />
             <input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search name, email, phone..."
-              className="h-9 w-full rounded-lg border border-zinc-200 bg-zinc-50 pl-8 pr-3 text-xs focus:border-[#C2410C] focus:bg-white focus:outline-none"
+              className="h-9 w-full rounded-lg border border-[var(--separator)] bg-[var(--fill-2)]/55 pl-8 pr-3 text-xs focus:border-[var(--accent)] focus:bg-[var(--bg-cell)] focus:outline-none"
             />
           </div>
           <select
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value)}
             aria-label="Filter by role"
-            className="h-9 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-medium capitalize text-zinc-700"
+            className="h-9 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-2.5 text-xs font-medium capitalize text-[var(--label)]"
           >
             <option value="all">All Roles</option>
             <option value="owner">Owner</option>
@@ -683,7 +683,7 @@ export function EmployeeManagementTab() {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as 'all' | 'active' | 'disabled')}
             aria-label="Filter by status"
-            className="h-9 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-700"
+            className="h-9 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-2.5 text-xs font-medium text-[var(--label)]"
           >
             <option value="all">All Status</option>
             <option value="active">Active</option>
@@ -694,7 +694,7 @@ export function EmployeeManagementTab() {
         <button
           type="button"
           onClick={() => setAddOpen(true)}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#C2410C] px-3.5 text-xs font-semibold text-white hover:bg-[#9A3412]"
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--accent-fill)] px-3.5 text-xs font-semibold text-white hover:brightness-105"
         >
           <UserPlus className="h-3.5 w-3.5" />
           Add Employee
@@ -702,10 +702,10 @@ export function EmployeeManagementTab() {
       </div>
 
       {/* Employee Roster Table */}
-      <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white">
+      <div className="overflow-hidden rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)]">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[740px] text-left text-xs">
-            <thead className="border-b border-zinc-200 bg-zinc-50 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
+            <thead className="border-b border-[var(--separator)] bg-[var(--fill-2)]/55 text-[12px] font-semibold uppercase tracking-wide text-[var(--label-2)]">
               <tr>
                 <th className="px-4 py-2.5">Employee</th>
                 <th className="px-4 py-2.5">Role</th>
@@ -714,7 +714,7 @@ export function EmployeeManagementTab() {
                 <th className="px-4 py-2.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-100">
+            <tbody className="divide-y divide-[var(--separator)]">
               {filteredStaff.map((m) => {
                 const isOwner = m.role_code === 'owner';
                 const openAtt = openAttendanceByUser.get(m.user_id);
@@ -723,11 +723,11 @@ export function EmployeeManagementTab() {
                 return (
                   <tr
                     key={m.membership_id}
-                    className={m.status === 'disabled' ? 'bg-zinc-50/70 opacity-75' : 'hover:bg-zinc-50/50'}
+                    className={m.status === 'disabled' ? 'bg-[var(--fill-2)]/55 opacity-75' : 'hover:bg-[var(--fill-2)]/55'}
                   >
                     <td className="px-4 py-3">
-                      <p className="font-semibold text-zinc-900">{m.full_name || m.email.split('@')[0]}</p>
-                      <p className="text-[11px] text-zinc-500">
+                      <p className="font-semibold text-[var(--label)]">{m.full_name || m.email.split('@')[0]}</p>
+                      <p className="text-[12px] text-[var(--label-2)]">
                         {m.email}
                         {m.phone ? ` · ${m.phone}` : ''}
                       </p>
@@ -748,7 +748,7 @@ export function EmployeeManagementTab() {
                             )
                           }
                           aria-label={`Role for ${m.full_name || m.email}`}
-                          className="h-7 rounded-md border border-zinc-200 bg-white px-2 text-xs font-medium capitalize text-zinc-800"
+                          className="h-7 rounded-md border border-[var(--separator)] bg-[var(--bg-cell)] px-2 text-xs font-medium capitalize text-[var(--label)]"
                         >
                           {ASSIGNABLE_ROLES.map((r) => (
                             <option key={r} value={r}>{r}</option>
@@ -767,7 +767,7 @@ export function EmployeeManagementTab() {
                           type="button"
                           disabled={busyId === openAtt.id}
                           onClick={() => void clockOut(openAtt.id)}
-                          className="inline-flex h-7 items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2.5 text-[11px] font-semibold text-amber-800 hover:bg-amber-100"
+                          className="inline-flex h-7 items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2.5 text-[12px] font-semibold text-amber-800 hover:bg-amber-100"
                         >
                           <LogOut className="h-3 w-3" />
                           Clock Out
@@ -777,7 +777,7 @@ export function EmployeeManagementTab() {
                           type="button"
                           disabled={m.status !== 'active' || busyId === m.user_id}
                           onClick={() => void clockIn(m.user_id)}
-                          className="inline-flex h-7 items-center gap-1 rounded-md border border-zinc-200 bg-white px-2.5 text-[11px] font-semibold text-zinc-700 hover:bg-zinc-50 disabled:opacity-40"
+                          className="inline-flex h-7 items-center gap-1 rounded-md border border-[var(--separator)] bg-[var(--bg-cell)] px-2.5 text-[12px] font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55 disabled:opacity-40"
                         >
                           <LogIn className="h-3 w-3" />
                           Clock In
@@ -787,19 +787,19 @@ export function EmployeeManagementTab() {
                     <td className="px-4 py-3 text-right">
                       {confirmingDelete ? (
                         <div className="inline-flex items-center gap-1">
-                          <span className="mr-0.5 text-[11px] font-medium text-rose-700">Delete?</span>
+                          <span className="mr-0.5 text-[12px] font-medium text-rose-700">Delete?</span>
                           <button
                             type="button"
                             disabled={busyId === m.membership_id}
                             onClick={() => void deleteMember(m.membership_id)}
-                            className="h-7 rounded-md bg-rose-700 px-2 text-[11px] font-semibold text-white hover:bg-rose-800"
+                            className="h-7 rounded-md bg-rose-700 px-2 text-[12px] font-semibold text-white hover:bg-rose-800"
                           >
                             Confirm
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(null)}
-                            className="h-7 rounded-md border border-zinc-200 px-2 text-[11px] text-zinc-600"
+                            className="h-7 rounded-md border border-[var(--separator)] px-2 text-[12px] text-[var(--label-2)]"
                           >
                             Cancel
                           </button>
@@ -817,14 +817,14 @@ export function EmployeeManagementTab() {
                                 'Employee disabled & sessions revoked.'
                               )
                             }
-                            className="h-7 rounded-md bg-amber-600 px-2 text-[11px] font-semibold text-white hover:bg-amber-700"
+                            className="h-7 rounded-md bg-amber-600 px-2 text-[12px] font-semibold text-white hover:bg-amber-700"
                           >
                             Confirm
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmDisableId(null)}
-                            className="h-7 rounded-md border border-zinc-200 px-2 text-[11px] text-zinc-600"
+                            className="h-7 rounded-md border border-[var(--separator)] px-2 text-[12px] text-[var(--label-2)]"
                           >
                             Cancel
                           </button>
@@ -835,12 +835,12 @@ export function EmployeeManagementTab() {
                             type="button"
                             onClick={() => openEditMember(m)}
                             title="Edit employee"
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[var(--separator)] bg-[var(--bg-cell)] text-[var(--label-2)] hover:bg-[var(--fill-2)]/55 hover:text-[var(--label)]"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                           </button>
                           {isOwner ? (
-                            <span className="ml-1 text-[11px] text-zinc-400">Protected</span>
+                            <span className="ml-1 text-[12px] text-[var(--label-3)]">Protected</span>
                           ) : (
                             <>
                               {m.status === 'active' ? (
@@ -850,7 +850,7 @@ export function EmployeeManagementTab() {
                                     setConfirmDeleteId(null);
                                     setConfirmDisableId(m.membership_id);
                                   }}
-                                  className="inline-flex h-7 items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2.5 text-[11px] font-semibold text-amber-800 hover:bg-amber-100"
+                                  className="inline-flex h-7 items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2.5 text-[12px] font-semibold text-amber-800 hover:bg-amber-100"
                                 >
                                   <ShieldOff className="h-3 w-3" />
                                   Disable
@@ -867,7 +867,7 @@ export function EmployeeManagementTab() {
                                       'Employee reactivated.'
                                     )
                                   }
-                                  className="inline-flex h-7 items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100"
+                                  className="inline-flex h-7 items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 text-[12px] font-semibold text-emerald-800 hover:bg-emerald-100"
                                 >
                                   <ShieldCheck className="h-3 w-3" />
                                   Enable
@@ -894,7 +894,7 @@ export function EmployeeManagementTab() {
               })}
               {filteredStaff.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-zinc-400">
+                  <td colSpan={5} className="px-4 py-8 text-center text-[var(--label-3)]">
                     No employees match your filter.
                   </td>
                 </tr>
@@ -906,17 +906,17 @@ export function EmployeeManagementTab() {
 
       {/* Compact Shifts & Attendance */}
       <div className="grid gap-5 lg:grid-cols-2">
-        <div className="rounded-xl border border-zinc-200 bg-white p-4">
-          <div className="flex items-center gap-2 border-b border-zinc-100 pb-3">
-            <Calendar className="h-4 w-4 text-[#C2410C]" />
-            <h3 className="text-sm font-semibold text-zinc-900">Shifts</h3>
+        <div className="rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] p-4">
+          <div className="flex items-center gap-2 border-b border-[var(--separator)] pb-3">
+            <Calendar className="h-4 w-4 text-[var(--accent-text)]" />
+            <h3 className="text-sm font-semibold text-[var(--label)]">Shifts</h3>
           </div>
           <form onSubmit={createShift} className="mt-3 grid gap-2 sm:grid-cols-2">
             <select
               required
               value={shiftUserId}
               onChange={(e) => setShiftUserId(e.target.value)}
-              className="h-8 rounded-lg border border-zinc-300 bg-white px-2 text-xs sm:col-span-2"
+              className="h-8 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-2 text-xs sm:col-span-2"
             >
               {staff
                 .filter((s) => s.status === 'active')
@@ -932,7 +932,7 @@ export function EmployeeManagementTab() {
               value={shiftStart}
               onChange={(e) => setShiftStart(e.target.value)}
               aria-label="Shift start"
-              className="h-8 rounded-lg border border-zinc-300 px-2 text-xs"
+              className="h-8 rounded-lg border border-[var(--separator)] px-2 text-xs"
             />
             <input
               required
@@ -940,11 +940,11 @@ export function EmployeeManagementTab() {
               value={shiftEnd}
               onChange={(e) => setShiftEnd(e.target.value)}
               aria-label="Shift end"
-              className="h-8 rounded-lg border border-zinc-300 px-2 text-xs"
+              className="h-8 rounded-lg border border-[var(--separator)] px-2 text-xs"
             />
             <div className="flex items-center gap-2 sm:col-span-2">
               <div className="flex items-center gap-1.5">
-                <label htmlFor="shift-break" className="text-[11px] text-zinc-500">Break (min)</label>
+                <label htmlFor="shift-break" className="text-[12px] text-[var(--label-2)]">Break (min)</label>
                 <input
                   id="shift-break"
                   type="number"
@@ -952,7 +952,7 @@ export function EmployeeManagementTab() {
                   max={480}
                   value={shiftBreak}
                   onChange={(e) => setShiftBreak(e.target.value)}
-                  className="h-8 w-16 rounded-lg border border-zinc-300 px-2 text-xs tabular-nums"
+                  className="h-8 w-16 rounded-lg border border-[var(--separator)] px-2 text-xs tabular-nums"
                 />
               </div>
               <button
@@ -968,17 +968,17 @@ export function EmployeeManagementTab() {
             {shifts.map((sh) => (
               <div
                 key={sh.id}
-                className="flex items-center justify-between gap-2 rounded-lg border border-zinc-100 bg-zinc-50/70 px-3 py-2 text-[11px]"
+                className="flex items-center justify-between gap-2 rounded-lg border border-[var(--separator)] bg-[var(--fill-2)]/55 px-3 py-2 text-[12px]"
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="truncate font-semibold text-zinc-800">
+                    <span className="truncate font-semibold text-[var(--label)]">
                       {sh.full_name || 'Staff'}{' '}
-                      <span className="font-normal capitalize text-zinc-500">({sh.role_code})</span>
+                      <span className="font-normal capitalize text-[var(--label-2)]">({sh.role_code})</span>
                     </span>
                     <StatusBadge tone={shiftTone(sh.status)}>{sh.status}</StatusBadge>
                   </div>
-                  <p className="mt-0.5 font-mono text-[10px] text-zinc-600 tabular-nums">
+                  <p className="mt-0.5 font-mono text-[12px] text-[var(--label-2)] tabular-nums">
                     {fmtDateTime(sh.shift_start)} → {fmtDateTime(sh.shift_end)}
                     {sh.break_minutes ? ` · ${sh.break_minutes}m break` : ''}
                   </p>
@@ -988,7 +988,7 @@ export function EmployeeManagementTab() {
                     type="button"
                     onClick={() => openEditShift(sh)}
                     title="Edit shift"
-                    className="inline-flex h-6 w-6 items-center justify-center rounded border border-zinc-200 bg-white text-zinc-600 hover:text-zinc-900"
+                    className="inline-flex h-6 w-6 items-center justify-center rounded border border-[var(--separator)] bg-[var(--bg-cell)] text-[var(--label-2)] hover:text-[var(--label)]"
                   >
                     <Pencil className="h-3 w-3" />
                   </button>
@@ -1003,14 +1003,14 @@ export function EmployeeManagementTab() {
                 </div>
               </div>
             ))}
-            {shifts.length === 0 && <p className="py-3 text-center text-[11px] text-zinc-400">No shifts scheduled yet.</p>}
+            {shifts.length === 0 && <p className="py-3 text-center text-[12px] text-[var(--label-3)]">No shifts scheduled yet.</p>}
           </div>
         </div>
 
-        <div className="rounded-xl border border-zinc-200 bg-white p-4">
-          <div className="flex items-center gap-2 border-b border-zinc-100 pb-3">
-            <Clock className="h-4 w-4 text-[#C2410C]" />
-            <h3 className="text-sm font-semibold text-zinc-900">Recent Attendance</h3>
+        <div className="rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] p-4">
+          <div className="flex items-center gap-2 border-b border-[var(--separator)] pb-3">
+            <Clock className="h-4 w-4 text-[var(--accent-text)]" />
+            <h3 className="text-sm font-semibold text-[var(--label)]">Recent Attendance</h3>
           </div>
           <div className="mt-3 max-h-72 space-y-1.5 overflow-y-auto">
             {attendance.map((a) => {
@@ -1018,22 +1018,22 @@ export function EmployeeManagementTab() {
               return (
                 <div
                   key={a.id}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-zinc-100 bg-zinc-50/70 px-3 py-2 text-[11px]"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-[var(--separator)] bg-[var(--fill-2)]/55 px-3 py-2 text-[12px]"
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <p className="truncate font-semibold text-zinc-800">{a.full_name || 'Staff'}</p>
+                      <p className="truncate font-semibold text-[var(--label)]">{a.full_name || 'Staff'}</p>
                       {duration && (
-                        <span className="rounded bg-emerald-50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-emerald-700 tabular-nums">
+                        <span className="rounded bg-emerald-50 px-1.5 py-0.5 font-mono text-[12px] font-medium text-emerald-700 tabular-nums">
                           {duration}
                         </span>
                       )}
                     </div>
-                    <p className="mt-0.5 font-mono text-[10px] text-zinc-500 tabular-nums">
+                    <p className="mt-0.5 font-mono text-[12px] text-[var(--label-2)] tabular-nums">
                       In: {fmtDateTime(a.clock_in_at)} · Out: {fmtDateTime(a.clock_out_at)}
                     </p>
                     {a.adjustment_reason && (
-                      <p className="mt-0.5 truncate text-[10px] italic text-zinc-500">
+                      <p className="mt-0.5 truncate text-[12px] italic text-[var(--label-2)]">
                         Note: {a.adjustment_reason}
                       </p>
                     )}
@@ -1044,7 +1044,7 @@ export function EmployeeManagementTab() {
                         type="button"
                         disabled={busyId === a.id}
                         onClick={() => void clockOut(a.id)}
-                        className="h-6 rounded bg-amber-600 px-2 text-[10px] font-semibold text-white hover:bg-amber-700"
+                        className="h-6 rounded bg-amber-600 px-2 text-[12px] font-semibold text-white hover:bg-amber-700"
                       >
                         Out
                       </button>
@@ -1053,7 +1053,7 @@ export function EmployeeManagementTab() {
                       type="button"
                       onClick={() => openEditAttendance(a)}
                       title="Edit attendance"
-                      className="inline-flex h-6 w-6 items-center justify-center rounded border border-zinc-200 bg-white text-zinc-600 hover:text-zinc-900"
+                      className="inline-flex h-6 w-6 items-center justify-center rounded border border-[var(--separator)] bg-[var(--bg-cell)] text-[var(--label-2)] hover:text-[var(--label)]"
                     >
                       <Pencil className="h-3 w-3" />
                     </button>
@@ -1069,7 +1069,7 @@ export function EmployeeManagementTab() {
                 </div>
               );
             })}
-            {attendance.length === 0 && <p className="py-6 text-center text-[11px] text-zinc-400">No attendance logs yet.</p>}
+            {attendance.length === 0 && <p className="py-6 text-center text-[12px] text-[var(--label-3)]">No attendance logs yet.</p>}
           </div>
         </div>
       </div>
@@ -1083,56 +1083,56 @@ export function EmployeeManagementTab() {
       >
         <form onSubmit={addEmployee} className="space-y-3.5">
           <div>
-            <label className="block text-xs font-medium text-zinc-600">Full Name</label>
+            <label className="block text-xs font-medium text-[var(--label-2)]">Full Name</label>
             <input
               required
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="e.g. Rahim Uddin"
-              className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-3 text-sm"
+              className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-3 text-sm"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-zinc-600">Email</label>
+              <label className="block text-xs font-medium text-[var(--label-2)]">Email</label>
               <input
                 required
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="staff@restaurant.app"
-                className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-3 text-sm"
+                className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-3 text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-zinc-600">Phone</label>
+              <label className="block text-xs font-medium text-[var(--label-2)]">Phone</label>
               <input
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+880 1..."
-                className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-3 text-sm"
+                className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-3 text-sm"
               />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-zinc-600">Temp Password (8+ chars)</label>
+              <label className="block text-xs font-medium text-[var(--label-2)]">Temp Password (8+ chars)</label>
               <input
                 required
                 type="password"
                 minLength={8}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-3 text-sm"
+                className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-3 text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-zinc-600">Role</label>
+              <label className="block text-xs font-medium text-[var(--label-2)]">Role</label>
               <select
                 value={roleCode}
                 onChange={(e) => setRoleCode(e.target.value as AssignableRole)}
-                className="mt-1 h-9 w-full rounded-lg border border-zinc-300 bg-white px-2.5 text-sm capitalize"
+                className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-2.5 text-sm capitalize"
               >
                 {ASSIGNABLE_ROLES.map((r) => (
                   <option key={r} value={r}>{r}</option>
@@ -1140,18 +1140,18 @@ export function EmployeeManagementTab() {
               </select>
             </div>
           </div>
-          <div className="flex justify-end gap-2 border-t border-zinc-100 pt-4">
+          <div className="flex justify-end gap-2 border-t border-[var(--separator)] pt-4">
             <button
               type="button"
               onClick={() => setAddOpen(false)}
-              className="h-9 rounded-lg border border-zinc-200 px-4 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+              className="h-9 rounded-lg border border-[var(--separator)] px-4 text-xs font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={savingAdd}
-              className="h-9 rounded-lg bg-[#C2410C] px-4 text-xs font-semibold text-white hover:bg-[#9A3412] disabled:opacity-60"
+              className="h-9 rounded-lg bg-[var(--accent-fill)] px-4 text-xs font-semibold text-white hover:brightness-105 disabled:opacity-60"
             >
               {savingAdd ? 'Adding...' : 'Add Employee'}
             </button>
@@ -1172,45 +1172,45 @@ export function EmployeeManagementTab() {
       >
         <form onSubmit={saveEditMember} className="space-y-3.5">
           <div>
-            <label className="block text-xs font-medium text-zinc-600">Full Name</label>
+            <label className="block text-xs font-medium text-[var(--label-2)]">Full Name</label>
             <input
               required
               minLength={2}
               value={editName}
               onChange={(e) => setEditName(e.target.value)}
-              className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-3 text-sm"
+              className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-3 text-sm"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-zinc-600">Email</label>
+              <label className="block text-xs font-medium text-[var(--label-2)]">Email</label>
               <input
                 required
                 type="email"
                 value={editEmail}
                 onChange={(e) => setEditEmail(e.target.value)}
-                className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-3 text-sm"
+                className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-3 text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-zinc-600">Phone</label>
+              <label className="block text-xs font-medium text-[var(--label-2)]">Phone</label>
               <input
                 required
                 minLength={6}
                 value={editPhone}
                 onChange={(e) => setEditPhone(e.target.value)}
-                className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-3 text-sm"
+                className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-3 text-sm"
               />
             </div>
           </div>
           {editingMember?.role_code !== 'owner' && (
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-zinc-600">Role</label>
+                <label className="block text-xs font-medium text-[var(--label-2)]">Role</label>
                 <select
                   value={editRole}
                   onChange={(e) => setEditRole(e.target.value as AssignableRole)}
-                  className="mt-1 h-9 w-full rounded-lg border border-zinc-300 bg-white px-2.5 text-sm capitalize"
+                  className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-2.5 text-sm capitalize"
                 >
                   {ASSIGNABLE_ROLES.map((r) => (
                     <option key={r} value={r}>{r}</option>
@@ -1218,11 +1218,11 @@ export function EmployeeManagementTab() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-zinc-600">Status</label>
+                <label className="block text-xs font-medium text-[var(--label-2)]">Status</label>
                 <select
                   value={editStatus}
                   onChange={(e) => setEditStatus(e.target.value as 'active' | 'disabled')}
-                  className="mt-1 h-9 w-full rounded-lg border border-zinc-300 bg-white px-2.5 text-sm"
+                  className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-2.5 text-sm"
                 >
                   <option value="active">Active</option>
                   <option value="disabled">Disabled</option>
@@ -1231,7 +1231,7 @@ export function EmployeeManagementTab() {
             </div>
           )}
           <div>
-            <label className="block text-xs font-medium text-zinc-600">
+            <label className="block text-xs font-medium text-[var(--label-2)]">
               Reset Password (optional, 8+ chars)
             </label>
             <input
@@ -1240,21 +1240,21 @@ export function EmployeeManagementTab() {
               value={editPassword}
               onChange={(e) => setEditPassword(e.target.value)}
               placeholder="Leave blank to keep current password"
-              className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-3 text-sm"
+              className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-3 text-sm"
             />
           </div>
-          <div className="flex justify-end gap-2 border-t border-zinc-100 pt-4">
+          <div className="flex justify-end gap-2 border-t border-[var(--separator)] pt-4">
             <button
               type="button"
               onClick={() => setEditingMember(null)}
-              className="h-9 rounded-lg border border-zinc-200 px-4 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+              className="h-9 rounded-lg border border-[var(--separator)] px-4 text-xs font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={savingEdit}
-              className="h-9 rounded-lg bg-[#C2410C] px-4 text-xs font-semibold text-white hover:bg-[#9A3412] disabled:opacity-60"
+              className="h-9 rounded-lg bg-[var(--accent-fill)] px-4 text-xs font-semibold text-white hover:brightness-105 disabled:opacity-60"
             >
               {savingEdit ? 'Saving...' : 'Save Changes'}
             </button>
@@ -1272,11 +1272,11 @@ export function EmployeeManagementTab() {
         <form onSubmit={saveEditShift} className="space-y-3.5">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-zinc-600">Employee</label>
+              <label className="block text-xs font-medium text-[var(--label-2)]">Employee</label>
               <select
                 value={editShiftUserId}
                 onChange={(e) => setEditShiftUserId(e.target.value)}
-                className="mt-1 h-9 w-full rounded-lg border border-zinc-300 bg-white px-2.5 text-sm"
+                className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-2.5 text-sm"
               >
                 {staff.map((s) => (
                   <option key={s.user_id} value={s.user_id}>
@@ -1286,11 +1286,11 @@ export function EmployeeManagementTab() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-zinc-600">Role</label>
+              <label className="block text-xs font-medium text-[var(--label-2)]">Role</label>
               <select
                 value={editShiftRole}
                 onChange={(e) => setEditShiftRole(e.target.value)}
-                className="mt-1 h-9 w-full rounded-lg border border-zinc-300 bg-white px-2.5 text-sm capitalize"
+                className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-2.5 text-sm capitalize"
               >
                 <option value="owner">owner</option>
                 {ASSIGNABLE_ROLES.map((r) => (
@@ -1301,44 +1301,44 @@ export function EmployeeManagementTab() {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-zinc-600">Start</label>
+              <label className="block text-xs font-medium text-[var(--label-2)]">Start</label>
               <input
                 required
                 type="datetime-local"
                 value={editShiftStart}
                 onChange={(e) => setEditShiftStart(e.target.value)}
-                className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-2.5 text-xs"
+                className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-2.5 text-xs"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-zinc-600">End</label>
+              <label className="block text-xs font-medium text-[var(--label-2)]">End</label>
               <input
                 required
                 type="datetime-local"
                 value={editShiftEnd}
                 onChange={(e) => setEditShiftEnd(e.target.value)}
-                className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-2.5 text-xs"
+                className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-2.5 text-xs"
               />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-zinc-600">Break (minutes)</label>
+              <label className="block text-xs font-medium text-[var(--label-2)]">Break (minutes)</label>
               <input
                 type="number"
                 min={0}
                 max={480}
                 value={editShiftBreak}
                 onChange={(e) => setEditShiftBreak(e.target.value)}
-                className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-3 text-sm tabular-nums"
+                className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-3 text-sm tabular-nums"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-zinc-600">Status</label>
+              <label className="block text-xs font-medium text-[var(--label-2)]">Status</label>
               <select
                 value={editShiftStatus}
                 onChange={(e) => setEditShiftStatus(e.target.value as ShiftStatus)}
-                className="mt-1 h-9 w-full rounded-lg border border-zinc-300 bg-white px-2.5 text-sm capitalize"
+                className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-2.5 text-sm capitalize"
               >
                 {SHIFT_STATUSES.map((st) => (
                   <option key={st} value={st}>{st}</option>
@@ -1346,18 +1346,18 @@ export function EmployeeManagementTab() {
               </select>
             </div>
           </div>
-          <div className="flex justify-end gap-2 border-t border-zinc-100 pt-4">
+          <div className="flex justify-end gap-2 border-t border-[var(--separator)] pt-4">
             <button
               type="button"
               onClick={() => setEditingShift(null)}
-              className="h-9 rounded-lg border border-zinc-200 px-4 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+              className="h-9 rounded-lg border border-[var(--separator)] px-4 text-xs font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={savingShiftEdit}
-              className="h-9 rounded-lg bg-[#C2410C] px-4 text-xs font-semibold text-white hover:bg-[#9A3412] disabled:opacity-60"
+              className="h-9 rounded-lg bg-[var(--accent-fill)] px-4 text-xs font-semibold text-white hover:brightness-105 disabled:opacity-60"
             >
               {savingShiftEdit ? 'Saving...' : 'Save Shift'}
             </button>
@@ -1375,46 +1375,46 @@ export function EmployeeManagementTab() {
         <form onSubmit={saveEditAttendance} className="space-y-3.5">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-zinc-600">Clock In</label>
+              <label className="block text-xs font-medium text-[var(--label-2)]">Clock In</label>
               <input
                 required
                 type="datetime-local"
                 value={editAttIn}
                 onChange={(e) => setEditAttIn(e.target.value)}
-                className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-2.5 text-xs"
+                className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-2.5 text-xs"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-zinc-600">Clock Out (optional)</label>
+              <label className="block text-xs font-medium text-[var(--label-2)]">Clock Out (optional)</label>
               <input
                 type="datetime-local"
                 value={editAttOut}
                 onChange={(e) => setEditAttOut(e.target.value)}
-                className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-2.5 text-xs"
+                className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-2.5 text-xs"
               />
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium text-zinc-600">Adjustment Reason</label>
+            <label className="block text-xs font-medium text-[var(--label-2)]">Adjustment Reason</label>
             <input
               value={editAttReason}
               onChange={(e) => setEditAttReason(e.target.value)}
               placeholder="e.g. Forgot to clock out at close"
-              className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-3 text-sm"
+              className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-3 text-sm"
             />
           </div>
-          <div className="flex justify-end gap-2 border-t border-zinc-100 pt-4">
+          <div className="flex justify-end gap-2 border-t border-[var(--separator)] pt-4">
             <button
               type="button"
               onClick={() => setEditingAtt(null)}
-              className="h-9 rounded-lg border border-zinc-200 px-4 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+              className="h-9 rounded-lg border border-[var(--separator)] px-4 text-xs font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={savingAttEdit}
-              className="h-9 rounded-lg bg-[#C2410C] px-4 text-xs font-semibold text-white hover:bg-[#9A3412] disabled:opacity-60"
+              className="h-9 rounded-lg bg-[var(--accent-fill)] px-4 text-xs font-semibold text-white hover:brightness-105 disabled:opacity-60"
             >
               {savingAttEdit ? 'Saving...' : 'Save Log'}
             </button>

@@ -1,14 +1,36 @@
 'use client';
 
-import React, { useEffect, useState, useCallback, useRef } from 'react';
+import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import {
-  ShoppingCart, X, Plus, Minus, Loader2, AlertCircle, Bell, Receipt,
-  UtensilsCrossed, Clock, Flame, Check, ArrowRight, Droplets, Tag,
-  History, ShieldCheck, Search, MapPin, Phone, Leaf,
+  ShoppingBag,
+  X,
+  Plus,
+  Minus,
+  Loader2,
+  AlertCircle,
+  Bell,
+  Receipt,
+  UtensilsCrossed,
+  Clock,
+  Flame,
+  Check,
+  ArrowRight,
+  Droplets,
+  Tag,
+  History,
+  Search,
+  MapPin,
+  User,
+  ChevronRight,
+  Leaf,
+  CreditCard,
+  Banknote,
+  Wallet,
 } from 'lucide-react';
 import { StatusBadge, orderStatusTone } from '@qrdine/ui/Badge';
+import { ThemeSwitcher } from '@qrdine/ui/ThemeSwitcher';
 
 interface Variant {
   id: string;
@@ -115,7 +137,87 @@ function calcCartSubtotal(cart: CartItem[]) {
   return cart.reduce((sum, ci) => sum + getUnitPrice(ci.item, ci.variant, ci.addons) * ci.quantity, 0);
 }
 
-function ItemDetailModal({
+function makeIdempotencyKey() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `ord-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+/* Reusable iOS Bottom Sheet */
+function BottomSheet({
+  open,
+  onClose,
+  title,
+  subtitle,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title?: string;
+  subtitle?: string;
+  children: React.ReactNode;
+}) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div
+        className="absolute inset-0 bg-black/45 backdrop-blur-[2px]"
+        onClick={onClose}
+      />
+      <div
+        className="relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[26px] border border-[var(--separator)] bg-[var(--bg-cell)] shadow-2xl sm:max-w-[480px] sm:rounded-[26px]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="pt-2.5 sm:hidden">
+          <div className="mx-auto h-[5px] w-9 rounded-full bg-[var(--label-4)]" />
+        </div>
+
+        {(title || subtitle) && (
+          <div className="flex items-start justify-between gap-3 border-b border-[var(--separator)] px-5 pb-3.5 pt-3">
+            <div className="min-w-0">
+              {title && (
+                <h2 className="truncate text-[18px] font-semibold tracking-[-0.015em] text-[var(--label)]">
+                  {title}
+                </h2>
+              )}
+              {subtitle && (
+                <p className="mt-0.5 truncate text-[13px] text-[var(--label-2)]">{subtitle}</p>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--fill-2)] text-[var(--label-2)] transition hover:bg-[var(--fill)] hover:text-[var(--label)]"
+            >
+              <X className="h-4 w-4" strokeWidth={2} />
+            </button>
+          </div>
+        )}
+
+        <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+/* Item Detail Sheet */
+function ItemDetailSheet({
   item,
   orderingEnabled,
   onClose,
@@ -141,177 +243,247 @@ function ItemDetailModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
-      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
-      <div className="relative max-h-[90vh] w-full overflow-y-auto rounded-t-2xl bg-white shadow-xl sm:max-w-lg sm:rounded-2xl">
+    <BottomSheet open onClose={onClose}>
+      <div className="relative">
         {item.image_url && (
-          <div className="h-48 w-full overflow-hidden bg-zinc-100">
+          <div className="h-52 w-full overflow-hidden bg-[var(--fill-2)]">
             <img src={item.image_url} alt={item.name} className="h-full w-full object-cover" />
           </div>
         )}
         <button
+          type="button"
           onClick={onClose}
-          aria-label="Close item dialog"
-          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border border-zinc-200 bg-white/95 text-zinc-700 shadow-sm hover:bg-zinc-50"
+          aria-label="Close"
+          data-refract={item.image_url ? '0.85' : undefined}
+          className={
+            item.image_url
+              ? 'apple-glass-clear apple-glass-dim absolute right-3.5 top-3.5 flex h-9 w-9 items-center justify-center rounded-full border text-white'
+              : 'apple-glass absolute right-3.5 top-3.5 flex h-9 w-9 items-center justify-center rounded-full border text-[var(--label)] shadow-sm'
+          }
         >
-          <X className="h-4 w-4" />
+          <X className="h-4 w-4" strokeWidth={2} />
         </button>
+      </div>
 
-        <div className="p-6">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h2 className="text-lg font-bold text-zinc-900">{item.name}</h2>
-              {item.description && <p className="mt-1 text-sm text-zinc-600">{item.description}</p>}
-            </div>
-            <span className="shrink-0 font-mono text-lg font-bold text-zinc-900">{fmt(unitPrice)}</span>
+      <div className="space-y-5 p-5">
+        <div>
+          <div className="flex items-start justify-between gap-3">
+            <h2 className="text-[21px] font-semibold leading-tight tracking-[-0.02em] text-[var(--label)]">
+              {item.name}
+            </h2>
+            <span className="shrink-0 font-mono text-[18px] font-semibold tabular-nums text-[var(--label)]">
+              {fmt(item.price_poisha)}
+            </span>
           </div>
-
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-zinc-500">
-            <span className="inline-flex items-center gap-1">
-              <Clock className="h-3.5 w-3.5" />~{item.preparation_minutes} min
+          {item.description && (
+            <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--label-2)]">{item.description}</p>
+          )}
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-[12px] text-[var(--label-2)]">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--fill-2)] px-2.5 py-0.5 font-medium">
+              <Clock className="h-3 w-3" />
+              ~{item.preparation_minutes} min
             </span>
             {item.spicy_level > 0 && (
-              <span className="inline-flex items-center gap-0.5 text-orange-700">
-                <Flame className="h-3.5 w-3.5" />
-                Spice {item.spicy_level}/3
+              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--red)]/10 px-2.5 py-0.5 font-medium text-[var(--red)]">
+                <Flame className="h-3 w-3" />
+                Spice {item.spicy_level}
               </span>
             )}
-            {item.dietary_labels?.map((lbl) => (
-              <span key={lbl} className="rounded-md bg-zinc-100 px-2 py-0.5 font-medium text-zinc-700">
-                {lbl}
+            {item.dietary_labels?.map((label) => (
+              <span key={label} className="inline-flex items-center gap-1 rounded-full bg-[var(--green)]/10 px-2.5 py-0.5 font-medium text-[var(--green)]">
+                <Leaf className="h-3 w-3" />
+                {label}
               </span>
             ))}
           </div>
-
-          {item.variants.length > 0 && (
-            <div className="mt-5">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">Portion / Size</p>
-              <div className="grid grid-cols-2 gap-2">
-                {item.variants.map((v) => {
-                  const selected = selectedVariant?.id === v.id;
-                  return (
-                    <button
-                      key={v.id}
-                      onClick={() => setSelectedVariant(v)}
-                      className={`flex min-h-[44px] items-center justify-between rounded-xl border px-3 py-2 text-sm transition ${
-                        selected
-                          ? 'border-[#C2410C] bg-orange-50 font-semibold text-orange-900'
-                          : 'border-zinc-200 text-zinc-700 hover:border-zinc-300'
-                      }`}
-                    >
-                      <span>{v.name}</span>
-                      <span className="font-mono text-xs">{fmt(item.price_poisha + v.price_delta_poisha)}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+          {item.allergens?.length > 0 && (
+            <p className="mt-2.5 text-[12px] text-[var(--label-2)]">
+              Allergens: <span className="text-[var(--label)]">{item.allergens.join(', ')}</span>
+            </p>
           )}
+        </div>
 
-          {item.addons.length > 0 && (
-            <div className="mt-5">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">Add-ons</p>
-              <div className="space-y-2">
-                {item.addons.map((a) => {
-                  const selected = selectedAddons.some((x) => x.id === a.id);
-                  return (
-                    <button
-                      key={a.id}
-                      onClick={() => toggleAddon(a)}
-                      className={`flex min-h-[44px] w-full items-center justify-between rounded-xl border px-3 py-2 text-sm transition ${
-                        selected
-                          ? 'border-[#C2410C] bg-orange-50 text-zinc-900'
-                          : 'border-zinc-200 text-zinc-700 hover:border-zinc-300'
-                      }`}
-                    >
-                      <span className="flex items-center gap-2">
-                        <span
-                          className={`flex h-4 w-4 items-center justify-center rounded border ${
-                            selected ? 'border-[#C2410C] bg-[#C2410C] text-white' : 'border-zinc-300'
-                          }`}
-                        >
-                          {selected && <Check className="h-3 w-3" />}
-                        </span>
-                        {a.name}
+        {/* Variants */}
+        {item.variants.length > 0 && (
+          <div className="space-y-2">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.02em] text-[var(--label-2)]">
+              Choose Option
+            </p>
+            <div className="divide-y divide-[var(--separator)] overflow-hidden rounded-[14px] border border-[var(--separator)]">
+              {item.variants.map((v) => {
+                const active = selectedVariant?.id === v.id;
+                return (
+                  <button
+                    key={v.id}
+                    type="button"
+                    onClick={() => setSelectedVariant(v)}
+                    className={`flex min-h-[48px] w-full items-center justify-between px-4 py-2.5 text-left text-[14px] transition ${
+                      active ? 'bg-[var(--accent-soft)]' : 'hover:bg-[var(--fill-2)]/40'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <span
+                        className={`flex h-5 w-5 items-center justify-center rounded-full border ${
+                          active
+                            ? 'border-[var(--accent)] bg-[var(--accent-fill)] text-white'
+                            : 'border-[var(--separator)]'
+                        }`}
+                      >
+                        {active && <Check className="h-3 w-3" strokeWidth={2.5} />}
                       </span>
-                      <span className="font-mono text-xs text-zinc-600">+{fmt(a.price_poisha)}</span>
-                    </button>
-                  );
-                })}
-              </div>
+                      <span className="font-medium text-[var(--label)]">{v.name}</span>
+                    </div>
+                    <span className="font-mono text-[13px] tabular-nums text-[var(--label-2)]">
+                      {v.price_delta_poisha === 0
+                        ? 'Included'
+                        : `${v.price_delta_poisha > 0 ? '+' : ''}${fmt(v.price_delta_poisha)}`}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
-          )}
-
-          <div className="mt-4">
-            <label className="mb-1 block text-xs font-medium text-zinc-600">Kitchen Note (optional)</label>
-            <textarea
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              rows={2}
-              placeholder="Less spicy, no onions..."
-              className="w-full resize-none rounded-xl border border-zinc-300 px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#C2410C] focus:outline-none"
-            />
           </div>
+        )}
 
-          <button
-            disabled={!orderingEnabled || isSoldOut}
-            onClick={() => {
-              onAdd(item, selectedVariant, selectedAddons, note);
-              onClose();
-            }}
-            className="mt-5 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#C2410C] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#9A3412] disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <ShoppingCart className="h-4 w-4" />
-            {isSoldOut ? 'Currently Sold Out' : `Add to Cart · ${fmt(unitPrice)}`}
-          </button>
+        {/* Add-ons */}
+        {item.addons.length > 0 && (
+          <div className="space-y-2">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.02em] text-[var(--label-2)]">
+              Add-Ons
+            </p>
+            <div className="divide-y divide-[var(--separator)] overflow-hidden rounded-[14px] border border-[var(--separator)]">
+              {item.addons.map((a) => {
+                const active = selectedAddons.some((sa) => sa.id === a.id);
+                return (
+                  <button
+                    key={a.id}
+                    type="button"
+                    onClick={() => toggleAddon(a)}
+                    className={`flex min-h-[48px] w-full items-center justify-between px-4 py-2.5 text-left text-[14px] transition ${
+                      active ? 'bg-[var(--accent-soft)]' : 'hover:bg-[var(--fill-2)]/40'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <span
+                        className={`flex h-5 w-5 items-center justify-center rounded-[6px] border ${
+                          active
+                            ? 'border-[var(--accent)] bg-[var(--accent-fill)] text-white'
+                            : 'border-[var(--separator)]'
+                        }`}
+                      >
+                        {active && <Check className="h-3 w-3" strokeWidth={2.5} />}
+                      </span>
+                      <span className="font-medium text-[var(--label)]">{a.name}</span>
+                    </div>
+                    <span className="font-mono text-[13px] tabular-nums text-[var(--label-2)]">
+                      +{fmt(a.price_poisha)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Special instructions */}
+        <div>
+          <label className="mb-1.5 block text-[12px] font-semibold uppercase tracking-[0.02em] text-[var(--label-2)]">
+            Kitchen Note (Optional)
+          </label>
+          <input
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            maxLength={240}
+            placeholder="Less spicy, no onions, extra sauce…"
+            className="apple-field !min-h-[44px]"
+          />
         </div>
       </div>
-    </div>
+
+      {/* Sticky Add Button */}
+      <div className="sticky bottom-0 border-t border-[var(--separator)] bg-[var(--bg-cell)] px-5 pb-[calc(16px+env(safe-area-inset-bottom))] pt-3">
+        <button
+          type="button"
+          disabled={!orderingEnabled || isSoldOut}
+          onClick={() => {
+            onAdd(item, selectedVariant, selectedAddons, note.trim() || undefined);
+            onClose();
+          }}
+          className="apple-btn-primary !min-h-[48px] w-full !rounded-[14px] !text-[15px]"
+        >
+          {isSoldOut ? 'Currently Sold Out' : !orderingEnabled ? 'Ordering Paused' : (
+            <>
+              Add to Bag · <span className="font-mono tabular-nums">{fmt(unitPrice)}</span>
+            </>
+          )}
+        </button>
+      </div>
+    </BottomSheet>
   );
 }
 
-function CheckoutModal({
-  cart,
+/* Checkout Sheet */
+function CheckoutSheet({
   restaurant,
   settings,
+  cart,
+  activeCoupons,
   tableId,
   tableNumber,
-  activeCoupons,
+  initialCustomerName,
+  initialCustomerPhone,
   onClose,
+  onUpdateQty,
   onPlaced,
 }: {
-  cart: CartItem[];
   restaurant: RestaurantInfo;
-  settings: RestaurantSettings | null;
-  tableId?: string;
-  tableNumber?: string;
+  settings: RestaurantSettings;
+  cart: CartItem[];
   activeCoupons: ActiveCoupon[];
+  tableId: string | null;
+  tableNumber: string | null;
+  initialCustomerName?: string;
+  initialCustomerPhone?: string;
   onClose: () => void;
-  onPlaced: (orderAccessToken: string, gatewayUrl?: string) => void;
+  onUpdateQty: (key: string, delta: number) => void;
+  onPlaced: (token: string, gatewayUrl?: string) => void;
 }) {
-  const [customerName, setCustomerName] = useState('');
-  const [customerPhone, setCustomerPhone] = useState('');
+  const defaultMethod: 'cash' | 'online' | 'pay_after_meal' =
+    settings.allow_cash_payment
+      ? 'cash'
+      : settings.allow_pay_after_meal
+        ? 'pay_after_meal'
+        : 'online';
+
+  const [paymentMethod, setPaymentMethod] = useState<'cash' | 'online' | 'pay_after_meal'>(defaultMethod);
+  const [customerName, setCustomerName] = useState(initialCustomerName || '');
+  const [customerPhone, setCustomerPhone] = useState(initialCustomerPhone || '');
   const [notes, setNotes] = useState('');
   const [couponCode, setCouponCode] = useState('');
-  const defaultMethod = settings?.allow_cash_payment !== false
-    ? 'cash'
-    : settings?.allow_online_payment
-      ? 'online'
-      : 'pay_after_meal';
-  const [paymentMethod, setPaymentMethod] = useState<'cash' | 'online' | 'pay_after_meal'>(defaultMethod);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [idempotencyKey] = useState(() =>
-    typeof crypto !== 'undefined' && crypto.randomUUID
-      ? crypto.randomUUID()
-      : `ord-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
-  );
-  const idempotencyRef = useRef(idempotencyKey);
+  const idempotencyRef = useRef(makeIdempotencyKey());
 
   const subtotal = calcCartSubtotal(cart);
+  const estTax = settings.tax_inclusive ? 0 : Math.round((subtotal * settings.tax_rate_bps) / 10000);
+  const estService = Math.round((subtotal * settings.service_charge_bps) / 10000);
+  const estTotal = subtotal + estTax + estService;
+
+  const paymentOptions: Array<{
+    value: 'cash' | 'online' | 'pay_after_meal';
+    label: string;
+    desc: string;
+    icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+    enabled: boolean;
+  }> = [
+    { value: 'cash', label: 'Cash at Counter', desc: 'Pay when you pick up or order', icon: Banknote, enabled: settings.allow_cash_payment },
+    { value: 'pay_after_meal', label: 'Pay After Meal', desc: 'Settle at table or counter later', icon: Wallet, enabled: settings.allow_pay_after_meal },
+    { value: 'online', label: 'Online Payment', desc: 'Cards, bKash, Nagad via SSLCommerz', icon: CreditCard, enabled: settings.allow_online_payment },
+  ];
 
   async function submitOrder(e: React.FormEvent) {
     e.preventDefault();
+    if (cart.length === 0) return;
     setError('');
     setLoading(true);
     try {
@@ -339,175 +511,217 @@ function CheckoutModal({
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || 'Could not place order');
+        setError(data.error || 'Could not place order. Please review your bag and retry.');
         setLoading(false);
         return;
       }
       onPlaced(data.order.orderAccessToken, data.gateway?.gatewayUrl);
     } catch {
-      setError('Network error while placing order. Your cart is safe—please retry.');
+      setError('Connection issue while placing your order. Your bag is safe — please retry.');
       setLoading(false);
     }
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
-      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
-      <div className="relative max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white p-6 shadow-xl sm:max-w-md sm:rounded-2xl">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-lg font-bold text-zinc-900">Review & Place Order</h2>
-            <p className="text-xs text-zinc-500">
-              {tableNumber ? `Table ${tableNumber}` : 'Counter / Takeaway'} · {restaurant.name}
-            </p>
-          </div>
-          <button
-            onClick={onClose}
-            aria-label="Close checkout"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-zinc-200 text-zinc-600 hover:bg-zinc-50"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div className="mt-4 max-h-44 space-y-2 overflow-y-auto border-y border-zinc-100 py-3">
-          {cart.map((ci) => (
-            <div key={ci.key} className="flex items-start justify-between gap-2 text-sm">
-              <div className="min-w-0">
-                <span className="font-medium text-zinc-900">
-                  {ci.quantity}x {ci.item.name}
-                </span>
-                {ci.variant && <span className="text-zinc-500"> ({ci.variant.name})</span>}
-                {ci.addons.length > 0 && (
-                  <p className="text-xs text-zinc-500">+ {ci.addons.map((a) => a.name).join(', ')}</p>
-                )}
-              </div>
-              <span className="shrink-0 font-mono text-zinc-800">
-                {fmt(getUnitPrice(ci.item, ci.variant, ci.addons) * ci.quantity)}
-              </span>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-3 flex items-center justify-between text-sm">
-          <span className="text-zinc-600">Estimated Subtotal</span>
-          <span className="font-mono font-bold text-zinc-900">{fmt(subtotal)}</span>
-        </div>
-        <p className="mt-0.5 text-xs text-zinc-500">Final tax, service charge, and coupon discount are calculated server-side.</p>
-
-        {activeCoupons.length > 0 && (
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {activeCoupons.map((c) => (
-              <button
-                type="button"
-                key={c.code}
-                onClick={() => setCouponCode(c.code)}
-                className="inline-flex items-center gap-1 rounded-lg border border-orange-200 bg-orange-50 px-2 py-1 text-xs font-medium text-orange-800 hover:bg-orange-100"
-              >
-                <Tag className="h-3 w-3" />
-                {c.code}
-              </button>
-            ))}
+    <BottomSheet
+      open
+      onClose={onClose}
+      title="Your Bag"
+      subtitle={`${tableNumber ? `Table ${tableNumber}` : 'Counter / Takeaway'} · ${restaurant.name}`}
+    >
+      <form onSubmit={submitOrder} className="space-y-5 p-5">
+        {error && (
+          <div role="alert" className="flex items-start gap-2 rounded-[12px] border border-[var(--red)]/25 bg-[var(--red)]/10 p-3 text-[13px] text-[var(--red)]">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{error}</span>
           </div>
         )}
 
-        <form onSubmit={submitOrder} className="mt-4 space-y-3">
-          <div className="grid grid-cols-2 gap-2">
-            <input
-              type="text"
-              placeholder="Your name"
-              value={customerName}
-              onChange={(e) => setCustomerName(e.target.value)}
-              className="h-11 rounded-xl border border-zinc-300 px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#C2410C] focus:outline-none"
-            />
-            <input
-              type="tel"
-              placeholder="Phone (017...)"
-              value={customerPhone}
-              onChange={(e) => setCustomerPhone(e.target.value)}
-              className="h-11 rounded-xl border border-zinc-300 px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#C2410C] focus:outline-none"
-            />
+        {/* Cart Items */}
+        {cart.length === 0 ? (
+          <p className="py-6 text-center text-[14px] text-[var(--label-2)]">Your bag is empty.</p>
+        ) : (
+          <div className="divide-y divide-[var(--separator)] overflow-hidden rounded-[14px] border border-[var(--separator)]">
+            {cart.map((ci) => {
+              const unit = getUnitPrice(ci.item, ci.variant, ci.addons);
+              return (
+                <div key={ci.key} className="flex items-center justify-between gap-3 px-3.5 py-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[14px] font-semibold text-[var(--label)]">{ci.item.name}</p>
+                    {(ci.variant || ci.addons.length > 0) && (
+                      <p className="truncate text-[12px] text-[var(--label-2)]">
+                        {[ci.variant?.name, ...ci.addons.map((a) => a.name)].filter(Boolean).join(', ')}
+                      </p>
+                    )}
+                    <p className="mt-0.5 font-mono text-[13px] tabular-nums text-[var(--label-2)]">
+                      {fmt(unit * ci.quantity)}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1 rounded-full bg-[var(--fill-2)] p-1">
+                    <button
+                      type="button"
+                      aria-label={`Decrease ${ci.item.name}`}
+                      onClick={() => onUpdateQty(ci.key, -1)}
+                      className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--bg-cell)] text-[var(--label)] shadow-xs"
+                    >
+                      <Minus className="h-3.5 w-3.5" />
+                    </button>
+                    <span className="min-w-[22px] text-center font-mono text-[13px] font-semibold tabular-nums text-[var(--label)]">
+                      {ci.quantity}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={`Increase ${ci.item.name}`}
+                      onClick={() => onUpdateQty(ci.key, 1)}
+                      className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--bg-cell)] text-[var(--label)] shadow-xs"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
+        )}
 
+        {/* Coupon */}
+        <div className="space-y-2">
+          <label className="block text-[12px] font-semibold uppercase tracking-[0.02em] text-[var(--label-2)]">
+            Promo Code
+          </label>
           <input
-            type="text"
-            placeholder="Promo / coupon code (optional)"
             value={couponCode}
             onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-            className="h-11 w-full rounded-xl border border-zinc-300 px-3 font-mono text-sm uppercase text-zinc-900 placeholder:font-sans placeholder:normal-case placeholder:text-zinc-400 focus:border-[#C2410C] focus:outline-none"
+            placeholder="Enter code (optional)"
+            className="apple-field !min-h-[42px] font-mono uppercase"
           />
-
-          <input
-            type="text"
-            placeholder="Order notes (optional)"
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            className="h-11 w-full rounded-xl border border-zinc-300 px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#C2410C] focus:outline-none"
-          />
-
-          <div>
-            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-500">Payment Method</p>
-            <div className="grid grid-cols-2 gap-2">
-              {settings?.allow_cash_payment !== false && (
+          {activeCoupons.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {activeCoupons.map((cp) => (
                 <button
+                  key={cp.code}
                   type="button"
-                  onClick={() => setPaymentMethod('cash')}
-                  className={`min-h-[44px] rounded-xl border px-3 py-2 text-sm font-medium transition ${
-                    paymentMethod === 'cash'
-                      ? 'border-[#C2410C] bg-orange-50 text-orange-900'
-                      : 'border-zinc-200 text-zinc-700 hover:border-zinc-300'
+                  onClick={() => setCouponCode(cp.code)}
+                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[12px] font-medium transition ${
+                    couponCode === cp.code
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                      : 'border-[var(--separator)] bg-[var(--fill-2)]/50 text-[var(--label-2)]'
                   }`}
                 >
-                  Pay Cash at Counter
+                  <Tag className="h-3 w-3" />
+                  {cp.code}
                 </button>
-              )}
-              {settings?.allow_online_payment !== false && (
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod('online')}
-                  className={`min-h-[44px] rounded-xl border px-3 py-2 text-sm font-medium transition ${
-                    paymentMethod === 'online'
-                      ? 'border-[#C2410C] bg-orange-50 text-orange-900'
-                      : 'border-zinc-200 text-zinc-700 hover:border-zinc-300'
-                  }`}
-                >
-                  Online (SSLCommerz)
-                </button>
-              )}
-              {settings?.allow_pay_after_meal && (
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod('pay_after_meal')}
-                  className={`col-span-2 min-h-[44px] rounded-xl border px-3 py-2 text-sm font-medium transition ${
-                    paymentMethod === 'pay_after_meal'
-                      ? 'border-[#C2410C] bg-orange-50 text-orange-900'
-                      : 'border-zinc-200 text-zinc-700 hover:border-zinc-300'
-                  }`}
-                >
-                  Pay After Meal
-                </button>
-              )}
-            </div>
-          </div>
-
-          {error && (
-            <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-800">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{error}</span>
+              ))}
             </div>
           )}
+        </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#C2410C] py-3 text-sm font-semibold text-white transition hover:bg-[#9A3412] disabled:opacity-50"
-          >
-            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
-            {loading ? 'Submitting order...' : 'Confirm & Place Order'}
-          </button>
-        </form>
-      </div>
-    </div>
+        {/* Payment Method */}
+        <div className="space-y-2">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.02em] text-[var(--label-2)]">
+            Payment Method
+          </p>
+          <div className="divide-y divide-[var(--separator)] overflow-hidden rounded-[14px] border border-[var(--separator)]">
+            {paymentOptions.filter((o) => o.enabled).map((opt) => {
+              const Icon = opt.icon;
+              const active = paymentMethod === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setPaymentMethod(opt.value)}
+                  className={`flex min-h-[54px] w-full items-center justify-between px-4 py-2.5 text-left transition ${
+                    active ? 'bg-[var(--accent-soft)]' : 'hover:bg-[var(--fill-2)]/40'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <Icon className={`h-[18px] w-[18px] ${active ? 'text-[var(--accent-text)]' : 'text-[var(--label-2)]'}`} strokeWidth={1.75} />
+                    <div>
+                      <p className="text-[14px] font-medium text-[var(--label)]">{opt.label}</p>
+                      <p className="text-[12px] text-[var(--label-2)]">{opt.desc}</p>
+                    </div>
+                  </div>
+                  <span
+                    className={`flex h-5 w-5 items-center justify-center rounded-full border ${
+                      active
+                        ? 'border-[var(--accent)] bg-[var(--accent-fill)] text-white'
+                        : 'border-[var(--separator)]'
+                    }`}
+                  >
+                    {active && <Check className="h-3 w-3" strokeWidth={2.5} />}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Optional Guest Details */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <input
+            value={customerName}
+            onChange={(e) => setCustomerName(e.target.value)}
+            placeholder="Your name (optional)"
+            className="apple-field !min-h-[42px]"
+          />
+          <input
+            type="tel"
+            value={customerPhone}
+            onChange={(e) => setCustomerPhone(e.target.value)}
+            placeholder="Phone (optional)"
+            className="apple-field !min-h-[42px]"
+          />
+        </div>
+        <input
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          placeholder="Order note for kitchen (optional)"
+          className="apple-field !min-h-[42px]"
+        />
+
+        {/* Bill Summary */}
+        <div className="space-y-1.5 rounded-[14px] bg-[var(--fill-2)]/60 p-4 text-[13px]">
+          <div className="flex justify-between text-[var(--label-2)]">
+            <span>Subtotal</span>
+            <span className="font-mono tabular-nums">{fmt(subtotal)}</span>
+          </div>
+          {estTax > 0 && (
+            <div className="flex justify-between text-[var(--label-2)]">
+              <span>VAT ({(settings.tax_rate_bps / 100).toFixed(1)}%)</span>
+              <span className="font-mono tabular-nums">{fmt(estTax)}</span>
+            </div>
+          )}
+          {estService > 0 && (
+            <div className="flex justify-between text-[var(--label-2)]">
+              <span>Service Charge ({(settings.service_charge_bps / 100).toFixed(1)}%)</span>
+              <span className="font-mono tabular-nums">{fmt(estService)}</span>
+            </div>
+          )}
+          <div className="flex justify-between border-t border-[var(--separator)] pt-2 text-[15px] font-semibold text-[var(--label)]">
+            <span>Estimated Total</span>
+            <span className="font-mono tabular-nums">{fmt(estTotal)}</span>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          disabled={loading || cart.length === 0}
+          className="apple-btn-primary !min-h-[48px] w-full !rounded-[14px] !text-[15px]"
+        >
+          {loading ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Placing Order…
+            </>
+          ) : (
+            <>
+              Place Order · <span className="font-mono tabular-nums">{fmt(estTotal)}</span>
+              <ArrowRight className="h-4 w-4" />
+            </>
+          )}
+        </button>
+      </form>
+    </BottomSheet>
   );
 }
 
@@ -515,26 +729,46 @@ export default function RestaurantMenuPage() {
   const params = useParams<{ slug: string }>();
   const searchParams = useSearchParams();
   const router = useRouter();
-  const slug = params?.slug;
-  const tableId = searchParams?.get('tableId') ?? undefined;
-  const tableNumber = searchParams?.get('tableNumber') ?? undefined;
+  const slug = params.slug;
+  const tableId = searchParams.get('tableId');
+  const tableNumber = searchParams.get('tableNumber');
 
   const [restaurant, setRestaurant] = useState<RestaurantInfo | null>(null);
   const [settings, setSettings] = useState<RestaurantSettings | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [items, setItems] = useState<MenuItem[]>([]);
   const [activeCoupons, setActiveCoupons] = useState<ActiveCoupon[]>([]);
+  const [recentTokens, setRecentTokens] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [activeCategory, setActiveCategory] = useState('');
+
+  const [activeCategory, setActiveCategory] = useState<string>('');
+  const [searchQuery, setSearchQuery] = useState('');
   const [cart, setCart] = useState<CartItem[]>([]);
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [serviceSheetOpen, setServiceSheetOpen] = useState(false);
+  const [ordersSheetOpen, setOrdersSheetOpen] = useState(false);
   const [serviceFeedback, setServiceFeedback] = useState('');
-  const [recentTokens, setRecentTokens] = useState<string[]>([]);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [dietFilter, setDietFilter] = useState<'all' | 'veg' | 'spicy'>('all');
-  const catRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const [serviceBusy, setServiceBusy] = useState<string | null>(null);
+  const [signedInUser, setSignedInUser] = useState<{ fullName?: string; phone?: string; email?: string } | null>(null);
+
+  useEffect(() => {
+    fetch('/api/auth/me')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.authenticated && d.user) {
+          setSignedInUser({
+            fullName: d.user.fullName || undefined,
+            phone: d.user.phone || undefined,
+            email: d.user.email || undefined,
+          });
+        }
+      })
+      .catch(() => {
+        // Guest browsing is fine
+      });
+  }, []);
 
   useEffect(() => {
     if (!slug) return;
@@ -560,8 +794,21 @@ export default function RestaurantMenuPage() {
         setItems(data.items || []);
         setActiveCoupons(data.activeCoupons || []);
         if (data.categories?.length > 0) setActiveCategory(data.categories[0].id);
+        try {
+          localStorage.setItem(
+            'qrdine_last_restaurant',
+            JSON.stringify({
+              slug: data.restaurant.slug,
+              name: data.restaurant.name,
+              tableId: tableId || null,
+              tableNumber: tableNumber || null,
+            })
+          );
+        } catch {
+          // ignore
+        }
       })
-      .catch(() => setError('Failed to load restaurant menu'))
+      .catch(() => setError('Could not load the menu. Check your connection and try again.'))
       .finally(() => setLoading(false));
 
     return () => clearTimeout(tokenTimer);
@@ -584,10 +831,15 @@ export default function RestaurantMenuPage() {
     );
   }, []);
 
+  function getItemQty(itemId: string) {
+    return cart.filter((ci) => ci.item.id === itemId).reduce((s, ci) => s + ci.quantity, 0);
+  }
+
   function handleOrderPlaced(orderAccessToken: string, gatewayUrl?: string) {
     try {
-      const next = [orderAccessToken, ...recentTokens.filter((t) => t !== orderAccessToken)].slice(0, 5);
+      const next = [orderAccessToken, ...recentTokens.filter((t) => t !== orderAccessToken)].slice(0, 8);
       localStorage.setItem(`qrdine_tokens_${slug}`, JSON.stringify(next));
+      setRecentTokens(next);
     } catch {
       // ignore
     }
@@ -602,6 +854,7 @@ export default function RestaurantMenuPage() {
 
   async function sendServiceRequest(requestType: 'call_waiter' | 'water' | 'bill') {
     if (!restaurant?.id || !tableId) return;
+    setServiceBusy(requestType);
     setServiceFeedback('');
     try {
       const res = await fetch('/api/public/service-requests', {
@@ -610,463 +863,425 @@ export default function RestaurantMenuPage() {
         body: JSON.stringify({ restaurantId: restaurant.id, tableId, requestType }),
       });
       if (res.ok) {
-        const labels = { call_waiter: 'Waiter notified', water: 'Water requested', bill: 'Bill requested' };
+        const labels = {
+          call_waiter: 'Waiter is on the way',
+          water: 'Water requested',
+          bill: 'Bill requested',
+        };
         setServiceFeedback(labels[requestType]);
         setTimeout(() => setServiceFeedback(''), 3500);
+      } else {
+        setServiceFeedback('Could not send request. Please try again.');
       }
     } catch {
-      // ignore
+      setServiceFeedback('Connection error. Please try again.');
+    } finally {
+      setServiceBusy(null);
     }
   }
 
+  const totalBagCount = useMemo(() => cart.reduce((s, ci) => s + ci.quantity, 0), [cart]);
+  const totalBagSubtotal = useMemo(() => calcCartSubtotal(cart), [cart]);
+
+  const filteredItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter(
+      (i) =>
+        i.name.toLowerCase().includes(q) ||
+        (i.description || '').toLowerCase().includes(q) ||
+        (i.dietary_labels || []).some((d) => d.toLowerCase().includes(q))
+    );
+  }, [items, searchQuery]);
+
+  const visibleCategories = useMemo(() => {
+    if (!searchQuery.trim()) return categories;
+    return categories.filter((c) => filteredItems.some((i) => i.category_id === c.id));
+  }, [categories, filteredItems, searchQuery]);
+
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FAF8F5]">
-        <Loader2 className="h-8 w-8 animate-spin text-[#C2410C]" />
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-grouped)]">
+        <Loader2 className="h-7 w-7 animate-spin text-[var(--accent-text)]" />
       </div>
     );
   }
 
-  if (error || !restaurant) {
+  if (error || !restaurant || !settings) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FAF8F5] px-4">
-        <div className="max-w-sm rounded-2xl border border-zinc-200 bg-white p-6 text-center shadow-sm">
-          <AlertCircle className="mx-auto h-10 w-10 text-rose-600" />
-          <h1 className="mt-3 text-lg font-bold text-zinc-900">Menu Unavailable</h1>
-          <p className="mt-1 text-sm text-zinc-600">{error || 'Restaurant not found'}</p>
-          <Link
-            href="/"
-            className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-xl bg-zinc-900 px-5 text-sm font-semibold text-white"
-          >
-            Back to Directory
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-grouped)] px-5">
+        <div className="apple-card w-full max-w-sm rounded-[24px] p-7 text-center">
+          <AlertCircle className="mx-auto h-10 w-10 text-[var(--red)]" />
+          <h1 className="mt-3 text-[18px] font-semibold text-[var(--label)]">Menu Unavailable</h1>
+          <p className="mt-1.5 text-[14px] text-[var(--label-2)]">{error || 'This restaurant menu could not be loaded.'}</p>
+          <Link href="/" className="apple-btn-primary mt-5 !min-h-[44px] w-full">
+            Browse Restaurants
           </Link>
         </div>
       </div>
     );
   }
 
-  const totalQty = cart.reduce((s, ci) => s + ci.quantity, 0);
   const orderingEnabled = restaurant.orderingEnabled;
-  const accentHex = settings?.accent_color || '#C2410C';
-
-  const normalizedQuery = searchQuery.trim().toLowerCase();
-  const filteredItems = items.filter((item) => {
-    if (normalizedQuery) {
-      const hay = `${item.name} ${item.description ?? ''} ${(item.tags ?? []).join(' ')}`.toLowerCase();
-      if (!hay.includes(normalizedQuery)) return false;
-    }
-    if (dietFilter === 'veg') {
-      const labels = (item.dietary_labels ?? []).map((l) => l.toLowerCase());
-      if (!labels.some((l) => l.includes('veg') || l.includes('plant'))) return false;
-    }
-    if (dietFilter === 'spicy' && item.spicy_level <= 0) {
-      return false;
-    }
-    return true;
-  });
+  const estPrep = (settings.default_prep_minutes || 15) + (restaurant.operational_status === 'busy' ? restaurant.busy_extra_prep_minutes || 0 : 0);
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] pb-32 text-zinc-900">
-      {/* Shop Banner Hero */}
-      <header className="relative overflow-hidden border-b border-stone-200 bg-[#1C1917] text-white">
-        {restaurant.banner_url && (
-          <img
-            src={restaurant.banner_url}
-            alt={`${restaurant.name} banner`}
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        )}
-        <div
-          className={`relative ${
-            restaurant.banner_url
-              ? 'bg-gradient-to-t from-stone-950/90 via-stone-950/55 to-stone-950/30'
-              : 'bg-[#1C1917]'
-          }`}
-        >
-          <div className="mx-auto flex min-h-[210px] max-w-5xl flex-col justify-between px-4 py-5 sm:min-h-[250px] sm:px-6 sm:py-6">
-            {/* Top Utility & Table Service Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2">
-                {tableNumber && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-500/20 px-3 py-1 text-xs font-semibold text-amber-100 backdrop-blur-sm">
-                    <UtensilsCrossed className="h-3.5 w-3.5" />
-                    Table {tableNumber}
-                  </span>
-                )}
-                {recentTokens.length > 0 && (
-                  <Link
-                    href={`/track/${encodeURIComponent(recentTokens[0])}`}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm transition hover:bg-white/20"
-                  >
-                    <History className="h-3.5 w-3.5" />
-                    Track Latest Order
-                  </Link>
-                )}
+    <div className="min-h-screen pb-36 text-[var(--label)]">
+      {/* Liquid Glass Sticky App Header */}
+      <header data-refract="0.55" className="apple-glass apple-glass-text sticky top-0 z-30 border-b">
+        <div className="mx-auto flex h-[56px] max-w-[680px] items-center justify-between gap-2 px-4">
+          <div className="flex min-w-0 items-center gap-2.5">
+            {restaurant.logo_url ? (
+              <img
+                src={restaurant.logo_url}
+                alt={restaurant.name}
+                className="h-8 w-8 shrink-0 rounded-[9px] border border-[var(--separator)] object-cover"
+              />
+            ) : (
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-[var(--accent-fill)] text-[14px] font-semibold text-white">
+                {restaurant.name.charAt(0).toUpperCase()}
               </div>
-
-              {tableId && (
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <button
-                    onClick={() => sendServiceRequest('call_waiter')}
-                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition hover:bg-white/20"
-                  >
-                    <Bell className="h-3.5 w-3.5 text-amber-300" />
-                    Call Waiter
-                  </button>
-                  <button
-                    onClick={() => sendServiceRequest('water')}
-                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition hover:bg-white/20"
-                  >
-                    <Droplets className="h-3.5 w-3.5 text-sky-300" />
-                    Water
-                  </button>
-                  <button
-                    onClick={() => sendServiceRequest('bill')}
-                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition hover:bg-white/20"
-                  >
-                    <Receipt className="h-3.5 w-3.5 text-stone-200" />
-                    Bill
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* Bottom Shop Identity */}
-            <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
-              <div className="flex items-center gap-4">
-                {restaurant.logo_url ? (
-                  <img
-                    src={restaurant.logo_url}
-                    alt={`${restaurant.name} logo`}
-                    className="h-16 w-16 shrink-0 rounded-2xl border border-white/20 bg-white object-cover shadow-sm sm:h-20 sm:w-20"
-                  />
-                ) : (
-                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-xl font-bold tracking-tight text-white backdrop-blur-sm sm:h-20 sm:w-20">
-                    {restaurant.name.slice(0, 2).toUpperCase()}
-                  </div>
-                )}
-
-                <div>
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                      {restaurant.name}
-                    </h1>
-                    <StatusBadge tone={orderStatusTone(restaurant.operational_status)}>
-                      {restaurant.operational_status}
-                    </StatusBadge>
-                  </div>
-
-                  <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-stone-200/90">
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin className="h-3.5 w-3.5 text-stone-300" />
-                      {[restaurant.address, restaurant.city].filter(Boolean).join(', ') || 'Bangladesh'}
-                    </span>
-                    {restaurant.phone && (
-                      <span className="inline-flex items-center gap-1 font-mono">
-                        <Phone className="h-3.5 w-3.5 text-stone-300" />
-                        {restaurant.phone}
-                      </span>
-                    )}
-                    {settings?.default_prep_minutes && (
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="h-3.5 w-3.5 text-stone-300" />
-                        ~{settings.default_prep_minutes}m prep
-                      </span>
-                    )}
-                  </div>
-                </div>
+            )}
+            <div className="min-w-0">
+              <p className="truncate text-[15px] font-semibold leading-tight tracking-[-0.01em] text-[var(--label)]">
+                {restaurant.name}
+              </p>
+              <div className="flex items-center gap-1.5 text-[12px] text-[var(--label-2)]">
+                <span className="truncate">{tableNumber ? `Table ${tableNumber}` : 'Counter Menu'}</span>
+                <span>·</span>
+                <span className="capitalize">{restaurant.operational_status}</span>
               </div>
             </div>
           </div>
+
+          <ThemeSwitcher />
         </div>
       </header>
+      <div className="apple-scroll-edge" aria-hidden="true" />
 
-      {/* Operational Alerts & Active Coupons */}
-      <div className="mx-auto max-w-5xl space-y-2 px-4 pt-3 sm:px-6">
-        {serviceFeedback && (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800">
-            {serviceFeedback} — Staff will be with you shortly.
+      <main className="mx-auto max-w-[680px] space-y-4 px-4 pt-4">
+        {/* Optional Clean Banner */}
+        {restaurant.banner_url && (
+          <div className="h-36 w-full overflow-hidden rounded-[20px] border border-[var(--separator)] bg-[var(--fill-2)] sm:h-44">
+            <img src={restaurant.banner_url} alt={restaurant.name} className="h-full w-full object-cover" />
           </div>
         )}
-        {restaurant.operational_status === 'busy' && (
-          <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-900">
-            <Clock className="h-4 w-4 shrink-0" />
-            Kitchen is in busy mode (+{restaurant.busy_extra_prep_minutes} min estimated prep time).
+
+        {/* Minimal Meta & Status */}
+        <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
+          <div className="flex flex-wrap items-center gap-2 text-[13px] text-[var(--label-2)]">
+            <StatusBadge tone={orderStatusTone(restaurant.operational_status)}>
+              <span className="capitalize">{restaurant.operational_status}</span>
+            </StatusBadge>
+            <span className="inline-flex items-center gap-1">
+              <Clock className="h-3.5 w-3.5" />
+              ~{estPrep} min
+            </span>
+            {(restaurant.city || restaurant.address) && (
+              <span className="inline-flex items-center gap-1 truncate">
+                <MapPin className="h-3.5 w-3.5" />
+                {restaurant.city || restaurant.address}
+              </span>
+            )}
           </div>
-        )}
+        </div>
+
+        {/* Paused notice */}
         {!orderingEnabled && (
-          <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-900">
-            <AlertCircle className="h-4 w-4 shrink-0" />
+          <div className="rounded-[14px] border border-[var(--orange)]/30 bg-[var(--orange)]/10 px-4 py-3 text-[13px] text-[var(--label)]">
             {restaurant.pause_reason || 'Ordering is temporarily paused. You can still browse the menu.'}
           </div>
         )}
-      </div>
 
-      {/* Sticky Search, Dietary Filter & Category Rail */}
-      <div className="sticky top-0 z-30 mt-3 border-y border-stone-200 bg-[#FAF8F5]/95 backdrop-blur">
-        <div className="mx-auto max-w-5xl space-y-2.5 px-4 py-3 sm:px-6">
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative min-w-[200px] flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search dishes, flavors, or ingredients..."
-                className="h-9 w-full rounded-xl border border-stone-200 bg-white pl-9 pr-3 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-stone-400 focus:outline-none"
-              />
-            </div>
-            <div className="flex items-center gap-1.5">
-              {(
-                [
-                  { id: 'all', label: 'All Dishes' },
-                  { id: 'veg', label: 'Veg / Light' },
-                  { id: 'spicy', label: 'Spicy' },
-                ] as const
-              ).map((f) => (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => setDietFilter(f.id)}
-                  className={`inline-flex h-9 items-center gap-1 rounded-xl border px-3 text-xs font-semibold transition ${
-                    dietFilter === f.id
-                      ? 'border-stone-900 bg-stone-900 text-white'
-                      : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-100'
-                  }`}
-                >
-                  {f.id === 'veg' && <Leaf className="h-3 w-3" />}
-                  {f.id === 'spicy' && <Flame className="h-3 w-3" />}
-                  {f.label}
-                </button>
-              ))}
-            </div>
+        {/* Active Offers Strip */}
+        {activeCoupons.length > 0 && (
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {activeCoupons.map((cp) => (
+              <div
+                key={cp.code}
+                className="flex shrink-0 items-center gap-2 rounded-full border border-[var(--accent)]/25 bg-[var(--accent-soft)] px-3 py-1.5 text-[12px] font-medium text-[var(--accent-text)]"
+              >
+                <Tag className="h-3.5 w-3.5 shrink-0" />
+                <span className="font-mono font-semibold">{cp.code}</span>
+                <span className="text-[var(--label-2)]">
+                  {cp.discount_type === 'percentage' ? `${cp.discount_value}% off` : `${fmt(cp.discount_value)} off`}
+                </span>
+              </div>
+            ))}
           </div>
+        )}
 
-          {categories.length > 0 && (
-            <div className="flex gap-2 overflow-x-auto pb-0.5">
-              {categories.map((cat) => {
-                const count = filteredItems.filter((i) => i.category_id === cat.id).length;
-                if (count === 0 && (normalizedQuery || dietFilter !== 'all')) return null;
+        {/* iOS Search Field */}
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[var(--label-2)]" strokeWidth={1.75} />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search dishes, drinks, or dietary…"
+            aria-label="Search menu"
+            className="apple-field !min-h-[42px] !rounded-[12px] pl-10 pr-9"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
+              className="absolute right-2.5 top-2.5 flex h-6 w-6 items-center justify-center rounded-full bg-[var(--fill)] text-[var(--label-2)]"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+
+        {/* Sticky Category Pills */}
+        {visibleCategories.length > 1 && (
+          <div className="-mx-4 overflow-x-auto px-4 pb-1">
+            <div className="flex gap-2">
+              {visibleCategories.map((cat) => {
                 const active = activeCategory === cat.id;
                 return (
                   <button
                     key={cat.id}
+                    type="button"
                     onClick={() => {
                       setActiveCategory(cat.id);
-                      catRefs.current[cat.id]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      document.getElementById(`cat-${cat.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                     }}
-                    style={active ? { backgroundColor: accentHex } : undefined}
-                    className={`min-h-[34px] whitespace-nowrap rounded-full px-3.5 py-1 text-xs font-semibold transition ${
+                    className={`min-h-[36px] shrink-0 rounded-full px-4 text-[13px] font-medium transition ${
                       active
-                        ? 'text-white'
-                        : 'border border-stone-200 bg-white text-stone-700 hover:bg-stone-100'
+                        ? 'bg-[var(--accent-fill)] font-semibold text-white'
+                        : 'bg-[var(--fill-2)] text-[var(--label)] hover:bg-[var(--fill)]'
                     }`}
                   >
-                    {cat.name} <span className="opacity-75">({count})</span>
+                    {cat.name}
                   </button>
                 );
               })}
             </div>
-          )}
-        </div>
-      </div>
+          </div>
+        )}
 
-      {/* Editorial Tasting Menu Sections */}
-      <main className="mx-auto max-w-5xl space-y-10 px-4 pt-6 sm:px-6">
-        {filteredItems.length === 0 ? (
-          <div className="rounded-2xl border border-stone-200 bg-white p-10 text-center">
-            <p className="text-sm font-semibold text-stone-800">No dishes match your search or filter.</p>
-            <button
-              type="button"
-              onClick={() => {
-                setSearchQuery('');
-                setDietFilter('all');
-              }}
-              className="mt-3 rounded-xl border border-stone-200 px-4 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50"
-            >
-              Clear Filters
-            </button>
+        {/* Service Confirmation Toast */}
+        {serviceFeedback && (
+          <div role="status" className="flex items-center gap-2 rounded-[14px] border border-[var(--green)]/25 bg-[var(--green)]/12 px-4 py-2.5 text-[13px] font-medium text-[var(--green)]">
+            <Check className="h-4 w-4 shrink-0" />
+            {serviceFeedback}
+          </div>
+        )}
+
+        {/* Menu Sections */}
+        {visibleCategories.length === 0 ? (
+          <div className="apple-card px-5 py-12 text-center">
+            <UtensilsCrossed className="mx-auto h-7 w-7 text-[var(--label-3)]" strokeWidth={1.5} />
+            <p className="mt-2.5 text-[15px] font-semibold text-[var(--label)]">No Dishes Found</p>
+            <p className="mt-1 text-[13px] text-[var(--label-2)]">
+              Try a different search term or clear your filter.
+            </p>
           </div>
         ) : (
-          categories.map((cat) => {
-            const catItems = filteredItems.filter((i) => i.category_id === cat.id);
-            if (catItems.length === 0) return null;
-            return (
-              <section
-                key={cat.id}
-                ref={(el) => {
-                  catRefs.current[cat.id] = el as HTMLDivElement | null;
-                }}
-                className="scroll-mt-32"
-              >
-                <div className="mb-4 flex items-baseline justify-between gap-3 border-b border-stone-200/80 pb-2">
-                  <div>
-                    <h2 className="text-lg font-bold tracking-tight text-stone-900">{cat.name}</h2>
+          <div className="space-y-7 pt-1">
+            {visibleCategories.map((cat) => {
+              const catItems = filteredItems.filter((i) => i.category_id === cat.id);
+              if (catItems.length === 0) return null;
+              return (
+                <section key={cat.id} id={`cat-${cat.id}`} className="scroll-mt-[72px] space-y-2.5">
+                  <div className="px-1">
+                    <h2 className="text-[20px] font-semibold tracking-[-0.015em] text-[var(--label)]">
+                      {cat.name}
+                    </h2>
                     {cat.description && (
-                      <p className="mt-0.5 text-xs text-stone-500">{cat.description}</p>
+                      <p className="mt-0.5 text-[13px] text-[var(--label-2)]">{cat.description}</p>
                     )}
                   </div>
-                  <span className="font-mono text-xs font-semibold text-stone-400">
-                    {catItems.length} {catItems.length === 1 ? 'item' : 'items'}
-                  </span>
-                </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                  {catItems.map((item) => {
-                    const isSoldOut =
-                      item.availability_status === 'sold_out' ||
-                      item.availability_status === 'temporarily_unavailable';
-                    const matchingInCart = cart.filter((ci) => ci.item.id === item.id);
-                    const qtyInCart = matchingInCart.reduce((s, ci) => s + ci.quantity, 0);
-                    const isCustomizable = item.variants.length > 0 || item.addons.length > 0;
-
-                    return (
-                      <div
-                        key={item.id}
-                        onClick={() => setSelectedItem(item)}
-                        className={`group flex justify-between gap-4 rounded-2xl border border-stone-200/90 bg-white p-4 transition ${
-                          isSoldOut
-                            ? 'opacity-60'
-                            : 'cursor-pointer hover:border-stone-300 hover:shadow-sm'
-                        }`}
-                      >
-                        <div className="flex min-w-0 flex-1 flex-col justify-between">
-                          <div>
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <h3 className="text-sm font-bold leading-snug text-stone-900">{item.name}</h3>
-                              {item.spicy_level > 0 && (
-                                <span className="inline-flex items-center gap-0.5 rounded-md bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700">
-                                  <Flame className="h-2.5 w-2.5" />
-                                  {item.spicy_level >= 2 ? 'Hot' : 'Spicy'}
-                                </span>
-                              )}
-                              {(item.dietary_labels ?? []).slice(0, 1).map((lbl) => (
-                                <span
-                                  key={lbl}
-                                  className="inline-flex items-center gap-0.5 rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700"
-                                >
-                                  <Leaf className="h-2.5 w-2.5" />
-                                  {lbl}
-                                </span>
-                              ))}
-                            </div>
-
+                  <div className="apple-card divide-y divide-[var(--separator)] overflow-hidden">
+                    {catItems.map((item) => {
+                      const soldOut = item.availability_status === 'sold_out' || item.availability_status === 'temporarily_unavailable';
+                      const qty = getItemQty(item.id);
+                      const hasOptions = item.variants.length > 0 || item.addons.length > 0;
+                      return (
+                        <div
+                          key={item.id}
+                          role="button"
+                          tabIndex={0}
+                          onClick={() => setSelectedItem(item)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              setSelectedItem(item);
+                            }
+                          }}
+                          className={`flex min-h-[100px] cursor-pointer items-center gap-3.5 p-3.5 transition hover:bg-[var(--fill-2)]/35 active:bg-[var(--fill-2)]/60 ${
+                            soldOut ? 'opacity-60' : ''
+                          }`}
+                        >
+                          <div className="min-w-0 flex-1">
+                            <p className="text-[16px] font-semibold leading-snug tracking-[-0.01em] text-[var(--label)]">
+                              {item.name}
+                            </p>
                             {item.description && (
-                              <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-stone-500">
+                              <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-[var(--label-2)]">
                                 {item.description}
                               </p>
                             )}
-                          </div>
-
-                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex items-center gap-2.5">
-                              <span className="font-mono text-sm font-bold text-stone-900">
+                            <div className="mt-2 flex flex-wrap items-center gap-2">
+                              <span className="font-mono text-[15px] font-semibold tabular-nums text-[var(--label)]">
                                 {fmt(item.price_poisha)}
                               </span>
-                              <span className="inline-flex items-center gap-1 text-[11px] text-stone-400">
-                                <Clock className="h-3 w-3" />
-                                {item.preparation_minutes}m
-                              </span>
-                              {isCustomizable && (
-                                <span className="text-[11px] font-medium text-stone-400">
-                                  · Custom
+                              {item.spicy_level > 0 && (
+                                <span className="inline-flex items-center gap-0.5 text-[12px] font-medium text-[var(--red)]">
+                                  <Flame className="h-3 w-3" />
+                                  {item.spicy_level}
                                 </span>
                               )}
-                              {item.availability_status === 'sold_out' && <StatusBadge tone="danger">Sold Out</StatusBadge>}
-                              {item.availability_status === 'temporarily_unavailable' && (
-                                <StatusBadge tone="warning">Unavailable / Paused</StatusBadge>
+                              {soldOut && (
+                                <StatusBadge tone="danger" className="!px-2 !py-0">Sold Out</StatusBadge>
                               )}
-                              {item.availability_status === 'low_stock' && (
-                                <StatusBadge tone="warning">Low Stock</StatusBadge>
+                              {!soldOut && item.availability_status === 'low_stock' && (
+                                <StatusBadge tone="warning" className="!px-2 !py-0">Low Stock</StatusBadge>
                               )}
                             </div>
                           </div>
-                        </div>
 
-                        <div className="flex shrink-0 flex-col items-end justify-between gap-2">
-                          {item.image_url ? (
-                            <div className="h-24 w-24 overflow-hidden rounded-xl border border-stone-100 bg-stone-100 sm:h-28 sm:w-28">
+                          <div className="flex shrink-0 flex-col items-end gap-2">
+                            {item.image_url && (
                               <img
                                 src={item.image_url}
                                 alt={item.name}
-                                className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                                className="h-[78px] w-[78px] rounded-[14px] border border-[var(--separator)] bg-[var(--fill-2)] object-cover"
                               />
-                            </div>
-                          ) : (
-                            <div className="flex h-24 w-24 items-center justify-center rounded-xl border border-stone-100 bg-stone-50 text-stone-300 sm:h-28 sm:w-28">
-                              <UtensilsCrossed className="h-6 w-6" />
-                            </div>
-                          )}
-
-                          {!isSoldOut && orderingEnabled && (
-                            <div onClick={(e) => e.stopPropagation()}>
-                              {qtyInCart > 0 && matchingInCart.length === 1 ? (
-                                <div className="flex items-center gap-1.5 rounded-xl border border-stone-200 bg-stone-50 p-1">
+                            )}
+                            {!soldOut && orderingEnabled && (
+                              <div onClick={(e) => e.stopPropagation()}>
+                                {qty > 0 && !hasOptions ? (
+                                  <div className="flex items-center gap-1 rounded-full bg-[var(--accent-fill)] p-0.5 text-white">
+                                    <button
+                                      type="button"
+                                      aria-label={`Remove one ${item.name}`}
+                                      onClick={() => updateQty(makeCartKey(item.id), -1)}
+                                      className="flex h-7 w-7 items-center justify-center rounded-full hover:bg-white/20"
+                                    >
+                                      <Minus className="h-3.5 w-3.5" />
+                                    </button>
+                                    <span className="min-w-[18px] text-center font-mono text-[13px] font-semibold tabular-nums">
+                                      {qty}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      aria-label={`Add one ${item.name}`}
+                                      onClick={() => addToCart(item)}
+                                      className="flex h-7 w-7 items-center justify-center rounded-full hover:bg-white/20"
+                                    >
+                                      <Plus className="h-3.5 w-3.5" />
+                                    </button>
+                                  </div>
+                                ) : (
                                   <button
-                                    onClick={() => updateQty(matchingInCart[0].key, -1)}
-                                    className="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-stone-800 shadow-xs hover:bg-stone-100"
+                                    type="button"
+                                    onClick={() => {
+                                      if (hasOptions) setSelectedItem(item);
+                                      else addToCart(item);
+                                    }}
+                                    className="inline-flex min-h-[32px] items-center gap-1 rounded-full bg-[var(--accent-soft)] px-3 text-[13px] font-semibold text-[var(--accent-text)] transition hover:bg-[var(--accent-fill)] hover:text-white"
                                   >
-                                    <Minus className="h-3 w-3" />
+                                    <Plus className="h-3.5 w-3.5" strokeWidth={2.25} />
+                                    {qty > 0 ? `Add (${qty})` : 'Add'}
                                   </button>
-                                  <span className="w-5 text-center font-mono text-xs font-bold">{qtyInCart}</span>
-                                  <button
-                                    onClick={() => updateQty(matchingInCart[0].key, 1)}
-                                    style={{ backgroundColor: accentHex }}
-                                    className="flex h-7 w-7 items-center justify-center rounded-lg text-white hover:opacity-90"
-                                  >
-                                    <Plus className="h-3 w-3" />
-                                  </button>
-                                </div>
-                              ) : (
-                                <button
-                                  onClick={() => {
-                                    if (!isCustomizable) {
-                                      addToCart(item);
-                                    } else {
-                                      setSelectedItem(item);
-                                    }
-                                  }}
-                                  style={{ color: accentHex }}
-                                  className="inline-flex min-h-[34px] items-center gap-1 rounded-xl border border-stone-200 bg-white px-3 py-1 text-xs font-bold shadow-xs transition hover:border-stone-300 hover:bg-stone-50"
-                                >
-                                  <Plus className="h-3.5 w-3.5" />
-                                  {qtyInCart > 0 ? `Added (${qtyInCart})` : 'Add'}
-                                </button>
-                              )}
-                            </div>
-                          )}
+                                )}
+                              </div>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
-            );
-          })
+                      );
+                    })}
+                  </div>
+                </section>
+              );
+            })}
+          </div>
         )}
       </main>
 
-      {totalQty > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-zinc-200 bg-white/95 p-4 backdrop-blur">
-          <div className="mx-auto max-w-4xl">
-            <button
-              onClick={() => setCheckoutOpen(true)}
-              className="flex min-h-[48px] w-full items-center justify-between rounded-2xl bg-[#C2410C] px-5 py-3 text-white shadow-lg transition hover:bg-[#9A3412]"
-            >
-              <span className="flex items-center gap-2.5 text-sm font-semibold">
-                <span className="rounded-full bg-white/20 px-2.5 py-0.5 font-mono text-xs font-bold">
-                  {totalQty}
-                </span>
-                Checkout Order
+      {/* Floating Bag Bar (above Bottom Tab Bar) */}
+      {totalBagCount > 0 && (
+        <div className="fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-30 flex justify-center px-4">
+          <button
+            type="button"
+            onClick={() => setCheckoutOpen(true)}
+            className="flex min-h-[52px] w-full max-w-[420px] items-center justify-between rounded-full bg-[var(--accent-fill)] px-5 text-white shadow-xl transition hover:brightness-105 active:scale-[0.99]"
+          >
+            <span className="inline-flex items-center gap-2.5 text-[15px] font-semibold">
+              <span className="flex h-6 min-w-[24px] items-center justify-center rounded-full bg-white/20 px-1.5 font-mono text-[12px] font-bold tabular-nums">
+                {totalBagCount}
               </span>
-              <span className="font-mono text-base font-bold">{fmt(calcCartSubtotal(cart))}</span>
-            </button>
-          </div>
+              View Bag
+            </span>
+            <span className="inline-flex items-center gap-1.5 font-mono text-[15px] font-semibold tabular-nums">
+              {fmt(totalBagSubtotal)}
+              <ArrowRight className="h-4 w-4" />
+            </span>
+          </button>
         </div>
       )}
 
+      {/* Floating Liquid Glass Bottom Tab Bar (iOS style) */}
+      <nav
+        aria-label="Customer Navigation"
+        data-refract="0.9"
+        className="apple-glass apple-glass-text fixed inset-x-0 bottom-[calc(10px+env(safe-area-inset-bottom))] z-30 mx-auto flex min-h-[58px] w-[min(92vw,390px)] items-center justify-around rounded-[28px] border px-2 shadow-lg"
+      >
+        <button
+          type="button"
+          onClick={() => {
+            setServiceSheetOpen(false);
+            setOrdersSheetOpen(false);
+          }}
+          className={`flex min-h-[44px] min-w-[60px] flex-col items-center justify-center gap-0.5 rounded-[16px] px-3 text-[11px] font-medium transition ${
+            !serviceSheetOpen && !ordersSheetOpen ? 'text-[var(--accent-text)] font-semibold' : 'text-[var(--label-2)]'
+          }`}
+        >
+          <UtensilsCrossed className="h-[19px] w-[19px]" strokeWidth={1.85} />
+          Menu
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setServiceSheetOpen(true)}
+          className={`flex min-h-[44px] min-w-[60px] flex-col items-center justify-center gap-0.5 rounded-[16px] px-3 text-[11px] font-medium transition ${
+            serviceSheetOpen ? 'text-[var(--accent-text)] font-semibold' : 'text-[var(--label-2)]'
+          }`}
+        >
+          <Bell className="h-[19px] w-[19px]" strokeWidth={1.85} />
+          Service
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setOrdersSheetOpen(true)}
+          className={`relative flex min-h-[44px] min-w-[60px] flex-col items-center justify-center gap-0.5 rounded-[16px] px-3 text-[11px] font-medium transition ${
+            ordersSheetOpen ? 'text-[var(--accent-text)] font-semibold' : 'text-[var(--label-2)]'
+          }`}
+        >
+          <History className="h-[19px] w-[19px]" strokeWidth={1.85} />
+          Orders
+          {recentTokens.length > 0 && (
+            <span className="absolute right-2.5 top-1.5 h-2 w-2 rounded-full bg-[var(--accent)]" />
+          )}
+        </button>
+
+        <Link
+          href="/customer/orders"
+          className="flex min-h-[44px] min-w-[60px] flex-col items-center justify-center gap-0.5 rounded-[16px] px-3 text-[11px] font-medium text-[var(--label-2)] transition hover:text-[var(--label)]"
+        >
+          <User className="h-[19px] w-[19px]" strokeWidth={1.85} />
+          Account
+        </Link>
+      </nav>
+
+      {/* Item Detail Sheet */}
       {selectedItem && (
-        <ItemDetailModal
+        <ItemDetailSheet
           item={selectedItem}
           orderingEnabled={orderingEnabled}
           onClose={() => setSelectedItem(null)}
@@ -1074,25 +1289,127 @@ export default function RestaurantMenuPage() {
         />
       )}
 
+      {/* Bag & Checkout Sheet */}
       {checkoutOpen && (
-        <CheckoutModal
-          cart={cart}
+        <CheckoutSheet
           restaurant={restaurant}
           settings={settings}
+          cart={cart}
+          activeCoupons={activeCoupons}
           tableId={tableId}
           tableNumber={tableNumber}
-          activeCoupons={activeCoupons}
+          initialCustomerName={signedInUser?.fullName}
+          initialCustomerPhone={signedInUser?.phone}
           onClose={() => setCheckoutOpen(false)}
+          onUpdateQty={updateQty}
           onPlaced={handleOrderPlaced}
         />
       )}
 
-      <footer className="mx-auto mt-12 max-w-4xl px-4 text-center text-xs text-zinc-400">
-        <span className="inline-flex items-center gap-1">
-          <ShieldCheck className="h-3.5 w-3.5" />
-          Powered by QR Dine · Server-verified pricing & session protection
-        </span>
-      </footer>
+      {/* Table Service Sheet */}
+      <BottomSheet
+        open={serviceSheetOpen}
+        onClose={() => setServiceSheetOpen(false)}
+        title="Table Service"
+        subtitle={tableNumber ? `Table ${tableNumber} · ${restaurant.name}` : 'Scan a table QR for waiter service'}
+      >
+        <div className="space-y-4 p-5">
+          {serviceFeedback && (
+            <div role="status" className="flex items-center gap-2 rounded-[12px] border border-[var(--green)]/25 bg-[var(--green)]/12 px-3.5 py-2.5 text-[13px] font-medium text-[var(--green)]">
+              <Check className="h-4 w-4 shrink-0" />
+              {serviceFeedback}
+            </div>
+          )}
+
+          {!tableId ? (
+            <p className="rounded-[14px] bg-[var(--fill-2)]/60 p-4 text-[14px] text-[var(--label-2)]">
+              Table service requests are enabled when you scan the QR code placed on your table.
+            </p>
+          ) : (
+            <div className="divide-y divide-[var(--separator)] overflow-hidden rounded-[14px] border border-[var(--separator)]">
+              {[
+                { type: 'call_waiter' as const, label: 'Call Waiter', desc: 'Get help with your order or table', icon: Bell },
+                { type: 'water' as const, label: 'Request Water', desc: 'Fresh drinking water to your table', icon: Droplets },
+                { type: 'bill' as const, label: 'Request Bill', desc: 'Ready to pay and close your table', icon: Receipt },
+              ].map((svc) => {
+                const Icon = svc.icon;
+                const busy = serviceBusy === svc.type;
+                return (
+                  <button
+                    key={svc.type}
+                    type="button"
+                    disabled={Boolean(serviceBusy)}
+                    onClick={() => void sendServiceRequest(svc.type)}
+                    className="flex min-h-[60px] w-full items-center justify-between px-4 py-3 text-left transition hover:bg-[var(--fill-2)]/45 active:bg-[var(--fill-2)] disabled:opacity-60"
+                  >
+                    <div className="flex items-center gap-3.5">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[var(--accent-soft)] text-[var(--accent-text)]">
+                        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Icon className="h-5 w-5" strokeWidth={1.75} />}
+                      </div>
+                      <div>
+                        <p className="text-[15px] font-semibold text-[var(--label)]">{svc.label}</p>
+                        <p className="text-[12px] text-[var(--label-2)]">{svc.desc}</p>
+                      </div>
+                    </div>
+                    <ChevronRight className="h-4 w-4 text-[var(--label-3)]" />
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </BottomSheet>
+
+      {/* Recent Orders Sheet */}
+      <BottomSheet
+        open={ordersSheetOpen}
+        onClose={() => setOrdersSheetOpen(false)}
+        title="Your Orders"
+        subtitle="Track recent orders from this device"
+      >
+        <div className="space-y-4 p-5">
+          {recentTokens.length === 0 ? (
+            <div className="rounded-[14px] bg-[var(--fill-2)]/60 p-6 text-center">
+              <ShoppingBag className="mx-auto h-7 w-7 text-[var(--label-3)]" strokeWidth={1.5} />
+              <p className="mt-2 text-[15px] font-semibold text-[var(--label)]">No Recent Orders</p>
+              <p className="mt-1 text-[13px] text-[var(--label-2)]">
+                Orders you place here will show up for quick live tracking.
+              </p>
+            </div>
+          ) : (
+            <div className="divide-y divide-[var(--separator)] overflow-hidden rounded-[14px] border border-[var(--separator)]">
+              {recentTokens.map((tok, idx) => (
+                <Link
+                  key={tok}
+                  href={`/track/${encodeURIComponent(tok)}`}
+                  className="flex min-h-[54px] items-center justify-between px-4 py-3 transition hover:bg-[var(--fill-2)]/45"
+                >
+                  <div>
+                    <p className="text-[14px] font-semibold text-[var(--label)]">
+                      {idx === 0 ? 'Latest Order' : `Order ${idx + 1}`}
+                    </p>
+                    <p className="font-mono text-[12px] text-[var(--label-2)]">
+                      Token {tok.slice(0, 10)}…
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--accent-text)]">
+                    Track
+                    <ChevronRight className="h-4 w-4" />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
+
+          <Link
+            href="/customer/orders"
+            className="apple-btn-secondary !min-h-[44px] w-full !text-[14px]"
+          >
+            <User className="h-4 w-4" strokeWidth={1.75} />
+            Open Full Order History & Loyalty
+          </Link>
+        </div>
+      </BottomSheet>
     </div>
   );
 }

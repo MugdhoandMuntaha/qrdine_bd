@@ -4,10 +4,22 @@ import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import {
-  CheckCircle2, Clock, ChefHat, Package, AlertCircle, Loader2,
-  RefreshCw, Bell, MessageSquare, X, Star, Send, ArrowLeft,
+  CheckCircle2,
+  Clock,
+  ChefHat,
+  Package,
+  AlertCircle,
+  Loader2,
+  RefreshCw,
+  Bell,
+  MessageSquare,
+  X,
+  Star,
+  Send,
+  ArrowLeft,
 } from 'lucide-react';
 import { StatusBadge, orderStatusTone } from '@qrdine/ui/Badge';
+import { ThemeSwitcher } from '@qrdine/ui/ThemeSwitcher';
 
 interface OrderRecord {
   id: string;
@@ -68,7 +80,7 @@ const STEPS = [
   { key: 'accepted', label: 'Accepted', icon: CheckCircle2 },
   { key: 'preparing', label: 'Preparing', icon: ChefHat },
   { key: 'ready', label: 'Ready', icon: Package },
-  { key: 'collected', label: 'Collected', icon: CheckCircle2 },
+  { key: 'collected', label: 'Done', icon: CheckCircle2 },
 ];
 
 const STATUS_INDEX: Record<string, number> = {
@@ -82,7 +94,7 @@ const STATUS_INDEX: Record<string, number> = {
   completed: 4,
 };
 
-function FeedbackCard({
+function FeedbackSheet({
   restaurantId,
   orderAccessToken,
   onClose,
@@ -120,103 +132,108 @@ function FeedbackCard({
           comment: comment.trim(),
         }),
       });
-      const d = await res.json();
       if (!res.ok) {
-        setErr(d.error || 'Could not submit feedback');
-        setLoading(false);
+        const d = await res.json().catch(() => ({}));
+        setErr(d.error || 'Could not submit right now.');
         return;
       }
       setSubmitted(true);
     } catch {
-      setErr('Network error');
+      setErr('Connection error. Please retry.');
     } finally {
       setLoading(false);
     }
   }
 
-  if (submitted) {
-    return (
-      <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-center">
-        <CheckCircle2 className="mx-auto h-7 w-7 text-emerald-600" />
-        <p className="mt-2 text-sm font-semibold text-emerald-900">Thank you for sharing your feedback.</p>
-      </div>
-    );
-  }
-
   return (
-    <form onSubmit={submit} className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
-      <div className="flex items-center justify-between">
-        <h3 className="text-sm font-bold text-zinc-900">Feedback or Issue</h3>
-        <button type="button" onClick={onClose} className="text-zinc-400 hover:text-zinc-700">
-          <X className="h-4 w-4" />
-        </button>
-      </div>
-
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        {(['feedback', 'complaint'] as const).map((m) => (
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true">
+      <div className="absolute inset-0 bg-black/45 backdrop-blur-[2px]" onClick={onClose} />
+      <div className="relative w-full overflow-hidden rounded-t-[26px] border border-[var(--separator)] bg-[var(--bg-cell)] p-5 shadow-2xl sm:max-w-md sm:rounded-[26px]">
+        <div className="mx-auto mb-3 h-[5px] w-9 rounded-full bg-[var(--label-4)] sm:hidden" />
+        <div className="flex items-center justify-between border-b border-[var(--separator)] pb-3">
+          <h2 className="text-[17px] font-semibold text-[var(--label)]">Feedback & Support</h2>
           <button
-            key={m}
             type="button"
-            onClick={() => setMode(m)}
-            className={`min-h-[38px] rounded-xl border text-xs font-semibold capitalize ${
-              mode === m
-                ? 'border-[#C2410C] bg-orange-50 text-orange-900'
-                : 'border-zinc-200 text-zinc-600'
-            }`}
+            onClick={onClose}
+            aria-label="Close"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--fill-2)] text-[var(--label-2)]"
           >
-            {m}
+            <X className="h-4 w-4" />
           </button>
-        ))}
-      </div>
-
-      {mode === 'feedback' && (
-        <div className="mt-4 flex items-center gap-2">
-          {[1, 2, 3, 4, 5].map((n) => (
-            <button key={n} type="button" onClick={() => setFoodRating(n)}>
-              <Star className={`h-6 w-6 ${n <= foodRating ? 'fill-amber-400 text-amber-400' : 'text-zinc-200'}`} />
-            </button>
-          ))}
         </div>
-      )}
 
-      <select
-        value={category}
-        onChange={(e) => setCategory(e.target.value)}
-        className="mt-3 h-10 w-full rounded-xl border border-zinc-300 px-3 text-xs text-zinc-800"
-      >
-        <option value="other">General</option>
-        <option value="food_quality">Food Quality</option>
-        <option value="delay">Preparation Delay</option>
-        <option value="missing_item">Missing / Wrong Item</option>
-        <option value="payment">Payment</option>
-        <option value="staff_service">Staff Service</option>
-      </select>
+        {submitted ? (
+          <div className="py-6 text-center">
+            <CheckCircle2 className="mx-auto h-10 w-10 text-[var(--green)]" />
+            <p className="mt-3 text-[16px] font-semibold text-[var(--label)]">Thank You</p>
+            <p className="mt-1 text-[13px] text-[var(--label-2)]">Your message has been shared with the restaurant.</p>
+            <button type="button" onClick={onClose} className="apple-btn-primary mt-5 !min-h-[42px] w-full">
+              Done
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={submit} className="mt-4 space-y-4">
+            <div role="group" aria-label="Feedback Type" className="apple-segmented grid w-full grid-cols-2">
+              <button type="button" aria-pressed={mode === 'feedback'} onClick={() => setMode('feedback')} className="apple-segmented-btn">
+                Rate Order
+              </button>
+              <button type="button" aria-pressed={mode === 'complaint'} onClick={() => setMode('complaint')} className="apple-segmented-btn">
+                Report Issue
+              </button>
+            </div>
 
-      <textarea
-        value={comment}
-        onChange={(e) => setComment(e.target.value)}
-        rows={3}
-        placeholder="Tell the restaurant team..."
-        className="mt-3 w-full resize-none rounded-xl border border-zinc-300 p-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#C2410C] focus:outline-none"
-      />
+            {mode === 'feedback' ? (
+              <div className="flex items-center justify-center gap-2 py-1">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    type="button"
+                    aria-label={`${star} stars`}
+                    onClick={() => setFoodRating(star)}
+                    className="p-1"
+                  >
+                    <Star
+                      className={`h-8 w-8 ${
+                        star <= foodRating ? 'fill-amber-400 text-amber-500' : 'text-[var(--label-4)]'
+                      }`}
+                    />
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <select value={category} onChange={(e) => setCategory(e.target.value)} className="apple-field !min-h-[42px]">
+                <option value="late_order">Late order</option>
+                <option value="wrong_item">Wrong or missing item</option>
+                <option value="food_quality">Food quality</option>
+                <option value="billing">Billing issue</option>
+                <option value="other">Other</option>
+              </select>
+            )}
 
-      {err && <p className="mt-2 text-xs text-rose-600">{err}</p>}
+            <textarea
+              rows={3}
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              placeholder={mode === 'feedback' ? 'Tell us what you enjoyed…' : 'Describe the issue so staff can help…'}
+              className="apple-field !min-h-[88px] py-2.5"
+            />
 
-      <button
-        type="submit"
-        disabled={loading}
-        className="mt-3 flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-[#C2410C] text-sm font-semibold text-white hover:bg-[#9A3412] disabled:opacity-50"
-      >
-        {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-        Submit
-      </button>
-    </form>
+            {err && <p className="text-[13px] text-[var(--red)]">{err}</p>}
+
+            <button type="submit" disabled={loading} className="apple-btn-primary !min-h-[44px] w-full">
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+              Submit
+            </button>
+          </form>
+        )}
+      </div>
+    </div>
   );
 }
 
-export default function TrackOrderPage() {
+export default function OrderTrackingPage() {
   const params = useParams<{ token: string }>();
-  const token = params?.token;
+  const token = params.token;
 
   const [order, setOrder] = useState<OrderRecord | null>(null);
   const [items, setItems] = useState<OrderItemRecord[]>([]);
@@ -228,6 +245,7 @@ export default function TrackOrderPage() {
   const [actionErr, setActionErr] = useState('');
   const [pingLoading, setPingLoading] = useState(false);
   const [cancelLoading, setCancelLoading] = useState(false);
+  const [confirmCancel, setConfirmCancel] = useState(false);
   const [showFeedback, setShowFeedback] = useState(false);
   const [liveConnected, setLiveConnected] = useState(false);
 
@@ -260,13 +278,13 @@ export default function TrackOrderPage() {
     const es = new EventSource(`/api/realtime/order?token=${encodeURIComponent(token)}`);
     es.addEventListener('connected', () => setLiveConnected(true));
     es.addEventListener('order_event', () => {
-      fetchOrder();
+      void fetchOrder();
     });
     es.onerror = () => {
       setLiveConnected(false);
     };
 
-    const poll = setInterval(fetchOrder, 15000);
+    const poll = setInterval(() => void fetchOrder(), 15000);
     return () => {
       clearTimeout(initId);
       clearInterval(poll);
@@ -286,11 +304,10 @@ export default function TrackOrderPage() {
         body: JSON.stringify({ action: 'ping' }),
       });
       const d = await res.json();
-      if (!res.ok) {
-        setActionErr(d.error || 'Could not ping kitchen');
-      } else {
+      if (!res.ok) setActionErr(d.error || 'Could not ping kitchen');
+      else {
         setActionMsg('Kitchen notified for an update.');
-        fetchOrder();
+        void fetchOrder();
       }
     } finally {
       setPingLoading(false);
@@ -298,7 +315,7 @@ export default function TrackOrderPage() {
   }
 
   async function handleCancel() {
-    if (!token || !confirm('Cancel this order?')) return;
+    if (!token) return;
     setActionMsg('');
     setActionErr('');
     setCancelLoading(true);
@@ -309,11 +326,11 @@ export default function TrackOrderPage() {
         body: JSON.stringify({ action: 'cancel' }),
       });
       const d = await res.json();
-      if (!res.ok) {
-        setActionErr(d.error || 'Cannot cancel order');
-      } else {
+      if (!res.ok) setActionErr(d.error || 'Cannot cancel order right now');
+      else {
         setActionMsg('Order cancelled.');
-        fetchOrder();
+        setConfirmCancel(false);
+        void fetchOrder();
       }
     } finally {
       setCancelLoading(false);
@@ -322,269 +339,263 @@ export default function TrackOrderPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FAF8F5]">
-        <Loader2 className="h-8 w-8 animate-spin text-[#C2410C]" />
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-grouped)]">
+        <Loader2 className="h-7 w-7 animate-spin text-[var(--accent-text)]" />
       </div>
     );
   }
 
   if (error || !order) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FAF8F5] px-4">
-        <div className="max-w-sm rounded-2xl border border-zinc-200 bg-white p-6 text-center shadow-sm">
-          <AlertCircle className="mx-auto h-10 w-10 text-rose-600" />
-          <h1 className="mt-3 text-lg font-bold text-zinc-900">Tracking Link Invalid</h1>
-          <p className="mt-1 text-sm text-zinc-600">{error || 'Order not found'}</p>
-          <Link
-            href="/"
-            className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-xl bg-zinc-900 px-5 text-sm font-semibold text-white"
-          >
-            Go Home
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-grouped)] px-5">
+        <div className="apple-card w-full max-w-sm rounded-[24px] p-7 text-center">
+          <AlertCircle className="mx-auto h-10 w-10 text-[var(--red)]" />
+          <h1 className="mt-3 text-[18px] font-semibold text-[var(--label)]">Tracking Link Invalid</h1>
+          <p className="mt-1.5 text-[14px] text-[var(--label-2)]">{error || 'Order not found'}</p>
+          <Link href="/" className="apple-btn-primary mt-5 !min-h-[44px] w-full">
+            Return Home
           </Link>
         </div>
       </div>
     );
   }
 
-  const isTerminal = ['collected', 'completed', 'cancelled', 'rejected'].includes(order.status);
-  const isCancelled = ['cancelled', 'rejected'].includes(order.status);
-  const canCancel = ['submitted', 'awaiting_verification'].includes(order.status);
-  const currentIdx = STATUS_INDEX[order.status] ?? 0;
+  const isTerminalFail = order.status === 'cancelled' || order.status === 'rejected';
+  const stepIdx = STATUS_INDEX[order.status] ?? 0;
+  const canCancel = ['submitted', 'awaiting_verification', 'accepted'].includes(order.status);
+  const canPing = ['accepted', 'preparing', 'delayed'].includes(order.status);
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] pb-12 text-zinc-900">
-      <header className="border-b border-zinc-200 bg-white">
-        <div className="mx-auto flex max-w-xl items-center justify-between px-4 py-4">
-          <div className="flex items-center gap-3">
-            <Link
-              href={`/r/${order.restaurant_slug}`}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-200 text-zinc-600 hover:bg-zinc-50"
+    <div className="min-h-screen pb-14 text-[var(--label)]">
+      {/* Liquid Glass Top Bar */}
+      <header data-refract="0.55" className="apple-glass apple-glass-text sticky top-0 z-30 border-b">
+        <div className="mx-auto flex h-[56px] max-w-[560px] items-center justify-between gap-2 px-4">
+          <Link
+            href={`/r/${order.restaurant_slug}`}
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] px-2 text-[14px] font-medium text-[var(--accent-text)] hover:bg-[var(--fill-2)]"
+          >
+            <ArrowLeft className="h-4 w-4" strokeWidth={2} />
+            Menu
+          </Link>
+          <span className="font-mono text-[14px] font-semibold tabular-nums text-[var(--label)]">
+            #{order.token_number}
+          </span>
+          <div className="flex items-center gap-1.5">
+            <ThemeSwitcher />
+            <button
+              type="button"
+              onClick={() => void fetchOrder()}
+              aria-label="Refresh Order"
+              className="apple-btn-secondary !w-[32px] !min-h-[32px] !px-0"
             >
-              <ArrowLeft className="h-4 w-4" />
-            </Link>
-            <div>
-              <p className="text-xs text-zinc-500">{order.restaurant_name}</p>
-              <h1 className="text-base font-bold text-zinc-900">Live Order Token</h1>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            {liveConnected ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                Live
-              </span>
-            ) : (
-              <button
-                onClick={fetchOrder}
-                aria-label="Refresh order"
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-200 text-zinc-600 hover:bg-zinc-50"
-              >
-                <RefreshCw className="h-4 w-4" />
-              </button>
-            )}
+              <RefreshCw className="h-3.5 w-3.5" />
+            </button>
           </div>
         </div>
       </header>
+      <div className="apple-scroll-edge" aria-hidden="true" />
 
-      <main className="mx-auto max-w-xl space-y-4 px-4 pt-6">
-        <div
-          className={`rounded-2xl p-6 text-center shadow-sm ${
-            order.status === 'ready'
-              ? 'bg-emerald-700 text-white'
-              : isCancelled
-                ? 'border border-rose-200 bg-rose-50 text-rose-900'
-                : 'bg-[#C2410C] text-white'
-          }`}
-        >
-          <p className="text-xs font-semibold uppercase tracking-widest opacity-80">Token Number</p>
-          <p className="mt-1 font-mono text-5xl font-bold tracking-tight">#{order.token_number}</p>
+      <main className="mx-auto max-w-[560px] space-y-4 px-4 pt-5">
+        {/* Live Status Hero Card */}
+        <section className="apple-card p-5 text-center">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--fill-2)] px-3 py-1 text-[12px] font-medium text-[var(--label-2)]">
+            <span className={`h-2 w-2 rounded-full ${liveConnected ? 'bg-[var(--green)]' : 'bg-[var(--orange)]'}`} />
+            {liveConnected ? 'Live Updates On' : 'Auto-Refreshing'}
+          </div>
+          <p className="mt-3 text-[13px] text-[var(--label-2)]">{order.restaurant_name}</p>
+          <h1 className="mt-1 font-mono text-[38px] font-bold leading-none tracking-tight tabular-nums text-[var(--label)]">
+            #{order.token_number}
+          </h1>
           <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-            <StatusBadge tone={orderStatusTone(order.status)}>{order.status.replace('_', ' ')}</StatusBadge>
-            {order.table_number && (
-              <span className="rounded-full bg-black/15 px-3 py-0.5 text-xs font-medium">
-                Table {order.table_number}
-              </span>
-            )}
+            <StatusBadge tone={orderStatusTone(order.status)}>
+              <span className="capitalize">{order.status.replace(/_/g, ' ')}</span>
+            </StatusBadge>
+            <StatusBadge tone={orderStatusTone(order.payment_status)}>
+              <span className="capitalize">{order.payment_method.replace(/_/g, ' ')} · {order.payment_status}</span>
+            </StatusBadge>
           </div>
-          {order.status === 'ready' && (
-            <p className="mt-3 text-sm font-semibold">Your order is ready for pickup / serving.</p>
-          )}
-          {order.cancellation_reason && isCancelled && (
-            <p className="mt-2 text-xs text-rose-700">Reason: {order.cancellation_reason}</p>
-          )}
-        </div>
-
-        {!isTerminal && order.estimated_prep_minutes > 0 && (
-          <div className="flex items-center justify-between rounded-2xl border border-zinc-200 bg-white px-5 py-4">
-            <div className="flex items-center gap-2 text-sm font-medium text-zinc-700">
-              <Clock className="h-4 w-4 text-[#C2410C]" />
-              Estimated Prep Time
-            </div>
-            <div className="text-right">
-              <span className="font-mono text-base font-bold text-zinc-900">
-                ~{order.estimated_prep_minutes} min
+          {order.estimated_ready_at && !isTerminalFail && order.status !== 'completed' && (
+            <p className="mt-3 inline-flex items-center gap-1.5 text-[13px] text-[var(--label-2)]">
+              <Clock className="h-3.5 w-3.5" />
+              Est. ready around{' '}
+              <span className="font-mono font-semibold tabular-nums text-[var(--label)]">
+                {new Date(order.estimated_ready_at).toLocaleTimeString('en-BD', { hour: '2-digit', minute: '2-digit' })}
               </span>
-              {order.estimated_ready_at && (
-                <p className="text-xs text-zinc-500">
-                  Ready around {new Date(order.estimated_ready_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                </p>
-              )}
-            </div>
-          </div>
-        )}
+            </p>
+          )}
+          {isTerminalFail && order.cancellation_reason && (
+            <p className="mt-3 text-[13px] text-[var(--red)]">{order.cancellation_reason}</p>
+          )}
 
-        {!isCancelled && (
-          <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-            <div className="flex items-center">
-              {STEPS.map((st, idx) => {
-                const done = idx <= currentIdx;
-                const Icon = st.icon;
+          {/* 5-step progress tracker */}
+          {!isTerminalFail && (
+            <div className="mt-6 grid grid-cols-5 gap-1">
+              {STEPS.map((s, idx) => {
+                const Icon = s.icon;
+                const done = idx <= stepIdx;
                 return (
-                  <React.Fragment key={st.key}>
-                    <div className="flex flex-col items-center">
-                      <div
-                        className={`flex h-8 w-8 items-center justify-center rounded-full ${
-                          done ? 'bg-[#C2410C] text-white' : 'bg-zinc-100 text-zinc-400'
-                        }`}
-                      >
-                        <Icon className="h-4 w-4" />
-                      </div>
-                      <span className={`mt-1.5 text-[11px] font-medium ${done ? 'text-zinc-900' : 'text-zinc-400'}`}>
-                        {st.label}
-                      </span>
+                  <div key={s.key} className="flex flex-col items-center gap-1.5">
+                    <div
+                      className={`flex h-9 w-9 items-center justify-center rounded-full transition ${
+                        done
+                          ? 'bg-[var(--accent-fill)] text-white'
+                          : 'bg-[var(--fill-2)] text-[var(--label-3)]'
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" strokeWidth={2} />
                     </div>
-                    {idx < STEPS.length - 1 && (
-                      <div className={`mx-1 mb-5 h-0.5 flex-1 ${idx < currentIdx ? 'bg-[#C2410C]' : 'bg-zinc-200'}`} />
-                    )}
-                  </React.Fragment>
+                    <span className={`text-[12px] font-medium ${done ? 'text-[var(--label)]' : 'text-[var(--label-3)]'}`}>
+                      {s.label}
+                    </span>
+                  </div>
                 );
               })}
             </div>
-          </div>
-        )}
+          )}
+        </section>
 
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-          <h2 className="text-sm font-bold text-zinc-900">Items & Receipt</h2>
-          <div className="mt-3 space-y-2.5">
-            {items.map((it) => (
-              <div key={it.id} className="flex items-start justify-between gap-2 text-sm">
-                <div>
-                  <span className="font-medium text-zinc-900">
-                    {it.quantity}x {it.item_name_snapshot}
-                  </span>
-                  {it.variant_name_snapshot && <span className="text-zinc-500"> ({it.variant_name_snapshot})</span>}
-                  {it.special_instructions && (
-                    <p className="text-xs text-zinc-500">Note: {it.special_instructions}</p>
-                  )}
-                </div>
-                <span className="shrink-0 font-mono font-medium text-zinc-900">{fmt(it.line_total_poisha)}</span>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-4 space-y-1.5 border-t border-zinc-100 pt-3 text-xs text-zinc-600">
-            <div className="flex justify-between">
-              <span>Subtotal</span>
-              <span className="font-mono">{fmt(order.subtotal_poisha)}</span>
-            </div>
-            {Number(order.discount_poisha) > 0 && (
-              <div className="flex justify-between text-emerald-700">
-                <span>Discount</span>
-                <span className="font-mono">-{fmt(order.discount_poisha)}</span>
-              </div>
-            )}
-            {Number(order.tax_poisha) > 0 && (
-              <div className="flex justify-between">
-                <span>VAT / Tax</span>
-                <span className="font-mono">{fmt(order.tax_poisha)}</span>
-              </div>
-            )}
-            {Number(order.service_charge_poisha) > 0 && (
-              <div className="flex justify-between">
-                <span>Service Charge</span>
-                <span className="font-mono">{fmt(order.service_charge_poisha)}</span>
-              </div>
-            )}
-            <div className="flex justify-between border-t border-zinc-100 pt-2 text-sm font-bold text-zinc-900">
-              <span>Total</span>
-              <span className="font-mono">{fmt(order.total_poisha)}</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex items-center justify-between rounded-2xl border border-zinc-200 bg-white px-5 py-4">
-          <div>
-            <p className="text-xs text-zinc-500">Payment Method</p>
-            <p className="text-sm font-semibold capitalize text-zinc-900">{order.payment_method.replace('_', ' ')}</p>
-          </div>
-          <StatusBadge tone={orderStatusTone(order.payment_status)}>{order.payment_status}</StatusBadge>
-        </div>
-
+        {/* Action Feedback */}
         {actionMsg && (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          <div role="status" className="rounded-[14px] border border-[var(--green)]/25 bg-[var(--green)]/12 px-4 py-3 text-[13px] font-medium text-[var(--green)]">
             {actionMsg}
           </div>
         )}
         {actionErr && (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+          <div role="alert" className="rounded-[14px] border border-[var(--red)]/25 bg-[var(--red)]/10 px-4 py-3 text-[13px] font-medium text-[var(--red)]">
             {actionErr}
           </div>
         )}
 
-        {!isTerminal && (
-          <div className="flex gap-3">
+        {/* Quick Actions */}
+        <section className="apple-card grid grid-cols-1 gap-2.5 p-4 sm:grid-cols-2">
+          {canPing && (
             <button
-              onClick={handlePing}
-              disabled={pingLoading || pings.some((p) => p.status === 'active')}
-              className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 text-sm font-semibold text-zinc-800 hover:bg-zinc-50 disabled:opacity-50"
+              type="button"
+              disabled={pingLoading}
+              onClick={() => void handlePing()}
+              className="apple-btn-secondary !min-h-[44px] w-full !font-semibold"
             >
-              {pingLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Bell className="h-4 w-4 text-[#C2410C]" />}
-              {pings.some((p) => p.status === 'active') ? 'Ping Active' : 'Ping Kitchen'}
+              {pingLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Bell className="h-4 w-4" />}
+              Ask for Update
             </button>
-            {canCancel && (
-              <button
-                onClick={handleCancel}
-                disabled={cancelLoading}
-                className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-rose-200 bg-white px-4 text-sm font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
-              >
-                {cancelLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <X className="h-4 w-4" />}
-                Cancel Order
-              </button>
-            )}
-          </div>
-        )}
+          )}
+          <button
+            type="button"
+            onClick={() => setShowFeedback(true)}
+            className="apple-btn-primary !min-h-[44px] w-full"
+          >
+            <MessageSquare className="h-4 w-4" />
+            Rate or Report Issue
+          </button>
+          {canCancel && !confirmCancel && (
+            <button
+              type="button"
+              onClick={() => setConfirmCancel(true)}
+              className="apple-btn-secondary !min-h-[44px] w-full text-[var(--red)] sm:col-span-2"
+            >
+              Cancel Order
+            </button>
+          )}
+          {confirmCancel && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[var(--red)]/25 bg-[var(--red)]/8 p-3 sm:col-span-2">
+              <span className="text-[13px] font-medium text-[var(--label)]">Cancel this order?</span>
+              <div className="flex gap-2">
+                <button type="button" onClick={() => setConfirmCancel(false)} className="apple-btn-secondary !min-h-[34px]">
+                  Keep Order
+                </button>
+                <button type="button" disabled={cancelLoading} onClick={() => void handleCancel()} className="apple-btn-destructive !min-h-[34px]">
+                  {cancelLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Confirm Cancel'}
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
 
-        {notifications.length > 0 && (
-          <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Updates</h2>
-            <div className="mt-3 space-y-2.5">
-              {notifications.slice(0, 5).map((n) => (
-                <div key={n.id} className="border-l-2 border-orange-300 pl-3 text-xs">
-                  <p className="font-semibold text-zinc-900">{n.title}</p>
-                  <p className="text-zinc-600">{n.body}</p>
+        {/* Receipt */}
+        <section className="apple-card overflow-hidden">
+          <div className="border-b border-[var(--separator)] px-5 py-3.5">
+            <h2 className="text-[15px] font-semibold text-[var(--label)]">Order Summary</h2>
+          </div>
+          <div className="divide-y divide-[var(--separator)] px-5">
+            {items.map((it) => (
+              <div key={it.id} className="flex items-start justify-between gap-3 py-3 text-[14px]">
+                <div className="min-w-0">
+                  <p className="font-medium text-[var(--label)]">
+                    <span className="font-mono text-[var(--label-2)]">{it.quantity}×</span> {it.item_name_snapshot}
+                  </p>
+                  {it.variant_name_snapshot && (
+                    <p className="text-[12px] text-[var(--label-2)]">{it.variant_name_snapshot}</p>
+                  )}
+                  {it.special_instructions && (
+                    <p className="text-[12px] italic text-[var(--label-2)]">{it.special_instructions}</p>
+                  )}
+                </div>
+                <span className="shrink-0 font-mono font-medium tabular-nums text-[var(--label)]">
+                  {fmt(it.line_total_poisha)}
+                </span>
+              </div>
+            ))}
+          </div>
+          <div className="space-y-1.5 border-t border-[var(--separator)] bg-[var(--fill-2)]/40 px-5 py-3.5 text-[13px]">
+            <div className="flex justify-between text-[var(--label-2)]">
+              <span>Subtotal</span>
+              <span className="font-mono tabular-nums">{fmt(order.subtotal_poisha)}</span>
+            </div>
+            {Number(order.discount_poisha) > 0 && (
+              <div className="flex justify-between text-[var(--green)]">
+                <span>Discount</span>
+                <span className="font-mono tabular-nums">-{fmt(order.discount_poisha)}</span>
+              </div>
+            )}
+            {Number(order.tax_poisha) > 0 && (
+              <div className="flex justify-between text-[var(--label-2)]">
+                <span>VAT</span>
+                <span className="font-mono tabular-nums">{fmt(order.tax_poisha)}</span>
+              </div>
+            )}
+            {Number(order.service_charge_poisha) > 0 && (
+              <div className="flex justify-between text-[var(--label-2)]">
+                <span>Service Charge</span>
+                <span className="font-mono tabular-nums">{fmt(order.service_charge_poisha)}</span>
+              </div>
+            )}
+            <div className="flex justify-between border-t border-[var(--separator)] pt-2 text-[15px] font-semibold text-[var(--label)]">
+              <span>Total</span>
+              <span className="font-mono tabular-nums">{fmt(order.total_poisha)}</span>
+            </div>
+          </div>
+        </section>
+
+        {/* Live Updates Timeline */}
+        {(notifications.length > 0 || pings.length > 0) && (
+          <section className="apple-card overflow-hidden">
+            <div className="border-b border-[var(--separator)] px-5 py-3.5">
+              <h2 className="text-[15px] font-semibold text-[var(--label)]">Updates</h2>
+            </div>
+            <div className="divide-y divide-[var(--separator)]">
+              {notifications.map((n) => (
+                <div key={n.id} className="px-5 py-3 text-[13px]">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-[var(--label)]">{n.title}</span>
+                    <span className="font-mono text-[12px] text-[var(--label-2)]">
+                      {new Date(n.created_at).toLocaleTimeString('en-BD', { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-[var(--label-2)]">{n.body}</p>
                 </div>
               ))}
             </div>
-          </div>
-        )}
-
-        {['collected', 'completed'].includes(order.status) && !showFeedback && (
-          <button
-            onClick={() => setShowFeedback(true)}
-            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-white text-sm font-semibold text-zinc-800 hover:bg-zinc-50"
-          >
-            <MessageSquare className="h-4 w-4 text-[#C2410C]" />
-            Rate Order or Report an Issue
-          </button>
-        )}
-        {showFeedback && token && (
-          <FeedbackCard
-            restaurantId={order.restaurant_id}
-            orderAccessToken={token}
-            onClose={() => setShowFeedback(false)}
-          />
+          </section>
         )}
       </main>
+
+      {showFeedback && (
+        <FeedbackSheet
+          restaurantId={order.restaurant_id}
+          orderAccessToken={token}
+          onClose={() => setShowFeedback(false)}
+        />
+      )}
     </div>
   );
 }

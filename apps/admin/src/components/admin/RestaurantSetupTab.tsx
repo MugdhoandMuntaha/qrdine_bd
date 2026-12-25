@@ -32,8 +32,8 @@ interface SectionFeedback {
 }
 
 const INPUT_CLASS =
-  'mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#C2410C] focus:outline-none';
-const LABEL_CLASS = 'block text-xs font-medium text-zinc-600';
+  'mt-1 h-10 w-full rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-3 text-sm text-[var(--label)] placeholder:text-[var(--label-3)] focus:border-[var(--accent)] focus:outline-none';
+const LABEL_CLASS = 'block text-xs font-medium text-[var(--label-2)]';
 
 export function RestaurantSetupTab({ onSaved }: { onSaved?: () => void }) {
   const [loading, setLoading] = useState(true);
@@ -250,8 +250,8 @@ export function RestaurantSetupTab({ onSaved }: { onSaved?: () => void }) {
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2 py-8 text-sm text-zinc-500">
-        <Loader2 className="h-5 w-5 animate-spin text-[#C2410C]" />
+      <div className="flex items-center gap-2 py-8 text-sm text-[var(--label-2)]">
+        <Loader2 className="h-5 w-5 animate-spin text-[var(--accent-text)]" />
         Loading restaurant setup...
       </div>
     );
@@ -259,7 +259,7 @@ export function RestaurantSetupTab({ onSaved }: { onSaved?: () => void }) {
 
   if (loadErr) {
     return (
-      <div className="rounded-xl border border-zinc-200 bg-white p-6 text-sm text-zinc-600">
+      <div className="rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] p-6 text-sm text-[var(--label-2)]">
         {loadErr}
       </div>
     );
@@ -286,14 +286,14 @@ export function RestaurantSetupTab({ onSaved }: { onSaved?: () => void }) {
             'Profile saved.'
           );
         }}
-        className="rounded-xl border border-zinc-200 bg-white p-6"
+        className="rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] p-6"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--separator)] pb-4">
           <div className="flex items-center gap-2.5">
-            <Building2 className="h-4 w-4 text-[#C2410C]" />
+            <Building2 className="h-4 w-4 text-[var(--accent-text)]" />
             <div>
-              <h2 className="text-sm font-semibold text-zinc-900">Profile &amp; Contact</h2>
-              <p className="text-xs text-zinc-500">Shown on your public QR menu and customer receipts.</p>
+              <h2 className="text-sm font-semibold text-[var(--label)]">Profile &amp; Contact</h2>
+              <p className="text-xs text-[var(--label-2)]">Shown on your public QR menu and customer receipts.</p>
             </div>
           </div>
           <FeedbackBar fb={profileFb} />
@@ -328,17 +328,17 @@ export function RestaurantSetupTab({ onSaved }: { onSaved?: () => void }) {
         </div>
 
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          <div className="flex items-center gap-3 rounded-lg border border-zinc-200 bg-zinc-50/60 p-3">
+          <div className="flex items-center gap-3 rounded-lg border border-[var(--separator)] bg-[var(--fill-2)]/55 p-3">
             {logoUrl ? (
-              <img src={logoUrl} alt="Restaurant logo" className="h-12 w-12 rounded-lg border border-zinc-200 object-cover" />
+              <img src={logoUrl} alt="Restaurant logo" className="h-12 w-12 rounded-lg border border-[var(--separator)] object-cover" />
             ) : (
-              <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-dashed border-zinc-300 text-[10px] text-zinc-400">
+              <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-dashed border-[var(--separator)] text-[12px] text-[var(--label-3)]">
                 Logo
               </div>
             )}
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-medium text-zinc-800">Brand Logo</p>
-              <label className="mt-1 inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#C2410C] hover:underline">
+              <p className="text-xs font-medium text-[var(--label)]">Brand Logo</p>
+              <label className="mt-1 inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[var(--accent-text)] hover:underline">
                 <Upload className="h-3.5 w-3.5" />
                 {uploadingLogo ? 'Uploading...' : 'Upload Image'}
                 <input type="file" accept="image/*" className="sr-only" onChange={(e) => void uploadAsset(e, 'logo')} />
@@ -346,17 +346,17 @@ export function RestaurantSetupTab({ onSaved }: { onSaved?: () => void }) {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 rounded-lg border border-zinc-200 bg-zinc-50/60 p-3">
+          <div className="flex items-center gap-3 rounded-lg border border-[var(--separator)] bg-[var(--fill-2)]/55 p-3">
             {bannerUrl ? (
-              <img src={bannerUrl} alt="Restaurant banner" className="h-12 w-20 rounded-lg border border-zinc-200 object-cover" />
+              <img src={bannerUrl} alt="Restaurant banner" className="h-12 w-20 rounded-lg border border-[var(--separator)] object-cover" />
             ) : (
-              <div className="flex h-12 w-20 items-center justify-center rounded-lg border border-dashed border-zinc-300 text-[10px] text-zinc-400">
+              <div className="flex h-12 w-20 items-center justify-center rounded-lg border border-dashed border-[var(--separator)] text-[12px] text-[var(--label-3)]">
                 Banner
               </div>
             )}
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-medium text-zinc-800">Menu Header Banner</p>
-              <label className="mt-1 inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#C2410C] hover:underline">
+              <p className="text-xs font-medium text-[var(--label)]">Menu Header Banner</p>
+              <label className="mt-1 inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[var(--accent-text)] hover:underline">
                 <Upload className="h-3.5 w-3.5" />
                 {uploadingBanner ? 'Uploading...' : 'Upload Image'}
                 <input type="file" accept="image/*" className="sr-only" onChange={(e) => void uploadAsset(e, 'banner')} />
@@ -394,14 +394,14 @@ export function RestaurantSetupTab({ onSaved }: { onSaved?: () => void }) {
             publishTheme ? 'Theme published to public menu.' : 'Theme saved as draft.'
           );
         }}
-        className="rounded-xl border border-zinc-200 bg-white p-6"
+        className="rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] p-6"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--separator)] pb-4">
           <div className="flex items-center gap-2.5">
-            <Palette className="h-4 w-4 text-[#C2410C]" />
+            <Palette className="h-4 w-4 text-[var(--accent-text)]" />
             <div>
-              <h2 className="text-sm font-semibold text-zinc-900">Menu Theme &amp; Layout</h2>
-              <p className="text-xs text-zinc-500">Controls how your digital QR menu looks on guest phones.</p>
+              <h2 className="text-sm font-semibold text-[var(--label)]">Menu Theme &amp; Layout</h2>
+              <p className="text-xs text-[var(--label-2)]">Controls how your digital QR menu looks on guest phones.</p>
             </div>
           </div>
           <FeedbackBar fb={themeFb} />
@@ -439,12 +439,12 @@ export function RestaurantSetupTab({ onSaved }: { onSaved?: () => void }) {
                 type="color"
                 value={accentColor}
                 onChange={(e) => setAccentColor(e.target.value)}
-                className="h-10 w-10 cursor-pointer rounded-lg border border-zinc-300 bg-white p-0.5"
+                className="h-10 w-10 cursor-pointer rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] p-0.5"
               />
               <input
                 value={accentColor}
                 onChange={(e) => setAccentColor(e.target.value)}
-                className="h-10 w-full rounded-lg border border-zinc-300 px-2.5 font-mono text-xs"
+                className="h-10 w-full rounded-lg border border-[var(--separator)] px-2.5 font-mono text-xs"
               />
             </div>
           </div>
@@ -455,12 +455,12 @@ export function RestaurantSetupTab({ onSaved }: { onSaved?: () => void }) {
                 type="color"
                 value={backgroundColor}
                 onChange={(e) => setBackgroundColor(e.target.value)}
-                className="h-10 w-10 cursor-pointer rounded-lg border border-zinc-300 bg-white p-0.5"
+                className="h-10 w-10 cursor-pointer rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] p-0.5"
               />
               <input
                 value={backgroundColor}
                 onChange={(e) => setBackgroundColor(e.target.value)}
-                className="h-10 w-full rounded-lg border border-zinc-300 px-2.5 font-mono text-xs"
+                className="h-10 w-full rounded-lg border border-[var(--separator)] px-2.5 font-mono text-xs"
               />
             </div>
           </div>
@@ -471,12 +471,12 @@ export function RestaurantSetupTab({ onSaved }: { onSaved?: () => void }) {
                 type="color"
                 value={textColor}
                 onChange={(e) => setTextColor(e.target.value)}
-                className="h-10 w-10 cursor-pointer rounded-lg border border-zinc-300 bg-white p-0.5"
+                className="h-10 w-10 cursor-pointer rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] p-0.5"
               />
               <input
                 value={textColor}
                 onChange={(e) => setTextColor(e.target.value)}
-                className="h-10 w-full rounded-lg border border-zinc-300 px-2.5 font-mono text-xs"
+                className="h-10 w-full rounded-lg border border-[var(--separator)] px-2.5 font-mono text-xs"
               />
             </div>
           </div>
@@ -484,7 +484,7 @@ export function RestaurantSetupTab({ onSaved }: { onSaved?: () => void }) {
 
         {/* Live swatch preview */}
         <div
-          className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-zinc-200 p-4"
+          className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--separator)] p-4"
           style={{ backgroundColor, color: textColor }}
         >
           <div>
@@ -501,12 +501,12 @@ export function RestaurantSetupTab({ onSaved }: { onSaved?: () => void }) {
         </div>
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-zinc-700">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[var(--label)]">
             <input
               type="checkbox"
               checked={publishTheme}
               onChange={(e) => setPublishTheme(e.target.checked)}
-              className="h-4 w-4 rounded border-zinc-300 accent-[#C2410C]"
+              className="h-4 w-4 rounded border-[var(--separator)] accent-[#C2410C]"
             />
             Publish immediately to live QR menu
           </label>
@@ -541,14 +541,14 @@ export function RestaurantSetupTab({ onSaved }: { onSaved?: () => void }) {
             'Checkout & tax rules saved.'
           );
         }}
-        className="rounded-xl border border-zinc-200 bg-white p-6"
+        className="rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] p-6"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--separator)] pb-4">
           <div className="flex items-center gap-2.5">
-            <Receipt className="h-4 w-4 text-[#C2410C]" />
+            <Receipt className="h-4 w-4 text-[var(--accent-text)]" />
             <div>
-              <h2 className="text-sm font-semibold text-zinc-900">Tax, Service Charge &amp; Checkout Rules</h2>
-              <p className="text-xs text-zinc-500">Enforced server-side for every QR and POS order.</p>
+              <h2 className="text-sm font-semibold text-[var(--label)]">Tax, Service Charge &amp; Checkout Rules</h2>
+              <p className="text-xs text-[var(--label-2)]">Enforced server-side for every QR and POS order.</p>
             </div>
           </div>
           <FeedbackBar fb={checkoutFb} />
@@ -613,13 +613,13 @@ export function RestaurantSetupTab({ onSaved }: { onSaved?: () => void }) {
           ].map((opt) => (
             <label
               key={opt.label}
-              className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-zinc-200 px-3 py-2.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+              className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-[var(--separator)] px-3 py-2.5 text-xs font-medium text-[var(--label)] hover:bg-[var(--fill-2)]/55"
             >
               <input
                 type="checkbox"
                 checked={opt.checked}
                 onChange={(e) => opt.set(e.target.checked)}
-                className="h-4 w-4 rounded border-zinc-300 accent-[#C2410C]"
+                className="h-4 w-4 rounded border-[var(--separator)] accent-[#C2410C]"
               />
               {opt.label}
             </label>
@@ -654,14 +654,14 @@ export function RestaurantSetupTab({ onSaved }: { onSaved?: () => void }) {
             'Queue guardrails updated.'
           );
         }}
-        className="rounded-xl border border-zinc-200 bg-white p-6"
+        className="rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] p-6"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--separator)] pb-4">
           <div className="flex items-center gap-2.5">
-            <Gauge className="h-4 w-4 text-[#C2410C]" />
+            <Gauge className="h-4 w-4 text-[var(--accent-text)]" />
             <div>
-              <h2 className="text-sm font-semibold text-zinc-900">Busy Mode &amp; Queue Guardrails</h2>
-              <p className="text-xs text-zinc-500">Protect kitchen SLA during peak dinner rushes.</p>
+              <h2 className="text-sm font-semibold text-[var(--label)]">Busy Mode &amp; Queue Guardrails</h2>
+              <p className="text-xs text-[var(--label-2)]">Protect kitchen SLA during peak dinner rushes.</p>
             </div>
           </div>
           <FeedbackBar fb={opsFb} />
@@ -716,12 +716,12 @@ export function RestaurantSetupTab({ onSaved }: { onSaved?: () => void }) {
         </div>
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-zinc-700">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[var(--label)]">
             <input
               type="checkbox"
               checked={manualApprovalMode}
               onChange={(e) => setManualApprovalMode(e.target.checked)}
-              className="h-4 w-4 rounded border-zinc-300 accent-[#C2410C]"
+              className="h-4 w-4 rounded border-[var(--separator)] accent-[#C2410C]"
             />
             Require manual manager approval before orders reach KDS
           </label>
@@ -736,15 +736,15 @@ export function RestaurantSetupTab({ onSaved }: { onSaved?: () => void }) {
       </form>
 
       {/* Section E: Branches */}
-      <div className="rounded-xl border border-zinc-200 bg-white p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-4">
+      <div className="rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--separator)] pb-4">
           <div className="flex items-center gap-2.5">
-            <GitBranch className="h-4 w-4 text-[#C2410C]" />
+            <GitBranch className="h-4 w-4 text-[var(--accent-text)]" />
             <div>
-              <h2 className="text-sm font-semibold text-zinc-900">
-                Branches <span className="ml-1 font-mono text-xs text-zinc-500 tabular-nums">({branches.length}/{maxBranches})</span>
+              <h2 className="text-sm font-semibold text-[var(--label)]">
+                Branches <span className="ml-1 font-mono text-xs text-[var(--label-2)] tabular-nums">({branches.length}/{maxBranches})</span>
               </h2>
-              <p className="text-xs text-zinc-500">Manage locations included in your current plan.</p>
+              <p className="text-xs text-[var(--label-2)]">Manage locations included in your current plan.</p>
             </div>
           </div>
           <FeedbackBar fb={branchFb} />
@@ -752,7 +752,7 @@ export function RestaurantSetupTab({ onSaved }: { onSaved?: () => void }) {
 
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[540px] text-left text-xs">
-            <thead className="border-b border-zinc-200 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
+            <thead className="border-b border-[var(--separator)] text-[12px] font-semibold uppercase tracking-wide text-[var(--label-2)]">
               <tr>
                 <th className="py-2 pr-4">Code</th>
                 <th className="py-2 pr-4">Branch Name</th>
@@ -760,15 +760,15 @@ export function RestaurantSetupTab({ onSaved }: { onSaved?: () => void }) {
                 <th className="py-2">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-100">
+            <tbody className="divide-y divide-[var(--separator)]">
               {branches.map((b) => (
                 <tr key={b.id}>
-                  <td className="py-2.5 pr-4 font-mono font-semibold text-zinc-900">{b.code}</td>
-                  <td className="py-2.5 pr-4 font-medium text-zinc-900">
+                  <td className="py-2.5 pr-4 font-mono font-semibold text-[var(--label)]">{b.code}</td>
+                  <td className="py-2.5 pr-4 font-medium text-[var(--label)]">
                     {b.name}
-                    {b.is_main && <span className="ml-2 rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-600">MAIN</span>}
+                    {b.is_main && <span className="ml-2 rounded bg-[var(--fill-2)] px-1.5 py-0.5 text-[12px] font-semibold text-[var(--label-2)]">MAIN</span>}
                   </td>
-                  <td className="py-2.5 pr-4 text-zinc-600">{[b.city, b.address].filter(Boolean).join(' · ') || '—'}</td>
+                  <td className="py-2.5 pr-4 text-[var(--label-2)]">{[b.city, b.address].filter(Boolean).join(' · ') || '—'}</td>
                   <td className="py-2.5">
                     <StatusBadge tone={b.is_active ? 'success' : 'neutral'}>
                       {b.is_active ? 'active' : 'inactive'}
@@ -778,7 +778,7 @@ export function RestaurantSetupTab({ onSaved }: { onSaved?: () => void }) {
               ))}
               {branches.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="py-6 text-center text-zinc-400">
+                  <td colSpan={4} className="py-6 text-center text-[var(--label-3)]">
                     No branches configured yet.
                   </td>
                 </tr>
@@ -787,43 +787,43 @@ export function RestaurantSetupTab({ onSaved }: { onSaved?: () => void }) {
           </table>
         </div>
 
-        <form onSubmit={createBranch} className="mt-5 grid gap-2.5 border-t border-zinc-100 pt-4 sm:grid-cols-2 lg:grid-cols-6">
+        <form onSubmit={createBranch} className="mt-5 grid gap-2.5 border-t border-[var(--separator)] pt-4 sm:grid-cols-2 lg:grid-cols-6">
           <input
             required
             placeholder="Code (e.g. GULSHAN)"
             value={branchCode}
             onChange={(e) => setBranchCode(e.target.value)}
-            className="h-9 rounded-lg border border-zinc-300 px-3 text-xs font-mono uppercase focus:border-[#C2410C] focus:outline-none"
+            className="h-9 rounded-lg border border-[var(--separator)] px-3 text-xs font-mono uppercase focus:border-[var(--accent)] focus:outline-none"
           />
           <input
             required
             placeholder="Branch name"
             value={branchName}
             onChange={(e) => setBranchName(e.target.value)}
-            className="h-9 rounded-lg border border-zinc-300 px-3 text-xs focus:border-[#C2410C] focus:outline-none"
+            className="h-9 rounded-lg border border-[var(--separator)] px-3 text-xs focus:border-[var(--accent)] focus:outline-none"
           />
           <input
             placeholder="City"
             value={branchCity}
             onChange={(e) => setBranchCity(e.target.value)}
-            className="h-9 rounded-lg border border-zinc-300 px-3 text-xs focus:border-[#C2410C] focus:outline-none"
+            className="h-9 rounded-lg border border-[var(--separator)] px-3 text-xs focus:border-[var(--accent)] focus:outline-none"
           />
           <input
             placeholder="Address"
             value={branchAddress}
             onChange={(e) => setBranchAddress(e.target.value)}
-            className="h-9 rounded-lg border border-zinc-300 px-3 text-xs focus:border-[#C2410C] focus:outline-none"
+            className="h-9 rounded-lg border border-[var(--separator)] px-3 text-xs focus:border-[var(--accent)] focus:outline-none"
           />
           <input
             placeholder="Phone"
             value={branchPhone}
             onChange={(e) => setBranchPhone(e.target.value)}
-            className="h-9 rounded-lg border border-zinc-300 px-3 text-xs focus:border-[#C2410C] focus:outline-none"
+            className="h-9 rounded-lg border border-[var(--separator)] px-3 text-xs focus:border-[var(--accent)] focus:outline-none"
           />
           <button
             type="submit"
             disabled={branchFb.busy}
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#C2410C] px-3 text-xs font-semibold text-white transition hover:bg-[#9A3412] disabled:opacity-60"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-fill)] px-3 text-xs font-semibold text-white transition hover:brightness-105 disabled:opacity-60"
           >
             <Plus className="h-3.5 w-3.5" />
             Add Branch

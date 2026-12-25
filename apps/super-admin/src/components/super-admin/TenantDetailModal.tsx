@@ -122,14 +122,14 @@ function UsageBar({ label, used, max }: { label: string; used: number; max: numb
   return (
     <div>
       <div className="flex justify-between text-xs">
-        <span className="font-medium text-zinc-700">{label}</span>
-        <span className="font-mono text-zinc-600">
+        <span className="font-medium text-[var(--label)]">{label}</span>
+        <span className="font-mono text-[var(--label-2)]">
           {used} / {max} ({pct}%)
         </span>
       </div>
-      <div className="mt-1 h-2 overflow-hidden rounded-full bg-zinc-100">
+      <div className="mt-1 h-2 overflow-hidden rounded-full bg-[var(--fill-2)]">
         <div
-          className={`h-full rounded-full ${pct >= 90 ? 'bg-rose-600' : pct >= 70 ? 'bg-amber-500' : 'bg-[#C2410C]'}`}
+          className={`h-full rounded-full ${pct >= 90 ? 'bg-rose-600' : pct >= 70 ? 'bg-amber-500' : 'bg-[var(--accent-fill)]'}`}
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -293,7 +293,7 @@ export function TenantDetailModal({
     >
       {loading && !data ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="h-6 w-6 animate-spin text-[#C2410C]" />
+          <Loader2 className="h-6 w-6 animate-spin text-[var(--accent-text)]" />
         </div>
       ) : data ? (
         <div className="space-y-5">
@@ -310,7 +310,7 @@ export function TenantDetailModal({
           )}
 
           {/* Sub-navigation */}
-          <div className="flex flex-wrap gap-1.5 border-b border-zinc-100 pb-3">
+          <div className="flex flex-wrap gap-1.5 border-b border-[var(--separator)] pb-3">
             {[
               { id: 'overview', label: 'Overview & Owner', icon: Building2 },
               { id: 'usage', label: 'Plan & Usage', icon: CreditCard },
@@ -324,7 +324,7 @@ export function TenantDetailModal({
                   type="button"
                   onClick={() => setSubTab(t.id as typeof subTab)}
                   className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition ${
-                    subTab === t.id ? 'bg-zinc-900 text-white' : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
+                    subTab === t.id ? 'bg-zinc-900 text-white' : 'bg-[var(--fill-2)] text-[var(--label)] hover:bg-[var(--fill)]'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -337,7 +337,7 @@ export function TenantDetailModal({
           {subTab === 'overview' && (
             <div className="space-y-5">
               {/* Status + Quick Actions */}
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--separator)] bg-[var(--fill-2)]/55 p-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <StatusBadge tone={orderStatusTone(data.restaurant.onboarding_status)}>
                     {data.restaurant.onboarding_status.replace('_', ' ')}
@@ -365,7 +365,7 @@ export function TenantDetailModal({
                       <button
                         disabled={busy}
                         onClick={() => runRestaurantAction('reject', { reason: 'Rejected during onboarding review' })}
-                        className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-rose-200 bg-white px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50"
+                        className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-rose-200 bg-[var(--bg-cell)] px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50"
                       >
                         Reject
                       </button>
@@ -375,7 +375,7 @@ export function TenantDetailModal({
                     <button
                       disabled={busy}
                       onClick={() => runRestaurantAction('suspend', { reason: 'Suspended by Super Admin' })}
-                      className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-rose-200 bg-white px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50"
+                      className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-rose-200 bg-[var(--bg-cell)] px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50"
                     >
                       <Ban className="h-3.5 w-3.5" />
                       Suspend
@@ -396,9 +396,9 @@ export function TenantDetailModal({
 
               {/* Owner + Data Stats */}
               <div className="grid gap-4 md:grid-cols-2">
-                <div className="rounded-xl border border-zinc-200 p-4">
+                <div className="rounded-xl border border-[var(--separator)] p-4">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-500">
+                    <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--label-2)]">
                       <UserCheck className="h-3.5 w-3.5" />
                       Owner Account
                     </div>
@@ -406,7 +406,7 @@ export function TenantDetailModal({
                       <button
                         disabled={busy}
                         onClick={() => runDetailPatch({ action: 'unlock_owner' }, 'Owner account unlocked & active.')}
-                        className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1 text-[11px] font-semibold text-zinc-700 hover:bg-zinc-50"
+                        className="inline-flex items-center gap-1 rounded-lg border border-[var(--separator)] px-2.5 py-1 text-[12px] font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
                       >
                         <Unlock className="h-3 w-3" />
                         Unlock / Reset Lock
@@ -416,55 +416,55 @@ export function TenantDetailModal({
                   {data.owner ? (
                     <dl className="mt-3 space-y-1.5 text-xs">
                       <div className="flex justify-between">
-                        <dt className="text-zinc-500">Name</dt>
-                        <dd className="font-semibold text-zinc-900">{data.owner.full_name || '—'}</dd>
+                        <dt className="text-[var(--label-2)]">Name</dt>
+                        <dd className="font-semibold text-[var(--label)]">{data.owner.full_name || '—'}</dd>
                       </div>
                       <div className="flex justify-between">
-                        <dt className="text-zinc-500">Email</dt>
-                        <dd className="font-mono text-zinc-800">{data.owner.email || '—'}</dd>
+                        <dt className="text-[var(--label-2)]">Email</dt>
+                        <dd className="font-mono text-[var(--label)]">{data.owner.email || '—'}</dd>
                       </div>
                       <div className="flex justify-between">
-                        <dt className="text-zinc-500">Phone</dt>
-                        <dd className="font-mono text-zinc-800">{data.owner.phone || '—'}</dd>
+                        <dt className="text-[var(--label-2)]">Phone</dt>
+                        <dd className="font-mono text-[var(--label)]">{data.owner.phone || '—'}</dd>
                       </div>
                       <div className="flex justify-between">
-                        <dt className="text-zinc-500">Security</dt>
-                        <dd className="text-zinc-800">
+                        <dt className="text-[var(--label-2)]">Security</dt>
+                        <dd className="text-[var(--label)]">
                           {data.owner.totp_enabled ? '2FA Enabled' : '2FA Off'} ·{' '}
                           {data.owner.email_verified_at ? 'Verified' : 'Unverified'}
                         </dd>
                       </div>
                       <div className="flex justify-between">
-                        <dt className="text-zinc-500">Last Login</dt>
-                        <dd className="text-zinc-600">
+                        <dt className="text-[var(--label-2)]">Last Login</dt>
+                        <dd className="text-[var(--label-2)]">
                           {data.owner.last_login_at ? new Date(data.owner.last_login_at).toLocaleString() : 'Never'}
                         </dd>
                       </div>
                     </dl>
                   ) : (
-                    <p className="mt-3 text-xs text-zinc-500">No owner user linked.</p>
+                    <p className="mt-3 text-xs text-[var(--label-2)]">No owner user linked.</p>
                   )}
                 </div>
 
-                <div className="rounded-xl border border-zinc-200 p-4">
-                  <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">Restaurant Data Overview</p>
+                <div className="rounded-xl border border-[var(--separator)] p-4">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[var(--label-2)]">Restaurant Data Overview</p>
                   <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
-                    <div className="rounded-lg bg-zinc-50 p-2.5">
-                      <p className="text-zinc-500">Total Orders</p>
-                      <p className="font-mono text-base font-bold text-zinc-900">{data.overviewStats.totalOrders}</p>
+                    <div className="rounded-lg bg-[var(--fill-2)]/55 p-2.5">
+                      <p className="text-[var(--label-2)]">Total Orders</p>
+                      <p className="font-mono text-base font-bold text-[var(--label)]">{data.overviewStats.totalOrders}</p>
                     </div>
-                    <div className="rounded-lg bg-zinc-50 p-2.5">
-                      <p className="text-zinc-500">Completed</p>
+                    <div className="rounded-lg bg-[var(--fill-2)]/55 p-2.5">
+                      <p className="text-[var(--label-2)]">Completed</p>
                       <p className="font-mono text-base font-bold text-emerald-700">{data.overviewStats.completedOrders}</p>
                     </div>
-                    <div className="rounded-lg bg-zinc-50 p-2.5">
-                      <p className="text-zinc-500">Gross Revenue</p>
-                      <p className="font-mono text-base font-bold text-zinc-900">
+                    <div className="rounded-lg bg-[var(--fill-2)]/55 p-2.5">
+                      <p className="text-[var(--label-2)]">Gross Revenue</p>
+                      <p className="font-mono text-base font-bold text-[var(--label)]">
                         {fmt(data.overviewStats.grossRevenuePoisha)}
                       </p>
                     </div>
-                    <div className="rounded-lg bg-zinc-50 p-2.5">
-                      <p className="text-zinc-500">Open Complaints</p>
+                    <div className="rounded-lg bg-[var(--fill-2)]/55 p-2.5">
+                      <p className="text-[var(--label-2)]">Open Complaints</p>
                       <p className="font-mono text-base font-bold text-rose-700">
                         {data.overviewStats.openComplaints}
                       </p>
@@ -474,17 +474,17 @@ export function TenantDetailModal({
               </div>
 
               {/* Recent Tenant Audit Log */}
-              <div className="rounded-xl border border-zinc-200 p-4">
-                <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">Recent Tenant Audit Activity</p>
+              <div className="rounded-xl border border-[var(--separator)] p-4">
+                <p className="text-xs font-bold uppercase tracking-wider text-[var(--label-2)]">Recent Tenant Audit Activity</p>
                 <div className="mt-2 max-h-40 space-y-1.5 overflow-y-auto text-xs">
                   {data.auditLogs.length === 0 ? (
-                    <p className="text-zinc-400">No audit entries yet.</p>
+                    <p className="text-[var(--label-3)]">No audit entries yet.</p>
                   ) : (
                     data.auditLogs.map((a) => (
-                      <div key={a.id} className="flex items-center justify-between gap-2 border-b border-zinc-100 py-1.5">
-                        <span className="font-mono font-semibold text-zinc-800">{a.action}</span>
-                        <span className="truncate text-zinc-500">{a.reason || a.actor_email || a.actor_role}</span>
-                        <span className="shrink-0 font-mono text-[11px] text-zinc-400">
+                      <div key={a.id} className="flex items-center justify-between gap-2 border-b border-[var(--separator)] py-1.5">
+                        <span className="font-mono font-semibold text-[var(--label)]">{a.action}</span>
+                        <span className="truncate text-[var(--label-2)]">{a.reason || a.actor_email || a.actor_role}</span>
+                        <span className="shrink-0 font-mono text-[12px] text-[var(--label-3)]">
                           {new Date(a.created_at).toLocaleDateString()}
                         </span>
                       </div>
@@ -497,14 +497,14 @@ export function TenantDetailModal({
 
           {subTab === 'usage' && (
             <div className="space-y-5">
-              <div className="rounded-xl border border-zinc-200 p-4 space-y-3">
+              <div className="rounded-xl border border-[var(--separator)] p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p className="text-sm font-bold text-zinc-900">
+                    <p className="text-sm font-bold text-[var(--label)]">
                       {data.entitlements.planName} ({data.entitlements.status})
                     </p>
                     {data.subscription && (
-                      <p className="text-xs text-zinc-500">
+                      <p className="text-xs text-[var(--label-2)]">
                         Period ends {new Date(data.subscription.current_period_end).toLocaleDateString()}
                         {data.subscription.is_comp ? ` · Comp: ${data.subscription.comp_reason || 'Active'}` : ''}
                       </p>
@@ -519,13 +519,13 @@ export function TenantDetailModal({
               </div>
 
               <div className="grid gap-4 md:grid-cols-2">
-                <div className="rounded-xl border border-zinc-200 p-4">
-                  <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">Assign Plan</p>
+                <div className="rounded-xl border border-[var(--separator)] p-4">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[var(--label-2)]">Assign Plan</p>
                   <div className="mt-3 flex gap-2">
                     <select
                       value={assignPlanCode}
                       onChange={(e) => setAssignPlanCode(e.target.value as 'starter' | 'growth' | 'pro')}
-                      className="h-10 flex-1 rounded-xl border border-zinc-300 px-3 text-xs"
+                      className="h-10 flex-1 rounded-xl border border-[var(--separator)] px-3 text-xs"
                     >
                       <option value="starter">Starter</option>
                       <option value="growth">Growth</option>
@@ -546,8 +546,8 @@ export function TenantDetailModal({
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-zinc-200 p-4">
-                  <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">Grant Complimentary Days</p>
+                <div className="rounded-xl border border-[var(--separator)] p-4">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[var(--label-2)]">Grant Complimentary Days</p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <input
                       type="number"
@@ -555,13 +555,13 @@ export function TenantDetailModal({
                       max="365"
                       value={compDays}
                       onChange={(e) => setCompDays(e.target.value)}
-                      className="h-10 w-20 rounded-xl border border-zinc-300 px-3 font-mono text-xs"
+                      className="h-10 w-20 rounded-xl border border-[var(--separator)] px-3 font-mono text-xs"
                     />
                     <input
                       value={compReason}
                       onChange={(e) => setCompReason(e.target.value)}
                       placeholder="Comp reason"
-                      className="h-10 min-w-[140px] flex-1 rounded-xl border border-zinc-300 px-3 text-xs"
+                      className="h-10 min-w-[140px] flex-1 rounded-xl border border-[var(--separator)] px-3 text-xs"
                     />
                     <button
                       disabled={busy}
@@ -571,7 +571,7 @@ export function TenantDetailModal({
                           reason: compReason.trim() || 'Complimentary grant',
                         })
                       }
-                      className="min-h-[40px] rounded-xl bg-[#C2410C] px-4 text-xs font-semibold text-white hover:bg-[#9A3412]"
+                      className="min-h-[40px] rounded-xl bg-[var(--accent-fill)] px-4 text-xs font-semibold text-white hover:brightness-105"
                     >
                       Grant Comp
                     </button>
@@ -580,11 +580,11 @@ export function TenantDetailModal({
               </div>
 
               {data.invoices.length > 0 && (
-                <div className="rounded-xl border border-zinc-200 p-4">
-                  <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">Recent Invoices</p>
+                <div className="rounded-xl border border-[var(--separator)] p-4">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[var(--label-2)]">Recent Invoices</p>
                   <div className="mt-2 space-y-1.5 text-xs">
                     {data.invoices.map((inv) => (
-                      <div key={inv.id} className="flex items-center justify-between border-b border-zinc-100 py-1.5">
+                      <div key={inv.id} className="flex items-center justify-between border-b border-[var(--separator)] py-1.5">
                         <span className="font-mono font-semibold">{inv.invoice_number}</span>
                         <span className="font-mono">{fmt(inv.total_poisha)}</span>
                         <StatusBadge tone={orderStatusTone(inv.status)}>{inv.status}</StatusBadge>
@@ -599,8 +599,8 @@ export function TenantDetailModal({
           {subTab === 'team' && (
             <div className="grid gap-5 md:grid-cols-2">
               {/* Branches */}
-              <div className="space-y-3 rounded-xl border border-zinc-200 p-4">
-                <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+              <div className="space-y-3 rounded-xl border border-[var(--separator)] p-4">
+                <p className="text-xs font-bold uppercase tracking-wider text-[var(--label-2)]">
                   Branches ({data.usage.branchesUsed} / {data.entitlements.maxBranches} active)
                 </p>
                 <form
@@ -621,25 +621,25 @@ export function TenantDetailModal({
                     placeholder="Code (e.g. DHK2)"
                     value={branchCode}
                     onChange={(e) => setBranchCode(e.target.value)}
-                    className="h-9 rounded-lg border border-zinc-300 px-2.5 font-mono text-xs"
+                    className="h-9 rounded-lg border border-[var(--separator)] px-2.5 font-mono text-xs"
                   />
                   <input
                     required
                     placeholder="Branch Name"
                     value={branchName}
                     onChange={(e) => setBranchName(e.target.value)}
-                    className="col-span-2 h-9 rounded-lg border border-zinc-300 px-2.5 text-xs"
+                    className="col-span-2 h-9 rounded-lg border border-[var(--separator)] px-2.5 text-xs"
                   />
                   <input
                     placeholder="City"
                     value={branchCity}
                     onChange={(e) => setBranchCity(e.target.value)}
-                    className="col-span-2 h-9 rounded-lg border border-zinc-300 px-2.5 text-xs"
+                    className="col-span-2 h-9 rounded-lg border border-[var(--separator)] px-2.5 text-xs"
                   />
                   <button
                     type="submit"
                     disabled={busy}
-                    className="inline-flex h-9 items-center justify-center gap-1 rounded-lg bg-[#C2410C] text-xs font-semibold text-white"
+                    className="inline-flex h-9 items-center justify-center gap-1 rounded-lg bg-[var(--accent-fill)] text-xs font-semibold text-white"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     Add
@@ -647,12 +647,12 @@ export function TenantDetailModal({
                 </form>
                 <div className="space-y-2">
                   {data.branches.map((b) => (
-                    <div key={b.id} className="flex items-center justify-between rounded-lg border border-zinc-100 p-2.5 text-xs">
+                    <div key={b.id} className="flex items-center justify-between rounded-lg border border-[var(--separator)] p-2.5 text-xs">
                       <div>
-                        <p className="font-semibold text-zinc-900">
-                          <span className="font-mono text-[#C2410C]">{b.code}</span> · {b.name}
+                        <p className="font-semibold text-[var(--label)]">
+                          <span className="font-mono text-[var(--accent-text)]">{b.code}</span> · {b.name}
                         </p>
-                        <p className="text-zinc-500">
+                        <p className="text-[var(--label-2)]">
                           {b.city || '—'} {b.is_main ? '· Main Branch' : ''}
                         </p>
                       </div>
@@ -665,7 +665,7 @@ export function TenantDetailModal({
                               `Branch ${b.code} ${b.is_active ? 'deactivated' : 'activated'}.`
                             )
                           }
-                          className="rounded-lg border border-zinc-200 px-2.5 py-1 text-[11px] font-semibold text-zinc-700 hover:bg-zinc-50"
+                          className="rounded-lg border border-[var(--separator)] px-2.5 py-1 text-[12px] font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
                         >
                           {b.is_active ? 'Deactivate' : 'Activate'}
                         </button>
@@ -676,16 +676,16 @@ export function TenantDetailModal({
               </div>
 
               {/* Staff Overview */}
-              <div className="space-y-3 rounded-xl border border-zinc-200 p-4">
-                <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+              <div className="space-y-3 rounded-xl border border-[var(--separator)] p-4">
+                <p className="text-xs font-bold uppercase tracking-wider text-[var(--label-2)]">
                   Staff Roster ({data.staff.length})
                 </p>
                 <div className="max-h-72 space-y-2 overflow-y-auto">
                   {data.staff.map((m) => (
-                    <div key={m.membership_id} className="flex items-center justify-between rounded-lg border border-zinc-100 p-2.5 text-xs">
+                    <div key={m.membership_id} className="flex items-center justify-between rounded-lg border border-[var(--separator)] p-2.5 text-xs">
                       <div className="min-w-0 pr-2">
-                        <p className="truncate font-semibold text-zinc-900">{m.full_name || m.email}</p>
-                        <p className="truncate text-zinc-500">{m.email}</p>
+                        <p className="truncate font-semibold text-[var(--label)]">{m.full_name || m.email}</p>
+                        <p className="truncate text-[var(--label-2)]">{m.email}</p>
                       </div>
                       <StatusBadge tone="accent">{m.role_code}</StatusBadge>
                     </div>
@@ -719,65 +719,65 @@ export function TenantDetailModal({
                   'Tenant profile & settings updated.'
                 );
               }}
-              className="space-y-4 rounded-xl border border-zinc-200 p-4 text-xs"
+              className="space-y-4 rounded-xl border border-[var(--separator)] p-4 text-xs"
             >
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="font-medium text-zinc-600">Restaurant Name</label>
+                  <label className="font-medium text-[var(--label-2)]">Restaurant Name</label>
                   <input
                     required
                     value={formName}
                     onChange={(e) => setFormName(e.target.value)}
-                    className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-3"
+                    className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-3"
                   />
                 </div>
                 <div>
-                  <label className="font-medium text-zinc-600">Legal Entity Name</label>
+                  <label className="font-medium text-[var(--label-2)]">Legal Entity Name</label>
                   <input
                     value={formLegalName}
                     onChange={(e) => setFormLegalName(e.target.value)}
-                    className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-3"
+                    className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-3"
                   />
                 </div>
                 <div>
-                  <label className="font-medium text-zinc-600">Contact Email</label>
+                  <label className="font-medium text-[var(--label-2)]">Contact Email</label>
                   <input
                     type="email"
                     value={formEmail}
                     onChange={(e) => setFormEmail(e.target.value)}
-                    className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-3"
+                    className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-3"
                   />
                 </div>
                 <div>
-                  <label className="font-medium text-zinc-600">Phone</label>
+                  <label className="font-medium text-[var(--label-2)]">Phone</label>
                   <input
                     value={formPhone}
                     onChange={(e) => setFormPhone(e.target.value)}
-                    className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-3"
+                    className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-3"
                   />
                 </div>
                 <div>
-                  <label className="font-medium text-zinc-600">Address</label>
+                  <label className="font-medium text-[var(--label-2)]">Address</label>
                   <input
                     value={formAddress}
                     onChange={(e) => setFormAddress(e.target.value)}
-                    className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-3"
+                    className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-3"
                   />
                 </div>
                 <div>
-                  <label className="font-medium text-zinc-600">City</label>
+                  <label className="font-medium text-[var(--label-2)]">City</label>
                   <input
                     value={formCity}
                     onChange={(e) => setFormCity(e.target.value)}
-                    className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-3"
+                    className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-3"
                   />
                 </div>
                 <div>
-                  <label className="font-medium text-zinc-600">Operational Status</label>
+                  <label className="font-medium text-[var(--label-2)]">Operational Status</label>
                   <select
                     value={formOpStatus}
                     onChange={(e) => setFormOpStatus(e.target.value as typeof formOpStatus)}
-                    className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-3"
+                    className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-3"
                   >
                     <option value="open">Open</option>
                     <option value="busy">Busy</option>
@@ -787,7 +787,7 @@ export function TenantDetailModal({
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="font-medium text-zinc-600">VAT (%)</label>
+                    <label className="font-medium text-[var(--label-2)]">VAT (%)</label>
                     <input
                       type="number"
                       step="0.5"
@@ -795,11 +795,11 @@ export function TenantDetailModal({
                       max="50"
                       value={formTaxPct}
                       onChange={(e) => setFormTaxPct(e.target.value)}
-                      className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-3 font-mono"
+                      className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-3 font-mono"
                     />
                   </div>
                   <div>
-                    <label className="font-medium text-zinc-600">Service (%)</label>
+                    <label className="font-medium text-[var(--label-2)]">Service (%)</label>
                     <input
                       type="number"
                       step="0.5"
@@ -807,26 +807,26 @@ export function TenantDetailModal({
                       max="30"
                       value={formServicePct}
                       onChange={(e) => setFormServicePct(e.target.value)}
-                      className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-3 font-mono"
+                      className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-3 font-mono"
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-4 border-t border-zinc-100 pt-3">
-                <label className="inline-flex items-center gap-2 font-medium text-zinc-700">
+              <div className="flex flex-wrap gap-4 border-t border-[var(--separator)] pt-3">
+                <label className="inline-flex items-center gap-2 font-medium text-[var(--label)]">
                   <input type="checkbox" checked={formAllowCash} onChange={(e) => setFormAllowCash(e.target.checked)} />
                   Allow Cash
                 </label>
-                <label className="inline-flex items-center gap-2 font-medium text-zinc-700">
+                <label className="inline-flex items-center gap-2 font-medium text-[var(--label)]">
                   <input type="checkbox" checked={formAllowOnline} onChange={(e) => setFormAllowOnline(e.target.checked)} />
                   Allow Online
                 </label>
-                <label className="inline-flex items-center gap-2 font-medium text-zinc-700">
+                <label className="inline-flex items-center gap-2 font-medium text-[var(--label)]">
                   <input type="checkbox" checked={formAllowPayAfter} onChange={(e) => setFormAllowPayAfter(e.target.checked)} />
                   Allow Pay-After-Meal
                 </label>
-                <label className="inline-flex items-center gap-2 font-medium text-zinc-700">
+                <label className="inline-flex items-center gap-2 font-medium text-[var(--label)]">
                   <input
                     type="checkbox"
                     checked={formSuspendedVisible}
@@ -840,7 +840,7 @@ export function TenantDetailModal({
                 <button
                   type="submit"
                   disabled={busy}
-                  className="min-h-[38px] rounded-xl bg-[#C2410C] px-4 text-xs font-semibold text-white hover:bg-[#9A3412]"
+                  className="min-h-[38px] rounded-xl bg-[var(--accent-fill)] px-4 text-xs font-semibold text-white hover:brightness-105"
                 >
                   Save Tenant Settings
                 </button>

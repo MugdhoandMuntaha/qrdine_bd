@@ -1,0 +1,616 @@
+/*
+ * Shared Apple Liquid Glass Design System (dickwu/apple-design-skill + xenitV1/liquid-glass-skill)
+ * Supports explicit Light, Dark, and System (auto) modes via [data-theme] on <html>.
+ * Two-layer rule: Liquid Glass (.apple-glass) is strictly for floating functional chrome;
+ * content cards (.apple-card) remain opaque solid surfaces with elevation shadows.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Ground & surfaces — Light (grouped inversion: cool grey page, white cards) */
+  --ground: #f2f2f7;
+  --ground-2: #e9e9ef;
+  --surface: #ffffff;
+  --surface-2: #f6f6f8;
+
+  --bg: #ffffff;
+  --bg-2: var(--surface-2);
+  --bg-grouped: var(--ground);
+  --bg-cell: var(--surface);
+  --bg-elevated: #f2f2f7;
+
+  /* Ambient ground gradients — gives Liquid Glass real color to refract */
+  --ambient-1: rgba(0, 136, 255, 0.11);
+  --ambient-2: rgba(97, 85, 245, 0.09);
+
+  /* Semantic labels & separators — Light (>= 4.5:1 for label & label-2) */
+  --label: #000000;
+  --label-2: rgba(60, 60, 67, 0.73);
+  --label-3: rgba(60, 60, 67, 0.52);
+  --label-4: rgba(60, 60, 67, 0.18);
+  --placeholder: rgba(60, 60, 67, 0.76);
+  --separator: rgba(60, 60, 67, 0.16);
+
+  /* Fills & controls — Light */
+  --fill: rgba(120, 120, 128, 0.16);
+  --fill-2: rgba(120, 120, 128, 0.1);
+  --switch-off: #e9e9eb;
+  --segment-track: rgba(118, 118, 128, 0.12);
+  --segment-selected: #ffffff;
+
+  /* System accents — Light (contrast-verified >= 4.5:1 pairs) */
+  --accent: #007aff;
+  --accent-fill: #0071ec;
+  --accent-hover: #005ec4;
+  --accent-text: #0062ce;
+  --accent-soft: rgba(0, 122, 255, 0.1);
+  --red: #d70015;
+  --green: #1e7e34;
+  --orange: #b25000;
+  --gray: #636366;
+
+  /* Semantic badge tokens — Light */
+  --badge-neutral-bg: rgba(120, 120, 128, 0.12);
+  --badge-neutral-text: #3a3a3c;
+  --badge-neutral-border: rgba(60, 60, 67, 0.18);
+  --badge-success-bg: rgba(30, 126, 52, 0.12);
+  --badge-success-text: #145a25;
+  --badge-success-border: rgba(30, 126, 52, 0.24);
+  --badge-warning-bg: rgba(178, 80, 0, 0.12);
+  --badge-warning-text: #7f3900;
+  --badge-warning-border: rgba(178, 80, 0, 0.24);
+  --badge-danger-bg: rgba(215, 0, 21, 0.1);
+  --badge-danger-text: #9e0010;
+  --badge-danger-border: rgba(215, 0, 21, 0.22);
+  --badge-info-bg: rgba(0, 113, 236, 0.1);
+  --badge-info-text: #004ea8;
+  --badge-info-border: rgba(0, 113, 236, 0.22);
+  --badge-accent-bg: rgba(0, 122, 255, 0.12);
+  --badge-accent-text: #0052b0;
+  --badge-accent-border: rgba(0, 122, 255, 0.24);
+
+  /* Liquid Glass (regular variant) — Light */
+  --glass: rgba(252, 252, 254, 0.72);
+  --glass-thick: rgba(252, 252, 254, 0.92);
+  --glass-refract: rgba(252, 252, 254, 0.42);
+  --glass-rim: rgba(255, 255, 255, 0.85);
+  --glass-rim-2: rgba(255, 255, 255, 0.35);
+  --glass-edge: rgba(0, 0, 0, 0.08);
+  --glass-shadow: 0 8px 26px rgba(0, 0, 0, 0.10), 0 1px 3px rgba(0, 0, 0, 0.06);
+  --glass-blur: saturate(180%) blur(28px);
+  --glass-sheen: 0.30;
+  --rim-1: rgba(255, 255, 255, 0.90);
+  --rim-2: rgba(255, 255, 255, 0.16);
+  --rim-3: rgba(255, 255, 255, 0.55);
+
+  /* Back-compat glass aliases */
+  --glass-bg: var(--glass);
+  --glass-border: var(--glass-edge);
+  --glass-highlight: var(--glass-rim);
+
+  /* Content-layer elevation (shadows, never glass) */
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 6px 20px rgba(0, 0, 0, 0.045);
+  --card-shadow-h: 0 2px 4px rgba(0, 0, 0, 0.06), 0 14px 34px rgba(0, 0, 0, 0.085);
+
+  /* Radii & motion */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --toolbar-h: 56px;
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* System font stack (no embedded SF font files) */
+  --font-apple-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-apple-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Legacy aliases */
+  --bg-canvas: var(--bg-grouped);
+  --bg-surface: var(--bg-cell);
+  --bg-subtle: var(--bg-2);
+  --border-subtle: var(--separator);
+  --text-primary: var(--label);
+  --text-secondary: var(--label-2);
+  --text-muted: var(--label-3);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+/* Dark tokens — System preference (when not explicitly forced to light) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #131316;
+    --ground-2: #0b0b0d;
+    --surface: #1d1d20;
+    --surface-2: #26262a;
+
+    --bg: #131316;
+    --bg-2: var(--surface-2);
+    --bg-grouped: var(--ground);
+    --bg-cell: var(--surface);
+    --bg-elevated: #2c2c30;
+
+    --ambient-1: rgba(10, 132, 255, 0.14);
+    --ambient-2: rgba(109, 124, 255, 0.11);
+
+    --label: #f5f5f7;
+    --label-2: rgba(235, 235, 245, 0.68);
+    --label-3: rgba(235, 235, 245, 0.48);
+    --label-4: rgba(235, 235, 245, 0.16);
+    --placeholder: rgba(235, 235, 245, 0.6);
+    --separator: rgba(255, 255, 255, 0.12);
+
+    --fill: rgba(120, 120, 128, 0.28);
+    --fill-2: rgba(120, 120, 128, 0.18);
+    --switch-off: #39393d;
+    --segment-track: rgba(118, 118, 128, 0.24);
+    --segment-selected: #636366;
+
+    --accent: #0a84ff;
+    --accent-fill: #0974df;
+    --accent-hover: #218bff;
+    --accent-text: #409cff;
+    --accent-soft: rgba(10, 132, 255, 0.18);
+    --red: #ff453a;
+    --green: #30d158;
+    --orange: #ff9f0a;
+    --gray: #98989d;
+
+    --badge-neutral-bg: rgba(142, 142, 147, 0.2);
+    --badge-neutral-text: #e5e5ea;
+    --badge-neutral-border: rgba(235, 235, 245, 0.2);
+    --badge-success-bg: rgba(48, 209, 88, 0.18);
+    --badge-success-text: #86efac;
+    --badge-success-border: rgba(48, 209, 88, 0.28);
+    --badge-warning-bg: rgba(255, 159, 10, 0.18);
+    --badge-warning-text: #fcd34d;
+    --badge-warning-border: rgba(255, 159, 10, 0.28);
+    --badge-danger-bg: rgba(255, 69, 58, 0.18);
+    --badge-danger-text: #fca5a5;
+    --badge-danger-border: rgba(255, 69, 58, 0.28);
+    --badge-info-bg: rgba(10, 132, 255, 0.18);
+    --badge-info-text: #93c5fd;
+    --badge-info-border: rgba(10, 132, 255, 0.3);
+    --badge-accent-bg: rgba(10, 132, 255, 0.22);
+    --badge-accent-text: #93c5fd;
+    --badge-accent-border: rgba(10, 132, 255, 0.32);
+
+    --glass: rgba(38, 38, 43, 0.72);
+    --glass-thick: rgba(32, 32, 36, 0.94);
+    --glass-refract: rgba(30, 30, 34, 0.48);
+    --glass-rim: rgba(255, 255, 255, 0.22);
+    --glass-rim-2: rgba(255, 255, 255, 0.08);
+    --glass-edge: rgba(255, 255, 255, 0.10);
+    --glass-shadow: 0 10px 34px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.4);
+    --glass-sheen: 0.15;
+    --rim-1: rgba(255, 255, 255, 0.42);
+    --rim-2: rgba(255, 255, 255, 0.06);
+    --rim-3: rgba(255, 255, 255, 0.20);
+
+    --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 20px rgba(0, 0, 0, 0.3);
+    --card-shadow-h: 0 2px 4px rgba(0, 0, 0, 0.45), 0 14px 34px rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* Dark tokens — Explicit manual override */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --ground: #131316;
+  --ground-2: #0b0b0d;
+  --surface: #1d1d20;
+  --surface-2: #26262a;
+
+  --bg: #131316;
+  --bg-2: var(--surface-2);
+  --bg-grouped: var(--ground);
+  --bg-cell: var(--surface);
+  --bg-elevated: #2c2c30;
+
+  --ambient-1: rgba(10, 132, 255, 0.14);
+  --ambient-2: rgba(109, 124, 255, 0.11);
+
+  --label: #f5f5f7;
+  --label-2: rgba(235, 235, 245, 0.68);
+  --label-3: rgba(235, 235, 245, 0.48);
+  --label-4: rgba(235, 235, 245, 0.16);
+  --placeholder: rgba(235, 235, 245, 0.6);
+  --separator: rgba(255, 255, 255, 0.12);
+
+  --fill: rgba(120, 120, 128, 0.28);
+  --fill-2: rgba(120, 120, 128, 0.18);
+  --switch-off: #39393d;
+  --segment-track: rgba(118, 118, 128, 0.24);
+  --segment-selected: #636366;
+
+  --accent: #0a84ff;
+  --accent-fill: #0974df;
+  --accent-hover: #218bff;
+  --accent-text: #409cff;
+  --accent-soft: rgba(10, 132, 255, 0.18);
+  --red: #ff453a;
+  --green: #30d158;
+  --orange: #ff9f0a;
+  --gray: #98989d;
+
+  --badge-neutral-bg: rgba(142, 142, 147, 0.2);
+  --badge-neutral-text: #e5e5ea;
+  --badge-neutral-border: rgba(235, 235, 245, 0.2);
+  --badge-success-bg: rgba(48, 209, 88, 0.18);
+  --badge-success-text: #86efac;
+  --badge-success-border: rgba(48, 209, 88, 0.28);
+  --badge-warning-bg: rgba(255, 159, 10, 0.18);
+  --badge-warning-text: #fcd34d;
+  --badge-warning-border: rgba(255, 159, 10, 0.28);
+  --badge-danger-bg: rgba(255, 69, 58, 0.18);
+  --badge-danger-text: #fca5a5;
+  --badge-danger-border: rgba(255, 69, 58, 0.28);
+  --badge-info-bg: rgba(10, 132, 255, 0.18);
+  --badge-info-text: #93c5fd;
+  --badge-info-border: rgba(10, 132, 255, 0.3);
+  --badge-accent-bg: rgba(10, 132, 255, 0.22);
+  --badge-accent-text: #93c5fd;
+  --badge-accent-border: rgba(10, 132, 255, 0.32);
+
+  --glass: rgba(38, 38, 43, 0.72);
+  --glass-thick: rgba(32, 32, 36, 0.94);
+  --glass-refract: rgba(30, 30, 34, 0.48);
+  --glass-rim: rgba(255, 255, 255, 0.22);
+  --glass-rim-2: rgba(255, 255, 255, 0.08);
+  --glass-edge: rgba(255, 255, 255, 0.10);
+  --glass-shadow: 0 10px 34px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.4);
+  --glass-sheen: 0.15;
+  --rim-1: rgba(255, 255, 255, 0.42);
+  --rim-2: rgba(255, 255, 255, 0.06);
+  --rim-3: rgba(255, 255, 255, 0.20);
+
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 20px rgba(0, 0, 0, 0.3);
+  --card-shadow-h: 0 2px 4px rgba(0, 0, 0, 0.45), 0 14px 34px rgba(0, 0, 0, 0.4);
+}
+
+@theme inline {
+  --color-background: var(--bg-grouped);
+  --color-foreground: var(--label);
+  --font-sans: var(--font-apple-sans);
+  --font-mono: var(--font-apple-mono);
+}
+
+html {
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  background-color: var(--ground);
+}
+
+body {
+  background-color: transparent;
+  color: var(--label);
+  font-family: var(--font-apple-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Ambient refractable ground — keeps glass from reading as flat grey over flat colour */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 620px at 12% -8%, var(--ambient-1), transparent 60%),
+    radial-gradient(760px 560px at 92% 4%, var(--ambient-2), transparent 62%),
+    linear-gradient(180deg, var(--ground) 0%, var(--ground-2) 100%);
+}
+
+/*
+ * Components layer — keeps position: relative below Tailwind utilities
+ * so sticky/fixed/absolute chrome classes always win.
+ */
+@layer components {
+  /* Liquid Glass (regular): ONLY for floating functional chrome (toolbar, sidebar, tab bar) */
+  .apple-glass {
+    position: relative;
+    isolation: isolate;
+    background-color: var(--glass);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border-color: var(--glass-edge);
+    box-shadow:
+      inset 0 0.5px 0 var(--glass-rim),
+      inset 0 0 0 0.5px var(--glass-rim-2),
+      var(--glass-shadow);
+  }
+
+  /* Specular top sheen — separates Liquid Glass from plain frosted glassmorphism */
+  .apple-glass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, var(--glass-sheen)) 0%,
+      rgba(255, 255, 255, calc(var(--glass-sheen) * 0.2)) 34%,
+      transparent 62%
+    );
+  }
+
+  /* Uneven 1px diagonal rim light — brightest upper-left, catching lower-right */
+  .apple-glass::before,
+  .apple-glass-clear::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: linear-gradient(135deg, var(--rim-1) 0%, var(--rim-2) 45%, var(--rim-3) 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+
+  /* Active SVG displacement refraction state (Chromium backdrop-filter: url(#lg-refract-N)) */
+  .apple-glass.is-refracting {
+    background-color: var(--glass-refract);
+  }
+
+  /* Text-heavy glass (headers, sidebars, tab bars) keeps full tint for legibility while bending at rim */
+  .apple-glass.apple-glass-text.is-refracting {
+    background-color: var(--glass);
+  }
+
+  /* Clear Liquid Glass: ONLY over photos/media. Pair with .apple-glass-dim (35% veil) on bright images */
+  .apple-glass-clear {
+    position: relative;
+    isolation: isolate;
+    background-color: rgba(255, 255, 255, 0.18);
+    -webkit-backdrop-filter: saturate(160%) blur(14px);
+    backdrop-filter: saturate(160%) blur(14px);
+    border-color: rgba(255, 255, 255, 0.24);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.20);
+  }
+
+  .apple-glass-clear.is-refracting {
+    background-color: rgba(255, 255, 255, 0.10);
+  }
+
+  .apple-glass-dim {
+    background-image: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35));
+  }
+
+  /* Scroll edge effect — content dissolves softly beneath a sticky header */
+  .apple-scroll-edge {
+    position: sticky;
+    top: var(--toolbar-h);
+    z-index: 25;
+    height: 24px;
+    margin-bottom: -24px;
+    pointer-events: none;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    -webkit-mask-image: linear-gradient(to bottom, #000, transparent);
+    mask-image: linear-gradient(to bottom, #000, transparent);
+  }
+
+  /* Solid grouped content surface — opaque, never blurred */
+  .apple-card {
+    background: var(--bg-cell);
+    border-radius: var(--radius-lg);
+    border: 0.5px solid var(--separator);
+    box-shadow: var(--card-shadow);
+  }
+
+  /* Input / Select control */
+  .apple-field {
+    min-height: 40px;
+    width: 100%;
+    border-radius: var(--radius-sm);
+    border: 0.5px solid transparent;
+    background: var(--fill-2);
+    padding: 0 12px;
+    font-size: 14px;
+    line-height: 1.25;
+    color: var(--label);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .apple-field::placeholder {
+    color: var(--placeholder);
+  }
+
+  .apple-field:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+    background: var(--bg-cell);
+  }
+
+  /* Buttons */
+  .apple-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: var(--radius-sm);
+    border: 0;
+    background: var(--accent-fill);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: filter 0.15s ease, transform 0.12s ease;
+  }
+
+  .apple-btn-primary:hover:not(:disabled) {
+    filter: brightness(1.06);
+  }
+
+  .apple-btn-primary:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+
+  .apple-btn-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .apple-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    border: 0.5px solid var(--separator);
+    background: var(--fill-2);
+    color: var(--label);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+
+  .apple-btn-secondary:hover:not(:disabled) {
+    background: var(--fill);
+  }
+
+  .apple-btn-secondary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .apple-btn-destructive {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: var(--radius-sm);
+    border: 0;
+    background: var(--red);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Segmented Control */
+  .apple-segmented {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 10px;
+    background: var(--segment-track);
+  }
+
+  .apple-segmented-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 30px;
+    min-width: 34px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--label-2);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.18s var(--ease-sheet), color 0.15s ease, box-shadow 0.18s var(--ease-sheet);
+  }
+
+  .apple-segmented-btn:hover:not([aria-pressed="true"]) {
+    color: var(--label);
+  }
+
+  .apple-segmented-btn[aria-pressed="true"] {
+    background: var(--segment-selected);
+    color: var(--label);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 3px 8px rgba(0, 0, 0, 0.06);
+  }
+
+  .apple-segmented-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+/* Fallback for browsers without backdrop-filter support */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .apple-glass,
+  .apple-glass-clear {
+    background-color: var(--glass-thick);
+  }
+}
+
+/* Keyboard focus ring */
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* Accessibility: Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Accessibility: Reduced transparency */
+@media (prefers-reduced-transparency: reduce) {
+  .apple-glass,
+  .apple-glass-clear,
+  .apple-glass.is-refracting,
+  .apple-glass.apple-glass-text.is-refracting,
+  .apple-glass-clear.is-refracting {
+    background-color: var(--glass-thick);
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .apple-glass::after {
+    display: none;
+  }
+
+  .apple-scroll-edge {
+    display: none;
+  }
+}
+
+/* Accessibility: Increased contrast */
+@media (prefers-contrast: more) {
+  :root:not([data-theme="dark"]) {
+    --label-2: rgba(44, 44, 46, 0.9);
+    --label-3: rgba(60, 60, 67, 0.78);
+    --separator: rgba(60, 60, 67, 0.6);
+  }
+}
+
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --label-2: rgba(242, 242, 247, 0.88);
+    --label-3: rgba(235, 235, 245, 0.75);
+    --separator: rgba(235, 235, 245, 0.5);
+  }
+}

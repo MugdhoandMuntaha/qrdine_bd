@@ -446,7 +446,7 @@ export function PlatformConfigPanel() {
 
   if (loading && !settings) {
     return (
-      <div className="rounded-2xl border border-zinc-200 bg-white p-8 text-center text-sm text-zinc-500">
+      <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-8 text-center text-sm text-[var(--label-2)]">
         Loading platform configuration...
       </div>
     );
@@ -456,8 +456,8 @@ export function PlatformConfigPanel() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg font-bold text-zinc-900">Platform Configuration & Control</h2>
-          <p className="text-xs text-zinc-500">
+          <h2 className="text-lg font-bold text-[var(--label)]">Platform Configuration & Control</h2>
+          <p className="text-xs text-[var(--label-2)]">
             Last updated:{' '}
             {settings?.updated_at ? new Date(settings.updated_at).toLocaleString() : '—'}
             {settings?.updated_by_email ? ` by ${settings.updated_by_email}` : ''}
@@ -466,7 +466,7 @@ export function PlatformConfigPanel() {
         <button
           type="button"
           onClick={() => void loadConfig()}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] px-3 py-2 text-xs font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
         >
           <RefreshCw className="h-3.5 w-3.5" />
           Refresh
@@ -487,7 +487,7 @@ export function PlatformConfigPanel() {
       )}
 
       {/* Sub-navigation */}
-      <div className="flex flex-wrap gap-2 rounded-2xl border border-zinc-200 bg-white p-2">
+      <div className="flex flex-wrap gap-2 rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-2">
         {navItems.map((item) => (
           <button
             key={item.id}
@@ -496,7 +496,7 @@ export function PlatformConfigPanel() {
             className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition ${
               section === item.id
                 ? 'bg-teal-700 text-white'
-                : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900'
+                : 'text-[var(--label-2)] hover:bg-[var(--fill-2)] hover:text-[var(--label)]'
             }`}
           >
             {item.icon}
@@ -508,39 +508,39 @@ export function PlatformConfigPanel() {
       {/* 1. Overview */}
       {section === 'overview' && settings && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-            <p className="text-xs font-medium text-zinc-500">Platform Identity</p>
-            <p className="mt-1 text-base font-bold text-zinc-900">{settings.platform_name}</p>
-            <p className="mt-1 text-xs text-zinc-500">
+          <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
+            <p className="text-xs font-medium text-[var(--label-2)]">Platform Identity</p>
+            <p className="mt-1 text-base font-bold text-[var(--label)]">{settings.platform_name}</p>
+            <p className="mt-1 text-xs text-[var(--label-2)]">
               {settings.default_timezone} · {settings.default_currency} · {settings.default_locale}
             </p>
           </div>
-          <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-            <p className="text-xs font-medium text-zinc-500">Enabled Modules</p>
-            <p className="mt-1 text-base font-bold text-zinc-900">
+          <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
+            <p className="text-xs font-medium text-[var(--label-2)]">Enabled Modules</p>
+            <p className="mt-1 text-base font-bold text-[var(--label)]">
               {features.filter((f) => f.is_enabled).length} / {features.length}
             </p>
-            <p className="mt-1 text-xs text-zinc-500">
+            <p className="mt-1 text-xs text-[var(--label-2)]">
               {features.filter((f) => f.is_critical).length} critical protected modules
             </p>
           </div>
-          <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-            <p className="text-xs font-medium text-zinc-500">Integrations Configured</p>
-            <p className="mt-1 text-base font-bold text-zinc-900">
+          <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
+            <p className="text-xs font-medium text-[var(--label-2)]">Integrations Configured</p>
+            <p className="mt-1 text-base font-bold text-[var(--label)]">
               {integrations.filter((i) => i.configuration_status === 'configured').length} / {integrations.length}
             </p>
-            <p className="mt-1 text-xs text-zinc-500">
+            <p className="mt-1 text-xs text-[var(--label-2)]">
               Email: {emailProviderStatus.configured ? emailProviderStatus.provider : 'unconfigured'}
             </p>
           </div>
-          <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-            <p className="text-xs font-medium text-zinc-500">Operational State</p>
+          <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
+            <p className="text-xs font-medium text-[var(--label-2)]">Operational State</p>
             <div className="mt-2">
               <StatusBadge tone={settings.maintenance_mode ? 'warning' : 'success'}>
                 {settings.maintenance_mode ? 'Maintenance Active' : 'Operational'}
               </StatusBadge>
             </div>
-            <p className="mt-2 text-xs text-zinc-500">
+            <p className="mt-2 text-xs text-[var(--label-2)]">
               Read-only: {settings.read_only_mode ? 'ON' : 'OFF'}
             </p>
           </div>
@@ -549,77 +549,77 @@ export function PlatformConfigPanel() {
 
       {/* 2. General Settings */}
       {section === 'general' && settings && (
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 space-y-5">
+        <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-bold text-zinc-900">General Platform Settings</h3>
-              <p className="text-xs text-zinc-500">Identity, localization, and default platform metadata.</p>
+              <h3 className="text-sm font-bold text-[var(--label)]">General Platform Settings</h3>
+              <p className="text-xs text-[var(--label-2)]">Identity, localization, and default platform metadata.</p>
             </div>
             <button
               type="button"
               onClick={() => setConfirmReset('reset_general')}
-              className="rounded-xl border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+              className="rounded-xl border border-[var(--separator)] px-3 py-1.5 text-xs font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
             >
               Reset to Defaults
             </button>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block text-xs font-semibold text-zinc-700">
+            <label className="block text-xs font-semibold text-[var(--label)]">
               Platform Name
               <input
                 type="text"
                 value={generalForm.platform_name ?? ''}
                 onChange={(e) => setGeneralForm({ ...generalForm, platform_name: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm text-zinc-900"
+                className="mt-1 w-full rounded-xl border border-[var(--separator)] px-3 py-2 text-sm text-[var(--label)]"
               />
             </label>
-            <label className="block text-xs font-semibold text-zinc-700">
+            <label className="block text-xs font-semibold text-[var(--label)]">
               Platform Display Name
               <input
                 type="text"
                 value={generalForm.platform_display_name ?? ''}
                 onChange={(e) => setGeneralForm({ ...generalForm, platform_display_name: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm text-zinc-900"
+                className="mt-1 w-full rounded-xl border border-[var(--separator)] px-3 py-2 text-sm text-[var(--label)]"
               />
             </label>
-            <label className="block text-xs font-semibold text-zinc-700">
+            <label className="block text-xs font-semibold text-[var(--label)]">
               Support Email
               <input
                 type="email"
                 value={generalForm.support_email ?? ''}
                 onChange={(e) => setGeneralForm({ ...generalForm, support_email: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm text-zinc-900"
+                className="mt-1 w-full rounded-xl border border-[var(--separator)] px-3 py-2 text-sm text-[var(--label)]"
               />
             </label>
-            <label className="block text-xs font-semibold text-zinc-700">
+            <label className="block text-xs font-semibold text-[var(--label)]">
               Support Phone (Optional)
               <input
                 type="text"
                 value={generalForm.support_phone ?? ''}
                 onChange={(e) => setGeneralForm({ ...generalForm, support_phone: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm text-zinc-900"
+                className="mt-1 w-full rounded-xl border border-[var(--separator)] px-3 py-2 text-sm text-[var(--label)]"
               />
             </label>
-            <label className="block text-xs font-semibold text-zinc-700">
+            <label className="block text-xs font-semibold text-[var(--label)]">
               Default Timezone
               <select
                 value={generalForm.default_timezone ?? 'Asia/Dhaka'}
                 onChange={(e) => setGeneralForm({ ...generalForm, default_timezone: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm text-zinc-900"
+                className="mt-1 w-full rounded-xl border border-[var(--separator)] px-3 py-2 text-sm text-[var(--label)]"
               >
                 {['Asia/Dhaka', 'UTC', 'Asia/Kolkata', 'Asia/Singapore', 'Asia/Dubai', 'Europe/London', 'America/New_York'].map((tz) => (
                   <option key={tz} value={tz}>{tz}</option>
                 ))}
               </select>
             </label>
-            <label className="block text-xs font-semibold text-zinc-700">
+            <label className="block text-xs font-semibold text-[var(--label)]">
               Default Locale & Currency
               <div className="mt-1 grid grid-cols-2 gap-2">
                 <select
                   value={generalForm.default_locale ?? 'en-BD'}
                   onChange={(e) => setGeneralForm({ ...generalForm, default_locale: e.target.value })}
-                  className="rounded-xl border border-zinc-200 px-3 py-2 text-sm text-zinc-900"
+                  className="rounded-xl border border-[var(--separator)] px-3 py-2 text-sm text-[var(--label)]"
                 >
                   {['en-BD', 'bn-BD', 'en-US', 'en-GB'].map((loc) => (
                     <option key={loc} value={loc}>{loc}</option>
@@ -628,7 +628,7 @@ export function PlatformConfigPanel() {
                 <select
                   value={generalForm.default_currency ?? 'BDT'}
                   onChange={(e) => setGeneralForm({ ...generalForm, default_currency: e.target.value })}
-                  className="rounded-xl border border-zinc-200 px-3 py-2 text-sm text-zinc-900"
+                  className="rounded-xl border border-[var(--separator)] px-3 py-2 text-sm text-[var(--label)]"
                 >
                   {['BDT', 'USD', 'EUR', 'GBP', 'SGD', 'AED'].map((cur) => (
                     <option key={cur} value={cur}>{cur}</option>
@@ -636,13 +636,13 @@ export function PlatformConfigPanel() {
                 </select>
               </div>
             </label>
-            <label className="block text-xs font-semibold text-zinc-700">
+            <label className="block text-xs font-semibold text-[var(--label)]">
               Date & Time Format
               <div className="mt-1 grid grid-cols-2 gap-2">
                 <select
                   value={generalForm.date_format ?? 'DD MMM YYYY'}
                   onChange={(e) => setGeneralForm({ ...generalForm, date_format: e.target.value })}
-                  className="rounded-xl border border-zinc-200 px-3 py-2 text-sm text-zinc-900"
+                  className="rounded-xl border border-[var(--separator)] px-3 py-2 text-sm text-[var(--label)]"
                 >
                   {['DD MMM YYYY', 'YYYY-MM-DD', 'DD/MM/YYYY', 'MM/DD/YYYY'].map((df) => (
                     <option key={df} value={df}>{df}</option>
@@ -651,26 +651,26 @@ export function PlatformConfigPanel() {
                 <select
                   value={generalForm.time_format ?? '12h'}
                   onChange={(e) => setGeneralForm({ ...generalForm, time_format: e.target.value })}
-                  className="rounded-xl border border-zinc-200 px-3 py-2 text-sm text-zinc-900"
+                  className="rounded-xl border border-[var(--separator)] px-3 py-2 text-sm text-[var(--label)]"
                 >
                   <option value="12h">12-hour</option>
                   <option value="24h">24-hour</option>
                 </select>
               </div>
             </label>
-            <label className="block text-xs font-semibold text-zinc-700">
+            <label className="block text-xs font-semibold text-[var(--label)]">
               Public Website URL
               <input
                 type="url"
                 value={generalForm.public_website_url ?? ''}
                 onChange={(e) => setGeneralForm({ ...generalForm, public_website_url: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm text-zinc-900"
+                className="mt-1 w-full rounded-xl border border-[var(--separator)] px-3 py-2 text-sm text-[var(--label)]"
               />
             </label>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block text-xs font-semibold text-zinc-700">
+            <label className="block text-xs font-semibold text-[var(--label)]">
               Default Tenant Operational Status
               <select
                 value={generalForm.default_operational_status ?? 'open'}
@@ -680,17 +680,17 @@ export function PlatformConfigPanel() {
                     default_operational_status: e.target.value as 'open' | 'busy' | 'paused',
                   })
                 }
-                className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm text-zinc-900"
+                className="mt-1 w-full rounded-xl border border-[var(--separator)] px-3 py-2 text-sm text-[var(--label)]"
               >
                 <option value="open">Open</option>
                 <option value="busy">Busy</option>
                 <option value="paused">Paused</option>
               </select>
             </label>
-            <div className="text-xs font-semibold text-zinc-700">
+            <div className="text-xs font-semibold text-[var(--label)]">
               Platform Logo (PNG / JPEG / WebP)
               <div className="mt-1 flex items-center gap-3">
-                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-100">
+                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--separator)] bg-[var(--fill-2)]/55 px-3 py-2 text-xs font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]">
                   <Upload className="h-3.5 w-3.5" />
                   {uploadingLogo ? 'Uploading...' : 'Upload Logo'}
                   <input
@@ -702,7 +702,7 @@ export function PlatformConfigPanel() {
                   />
                 </label>
                 {settings.platform_logo_url && (
-                  <span className="truncate font-mono text-xs text-zinc-500">
+                  <span className="truncate font-mono text-xs text-[var(--label-2)]">
                     {settings.platform_logo_url}
                   </span>
                 )}
@@ -710,13 +710,13 @@ export function PlatformConfigPanel() {
             </div>
           </div>
 
-          <label className="block text-xs font-semibold text-zinc-700">
+          <label className="block text-xs font-semibold text-[var(--label)]">
             Platform Description
             <textarea
               rows={2}
               value={generalForm.platform_description ?? ''}
               onChange={(e) => setGeneralForm({ ...generalForm, platform_description: e.target.value })}
-              className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm text-zinc-900"
+              className="mt-1 w-full rounded-xl border border-[var(--separator)] px-3 py-2 text-sm text-[var(--label)]"
             />
           </label>
 
@@ -735,10 +735,10 @@ export function PlatformConfigPanel() {
 
       {/* 3. Feature Controls */}
       {section === 'features' && (
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 space-y-4">
+        <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-6 space-y-4">
           <div>
-            <h3 className="text-sm font-bold text-zinc-900">Platform Feature & Module Controls</h3>
-            <p className="text-xs text-zinc-500">
+            <h3 className="text-sm font-bold text-[var(--label)]">Platform Feature & Module Controls</h3>
+            <p className="text-xs text-[var(--label-2)]">
               Controls platform-wide module availability. Effective tenant access respects both platform flags and subscription entitlements.
             </p>
           </div>
@@ -746,11 +746,11 @@ export function PlatformConfigPanel() {
             {features.map((flag) => (
               <div
                 key={flag.code}
-                className="flex items-start justify-between gap-4 rounded-xl border border-zinc-200 bg-stone-50/50 p-4"
+                className="flex items-start justify-between gap-4 rounded-xl border border-[var(--separator)] bg-stone-50/50 p-4"
               >
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-semibold text-zinc-900">{flag.name}</span>
+                    <span className="text-sm font-semibold text-[var(--label)]">{flag.name}</span>
                     <StatusBadge tone={flag.is_enabled ? 'success' : 'neutral'}>
                       {flag.is_enabled ? 'Enabled' : 'Disabled'}
                     </StatusBadge>
@@ -758,9 +758,9 @@ export function PlatformConfigPanel() {
                       <StatusBadge tone="warning">Critical</StatusBadge>
                     )}
                   </div>
-                  <p className="text-xs text-zinc-600">{flag.description}</p>
+                  <p className="text-xs text-[var(--label-2)]">{flag.description}</p>
                   {flag.dependencies.length > 0 && (
-                    <p className="font-mono text-[11px] text-zinc-500">
+                    <p className="font-mono text-[12px] text-[var(--label-2)]">
                       Depends on: {flag.dependencies.join(', ')}
                     </p>
                   )}
@@ -776,12 +776,12 @@ export function PlatformConfigPanel() {
                     }
                   }}
                   title={flag.is_critical ? 'Critical module cannot be disabled' : 'Toggle module'}
-                  className="shrink-0 rounded-lg p-1 text-zinc-700 hover:bg-zinc-200/60 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="shrink-0 rounded-lg p-1 text-[var(--label)] hover:bg-[var(--fill)] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {flag.is_enabled ? (
                     <ToggleRight className="h-6 w-6 text-teal-700" />
                   ) : (
-                    <ToggleLeft className="h-6 w-6 text-zinc-400" />
+                    <ToggleLeft className="h-6 w-6 text-[var(--label-3)]" />
                   )}
                 </button>
               </div>
@@ -792,18 +792,18 @@ export function PlatformConfigPanel() {
 
       {/* 4. Defaults & Limits */}
       {section === 'defaults' && (
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 space-y-5">
+        <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-bold text-zinc-900">System Defaults & Platform Limits</h3>
-              <p className="text-xs text-zinc-500">
+              <h3 className="text-sm font-bold text-[var(--label)]">System Defaults & Platform Limits</h3>
+              <p className="text-xs text-[var(--label-2)]">
                 New-tenant/fallback defaults never override an active restaurant&apos;s explicit subscription plan entitlements.
               </p>
             </div>
             <button
               type="button"
               onClick={() => setConfirmReset('reset_defaults')}
-              className="rounded-xl border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+              className="rounded-xl border border-[var(--separator)] px-3 py-1.5 text-xs font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
             >
               Reset Defaults
             </button>
@@ -822,7 +822,7 @@ export function PlatformConfigPanel() {
               { key: 'api_rate_limit_per_min', label: 'API Rate Limit (req/min)', range: '20 - 5000 (Platform-wide)', min: 20, max: 5000 },
               { key: 'support_access_default_hours', label: 'Support Grant Duration (hours)', range: '1 - 72 (New grants)', min: 1, max: 72 },
             ].map((field) => (
-              <label key={field.key} className="block rounded-xl border border-zinc-200 bg-stone-50/40 p-3 text-xs font-semibold text-zinc-700">
+              <label key={field.key} className="block rounded-xl border border-[var(--separator)] bg-stone-50/40 p-3 text-xs font-semibold text-[var(--label)]">
                 {field.label}
                 <input
                   type="number"
@@ -832,9 +832,9 @@ export function PlatformConfigPanel() {
                   onChange={(e) =>
                     setDefaultsForm({ ...defaultsForm, [field.key]: Number(e.target.value) })
                   }
-                  className="mt-1.5 w-full rounded-lg border border-zinc-200 bg-white px-3 py-1.5 font-mono text-sm text-zinc-900"
+                  className="mt-1.5 w-full rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-3 py-1.5 font-mono text-sm text-[var(--label)]"
                 />
-                <span className="mt-1 block font-normal text-[11px] text-zinc-500">{field.range}</span>
+                <span className="mt-1 block font-normal text-[12px] text-[var(--label-2)]">{field.range}</span>
               </label>
             ))}
           </div>
@@ -856,11 +856,11 @@ export function PlatformConfigPanel() {
       {section === 'integrations' && (
         <div className="space-y-4">
           {integrations.map((item) => (
-            <div key={item.code} className="rounded-2xl border border-zinc-200 bg-white p-5">
+            <div key={item.code} className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h4 className="text-sm font-bold text-zinc-900">{item.name}</h4>
+                    <h4 className="text-sm font-bold text-[var(--label)]">{item.name}</h4>
                     <StatusBadge
                       tone={
                         item.configuration_status === 'configured'
@@ -884,11 +884,11 @@ export function PlatformConfigPanel() {
                       Check: {item.last_check_status}
                     </StatusBadge>
                   </div>
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-xs text-[var(--label-2)]">
                     Provider: <strong>{item.provider}</strong> · Mode: <span className="font-mono">{item.mode}</span> · Credentials: <span className="font-mono">{item.credential_source}</span>
                   </p>
                   {item.last_checked_at && (
-                    <p className="text-[11px] text-zinc-500">
+                    <p className="text-[12px] text-[var(--label-2)]">
                       Last check: {new Date(item.last_checked_at).toLocaleString()}
                       {item.last_error ? ` — ${item.last_error}` : ''}
                     </p>
@@ -901,7 +901,7 @@ export function PlatformConfigPanel() {
                       type="button"
                       disabled={checkingCode === item.code}
                       onClick={() => void checkIntegration(item.code)}
-                      className="rounded-xl border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
+                      className="rounded-xl border border-[var(--separator)] px-3 py-1.5 text-xs font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55 disabled:opacity-50"
                     >
                       {checkingCode === item.code ? 'Checking...' : 'Verify Connection'}
                     </button>
@@ -910,25 +910,25 @@ export function PlatformConfigPanel() {
                     type="button"
                     disabled={saving || item.code === 'supabase_db'}
                     onClick={() => void toggleIntegration(item, { is_enabled: !item.is_enabled })}
-                    className="rounded-xl border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 disabled:opacity-40"
+                    className="rounded-xl border border-[var(--separator)] px-3 py-1.5 text-xs font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55 disabled:opacity-40"
                   >
                     {item.is_enabled ? 'Disable' : 'Enable'}
                   </button>
                 </div>
               </div>
 
-              <div className="mt-4 grid gap-3 border-t border-zinc-100 pt-3 sm:grid-cols-2">
+              <div className="mt-4 grid gap-3 border-t border-[var(--separator)] pt-3 sm:grid-cols-2">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                  <p className="text-[12px] font-semibold uppercase tracking-wider text-[var(--label-2)]">
                     Masked Environment Status
                   </p>
-                  <div className="mt-1.5 space-y-1 font-mono text-xs text-zinc-700">
+                  <div className="mt-1.5 space-y-1 font-mono text-xs text-[var(--label)]">
                     {Object.keys(item.masked_credentials).length === 0 ? (
-                      <p className="text-zinc-400">No credentials configured</p>
+                      <p className="text-[var(--label-3)]">No credentials configured</p>
                     ) : (
                       Object.entries(item.masked_credentials).map(([k, v]) => (
                         <div key={k} className="flex justify-between gap-2">
-                          <span className="text-zinc-500">{k}:</span>
+                          <span className="text-[var(--label-2)]">{k}:</span>
                           <span>{v ?? 'Missing'}</span>
                         </div>
                       ))
@@ -936,10 +936,10 @@ export function PlatformConfigPanel() {
                   </div>
                 </div>
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                  <p className="text-[12px] font-semibold uppercase tracking-wider text-[var(--label-2)]">
                     Required Configuration Keys
                   </p>
-                  <ul className="mt-1.5 space-y-1 font-mono text-xs text-zinc-600">
+                  <ul className="mt-1.5 space-y-1 font-mono text-xs text-[var(--label-2)]">
                     {item.required_fields.map((rf) => (
                       <li key={rf}>{rf}</li>
                     ))}
@@ -954,11 +954,11 @@ export function PlatformConfigPanel() {
       {/* 6. Email & Notifications */}
       {section === 'notifications' && (
         <div className="grid gap-6 lg:grid-cols-3">
-          <div className="rounded-2xl border border-zinc-200 bg-white p-6 space-y-4 lg:col-span-2">
+          <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-6 space-y-4 lg:col-span-2">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold text-zinc-900">Email & Notification Settings</h3>
-                <p className="text-xs text-zinc-500">
+                <h3 className="text-sm font-bold text-[var(--label)]">Email & Notification Settings</h3>
+                <p className="text-xs text-[var(--label-2)]">
                   Provider credentials remain in server environment variables; non-secret sender defaults are managed here.
                 </p>
               </div>
@@ -970,7 +970,7 @@ export function PlatformConfigPanel() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className="flex items-center gap-2 text-xs font-semibold text-zinc-700">
+              <label className="flex items-center gap-2 text-xs font-semibold text-[var(--label)]">
                 <input
                   type="checkbox"
                   checked={Boolean(notifForm.email_enabled)}
@@ -978,7 +978,7 @@ export function PlatformConfigPanel() {
                 />
                 Enable Transactional Email Delivery
               </label>
-              <label className="block text-xs font-semibold text-zinc-700">
+              <label className="block text-xs font-semibold text-[var(--label)]">
                 Active Email Driver
                 <select
                   value={notifForm.email_provider ?? 'auto'}
@@ -988,7 +988,7 @@ export function PlatformConfigPanel() {
                       email_provider: e.target.value as 'auto' | 'resend' | 'smtp' | 'disabled',
                     })
                   }
-                  className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[var(--separator)] px-3 py-2 text-sm"
                 >
                   <option value="auto">Auto (Resend / SMTP from env)</option>
                   <option value="resend">Resend</option>
@@ -996,34 +996,34 @@ export function PlatformConfigPanel() {
                   <option value="disabled">Disabled</option>
                 </select>
               </label>
-              <label className="block text-xs font-semibold text-zinc-700">
+              <label className="block text-xs font-semibold text-[var(--label)]">
                 Sender Display Name
                 <input
                   type="text"
                   value={notifForm.email_sender_name ?? ''}
                   onChange={(e) => setNotifForm({ ...notifForm, email_sender_name: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[var(--separator)] px-3 py-2 text-sm"
                 />
               </label>
-              <label className="block text-xs font-semibold text-zinc-700">
+              <label className="block text-xs font-semibold text-[var(--label)]">
                 Sender Email Address
                 <input
                   type="email"
                   value={notifForm.email_sender_address ?? ''}
                   onChange={(e) => setNotifForm({ ...notifForm, email_sender_address: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[var(--separator)] px-3 py-2 text-sm"
                 />
               </label>
-              <label className="block text-xs font-semibold text-zinc-700">
+              <label className="block text-xs font-semibold text-[var(--label)]">
                 Reply-To Email (Optional)
                 <input
                   type="email"
                   value={notifForm.email_reply_to ?? ''}
                   onChange={(e) => setNotifForm({ ...notifForm, email_reply_to: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[var(--separator)] px-3 py-2 text-sm"
                 />
               </label>
-              <label className="block text-xs font-semibold text-zinc-700">
+              <label className="block text-xs font-semibold text-[var(--label)]">
                 SMS Provider (Infrastructure Status)
                 <select
                   value={notifForm.sms_provider ?? 'none'}
@@ -1033,7 +1033,7 @@ export function PlatformConfigPanel() {
                       sms_provider: e.target.value as 'none' | 'sslwireless' | 'twilio',
                     })
                   }
-                  className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[var(--separator)] px-3 py-2 text-sm"
                 >
                   <option value="none">None (Not Configured)</option>
                   <option value="sslwireless">SSL Wireless (Requires Env Keys)</option>
@@ -1042,7 +1042,7 @@ export function PlatformConfigPanel() {
               </label>
             </div>
 
-            <div className="flex flex-wrap gap-4 border-t border-zinc-100 pt-3 text-xs text-zinc-700">
+            <div className="flex flex-wrap gap-4 border-t border-[var(--separator)] pt-3 text-xs text-[var(--label)]">
               <label className="flex items-center gap-2">
                 <input
                   type="checkbox"
@@ -1083,19 +1083,19 @@ export function PlatformConfigPanel() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-zinc-200 bg-white p-6 space-y-4">
-            <h3 className="text-sm font-bold text-zinc-900">Send Test Email</h3>
-            <p className="text-xs text-zinc-500">
+          <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-6 space-y-4">
+            <h3 className="text-sm font-bold text-[var(--label)]">Send Test Email</h3>
+            <p className="text-xs text-[var(--label-2)]">
               Requires a real configured email provider (`RESEND_API_KEY` or `SMTP_HOST`). Delivery will never be simulated.
             </p>
-            <label className="block text-xs font-semibold text-zinc-700">
+            <label className="block text-xs font-semibold text-[var(--label)]">
               Destination Email
               <input
                 type="email"
                 placeholder="ops@qrdine.app"
                 value={testEmailTo}
                 onChange={(e) => setTestEmailTo(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-xl border border-[var(--separator)] px-3 py-2 text-sm"
               />
             </label>
             <button
@@ -1113,11 +1113,11 @@ export function PlatformConfigPanel() {
 
       {/* 7. Maintenance & Operations */}
       {section === 'maintenance' && settings && (
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 space-y-5">
+        <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-bold text-zinc-900">Operations & Maintenance Mode</h3>
-              <p className="text-xs text-zinc-500">
+              <h3 className="text-sm font-bold text-[var(--label)]">Operations & Maintenance Mode</h3>
+              <p className="text-xs text-[var(--label-2)]">
                 Blocks customer QR pages (`/r/*`, `/q/*`, `/track/*`, `/customer/*`) and `/api/public/*` while keeping `/super-admin`, `/login`, `/api/auth/*`, `/api/health`, and payment webhooks operational.
               </p>
             </div>
@@ -1127,48 +1127,48 @@ export function PlatformConfigPanel() {
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block text-xs font-semibold text-zinc-700">
+            <label className="block text-xs font-semibold text-[var(--label)]">
               Public Maintenance Message
               <textarea
                 rows={3}
                 value={maintForm.maintenance_message}
                 onChange={(e) => setMaintForm({ ...maintForm, maintenance_message: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-xl border border-[var(--separator)] px-3 py-2 text-sm"
               />
             </label>
             <div className="space-y-3">
-              <label className="block text-xs font-semibold text-zinc-700">
+              <label className="block text-xs font-semibold text-[var(--label)]">
                 Internal Maintenance Reason
                 <input
                   type="text"
                   value={maintForm.maintenance_reason}
                   onChange={(e) => setMaintForm({ ...maintForm, maintenance_reason: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[var(--separator)] px-3 py-2 text-sm"
                 />
               </label>
-              <label className="block text-xs font-semibold text-zinc-700">
+              <label className="block text-xs font-semibold text-[var(--label)]">
                 Scheduled End (Optional)
                 <input
                   type="datetime-local"
                   value={maintForm.maintenance_scheduled_end}
                   onChange={(e) => setMaintForm({ ...maintForm, maintenance_scheduled_end: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[var(--separator)] px-3 py-2 text-sm"
                 />
               </label>
             </div>
           </div>
 
-          <label className="block text-xs font-semibold text-zinc-700">
+          <label className="block text-xs font-semibold text-[var(--label)]">
             Emergency Operational Notice (Optional)
             <input
               type="text"
               value={maintForm.emergency_notice}
               onChange={(e) => setMaintForm({ ...maintForm, emergency_notice: e.target.value })}
-              className="mt-1 w-full rounded-xl border border-zinc-200 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-xl border border-[var(--separator)] px-3 py-2 text-sm"
             />
           </label>
 
-          <label className="flex items-center gap-2 text-xs font-semibold text-zinc-700">
+          <label className="flex items-center gap-2 text-xs font-semibold text-[var(--label)]">
             <input
               type="checkbox"
               checked={maintForm.read_only_mode}
@@ -1177,12 +1177,12 @@ export function PlatformConfigPanel() {
             Read-Only Ordering Pause (Rejects new customer orders while keeping menus browsable)
           </label>
 
-          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-zinc-100 pt-4">
+          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[var(--separator)] pt-4">
             <button
               type="button"
               disabled={saving}
               onClick={() => void saveMaintenance(false, false)}
-              className="rounded-xl border border-zinc-200 px-4 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+              className="rounded-xl border border-[var(--separator)] px-4 py-2 text-xs font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
             >
               {settings.maintenance_mode ? 'Deactivate Maintenance Mode' : 'Save Operational Settings'}
             </button>
@@ -1203,9 +1203,9 @@ export function PlatformConfigPanel() {
 
       {/* 8. Configuration History */}
       {section === 'history' && (
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 space-y-4">
+        <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-sm font-bold text-zinc-900">Configuration Change History</h3>
+            <h3 className="text-sm font-bold text-[var(--label)]">Configuration Change History</h3>
             <div className="flex flex-wrap gap-2">
               <select
                 value={histCat}
@@ -1213,7 +1213,7 @@ export function PlatformConfigPanel() {
                   setHistCat(e.target.value);
                   setHistPage(1);
                 }}
-                className="rounded-xl border border-zinc-200 px-3 py-1.5 text-xs"
+                className="rounded-xl border border-[var(--separator)] px-3 py-1.5 text-xs"
               >
                 <option value="">All Categories</option>
                 <option value="platform_settings">General / Defaults / Notifications</option>
@@ -1227,7 +1227,7 @@ export function PlatformConfigPanel() {
                   setHistAdmin(e.target.value);
                   setHistPage(1);
                 }}
-                className="rounded-xl border border-zinc-200 px-3 py-1.5 text-xs"
+                className="rounded-xl border border-[var(--separator)] px-3 py-1.5 text-xs"
               >
                 <option value="">All Admins</option>
                 {historyAdmins.map((a) => (
@@ -1238,12 +1238,12 @@ export function PlatformConfigPanel() {
           </div>
 
           {history.length === 0 ? (
-            <p className="py-8 text-center text-xs text-zinc-500">No configuration changes recorded for these filters.</p>
+            <p className="py-8 text-center text-xs text-[var(--label-2)]">No configuration changes recorded for these filters.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-zinc-200 text-zinc-500">
+                  <tr className="border-b border-[var(--separator)] text-[var(--label-2)]">
                     <th className="py-2 pr-3 font-semibold">Timestamp</th>
                     <th className="py-2 pr-3 font-semibold">Admin</th>
                     <th className="py-2 pr-3 font-semibold">Category</th>
@@ -1252,21 +1252,21 @@ export function PlatformConfigPanel() {
                     <th className="py-2 font-semibold text-right">Details</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-100">
+                <tbody className="divide-y divide-[var(--separator)]">
                   {history.map((h) => (
                     <tr key={h.id}>
-                      <td className="py-2.5 pr-3 text-zinc-500">
+                      <td className="py-2.5 pr-3 text-[var(--label-2)]">
                         {new Date(h.created_at).toLocaleString()}
                       </td>
-                      <td className="py-2.5 pr-3 font-medium text-zinc-800">{h.actor_email || h.actor_role}</td>
-                      <td className="py-2.5 pr-3 font-mono text-zinc-600">{h.entity_type}</td>
-                      <td className="py-2.5 pr-3 font-mono font-semibold text-zinc-900">{h.action}</td>
-                      <td className="py-2.5 pr-3 text-zinc-600">{h.reason || '—'}</td>
+                      <td className="py-2.5 pr-3 font-medium text-[var(--label)]">{h.actor_email || h.actor_role}</td>
+                      <td className="py-2.5 pr-3 font-mono text-[var(--label-2)]">{h.entity_type}</td>
+                      <td className="py-2.5 pr-3 font-mono font-semibold text-[var(--label)]">{h.action}</td>
+                      <td className="py-2.5 pr-3 text-[var(--label-2)]">{h.reason || '—'}</td>
                       <td className="py-2.5 text-right">
                         <button
                           type="button"
                           onClick={() => setSelectedHistory(h)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2 py-1 text-[11px] font-semibold text-zinc-700 hover:bg-zinc-50"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--separator)] px-2 py-1 text-[12px] font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
                         >
                           <Eye className="h-3 w-3" />
                           Diff
@@ -1279,14 +1279,14 @@ export function PlatformConfigPanel() {
             </div>
           )}
 
-          <div className="flex items-center justify-between pt-2 text-xs text-zinc-500">
+          <div className="flex items-center justify-between pt-2 text-xs text-[var(--label-2)]">
             <span>Page {histPage} of {histTotalPages}</span>
             <div className="flex gap-2">
               <button
                 type="button"
                 disabled={histPage <= 1}
                 onClick={() => setHistPage((p) => p - 1)}
-                className="rounded-lg border border-zinc-200 px-3 py-1 disabled:opacity-40"
+                className="rounded-lg border border-[var(--separator)] px-3 py-1 disabled:opacity-40"
               >
                 Prev
               </button>
@@ -1294,7 +1294,7 @@ export function PlatformConfigPanel() {
                 type="button"
                 disabled={histPage >= histTotalPages}
                 onClick={() => setHistPage((p) => p + 1)}
-                className="rounded-lg border border-zinc-200 px-3 py-1 disabled:opacity-40"
+                className="rounded-lg border border-[var(--separator)] px-3 py-1 disabled:opacity-40"
               >
                 Next
               </button>
@@ -1309,7 +1309,7 @@ export function PlatformConfigPanel() {
         onClose={() => setConfirmMaintOpen(false)}
         title="Confirm Maintenance Mode Activation"
       >
-        <div className="space-y-4 text-xs text-zinc-700">
+        <div className="space-y-4 text-xs text-[var(--label)]">
           <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-amber-900">
             Activating maintenance mode will immediately redirect customer QR routes (`/r/*`, `/q/*`, `/track/*`, `/customer/*`) to `/maintenance` and return HTTP 503 on `/api/public/*`. Super Admin (`/super-admin`), `/login`, `/api/auth/*`, `/api/health`, and SSLCommerz webhooks remain accessible.
           </div>
@@ -1317,7 +1317,7 @@ export function PlatformConfigPanel() {
             <button
               type="button"
               onClick={() => setConfirmMaintOpen(false)}
-              className="rounded-xl border border-zinc-200 px-3 py-2 font-semibold"
+              className="rounded-xl border border-[var(--separator)] px-3 py-2 font-semibold"
             >
               Cancel
             </button>
@@ -1339,7 +1339,7 @@ export function PlatformConfigPanel() {
         onClose={() => setConfirmReset(null)}
         title="Confirm Reset to Platform Defaults"
       >
-        <div className="space-y-4 text-xs text-zinc-700">
+        <div className="space-y-4 text-xs text-[var(--label)]">
           <p>
             This will overwrite the current {confirmReset === 'reset_general' ? 'General Settings' : 'Defaults & Limits'} with factory defaults and record the change in the audit log.
           </p>
@@ -1347,7 +1347,7 @@ export function PlatformConfigPanel() {
             <button
               type="button"
               onClick={() => setConfirmReset(null)}
-              className="rounded-xl border border-zinc-200 px-3 py-2 font-semibold"
+              className="rounded-xl border border-[var(--separator)] px-3 py-2 font-semibold"
             >
               Cancel
             </button>
@@ -1370,7 +1370,7 @@ export function PlatformConfigPanel() {
         title="Disable Platform Module"
       >
         {pendingFeatureToggle && (
-          <div className="space-y-4 text-xs text-zinc-700">
+          <div className="space-y-4 text-xs text-[var(--label)]">
             <p>
               Disabling <strong>{pendingFeatureToggle.name}</strong> will block this capability across all restaurants regardless of subscription plan. Dependent modules must be disabled first.
             </p>
@@ -1378,7 +1378,7 @@ export function PlatformConfigPanel() {
               <button
                 type="button"
                 onClick={() => setPendingFeatureToggle(null)}
-                className="rounded-xl border border-zinc-200 px-3 py-2 font-semibold"
+                className="rounded-xl border border-[var(--separator)] px-3 py-2 font-semibold"
               >
                 Cancel
               </button>
@@ -1404,19 +1404,19 @@ export function PlatformConfigPanel() {
       >
         {selectedHistory && (
           <div className="space-y-3 text-xs">
-            <p className="font-mono text-zinc-700">
+            <p className="font-mono text-[var(--label)]">
               {selectedHistory.action} · {selectedHistory.entity_type} ({selectedHistory.entity_id ?? 'global'})
             </p>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <p className="mb-1 font-semibold text-zinc-500">Previous Value</p>
-                <pre className="max-h-64 overflow-auto rounded-xl bg-zinc-100 p-3 font-mono text-[11px] text-zinc-800">
+                <p className="mb-1 font-semibold text-[var(--label-2)]">Previous Value</p>
+                <pre className="max-h-64 overflow-auto rounded-xl bg-[var(--fill-2)] p-3 font-mono text-[12px] text-[var(--label)]">
                   {JSON.stringify(selectedHistory.before_data, null, 2)}
                 </pre>
               </div>
               <div>
-                <p className="mb-1 font-semibold text-zinc-500">New Value</p>
-                <pre className="max-h-64 overflow-auto rounded-xl bg-zinc-100 p-3 font-mono text-[11px] text-zinc-800">
+                <p className="mb-1 font-semibold text-[var(--label-2)]">New Value</p>
+                <pre className="max-h-64 overflow-auto rounded-xl bg-[var(--fill-2)] p-3 font-mono text-[12px] text-[var(--label)]">
                   {JSON.stringify(selectedHistory.after_data, null, 2)}
                 </pre>
               </div>

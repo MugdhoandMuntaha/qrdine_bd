@@ -4,10 +4,25 @@ import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  QrCode, Loader2, LogOut, Receipt, Clock, ArrowRight, User, Calendar,
-  ShieldCheck, CheckCircle2, AlertTriangle, Lock, Mail, Award, Gift,
+  Loader2,
+  LogOut,
+  Receipt,
+  Clock,
+  ChevronRight,
+  User,
+  Calendar,
+  ShieldCheck,
+  CheckCircle2,
+  AlertTriangle,
+  Lock,
+  Mail,
+  Award,
+  Gift,
+  Home,
+  UtensilsCrossed,
 } from 'lucide-react';
 import { StatusBadge, orderStatusTone } from '@qrdine/ui/Badge';
+import { CustomerTopBar } from '@/components/CustomerTopBar';
 
 interface CustomerOrder {
   id: string;
@@ -73,10 +88,6 @@ interface ProfileData {
   }>;
 }
 
-function fmt(poisha: number | string) {
-  return '৳' + (Number(poisha) / 100).toLocaleString('en-BD', { minimumFractionDigits: 0 });
-}
-
 interface LoyaltyWalletData {
   accounts: Array<{
     id: string;
@@ -113,17 +124,38 @@ interface LoyaltyWalletData {
   }>;
 }
 
+interface LastRestaurant {
+  slug: string;
+  name: string;
+  tableId?: string | null;
+  tableNumber?: string | null;
+}
+
+function fmt(poisha: number | string) {
+  return '৳' + (Number(poisha) / 100).toLocaleString('en-BD', { minimumFractionDigits: 0 });
+}
+
+type AccountTab = 'orders' | 'bookings' | 'rewards' | 'profile' | 'security';
+
+const TABS: Array<{ id: AccountTab; label: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }> }> = [
+  { id: 'orders', label: 'Orders', icon: Receipt },
+  { id: 'bookings', label: 'Bookings', icon: Calendar },
+  { id: 'rewards', label: 'Rewards', icon: Gift },
+  { id: 'profile', label: 'Profile', icon: User },
+  { id: 'security', label: 'Security', icon: ShieldCheck },
+];
+
 export default function CustomerOrdersPage() {
   const router = useRouter();
-  const [tab, setTab] = useState<'orders' | 'bookings' | 'rewards' | 'profile' | 'security'>('orders');
+  const [tab, setTab] = useState<AccountTab>('orders');
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
   const [bookings, setBookings] = useState<CustomerBooking[]>([]);
   const [wallet, setWallet] = useState<LoyaltyWalletData | null>(null);
   const [profile, setProfile] = useState<ProfileData | null>(null);
+  const [lastRest, setLastRest] = useState<LastRestaurant | null>(null);
   const [loading, setLoading] = useState(true);
   const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
-  // Global profile form
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
@@ -131,7 +163,6 @@ export default function CustomerOrdersPage() {
   const [dietaryNotes, setDietaryNotes] = useState('');
   const [savingProfile, setSavingProfile] = useState(false);
 
-  // Security form
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [deactivateText, setDeactivateText] = useState('');
@@ -141,7 +172,7 @@ export default function CustomerOrdersPage() {
       const meRes = await fetch('/api/auth/me');
       const me = await meRes.json();
       if (!me.authenticated) {
-        router.replace('/login');
+        router.replace('/login?next=/customer/orders');
         return;
       }
 
@@ -178,13 +209,26 @@ export default function CustomerOrdersPage() {
   }, [router]);
 
   useEffect(() => {
-    let active = true;
-    (async () => {
-      if (active) await loadAll();
-    })();
-    return () => {
-      active = false;
-    };
+    try {
+      const requestedTab = new URLSearchParams(window.location.search).get('tab');
+      if (
+        requestedTab === 'orders' ||
+        requestedTab === 'bookings' ||
+        requestedTab === 'rewards' ||
+        requestedTab === 'profile' ||
+        requestedTab === 'security'
+      ) {
+        setTab(requestedTab);
+      }
+      const raw = localStorage.getItem('qrdine_last_restaurant');
+      if (raw) {
+        const parsed = JSON.parse(raw) as LastRestaurant;
+        if (parsed?.slug && parsed?.name) setLastRest(parsed);
+      }
+    } catch {
+      // ignore
+    }
+    void loadAll();
   }, [loadAll]);
 
   async function saveGlobalProfile(e: React.FormEvent) {
@@ -228,12 +272,14 @@ export default function CustomerOrdersPage() {
     });
     const j = await res.json();
     if (!res.ok) {
-      setMsg({ type: 'err', text: j.error || 'Failed to update marketing consent' });
+      setMsg({ type: 'err', text: j.error || 'Failed to update marketing preference' });
       return;
     }
     setMsg({
       type: 'ok',
-      text: nextOptIn ? 'Subscribed to promotional emails for this restaurant.' : 'Unsubscribed from promotional emails for this restaurant.',
+      text: nextOptIn
+        ? 'Subscribed to promotional emails for this restaurant.'
+        : 'Unsubscribed from promotional emails for this restaurant.',
     });
     await loadAll();
   }
@@ -265,7 +311,7 @@ export default function CustomerOrdersPage() {
     });
     const j = await res.json();
     if (res.ok) {
-      setMsg({ type: 'ok', text: j.message || 'Sessions revoked.' });
+      setMsg({ type: 'ok', text: j.message || 'Other sessions signed out.' });
       await loadAll();
     }
   }
@@ -310,428 +356,514 @@ export default function CustomerOrdersPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FAF8F5]">
-        <Loader2 className="h-7 w-7 animate-spin text-[#0F766E]" />
+      <div className="flex min-h-screen items-center justify-center">
+        <Loader2 className="h-7 w-7 animate-spin text-[var(--accent-text)]" />
       </div>
     );
   }
 
   const verified = Boolean(profile?.identity?.isVerifiedCustomer);
+  const lastHref = lastRest
+    ? (() => {
+        const qs = new URLSearchParams();
+        if (lastRest.tableId) qs.set('tableId', lastRest.tableId);
+        if (lastRest.tableNumber) qs.set('tableNumber', lastRest.tableNumber);
+        const q = qs.toString();
+        return q ? `/r/${encodeURIComponent(lastRest.slug)}?${q}` : `/r/${encodeURIComponent(lastRest.slug)}`;
+      })()
+    : null;
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5]">
-      <header className="border-b border-zinc-200 bg-white">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0F766E] text-white">
-              <QrCode className="h-5 w-5" />
+    <div className="min-h-screen pb-28 text-[var(--label)]">
+      <CustomerTopBar
+        backHref="/"
+        backLabel="Home"
+        title="My Account"
+        rightSlot={
+          <button
+            type="button"
+            onClick={() => void logout()}
+            aria-label="Sign Out"
+            className="apple-btn-secondary !min-h-[32px] !w-[32px] !px-0"
+          >
+            <LogOut className="h-3.5 w-3.5" strokeWidth={1.75} />
+          </button>
+        }
+      />
+
+      <main className="mx-auto max-w-[680px] space-y-5 px-4 pt-5">
+        {/* Identity Summary Card */}
+        <section className="apple-card flex flex-wrap items-center justify-between gap-3 p-4">
+          <div className="flex min-w-0 items-center gap-3.5">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[18px] font-semibold text-[var(--accent-text)]">
+              {(fullName || profile?.identity?.email || 'U').charAt(0).toUpperCase()}
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-base font-bold text-zinc-900">My Account</h1>
-                <StatusBadge tone={verified ? 'success' : 'warning'}>
-                  {verified ? 'Verified Customer' : 'Unverified Email'}
-                </StatusBadge>
-              </div>
-              <p className="text-xs text-zinc-500">
-                {fullName || profile?.identity?.email}
+            <div className="min-w-0">
+              <p className="truncate text-[17px] font-semibold tracking-[-0.015em] text-[var(--label)]">
+                {fullName || 'QR Dine Guest'}
+              </p>
+              <p className="truncate text-[13px] text-[var(--label-2)]">
+                {profile?.identity?.email || profile?.identity?.phone}
               </p>
             </div>
           </div>
-          <button
-            onClick={logout}
-            className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-zinc-200 px-3 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
-          >
-            <LogOut className="h-3.5 w-3.5" /> Sign Out
-          </button>
-        </div>
-        <div className="mx-auto flex max-w-4xl gap-1.5 overflow-x-auto px-4 pb-3">
-          {(
-            [
-              { id: 'orders', label: 'Orders', icon: Receipt },
-              { id: 'bookings', label: 'Bookings', icon: Calendar },
-              { id: 'rewards', label: 'Rewards Wallet', icon: Award },
-              { id: 'profile', label: 'Profile & Preferences', icon: User },
-              { id: 'security', label: 'Security & Privacy', icon: ShieldCheck },
-            ] as const
-          ).map((t) => {
-            const Icon = t.icon;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTab(t.id)}
-                className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold ${
-                  tab === t.id ? 'bg-[#0F766E] text-white' : 'text-zinc-600 hover:bg-zinc-100'
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" /> {t.label}
-              </button>
-            );
-          })}
-        </div>
-      </header>
+          <StatusBadge tone={verified ? 'success' : 'warning'}>
+            {verified ? 'Verified' : 'Unverified Email'}
+          </StatusBadge>
+        </section>
 
-      <main className="mx-auto max-w-4xl space-y-5 px-4 py-6">
+        {/* Return to Last Restaurant shortcut */}
+        {lastRest && lastHref && (
+          <Link
+            href={lastHref}
+            className="apple-card flex min-h-[54px] items-center justify-between gap-3 px-4 py-2.5 transition hover:bg-[var(--fill-2)]/40"
+          >
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-[var(--accent-soft)] text-[var(--accent-text)]">
+                <UtensilsCrossed className="h-4 w-4" strokeWidth={1.75} />
+              </div>
+              <p className="truncate text-[14px] font-medium text-[var(--label)]">
+                Return to <strong>{lastRest.name}</strong>
+                {lastRest.tableNumber ? ` · Table ${lastRest.tableNumber}` : ''}
+              </p>
+            </div>
+            <ChevronRight className="h-4 w-4 shrink-0 text-[var(--label-3)]" />
+          </Link>
+        )}
+
+        {/* Pill Navigation */}
+        <div className="-mx-4 overflow-x-auto px-4">
+          <div className="apple-segmented inline-flex min-w-full sm:min-w-0">
+            {TABS.map((t) => {
+              const Icon = t.icon;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  aria-pressed={tab === t.id}
+                  onClick={() => setTab(t.id)}
+                  className="apple-segmented-btn shrink-0 !min-h-[34px] !px-3.5"
+                >
+                  <Icon className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  {t.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Status Toast */}
         {msg && (
           <div
-            className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-xs font-medium ${
+            role="status"
+            className={`flex items-center gap-2 rounded-[14px] border px-4 py-3 text-[13px] font-medium ${
               msg.type === 'ok'
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                : 'border-red-200 bg-red-50 text-red-700'
+                ? 'border-[var(--green)]/25 bg-[var(--green)]/12 text-[var(--green)]'
+                : 'border-[var(--red)]/25 bg-[var(--red)]/10 text-[var(--red)]'
             }`}
           >
-            {msg.type === 'ok' ? <CheckCircle2 className="h-4 w-4 shrink-0" /> : <AlertTriangle className="h-4 w-4 shrink-0" />}
+            {msg.type === 'ok' ? (
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+            ) : (
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+            )}
             <span>{msg.text}</span>
           </div>
         )}
 
+        {/* ORDERS TAB */}
         {tab === 'orders' && (
-          orders.length === 0 ? (
-            <div className="rounded-2xl border border-zinc-200 bg-white p-10 text-center">
-              <Receipt className="mx-auto h-10 w-10 text-zinc-300" />
-              <h2 className="mt-3 text-base font-bold text-zinc-900">No orders yet</h2>
-              <p className="mt-1 text-sm text-zinc-500">
-                Scan a restaurant QR code to place an order while signed in, and it will appear here.
-              </p>
-              <Link
-                href="/r/kfc"
-                className="mt-5 inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#0F766E] px-5 text-sm font-semibold text-white"
-              >
-                Browse Menu <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {orders.map((ord) => (
-                <div
-                  key={ord.id}
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-zinc-200 bg-white p-5"
+          <section className="apple-card divide-y divide-[var(--separator)] overflow-hidden">
+            {orders.length === 0 ? (
+              <div className="px-5 py-12 text-center">
+                <Receipt className="mx-auto h-7 w-7 text-[var(--label-3)]" strokeWidth={1.5} />
+                <p className="mt-2.5 text-[15px] font-semibold text-[var(--label)]">No Orders Yet</p>
+                <p className="mt-1 text-[13px] text-[var(--label-2)]">
+                  Scan a table QR code or browse a restaurant to place your first order.
+                </p>
+                <Link href="/" className="apple-btn-primary mt-4 inline-flex">
+                  Browse Restaurants
+                </Link>
+              </div>
+            ) : (
+              orders.map((o) => (
+                <Link
+                  key={o.id}
+                  href={`/r/${encodeURIComponent(o.restaurant_slug)}`}
+                  className="flex min-h-[72px] items-center justify-between gap-3 px-4 py-3.5 transition hover:bg-[var(--fill-2)]/40"
                 >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-base font-bold text-zinc-900">#{ord.token_number}</span>
-                      <StatusBadge tone={orderStatusTone(ord.status)}>{ord.status}</StatusBadge>
-                      <StatusBadge tone={ord.payment_status === 'paid' ? 'success' : 'warning'}>
-                        {ord.payment_status}
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-[14px] font-semibold text-[var(--label)]">
+                        #{o.token_number}
+                      </span>
+                      <StatusBadge tone={orderStatusTone(o.status)} className="!px-2 !py-0">
+                        <span className="capitalize">{o.status.replace(/_/g, ' ')}</span>
                       </StatusBadge>
                     </div>
-                    <p className="mt-1 text-sm font-medium text-zinc-700">{ord.restaurant_name}</p>
-                    <p className="mt-0.5 flex items-center gap-1.5 text-xs text-zinc-400">
-                      <Clock className="h-3.5 w-3.5" />
-                      {new Date(ord.created_at).toLocaleString()}
+                    <p className="mt-0.5 truncate text-[14px] font-medium text-[var(--label)]">
+                      {o.restaurant_name}
+                    </p>
+                    <p className="mt-0.5 inline-flex items-center gap-1 text-[12px] text-[var(--label-2)]">
+                      <Clock className="h-3 w-3" />
+                      {new Date(o.created_at).toLocaleString('en-BD', {
+                        month: 'short',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
                     </p>
                   </div>
-                  <div className="text-right">
-                    <p className="font-mono text-lg font-bold text-zinc-900">{fmt(ord.total_poisha)}</p>
-                    <Link
-                      href={`/r/${ord.restaurant_slug}`}
-                      className="mt-1 inline-block text-xs font-semibold text-[#0F766E] hover:underline"
-                    >
-                      Order again
-                    </Link>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <div className="text-right">
+                      <p className="font-mono text-[15px] font-semibold tabular-nums text-[var(--label)]">
+                        {fmt(o.total_poisha)}
+                      </p>
+                      <p className="text-[12px] capitalize text-[var(--label-2)]">
+                        {o.payment_status}
+                      </p>
+                    </div>
+                    <ChevronRight className="h-4 w-4 text-[var(--label-3)]" />
                   </div>
-                </div>
-              ))}
-            </div>
-          )
+                </Link>
+              ))
+            )}
+          </section>
         )}
 
+        {/* BOOKINGS TAB */}
         {tab === 'bookings' && (
-          bookings.length === 0 ? (
-            <div className="rounded-2xl border border-zinc-200 bg-white p-10 text-center">
-              <Calendar className="mx-auto h-10 w-10 text-zinc-300" />
-              <h2 className="mt-3 text-base font-bold text-zinc-900">No seat bookings yet</h2>
-              <p className="mt-1 text-sm text-zinc-500">
-                Your confirmed table reservations across QRDine restaurants will appear here.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {bookings.map((bk) => (
-                <div
-                  key={bk.id}
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-zinc-200 bg-white p-5"
-                >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-sm font-bold text-zinc-900">
-                        BK-{bk.id.slice(0, 8).toUpperCase()}
-                      </span>
-                      <StatusBadge tone={bk.status === 'confirmed' ? 'success' : 'info'}>
-                        {bk.status}
+          <section className="apple-card divide-y divide-[var(--separator)] overflow-hidden">
+            {bookings.length === 0 ? (
+              <div className="px-5 py-12 text-center">
+                <Calendar className="mx-auto h-7 w-7 text-[var(--label-3)]" strokeWidth={1.5} />
+                <p className="mt-2.5 text-[15px] font-semibold text-[var(--label)]">No Reservations</p>
+                <p className="mt-1 text-[13px] text-[var(--label-2)]">
+                  Your confirmed table bookings will show up here.
+                </p>
+              </div>
+            ) : (
+              bookings.map((b) => (
+                <div key={b.id} className="flex items-center justify-between gap-3 px-4 py-3.5">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-[15px] font-semibold text-[var(--label)]">{b.restaurant_name}</p>
+                      <StatusBadge tone={orderStatusTone(b.status)}>
+                        <span className="capitalize">{b.status.replace(/_/g, ' ')}</span>
                       </StatusBadge>
                     </div>
-                    <p className="mt-1 text-sm font-semibold text-zinc-800">{bk.restaurant_name}</p>
-                    <p className="mt-0.5 text-xs text-zinc-500">
-                      {new Date(bk.reserved_for).toLocaleString()} · {bk.party_size} guests
-                      {bk.table_number ? ` · Table ${bk.table_number}` : ''}
+                    <p className="mt-0.5 text-[13px] text-[var(--label-2)]">
+                      {b.party_size} guests · {b.table_number ? `Table ${b.table_number}` : 'Any table'}
+                    </p>
+                    <p className="mt-0.5 font-mono text-[12px] text-[var(--label-2)]">
+                      {new Date(b.reserved_for).toLocaleString('en-BD', {
+                        month: 'short',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
                     </p>
                   </div>
                   <Link
-                    href={`/r/${bk.restaurant_slug}`}
-                    className="text-xs font-semibold text-[#0F766E] hover:underline"
+                    href={`/r/${encodeURIComponent(b.restaurant_slug)}`}
+                    className="apple-btn-secondary shrink-0 !min-h-[32px] !px-3 !text-[12px]"
                   >
-                    View Restaurant
+                    Menu
                   </Link>
                 </div>
-              ))}
-            </div>
-          )
+              ))
+            )}
+          </section>
         )}
 
+        {/* REWARDS TAB */}
         {tab === 'rewards' && (
-          <div className="space-y-6">
-            <div className="grid gap-4 sm:grid-cols-2">
-              {(wallet?.accounts ?? []).length === 0 ? (
-                <div className="rounded-2xl border border-zinc-200 bg-white p-8 text-center sm:col-span-2">
-                  <Award className="mx-auto h-10 w-10 text-zinc-300" />
-                  <h2 className="mt-2 text-base font-bold text-zinc-900">No loyalty points yet</h2>
-                  <p className="mt-1 text-xs text-zinc-500">
-                    Place a paid order at a participating QRDine restaurant while signed in to earn points.
-                  </p>
-                </div>
+          <div className="space-y-4">
+            {/* Loyalty Balances */}
+            <section className="apple-card overflow-hidden">
+              <div className="flex items-center gap-2 border-b border-[var(--separator)] px-4 py-3">
+                <Award className="h-4 w-4 text-[var(--accent-text)]" strokeWidth={1.75} />
+                <h2 className="text-[15px] font-semibold text-[var(--label)]">Loyalty Points</h2>
+              </div>
+              {!wallet || wallet.accounts.length === 0 ? (
+                <p className="px-4 py-8 text-center text-[13px] text-[var(--label-2)]">
+                  Earn points automatically when you place orders at participating restaurants.
+                </p>
               ) : (
-                (wallet?.accounts ?? []).map((acc) => (
-                  <div key={acc.id} className="rounded-2xl border border-zinc-200 bg-white p-5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm font-bold text-zinc-900">{acc.restaurant_name}</span>
-                      <StatusBadge tone={acc.tier === 'gold' ? 'warning' : acc.tier === 'silver' ? 'info' : 'neutral'}>
-                        {acc.tier}
-                      </StatusBadge>
-                    </div>
-                    <div className="mt-2 font-mono text-2xl font-bold text-[#0F766E]">
-                      {acc.points_balance} <span className="text-xs font-normal text-zinc-500">pts</span>
-                    </div>
-                    <div className="text-[11px] text-zinc-500">Lifetime earned: {acc.lifetime_points} pts</div>
-                  </div>
-                ))
-              )}
-            </div>
-
-            {(wallet?.rewards ?? []).length > 0 && (
-              <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-                <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-zinc-900">
-                  <Gift className="h-4 w-4 text-[#0F766E]" /> Available Rewards
-                </h3>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {wallet!.rewards.map((rw) => (
-                    <div key={rw.id} className="flex items-center justify-between rounded-xl border border-zinc-200 p-3 text-xs">
+                <div className="divide-y divide-[var(--separator)]">
+                  {wallet.accounts.map((acc) => (
+                    <div key={acc.id} className="flex items-center justify-between gap-3 px-4 py-3.5">
                       <div>
-                        <div className="font-bold text-zinc-900">{rw.name}</div>
-                        <div className="text-[11px] text-zinc-500">
+                        <p className="text-[15px] font-semibold text-[var(--label)]">{acc.restaurant_name}</p>
+                        <p className="text-[12px] capitalize text-[var(--label-2)]">
+                          Tier: {acc.tier} · Lifetime {acc.lifetime_points} pts
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-mono text-[20px] font-bold tabular-nums text-[var(--accent-text)]">
+                          {acc.points_balance}
+                        </p>
+                        <p className="text-[12px] text-[var(--label-2)]">points</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            {/* Redeemable Rewards */}
+            {wallet && wallet.rewards.length > 0 && (
+              <section className="apple-card overflow-hidden">
+                <div className="flex items-center gap-2 border-b border-[var(--separator)] px-4 py-3">
+                  <Gift className="h-4 w-4 text-[var(--accent-text)]" strokeWidth={1.75} />
+                  <h2 className="text-[15px] font-semibold text-[var(--label)]">Available Rewards</h2>
+                </div>
+                <div className="divide-y divide-[var(--separator)]">
+                  {wallet.rewards.map((rw) => (
+                    <div key={rw.id} className="flex items-center justify-between gap-3 px-4 py-3.5">
+                      <div className="min-w-0">
+                        <p className="text-[14px] font-semibold text-[var(--label)]">{rw.name}</p>
+                        <p className="text-[12px] text-[var(--label-2)]">
                           {rw.restaurant_name} · {rw.points_required} pts
-                        </div>
+                        </p>
+                        {rw.description && (
+                          <p className="mt-0.5 text-[12px] text-[var(--label-2)]">{rw.description}</p>
+                        )}
                       </div>
                       <button
                         type="button"
-                        onClick={() => redeemReward(rw.restaurant_id, rw.id)}
-                        className="rounded-lg bg-[#0F766E] px-3 py-1.5 text-[11px] font-semibold text-white"
+                        onClick={() => void redeemReward(rw.restaurant_id, rw.id)}
+                        className="apple-btn-primary shrink-0 !min-h-[34px] !px-3.5 !text-[12px]"
                       >
                         Redeem
                       </button>
                     </div>
                   ))}
                 </div>
-              </div>
+              </section>
             )}
 
-            {(wallet?.redemptions ?? []).length > 0 && (
-              <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-                <h3 className="mb-3 text-sm font-semibold text-zinc-900">My Reward Vouchers</h3>
-                <div className="space-y-2 text-xs">
-                  {wallet!.redemptions.map((rd) => (
-                    <div key={rd.id} className="flex items-center justify-between rounded-xl border border-zinc-200 px-3 py-2">
+            {/* Active Vouchers */}
+            {wallet && wallet.redemptions.length > 0 && (
+              <section className="apple-card overflow-hidden">
+                <div className="border-b border-[var(--separator)] px-4 py-3">
+                  <h2 className="text-[15px] font-semibold text-[var(--label)]">Your Vouchers</h2>
+                </div>
+                <div className="divide-y divide-[var(--separator)]">
+                  {wallet.redemptions.map((rd) => (
+                    <div key={rd.id} className="flex items-center justify-between gap-3 px-4 py-3">
                       <div>
-                        <span className="font-bold text-zinc-900">{rd.reward_name}</span>{' '}
-                        <span className="text-zinc-500">({rd.restaurant_name})</span>
+                        <p className="text-[14px] font-semibold text-[var(--label)]">{rd.reward_name}</p>
+                        <p className="text-[12px] text-[var(--label-2)]">{rd.restaurant_name}</p>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <span className="rounded bg-zinc-100 px-2 py-0.5 font-mono font-bold text-zinc-900">{rd.voucher_code}</span>
-                        <StatusBadge tone={rd.status === 'active' ? 'success' : 'neutral'}>{rd.status}</StatusBadge>
+                      <div className="text-right">
+                        <span className="inline-block rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 font-mono text-[12px] font-semibold text-[var(--accent-text)]">
+                          {rd.voucher_code}
+                        </span>
+                        <p className="mt-0.5 text-[12px] capitalize text-[var(--label-2)]">{rd.status}</p>
                       </div>
                     </div>
                   ))}
                 </div>
-              </div>
+              </section>
             )}
           </div>
         )}
 
+        {/* PROFILE TAB */}
         {tab === 'profile' && (
-          <div className="grid gap-6 lg:grid-cols-2">
-            <form onSubmit={saveGlobalProfile} className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-5">
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-zinc-900">
-                <User className="h-4 w-4 text-[#0F766E]" /> Global Customer Profile
-              </h2>
-              <div>
-                <label className="text-xs font-medium text-zinc-700">Full Name</label>
-                <input
-                  required
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  className="mt-1 h-10 w-full rounded-xl border border-zinc-300 px-3 text-xs"
-                />
-              </div>
-              <div className="grid gap-2 sm:grid-cols-2">
+          <div className="space-y-4">
+            <form onSubmit={saveGlobalProfile} className="apple-card space-y-4 p-5">
+              <h2 className="text-[16px] font-semibold text-[var(--label)]">Personal Details</h2>
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                 <div>
-                  <label className="text-xs font-medium text-zinc-700">Phone</label>
-                  <input
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-xl border border-zinc-300 px-3 text-xs"
-                  />
+                  <label className="mb-1.5 block text-[12px] font-medium text-[var(--label-2)]">Full Name</label>
+                  <input value={fullName} onChange={(e) => setFullName(e.target.value)} className="apple-field" />
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-zinc-700">WhatsApp</label>
-                  <input
-                    value={whatsapp}
-                    onChange={(e) => setWhatsapp(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-xl border border-zinc-300 px-3 text-xs"
-                  />
+                  <label className="mb-1.5 block text-[12px] font-medium text-[var(--label-2)]">Phone</label>
+                  <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="apple-field" />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-[12px] font-medium text-[var(--label-2)]">WhatsApp</label>
+                  <input type="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} className="apple-field" />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-[12px] font-medium text-[var(--label-2)]">City</label>
+                  <input value={defaultCity} onChange={(e) => setDefaultCity(e.target.value)} className="apple-field" />
                 </div>
               </div>
               <div>
-                <label className="text-xs font-medium text-zinc-700">Default City</label>
+                <label className="mb-1.5 block text-[12px] font-medium text-[var(--label-2)]">Dietary Notes</label>
                 <input
-                  value={defaultCity}
-                  onChange={(e) => setDefaultCity(e.target.value)}
-                  placeholder="Dhaka"
-                  className="mt-1 h-10 w-full rounded-xl border border-zinc-300 px-3 text-xs"
-                />
-              </div>
-              <div>
-                <label className="text-xs font-medium text-zinc-700">Dietary Notes</label>
-                <textarea
-                  rows={2}
                   value={dietaryNotes}
                   onChange={(e) => setDietaryNotes(e.target.value)}
-                  placeholder="Halal only, no peanuts..."
-                  className="mt-1 w-full rounded-xl border border-zinc-300 p-3 text-xs"
+                  placeholder="Halal, allergies, spice preference…"
+                  className="apple-field"
                 />
               </div>
-              <button
-                type="submit"
-                disabled={savingProfile}
-                className="min-h-[38px] rounded-xl bg-[#0F766E] px-4 text-xs font-semibold text-white"
-              >
-                {savingProfile ? 'Saving...' : 'Save Global Profile'}
+              <button type="submit" disabled={savingProfile} className="apple-btn-primary !min-h-[42px] w-full sm:w-auto">
+                {savingProfile ? 'Saving…' : 'Save Changes'}
               </button>
             </form>
 
-            <div className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-5">
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-zinc-900">
-                <Mail className="h-4 w-4 text-[#0F766E]" /> Restaurant Profiles &amp; Email Consent
-              </h2>
-              {!profile?.tenantProfiles.length ? (
-                <p className="py-6 text-center text-xs text-zinc-400">
-                  Place an order or booking at a restaurant while signed in to manage restaurant-specific preferences.
-                </p>
-              ) : (
-                profile.tenantProfiles.map((tp) => (
-                  <div key={tp.customer_id} className="space-y-2 rounded-xl border border-zinc-200 p-3 text-xs">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-zinc-900">{tp.restaurant_name}</span>
-                      <span className="text-[11px] text-zinc-500">
-                        {tp.total_orders} orders · {fmt(tp.total_spent_poisha)}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between pt-1">
-                      <span className="text-zinc-600">Promotional marketing emails</span>
+            {profile && profile.tenantProfiles.length > 0 && (
+              <section className="apple-card overflow-hidden">
+                <div className="flex items-center gap-2 border-b border-[var(--separator)] px-4 py-3">
+                  <Mail className="h-4 w-4 text-[var(--accent-text)]" strokeWidth={1.75} />
+                  <h2 className="text-[15px] font-semibold text-[var(--label)]">Email Preferences</h2>
+                </div>
+                <div className="divide-y divide-[var(--separator)]">
+                  {profile.tenantProfiles.map((tp) => (
+                    <div key={tp.customer_id} className="flex items-center justify-between gap-3 px-4 py-3.5">
+                      <div>
+                        <p className="text-[14px] font-semibold text-[var(--label)]">{tp.restaurant_name}</p>
+                        <p className="text-[12px] text-[var(--label-2)]">
+                          {tp.total_orders} orders · {fmt(tp.total_spent_poisha)} spent
+                        </p>
+                      </div>
                       <button
                         type="button"
-                        onClick={() => toggleTenantMarketing(tp.restaurant_id, !tp.marketing_opt_in)}
-                        className={`rounded-lg px-3 py-1 text-[11px] font-semibold ${
-                          tp.marketing_opt_in
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'border border-zinc-300 text-zinc-700'
-                        }`}
+                        onClick={() => void toggleTenantMarketing(tp.restaurant_id, !tp.marketing_opt_in)}
+                        className={tp.marketing_opt_in ? 'apple-btn-primary !min-h-[32px] !text-[12px]' : 'apple-btn-secondary !min-h-[32px] !text-[12px]'}
                       >
-                        {tp.marketing_opt_in ? 'Opted In (Click to Opt Out)' : 'Opted Out (Click to Opt In)'}
+                        {tp.marketing_opt_in ? 'Subscribed' : 'Opt In'}
                       </button>
                     </div>
-                  </div>
-                ))
-              )}
-            </div>
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
         )}
 
+        {/* SECURITY TAB */}
         {tab === 'security' && (
-          <div className="grid gap-6 lg:grid-cols-2">
-            <form onSubmit={changePassword} className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-5">
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-zinc-900">
-                <Lock className="h-4 w-4 text-[#0F766E]" /> Change Password
-              </h2>
+          <div className="space-y-4">
+            <form onSubmit={changePassword} className="apple-card space-y-4 p-5">
+              <div className="flex items-center gap-2">
+                <Lock className="h-4 w-4 text-[var(--accent-text)]" strokeWidth={1.75} />
+                <h2 className="text-[16px] font-semibold text-[var(--label)]">Change Password</h2>
+              </div>
               <input
-                required
                 type="password"
-                placeholder="Current password"
+                required
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                className="h-10 w-full rounded-xl border border-zinc-300 px-3 text-xs"
+                placeholder="Current password"
+                className="apple-field"
               />
               <input
-                required
                 type="password"
-                placeholder="New password (min 8 chars, letter + number)"
+                required
+                minLength={8}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="h-10 w-full rounded-xl border border-zinc-300 px-3 text-xs"
+                placeholder="New password (8+ characters)"
+                className="apple-field"
               />
-              <button type="submit" className="min-h-[38px] rounded-xl bg-[#0F766E] px-4 text-xs font-semibold text-white">
+              <button type="submit" className="apple-btn-primary !min-h-[42px] w-full sm:w-auto">
                 Update Password
               </button>
             </form>
 
-            <div className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-5">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-zinc-900">Active Sessions ({profile?.sessions.length ?? 0})</h2>
-                <button
-                  type="button"
-                  onClick={revokeOtherSessions}
-                  className="rounded-lg border border-zinc-300 px-2.5 py-1 text-[11px] font-semibold text-zinc-700"
-                >
-                  Revoke Others
-                </button>
-              </div>
-              <div className="space-y-2 text-xs">
-                {(profile?.sessions ?? []).map((s) => (
-                  <div key={s.id} className="flex items-center justify-between rounded-lg border border-zinc-100 bg-zinc-50 px-3 py-2">
-                    <div>
-                      <div className="font-medium text-zinc-800">{s.ipAddress || 'Unknown IP'}</div>
-                      <div className="max-w-[240px] truncate text-[11px] text-zinc-500">{s.userAgent || 'Browser'}</div>
-                    </div>
-                    {s.isCurrent && <StatusBadge tone="success">Current</StatusBadge>}
-                  </div>
-                ))}
-              </div>
-
-              <form onSubmit={deactivateAccount} className="border-t border-zinc-200 pt-4">
-                <h3 className="text-xs font-semibold text-red-700">Deactivate Account</h3>
-                <p className="mt-0.5 text-[11px] text-zinc-500">
-                  Type <strong>DEACTIVATE</strong> to disable your account and revoke all active sessions.
-                </p>
-                <div className="mt-2 flex gap-2">
-                  <input
-                    value={deactivateText}
-                    onChange={(e) => setDeactivateText(e.target.value)}
-                    placeholder="DEACTIVATE"
-                    className="h-9 flex-1 rounded-lg border border-red-200 px-3 text-xs"
-                  />
+            {profile && (
+              <section className="apple-card overflow-hidden">
+                <div className="flex items-center justify-between border-b border-[var(--separator)] px-4 py-3">
+                  <h2 className="text-[15px] font-semibold text-[var(--label)]">Active Sessions</h2>
                   <button
-                    type="submit"
-                    disabled={deactivateText !== 'DEACTIVATE'}
-                    className="h-9 rounded-lg bg-red-600 px-3 text-xs font-semibold text-white disabled:opacity-40"
+                    type="button"
+                    onClick={() => void revokeOtherSessions()}
+                    className="text-[12px] font-semibold text-[var(--accent-text)] hover:underline"
                   >
-                    Deactivate
+                    Sign Out Others
                   </button>
                 </div>
-              </form>
-            </div>
+                <div className="divide-y divide-[var(--separator)]">
+                  {profile.sessions.map((s) => (
+                    <div key={s.id} className="flex items-center justify-between gap-2 px-4 py-3 text-[13px]">
+                      <div className="min-w-0">
+                        <p className="truncate font-medium text-[var(--label)]">
+                          {s.isCurrent ? 'This Device' : s.ipAddress || 'Other Device'}
+                        </p>
+                        <p className="truncate text-[12px] text-[var(--label-2)]">
+                          {new Date(s.createdAt).toLocaleString('en-BD')}
+                        </p>
+                      </div>
+                      {s.isCurrent && <StatusBadge tone="success">Current</StatusBadge>}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            <form onSubmit={deactivateAccount} className="apple-card space-y-3 border-[var(--red)]/25 p-5">
+              <h2 className="text-[15px] font-semibold text-[var(--red)]">Deactivate Account</h2>
+              <p className="text-[13px] text-[var(--label-2)]">
+                Type <strong className="font-mono text-[var(--label)]">DEACTIVATE</strong> to permanently disable this account.
+              </p>
+              <input
+                value={deactivateText}
+                onChange={(e) => setDeactivateText(e.target.value)}
+                placeholder="Type DEACTIVATE"
+                className="apple-field"
+              />
+              <button
+                type="submit"
+                disabled={deactivateText !== 'DEACTIVATE'}
+                className="apple-btn-destructive !min-h-[40px] disabled:opacity-40"
+              >
+                Deactivate Account
+              </button>
+            </form>
           </div>
         )}
       </main>
+
+      {/* Floating Liquid Glass Bottom Tab Bar */}
+      <nav
+        aria-label="Account Navigation"
+        data-refract="0.9"
+        className="apple-glass apple-glass-text fixed inset-x-0 bottom-[calc(10px+env(safe-area-inset-bottom))] z-30 mx-auto flex min-h-[58px] w-[min(92vw,390px)] items-center justify-around rounded-[28px] border px-2 shadow-lg"
+      >
+        <Link
+          href="/"
+          className="flex min-h-[44px] min-w-[60px] flex-col items-center justify-center gap-0.5 rounded-[16px] px-3 text-[11px] font-medium text-[var(--label-2)]"
+        >
+          <Home className="h-[19px] w-[19px]" strokeWidth={1.85} />
+          Home
+        </Link>
+        <button
+          type="button"
+          onClick={() => setTab('orders')}
+          className={`flex min-h-[44px] min-w-[60px] flex-col items-center justify-center gap-0.5 rounded-[16px] px-3 text-[11px] font-medium ${
+            tab === 'orders' ? 'font-semibold text-[var(--accent-text)]' : 'text-[var(--label-2)]'
+          }`}
+        >
+          <Receipt className="h-[19px] w-[19px]" strokeWidth={1.85} />
+          Orders
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab('rewards')}
+          className={`flex min-h-[44px] min-w-[60px] flex-col items-center justify-center gap-0.5 rounded-[16px] px-3 text-[11px] font-medium ${
+            tab === 'rewards' ? 'font-semibold text-[var(--accent-text)]' : 'text-[var(--label-2)]'
+          }`}
+        >
+          <Gift className="h-[19px] w-[19px]" strokeWidth={1.85} />
+          Rewards
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab('profile')}
+          className={`flex min-h-[44px] min-w-[60px] flex-col items-center justify-center gap-0.5 rounded-[16px] px-3 text-[11px] font-medium ${
+            tab === 'profile' || tab === 'security' ? 'font-semibold text-[var(--accent-text)]' : 'text-[var(--label-2)]'
+          }`}
+        >
+          <User className="h-[19px] w-[19px]" strokeWidth={1.85} />
+          Profile
+        </button>
+      </nav>
     </div>
   );
 }

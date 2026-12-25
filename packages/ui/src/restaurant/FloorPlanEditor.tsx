@@ -168,13 +168,13 @@ function fixtureStyle(kind: FixtureKind): string {
     case 'door':
       return 'bg-amber-50 border-dashed border-amber-500 text-amber-900';
     case 'kitchen':
-      return 'bg-orange-50 border-orange-300 text-orange-950';
+      return 'bg-[var(--accent-soft)] border-[var(--accent)]/40 text-orange-950';
     case 'bar':
       return 'bg-stone-200 border-stone-400 text-stone-900';
     case 'cashier':
       return 'bg-sky-50 border-sky-300 text-sky-950';
     case 'restroom':
-      return 'bg-zinc-100 border-zinc-300 text-zinc-700';
+      return 'bg-[var(--fill-2)] border-[var(--separator)] text-[var(--label)]';
     case 'pillar':
       return 'bg-zinc-600 border-zinc-800 text-white';
   }
@@ -729,7 +729,7 @@ export function FloorPlanEditor({
         key={h.dir}
         onPointerDown={(e) => startPointerOp(e, 'resize', kind, id, h.dir)}
         title={`Resize ${h.dir.toUpperCase()} (Shift for 1px precision)`}
-        className={`absolute z-30 border border-white bg-[#C2410C] shadow-xs transition-transform hover:scale-125 ${h.cls}`}
+        className={`absolute z-30 border border-white bg-[var(--accent-fill)] shadow-xs transition-transform hover:scale-125 ${h.cls}`}
       />
     ));
   }
@@ -1357,8 +1357,18 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
     w.document.close();
   }
 
+  function resolveQrBaseUrl(): string {
+    try {
+      const saved = localStorage.getItem('qrdine_qr_base_url');
+      if (saved && saved.trim()) return saved.trim().replace(/\/+$/, '');
+    } catch {
+      // ignore storage errors
+    }
+    return APP_URLS.customerQrOrigin;
+  }
+
   function copyQrLink(code: string) {
-    void navigator.clipboard?.writeText(`${APP_URLS.customer}/q/${code}`);
+    void navigator.clipboard?.writeText(`${resolveQrBaseUrl()}/q/${code}`);
     setCopiedCode(code);
     setTimeout(() => setCopiedCode((prev) => (prev === code ? null : prev)), 1600);
   }
@@ -1388,13 +1398,13 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
   return (
     <div className="space-y-3">
       {/* Minimal Single-Row Studio Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-white px-3 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] px-3 py-2">
         <div className="flex flex-wrap items-center gap-1">
           <button
             type="button"
             onClick={() => setActiveZoneId('all')}
             className={`h-7 rounded-md px-2.5 text-xs font-semibold transition ${
-              activeZoneId === 'all' ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:bg-zinc-100'
+              activeZoneId === 'all' ? 'bg-zinc-900 text-white' : 'text-[var(--label-2)] hover:bg-[var(--fill-2)]'
             }`}
           >
             All
@@ -1405,7 +1415,7 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
               type="button"
               onClick={() => setActiveZoneId(z.id)}
               className={`h-7 rounded-md px-2.5 text-xs font-semibold transition ${
-                activeZoneId === z.id ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:bg-zinc-100'
+                activeZoneId === z.id ? 'bg-zinc-900 text-white' : 'text-[var(--label-2)] hover:bg-[var(--fill-2)]'
               }`}
             >
               {z.name}
@@ -1418,33 +1428,33 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                 value={newZoneName}
                 onChange={(e) => setNewZoneName(e.target.value)}
                 placeholder="Zone name"
-                className="h-7 w-28 rounded-md border border-zinc-300 px-2 text-xs focus:border-[#C2410C] focus:outline-none"
+                className="h-7 w-28 rounded-md border border-[var(--separator)] px-2 text-xs focus:border-[var(--accent)] focus:outline-none"
               />
-              <button type="submit" disabled={busyAction} className="h-7 rounded-md bg-[#C2410C] px-2 text-xs font-semibold text-white">Add</button>
-              <button type="button" onClick={() => setAddingZone(false)} className="h-7 px-1.5 text-xs text-zinc-500">Cancel</button>
+              <button type="submit" disabled={busyAction} className="h-7 rounded-md bg-[var(--accent-fill)] px-2 text-xs font-semibold text-white">Add</button>
+              <button type="button" onClick={() => setAddingZone(false)} className="h-7 px-1.5 text-xs text-[var(--label-2)]">Cancel</button>
             </form>
           ) : (
             <button
               type="button"
               onClick={() => setAddingZone(true)}
-              className="inline-flex h-7 items-center gap-1 rounded-md border border-dashed border-zinc-300 px-2 text-[11px] font-medium text-zinc-600 hover:border-zinc-400 hover:text-zinc-900"
+              className="inline-flex h-7 items-center gap-1 rounded-md border border-dashed border-[var(--separator)] px-2 text-[12px] font-medium text-[var(--label-2)] hover:border-zinc-400 hover:text-[var(--label)]"
             >
               <Plus className="h-3 w-3" />
               Zone
             </button>
           )}
           {mode === 'edit' && activeZoneId !== 'all' && !addingZone && (
-            <div className="ml-1 inline-flex items-center gap-1 border-l border-zinc-200 pl-2">
+            <div className="ml-1 inline-flex items-center gap-1 border-l border-[var(--separator)] pl-2">
               {renamingZone ? (
                 <form onSubmit={renameActiveZone} className="inline-flex items-center gap-1">
-                  <input autoFocus value={renameZoneName} onChange={(e) => setRenameZoneName(e.target.value)} className="h-7 w-24 rounded-md border border-zinc-300 px-2 text-xs" />
-                  <button type="submit" className="h-7 rounded-md bg-zinc-900 px-2 text-[11px] font-semibold text-white">Save</button>
-                  <button type="button" onClick={() => setRenamingZone(false)} className="h-7 px-1 text-[11px] text-zinc-500">×</button>
+                  <input autoFocus value={renameZoneName} onChange={(e) => setRenameZoneName(e.target.value)} className="h-7 w-24 rounded-md border border-[var(--separator)] px-2 text-xs" />
+                  <button type="submit" className="h-7 rounded-md bg-zinc-900 px-2 text-[12px] font-semibold text-white">Save</button>
+                  <button type="button" onClick={() => setRenamingZone(false)} className="h-7 px-1 text-[12px] text-[var(--label-2)]">×</button>
                 </form>
               ) : confirmDeleteZone ? (
                 <div className="inline-flex items-center gap-1">
-                  <button type="button" onClick={() => void deleteActiveZone()} className="h-7 rounded-md bg-rose-700 px-2 text-[11px] font-semibold text-white">Delete</button>
-                  <button type="button" onClick={() => setConfirmDeleteZone(false)} className="h-7 px-1 text-[11px] text-zinc-500">Cancel</button>
+                  <button type="button" onClick={() => void deleteActiveZone()} className="h-7 rounded-md bg-rose-700 px-2 text-[12px] font-semibold text-white">Delete</button>
+                  <button type="button" onClick={() => setConfirmDeleteZone(false)} className="h-7 px-1 text-[12px] text-[var(--label-2)]">Cancel</button>
                 </div>
               ) : (
                 <>
@@ -1452,7 +1462,7 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                     type="button"
                     onClick={() => { setRenameZoneName(zones.find((x) => x.id === activeZoneId)?.name || ''); setRenamingZone(true); }}
                     title="Rename zone"
-                    className="flex h-7 w-7 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
+                    className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--label-2)] hover:bg-[var(--fill-2)] hover:text-[var(--label)]"
                   >
                     <Pencil className="h-3 w-3" />
                   </button>
@@ -1471,12 +1481,12 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          <div className="inline-flex rounded-md border border-zinc-200 bg-zinc-50 p-0.5">
+          <div className="inline-flex rounded-md border border-[var(--separator)] bg-[var(--fill-2)]/55 p-0.5">
             <button
               type="button"
               onClick={() => setMode('live')}
-              className={`inline-flex h-6 items-center gap-1 rounded px-2 text-[11px] font-semibold transition ${
-                mode === 'live' ? 'bg-white text-zinc-900 shadow-xs' : 'text-zinc-500'
+              className={`inline-flex h-6 items-center gap-1 rounded px-2 text-[12px] font-semibold transition ${
+                mode === 'live' ? 'bg-[var(--bg-cell)] text-[var(--label)] shadow-xs' : 'text-[var(--label-2)]'
               }`}
             >
               <Eye className="h-3 w-3" />
@@ -1485,8 +1495,8 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
             <button
               type="button"
               onClick={() => setMode('edit')}
-              className={`inline-flex h-6 items-center gap-1 rounded px-2 text-[11px] font-semibold transition ${
-                mode === 'edit' ? 'bg-white text-[#C2410C] shadow-xs' : 'text-zinc-500'
+              className={`inline-flex h-6 items-center gap-1 rounded px-2 text-[12px] font-semibold transition ${
+                mode === 'edit' ? 'bg-[var(--bg-cell)] text-[var(--accent-text)] shadow-xs' : 'text-[var(--label-2)]'
               }`}
             >
               <PencilRuler className="h-3 w-3" />
@@ -1498,7 +1508,7 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
             value={zoomMode}
             onChange={(e) => setZoomMode(e.target.value as typeof zoomMode)}
             aria-label="Zoom"
-            className="h-7 rounded-md border border-zinc-200 bg-white px-2 text-[11px] font-medium text-zinc-700"
+            className="h-7 rounded-md border border-[var(--separator)] bg-[var(--bg-cell)] px-2 text-[12px] font-medium text-[var(--label)]"
           >
             <option value="fit">Fit ({Math.round(fitZoom * 100)}%)</option>
             <option value="0.75">75%</option>
@@ -1508,10 +1518,10 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
 
           {mode === 'edit' && (
             <>
-              <button type="button" onClick={handleUndo} disabled={undoStack.length === 0} title="Undo (Ctrl+Z)" className="flex h-7 w-7 items-center justify-center rounded-md border border-zinc-200 text-zinc-600 hover:bg-zinc-50 disabled:opacity-35">
+              <button type="button" onClick={handleUndo} disabled={undoStack.length === 0} title="Undo (Ctrl+Z)" className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--separator)] text-[var(--label-2)] hover:bg-[var(--fill-2)]/55 disabled:opacity-35">
                 <Undo2 className="h-3.5 w-3.5" />
               </button>
-              <button type="button" onClick={handleRedo} disabled={redoStack.length === 0} title="Redo (Ctrl+Y)" className="flex h-7 w-7 items-center justify-center rounded-md border border-zinc-200 text-zinc-600 hover:bg-zinc-50 disabled:opacity-35">
+              <button type="button" onClick={handleRedo} disabled={redoStack.length === 0} title="Redo (Ctrl+Y)" className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--separator)] text-[var(--label-2)] hover:bg-[var(--fill-2)]/55 disabled:opacity-35">
                 <Redo2 className="h-3.5 w-3.5" />
               </button>
               <button
@@ -1519,7 +1529,7 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                 onClick={() => void saveLayout()}
                 disabled={savingLayout || !dirty}
                 className={`inline-flex h-7 items-center gap-1.5 rounded-md px-3 text-xs font-semibold transition ${
-                  dirty ? 'bg-[#C2410C] text-white hover:bg-[#9A3412]' : 'border border-zinc-200 bg-zinc-50 text-zinc-400'
+                  dirty ? 'bg-[var(--accent-fill)] text-white hover:brightness-105' : 'border border-[var(--separator)] bg-[var(--fill-2)]/55 text-[var(--label-3)]'
                 }`}
               >
                 <Save className="h-3 w-3" />
@@ -1532,7 +1542,7 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
 
       {/* Inline subtle feedback */}
       {(feedback.ok || feedback.err || dirty) && (
-        <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px]">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[12px]">
           <div>
             {feedback.err && <span className="font-medium text-rose-700">{feedback.err}</span>}
             {!feedback.err && feedback.ok && (
@@ -1549,19 +1559,19 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
       {/* 3-Pane Minimal Studio */}
       <div className="grid gap-3 xl:grid-cols-[204px_1fr_292px]">
         {/* Left Tabbed Rail (Build | Staff) */}
-        <aside className="rounded-xl border border-zinc-200 bg-white p-3">
-          <div className="mb-3 grid grid-cols-2 rounded-lg border border-zinc-200 bg-zinc-50 p-0.5 text-[11px] font-semibold">
+        <aside className="rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] p-3">
+          <div className="mb-3 grid grid-cols-2 rounded-lg border border-[var(--separator)] bg-[var(--fill-2)]/55 p-0.5 text-[12px] font-semibold">
             <button
               type="button"
               onClick={() => setLeftTab('build')}
-              className={`h-7 rounded-md transition ${leftTab === 'build' ? 'bg-white text-zinc-900 shadow-xs' : 'text-zinc-500'}`}
+              className={`h-7 rounded-md transition ${leftTab === 'build' ? 'bg-[var(--bg-cell)] text-[var(--label)] shadow-xs' : 'text-[var(--label-2)]'}`}
             >
               Build
             </button>
             <button
               type="button"
               onClick={() => setLeftTab('staff')}
-              className={`h-7 rounded-md transition ${leftTab === 'staff' ? 'bg-white text-zinc-900 shadow-xs' : 'text-zinc-500'}`}
+              className={`h-7 rounded-md transition ${leftTab === 'staff' ? 'bg-[var(--bg-cell)] text-[var(--label)] shadow-xs' : 'text-[var(--label-2)]'}`}
             >
               Staff
             </button>
@@ -1572,7 +1582,7 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
               {mode === 'edit' && (
                 <>
                   <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Tables</p>
+                    <p className="text-[12px] font-semibold uppercase tracking-wider text-[var(--label-3)]">Tables</p>
                     <div className="mt-1.5 space-y-1">
                       {TABLE_PRESETS.map((p) => (
                         <button
@@ -1580,17 +1590,17 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                           type="button"
                           disabled={busyAction}
                           onClick={() => void addPresetTable(p)}
-                          className="flex w-full items-center justify-between rounded-lg border border-zinc-200 px-2.5 py-1.5 text-left text-xs font-medium text-zinc-800 transition hover:border-orange-300 hover:bg-orange-50/50 disabled:opacity-50"
+                          className="flex w-full items-center justify-between rounded-lg border border-[var(--separator)] px-2.5 py-1.5 text-left text-xs font-medium text-[var(--label)] transition hover:border-[var(--accent)]/40 hover:bg-[var(--accent-soft)] disabled:opacity-50"
                         >
                           <span>{p.label}</span>
-                          <span className="font-mono text-[10px] text-zinc-400">{p.seats}p</span>
+                          <span className="font-mono text-[12px] text-[var(--label-3)]">{p.seats}p</span>
                         </button>
                       ))}
                     </div>
                   </div>
 
                   <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Fixtures</p>
+                    <p className="text-[12px] font-semibold uppercase tracking-wider text-[var(--label-3)]">Fixtures</p>
                     <div className="mt-1.5 grid grid-cols-2 gap-1">
                       {FIXTURE_PRESETS.map((fp) => {
                         const Icon = fp.icon;
@@ -1600,9 +1610,9 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                             type="button"
                             disabled={busyAction}
                             onClick={() => void addPresetFixture(fp)}
-                            className="flex items-center gap-1 rounded-lg border border-zinc-200 px-2 py-1.5 text-[11px] font-medium text-zinc-700 transition hover:border-zinc-400 hover:bg-zinc-50 disabled:opacity-50"
+                            className="flex items-center gap-1 rounded-lg border border-[var(--separator)] px-2 py-1.5 text-[12px] font-medium text-[var(--label)] transition hover:border-zinc-400 hover:bg-[var(--fill-2)]/55 disabled:opacity-50"
                           >
-                            <Icon className="h-3 w-3 shrink-0 text-zinc-500" />
+                            <Icon className="h-3 w-3 shrink-0 text-[var(--label-2)]" />
                             <span className="truncate">{fp.label.split(' ')[0]}</span>
                           </button>
                         );
@@ -1613,32 +1623,32 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
               )}
 
               {/* Canvas Customization Options */}
-              <div className="space-y-2 border-t border-zinc-100 pt-3">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Canvas</p>
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="text-zinc-600">Grid Snap</span>
-                  <div className="inline-flex rounded border border-zinc-200 bg-zinc-50 p-0.5 text-[10px] font-semibold">
+              <div className="space-y-2 border-t border-[var(--separator)] pt-3">
+                <p className="text-[12px] font-semibold uppercase tracking-wider text-[var(--label-3)]">Canvas</p>
+                <div className="flex items-center justify-between text-[12px]">
+                  <span className="text-[var(--label-2)]">Grid Snap</span>
+                  <div className="inline-flex rounded border border-[var(--separator)] bg-[var(--fill-2)]/55 p-0.5 text-[12px] font-semibold">
                     {[0, 8, 16, 24].map((st) => (
                       <button
                         key={st}
                         type="button"
                         onClick={() => setSnapStep(st)}
-                        className={`rounded px-1.5 py-0.5 ${snapStep === st ? 'bg-zinc-900 text-white' : 'text-zinc-500'}`}
+                        className={`rounded px-1.5 py-0.5 ${snapStep === st ? 'bg-zinc-900 text-white' : 'text-[var(--label-2)]'}`}
                       >
                         {st === 0 ? 'Free' : st}
                       </button>
                     ))}
                   </div>
                 </div>
-                <label className="flex cursor-pointer items-center justify-between text-[11px] text-zinc-600">
+                <label className="flex cursor-pointer items-center justify-between text-[12px] text-[var(--label-2)]">
                   <span>Smart Guides</span>
                   <input type="checkbox" checked={smartGuidesEnabled} onChange={(e) => setSmartGuidesEnabled(e.target.checked)} className="h-3.5 w-3.5 accent-[#C2410C]" />
                 </label>
-                <label className="flex cursor-pointer items-center justify-between text-[11px] text-zinc-600">
+                <label className="flex cursor-pointer items-center justify-between text-[12px] text-[var(--label-2)]">
                   <span>Show Chairs</span>
                   <input type="checkbox" checked={showChairs} onChange={(e) => setShowChairs(e.target.checked)} className="h-3.5 w-3.5 accent-[#C2410C]" />
                 </label>
-                <label className="flex cursor-pointer items-center justify-between text-[11px] text-zinc-600">
+                <label className="flex cursor-pointer items-center justify-between text-[12px] text-[var(--label-2)]">
                   <span>Waiter Colors</span>
                   <input type="checkbox" checked={showWaiterColors} onChange={(e) => setShowWaiterColors(e.target.checked)} className="h-3.5 w-3.5 accent-[#C2410C]" />
                 </label>
@@ -1647,7 +1657,7 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
           ) : (
             <div className="space-y-1.5">
               {highlightWaiterId && (
-                <button type="button" onClick={() => setHighlightWaiterId(null)} className="mb-1 text-[10px] font-semibold text-[#C2410C] hover:underline">
+                <button type="button" onClick={() => setHighlightWaiterId(null)} className="mb-1 text-[12px] font-semibold text-[var(--accent-text)] hover:underline">
                   Clear highlight
                 </button>
               )}
@@ -1659,7 +1669,7 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                 return (
                   <div
                     key={st.user_id}
-                    className={`rounded-lg border p-2 transition ${active ? 'border-zinc-900 bg-zinc-50' : 'border-zinc-100 hover:bg-zinc-50'}`}
+                    className={`rounded-lg border p-2 transition ${active ? 'border-zinc-900 bg-[var(--fill-2)]/55' : 'border-[var(--separator)] hover:bg-[var(--fill-2)]/55'}`}
                   >
                     <button
                       type="button"
@@ -1668,19 +1678,19 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                     >
                       <span className="flex min-w-0 items-center gap-2">
                         <span
-                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold"
+                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px] font-bold"
                           style={{ backgroundColor: c.bg, color: c.text, border: `1px solid ${c.border}` }}
                         >
                           {getInitials(st.full_name, st.email)}
                         </span>
                         <span className="min-w-0">
-                          <span className="block truncate text-[11px] font-semibold text-zinc-900">
+                          <span className="block truncate text-[12px] font-semibold text-[var(--label)]">
                             {st.full_name || st.email.split('@')[0]}
                           </span>
-                          <span className="block text-[10px] capitalize text-zinc-400">{st.role_code}</span>
+                          <span className="block text-[12px] capitalize text-[var(--label-3)]">{st.role_code}</span>
                         </span>
                       </span>
-                      <span className="shrink-0 font-mono text-[10px] text-zinc-500 tabular-nums">{stats.tables}t</span>
+                      <span className="shrink-0 font-mono text-[12px] text-[var(--label-2)] tabular-nums">{stats.tables}t</span>
                     </button>
                     {canQuickAssign && (
                       <button
@@ -1689,7 +1699,7 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                           setTWaiter(st.user_id);
                           flashOk(`Previewing ${st.full_name || st.email} on ${tNum || selectedTable.table_number} — click Save Table.`);
                         }}
-                        className="mt-1.5 w-full rounded border border-zinc-200 bg-white py-1 text-[10px] font-semibold text-[#C2410C] hover:bg-orange-50"
+                        className="mt-1.5 w-full rounded border border-[var(--separator)] bg-[var(--bg-cell)] py-1 text-[12px] font-semibold text-[var(--accent-text)] hover:bg-[var(--accent-soft)]"
                       >
                         Assign to {tNum || selectedTable.table_number}
                       </button>
@@ -1697,19 +1707,19 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                   </div>
                 );
               })}
-              {staffMembers.length === 0 && <p className="text-[11px] text-zinc-400">No active staff.</p>}
+              {staffMembers.length === 0 && <p className="text-[12px] text-[var(--label-3)]">No active staff.</p>}
             </div>
           )}
         </aside>
 
         {/* Center Auto-Fit Canvas */}
-        <div ref={viewportRef} className="min-w-0 overflow-auto rounded-xl border border-zinc-200 bg-[#F3F0EB] p-3">
+        <div ref={viewportRef} className="min-w-0 overflow-auto rounded-xl border border-[var(--separator)] bg-[#F3F0EB] p-3">
           <div
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerDown={() => setSelected(null)}
             style={{ width: CANVAS_W * zoom, height: CANVAS_H * zoom }}
-            className="relative mx-auto overflow-hidden rounded-lg border border-zinc-300/70 bg-[#FCFBF9] shadow-xs"
+            className="relative mx-auto overflow-hidden rounded-lg border border-[var(--separator)]/70 bg-[#FCFBF9] shadow-xs"
           >
             <div
               style={{
@@ -1724,27 +1734,27 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
             >
               {/* Smart Alignment Guides */}
               {guides.v !== null && (
-                <div style={{ left: guides.v }} className="pointer-events-none absolute inset-y-0 z-30 border-l border-dashed border-[#C2410C]" />
+                <div style={{ left: guides.v }} className="pointer-events-none absolute inset-y-0 z-30 border-l border-dashed border-[var(--accent)]" />
               )}
               {guides.h !== null && (
-                <div style={{ top: guides.h }} className="pointer-events-none absolute inset-x-0 z-30 border-t border-dashed border-[#C2410C]" />
+                <div style={{ top: guides.h }} className="pointer-events-none absolute inset-x-0 z-30 border-t border-dashed border-[var(--accent)]" />
               )}
               {guides.gap && (
                 guides.gap.axis === 'v' ? (
                   <div
                     style={{ left: guides.gap.x, top: guides.gap.y, height: guides.gap.h }}
-                    className="pointer-events-none absolute z-30 flex items-center justify-center border-l border-[#C2410C]"
+                    className="pointer-events-none absolute z-30 flex items-center justify-center border-l border-[var(--accent)]"
                   >
-                    <span className="rounded bg-[#C2410C] px-1 py-0.5 font-mono text-[9px] font-semibold text-white tabular-nums">
+                    <span className="rounded bg-[var(--accent-fill)] px-1 py-0.5 font-mono text-[9px] font-semibold text-white tabular-nums">
                       {guides.gap.label}
                     </span>
                   </div>
                 ) : (
                   <div
                     style={{ left: guides.gap.x, top: guides.gap.y, width: guides.gap.w }}
-                    className="pointer-events-none absolute z-30 flex items-center justify-center border-t border-[#C2410C]"
+                    className="pointer-events-none absolute z-30 flex items-center justify-center border-t border-[var(--accent)]"
                   >
-                    <span className="-mt-0.5 rounded bg-[#C2410C] px-1 py-0.5 font-mono text-[9px] font-semibold text-white tabular-nums">
+                    <span className="-mt-0.5 rounded bg-[var(--accent-fill)] px-1 py-0.5 font-mono text-[9px] font-semibold text-white tabular-nums">
                       {guides.gap.label}
                     </span>
                   </div>
@@ -1755,7 +1765,7 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
               {hud && (
                 <div
                   style={{ left: hud.x, top: hud.y }}
-                  className="pointer-events-none absolute z-40 -translate-x-1/2 rounded bg-zinc-900 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-white tabular-nums shadow-sm"
+                  className="pointer-events-none absolute z-40 -translate-x-1/2 rounded bg-zinc-900 px-1.5 py-0.5 font-mono text-[12px] font-semibold text-white tabular-nums shadow-sm"
                 >
                   {hud.label}
                 </div>
@@ -1772,10 +1782,10 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                     <div
                       onPointerDown={(e) => startPointerOp(e, 'move', 'fixture', fx.id)}
                       style={{ left: g.x, top: g.y, width: g.w, height: g.h, transform: `rotate(${g.r}deg)` }}
-                      className={`absolute flex items-center justify-center rounded border text-[10px] font-semibold uppercase tracking-wide ${
+                      className={`absolute flex items-center justify-center rounded border text-[12px] font-semibold uppercase tracking-wide ${
                         interacting ? '' : 'transition-shadow'
                       } ${fixtureStyle(liveKind)} ${mode === 'edit' ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'} ${
-                        isSel ? 'z-20 ring-2 ring-[#C2410C] ring-offset-1' : 'z-10'
+                        isSel ? 'z-20 ring-2 ring-[var(--accent)] ring-offset-1' : 'z-10'
                       }`}
                     >
                       <span className="truncate px-1">{liveLabel || liveKind}</span>
@@ -1785,7 +1795,7 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                       <div
                         onPointerDown={(e) => e.stopPropagation()}
                         style={{ left: g.x + g.w / 2, top: Math.max(4, g.y - 34) }}
-                        className="absolute z-40 flex -translate-x-1/2 items-center gap-0.5 rounded-lg border border-zinc-200 bg-white p-0.5 shadow-sm"
+                        className="absolute z-40 flex -translate-x-1/2 items-center gap-0.5 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] p-0.5 shadow-sm"
                       >
                         <button
                           type="button"
@@ -1796,7 +1806,7 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                             applyFixtureGeo(fx.id, { r: nr });
                           }}
                           title="Rotate 45°"
-                          className="flex h-6 w-6 items-center justify-center rounded text-zinc-600 hover:bg-zinc-100"
+                          className="flex h-6 w-6 items-center justify-center rounded text-[var(--label-2)] hover:bg-[var(--fill-2)]"
                         >
                           <RotateCw className="h-3 w-3" />
                         </button>
@@ -1804,7 +1814,7 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                           type="button"
                           onClick={() => void duplicateSelectedFixture(fx)}
                           title="Duplicate"
-                          className="flex h-6 w-6 items-center justify-center rounded text-zinc-600 hover:bg-zinc-100"
+                          className="flex h-6 w-6 items-center justify-center rounded text-[var(--label-2)] hover:bg-[var(--fill-2)]"
                         >
                           <Copy className="h-3 w-3" />
                         </button>
@@ -1870,11 +1880,11 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                         className={`relative flex h-full w-full flex-col items-center justify-center border-2 p-1.5 text-center shadow-xs ${
                           interacting ? '' : 'transition-all duration-150'
                         } ${liveShape === 'round' ? 'rounded-full' : 'rounded-xl'} ${
-                          isSel ? 'ring-2 ring-[#C2410C] ring-offset-2' : ''
+                          isSel ? 'ring-2 ring-[var(--accent)] ring-offset-2' : ''
                         } ${t.status === 'needs_service' ? 'ring-2 ring-rose-500 ring-offset-1' : ''}`}
                       >
-                        <span className="font-mono text-sm font-bold leading-none text-zinc-900">{liveNumber}</span>
-                        <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-medium leading-none text-zinc-500 tabular-nums">
+                        <span className="font-mono text-sm font-bold leading-none text-[var(--label)]">{liveNumber}</span>
+                        <span className="mt-1 inline-flex items-center gap-1 text-[12px] font-medium leading-none text-[var(--label-2)] tabular-nums">
                           <span
                             title={t.opaque_code ? 'QR Active' : 'No QR'}
                             className={`h-1.5 w-1.5 rounded-full ${t.opaque_code ? 'bg-emerald-500' : 'bg-zinc-300'}`}
@@ -1898,7 +1908,7 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                       <div
                         onPointerDown={(e) => e.stopPropagation()}
                         style={{ left: g.x + g.w / 2, top: Math.max(4, g.y - 46) }}
-                        className="absolute z-40 flex -translate-x-1/2 items-center gap-0.5 rounded-lg border border-zinc-200 bg-white p-0.5 shadow-sm"
+                        className="absolute z-40 flex -translate-x-1/2 items-center gap-0.5 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] p-0.5 shadow-sm"
                       >
                         <button
                           type="button"
@@ -1909,7 +1919,7 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                             applyTableGeo(t.id, { r: nr });
                           }}
                           title="Rotate 45°"
-                          className="flex h-6 w-6 items-center justify-center rounded text-zinc-600 hover:bg-zinc-100"
+                          className="flex h-6 w-6 items-center justify-center rounded text-[var(--label-2)] hover:bg-[var(--fill-2)]"
                         >
                           <RotateCw className="h-3 w-3" />
                         </button>
@@ -1917,7 +1927,7 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                           type="button"
                           onClick={() => void duplicateSelectedTable(t)}
                           title="Duplicate table"
-                          className="flex h-6 w-6 items-center justify-center rounded text-zinc-600 hover:bg-zinc-100"
+                          className="flex h-6 w-6 items-center justify-center rounded text-[var(--label-2)] hover:bg-[var(--fill-2)]"
                         >
                           <Copy className="h-3 w-3" />
                         </button>
@@ -1936,17 +1946,17 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
               })}
 
               {visibleTables.length === 0 && visibleFixtures.length === 0 && (
-                <div className="flex h-full flex-col items-center justify-center text-zinc-400">
-                  <p className="text-sm font-semibold text-zinc-600">Empty Floor Zone</p>
+                <div className="flex h-full flex-col items-center justify-center text-[var(--label-3)]">
+                  <p className="text-sm font-semibold text-[var(--label-2)]">Empty Floor Zone</p>
                   <p className="mt-1 text-xs">Add a table or fixture from the Build panel.</p>
                 </div>
               )}
             </div>
           </div>
 
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1 text-[10px] text-zinc-500">
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1 text-[12px] text-[var(--label-2)]">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm border border-zinc-400 bg-white" /> Available</span>
+              <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm border border-zinc-400 bg-[var(--bg-cell)]" /> Available</span>
               <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm border border-amber-600 bg-amber-100" /> Occupied</span>
               <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm border border-sky-600 bg-sky-100" /> Ordering</span>
               <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm border border-rose-600 bg-rose-100" /> Alert</span>
@@ -1959,11 +1969,11 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
         {/* Right Contextual Inspector */}
         <aside className="space-y-3">
           {selectedTable ? (
-            <div className="rounded-xl border border-zinc-200 bg-white p-4">
-              <div className="flex items-start justify-between gap-2 border-b border-zinc-100 pb-2.5">
+            <div className="rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] p-4">
+              <div className="flex items-start justify-between gap-2 border-b border-[var(--separator)] pb-2.5">
                 <div>
-                  <h3 className="text-sm font-bold text-zinc-900">Table {tNum || selectedTable.table_number}</h3>
-                  <p className="text-[11px] text-zinc-500">{tName || selectedTable.display_name}</p>
+                  <h3 className="text-sm font-bold text-[var(--label)]">Table {tNum || selectedTable.table_number}</h3>
+                  <p className="text-[12px] text-[var(--label-2)]">{tName || selectedTable.display_name}</p>
                 </div>
                 <StatusBadge tone={orderStatusTone(selectedTable.status)}>
                   {selectedTable.status.replace('_', ' ')}
@@ -1973,12 +1983,12 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
               <form onSubmit={saveTableDetails} className="mt-3 space-y-3">
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[10px] font-medium text-zinc-500">Table #</label>
-                    <input required value={tNum} onChange={(e) => setTNum(e.target.value)} className="mt-0.5 h-8 w-full rounded-lg border border-zinc-300 px-2 font-mono text-xs" />
+                    <label className="text-[12px] font-medium text-[var(--label-2)]">Table #</label>
+                    <input required value={tNum} onChange={(e) => setTNum(e.target.value)} className="mt-0.5 h-8 w-full rounded-lg border border-[var(--separator)] px-2 font-mono text-xs" />
                   </div>
                   <div>
-                    <label className="text-[10px] font-medium text-zinc-500">Zone</label>
-                    <select value={tZone} onChange={(e) => setTZone(e.target.value)} className="mt-0.5 h-8 w-full rounded-lg border border-zinc-300 px-2 text-xs">
+                    <label className="text-[12px] font-medium text-[var(--label-2)]">Zone</label>
+                    <select value={tZone} onChange={(e) => setTZone(e.target.value)} className="mt-0.5 h-8 w-full rounded-lg border border-[var(--separator)] px-2 text-xs">
                       <option value="">Unassigned</option>
                       {zones.map((z) => <option key={z.id} value={z.id}>{z.name}</option>)}
                     </select>
@@ -1986,21 +1996,21 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-medium text-zinc-500">Name</label>
-                  <input required value={tName} onChange={(e) => setTName(e.target.value)} className="mt-0.5 h-8 w-full rounded-lg border border-zinc-300 px-2 text-xs" />
+                  <label className="text-[12px] font-medium text-[var(--label-2)]">Name</label>
+                  <input required value={tName} onChange={(e) => setTName(e.target.value)} className="mt-0.5 h-8 w-full rounded-lg border border-[var(--separator)] px-2 text-xs" />
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between">
-                    <label className="text-[10px] font-medium text-zinc-500">Seats (Chairs)</label>
+                    <label className="text-[12px] font-medium text-[var(--label-2)]">Seats (Chairs)</label>
                     <div className="flex gap-1">
                       {[2, 4, 6, 8].map((s) => (
                         <button
                           key={s}
                           type="button"
                           onClick={() => setTSeats(s)}
-                          className={`h-5 rounded px-1.5 font-mono text-[10px] font-semibold ${
-                            tSeats === s ? 'bg-zinc-900 text-white' : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
+                          className={`h-5 rounded px-1.5 font-mono text-[12px] font-semibold ${
+                            tSeats === s ? 'bg-zinc-900 text-white' : 'bg-[var(--fill-2)] text-[var(--label-2)] hover:bg-[var(--fill)]'
                           }`}
                         >
                           {s}
@@ -2008,10 +2018,10 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                       ))}
                     </div>
                   </div>
-                  <div className="mt-1 flex h-8 items-center justify-between rounded-lg border border-zinc-300 px-1">
-                    <button type="button" onClick={() => setTSeats((s) => Math.max(1, s - 1))} className="flex h-6 w-7 items-center justify-center rounded hover:bg-zinc-100">-</button>
+                  <div className="mt-1 flex h-8 items-center justify-between rounded-lg border border-[var(--separator)] px-1">
+                    <button type="button" onClick={() => setTSeats((s) => Math.max(1, s - 1))} className="flex h-6 w-7 items-center justify-center rounded hover:bg-[var(--fill-2)]">-</button>
                     <span className="font-mono text-xs font-bold tabular-nums">{tSeats} chairs</span>
-                    <button type="button" onClick={() => setTSeats((s) => Math.min(20, s + 1))} className="flex h-6 w-7 items-center justify-center rounded hover:bg-zinc-100">+</button>
+                    <button type="button" onClick={() => setTSeats((s) => Math.min(20, s + 1))} className="flex h-6 w-7 items-center justify-center rounded hover:bg-[var(--fill-2)]">+</button>
                   </div>
                 </div>
 
@@ -2021,8 +2031,8 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                       key={sh}
                       type="button"
                       onClick={() => setTShape(sh)}
-                      className={`h-7 rounded-md border text-[11px] font-semibold capitalize ${
-                        tShape === sh ? 'border-zinc-900 bg-zinc-900 text-white' : 'border-zinc-200 text-zinc-600 hover:bg-zinc-50'
+                      className={`h-7 rounded-md border text-[12px] font-semibold capitalize ${
+                        tShape === sh ? 'border-zinc-900 bg-zinc-900 text-white' : 'border-[var(--separator)] text-[var(--label-2)] hover:bg-[var(--fill-2)]/55'
                       }`}
                     >
                       {sh}
@@ -2031,8 +2041,8 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-medium text-zinc-500">Assigned Waiter</label>
-                  <select value={tWaiter} onChange={(e) => setTWaiter(e.target.value)} className="mt-0.5 h-8 w-full rounded-lg border border-zinc-300 px-2 text-xs">
+                  <label className="text-[12px] font-medium text-[var(--label-2)]">Assigned Waiter</label>
+                  <select value={tWaiter} onChange={(e) => setTWaiter(e.target.value)} className="mt-0.5 h-8 w-full rounded-lg border border-[var(--separator)] px-2 text-xs">
                     <option value="">Unassigned</option>
                     {staffMembers.map((st) => (
                       <option key={st.user_id} value={st.user_id}>{st.full_name || st.email} ({st.role_code})</option>
@@ -2043,7 +2053,7 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                 {/* Size presets + W/H */}
                 <div>
                   <div className="flex items-center justify-between">
-                    <label className="text-[10px] font-medium text-zinc-500">Size (px)</label>
+                    <label className="text-[12px] font-medium text-[var(--label-2)]">Size (px)</label>
                     <div className="flex gap-1">
                       {TABLE_SIZE_PRESETS.map((sp) => (
                         <button
@@ -2054,7 +2064,7 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                             setTH(sp.h);
                             applyTableGeo(selectedTable.id, { w: sp.w, h: sp.h });
                           }}
-                          className="h-5 rounded bg-zinc-100 px-1.5 text-[10px] font-semibold text-zinc-600 hover:bg-zinc-200"
+                          className="h-5 rounded bg-[var(--fill-2)] px-1.5 text-[12px] font-semibold text-[var(--label-2)] hover:bg-[var(--fill)]"
                         >
                           {sp.label}
                         </button>
@@ -2069,7 +2079,7 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                         setTW(v);
                         applyTableGeo(selectedTable.id, { w: v });
                       }}
-                      className="h-8 w-full rounded-lg border border-zinc-300 px-2 font-mono text-xs tabular-nums"
+                      className="h-8 w-full rounded-lg border border-[var(--separator)] px-2 font-mono text-xs tabular-nums"
                     />
                     <input
                       type="number" min={48} max={400} value={tH}
@@ -2078,16 +2088,16 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                         setTH(v);
                         applyTableGeo(selectedTable.id, { h: v });
                       }}
-                      className="h-8 w-full rounded-lg border border-zinc-300 px-2 font-mono text-xs tabular-nums"
+                      className="h-8 w-full rounded-lg border border-[var(--separator)] px-2 font-mono text-xs tabular-nums"
                     />
                   </div>
                 </div>
 
                 {/* Smooth Rotation Slider */}
                 <div>
-                  <div className="flex items-center justify-between text-[10px]">
-                    <span className="font-medium text-zinc-500">Rotation</span>
-                    <span className="font-mono font-semibold text-zinc-700 tabular-nums">{tR}°</span>
+                  <div className="flex items-center justify-between text-[12px]">
+                    <span className="font-medium text-[var(--label-2)]">Rotation</span>
+                    <span className="font-mono font-semibold text-[var(--label)] tabular-nums">{tR}°</span>
                   </div>
                   <input
                     type="range" min={0} max={345} step={15} value={tR}
@@ -2104,55 +2114,55 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                   <button type="submit" disabled={busyAction} className="h-8 flex-1 rounded-lg bg-zinc-900 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-50">
                     Save Table
                   </button>
-                  <button type="button" disabled={busyAction} onClick={() => void duplicateSelectedTable(selectedTable)} title="Duplicate table" className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 text-zinc-600 hover:bg-zinc-50">
+                  <button type="button" disabled={busyAction} onClick={() => void duplicateSelectedTable(selectedTable)} title="Duplicate table" className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--separator)] text-[var(--label-2)] hover:bg-[var(--fill-2)]/55">
                     <Copy className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </form>
 
               {/* Assigned QR */}
-              <div className="mt-3.5 border-t border-zinc-100 pt-3">
-                <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
+              <div className="mt-3.5 border-t border-[var(--separator)] pt-3">
+                <div className="flex items-center justify-between text-[12px] font-semibold uppercase tracking-wide text-[var(--label-2)]">
                   <span className="inline-flex items-center gap-1"><QrCode className="h-3 w-3" /> QR Code</span>
-                  {selectedTable.token_version && <span className="font-mono text-zinc-400">v{selectedTable.token_version}</span>}
+                  {selectedTable.token_version && <span className="font-mono text-[var(--label-3)]">v{selectedTable.token_version}</span>}
                 </div>
                 {selectedTable.opaque_code ? (
-                  <div className="mt-2 flex items-center gap-2.5 rounded-lg border border-zinc-200 bg-zinc-50/70 p-2">
+                  <div className="mt-2 flex items-center gap-2.5 rounded-lg border border-[var(--separator)] bg-[var(--fill-2)]/55 p-2">
                     {qrPreviews[selectedTable.opaque_code] && (
-                      <img src={qrPreviews[selectedTable.opaque_code]} alt="QR" className="h-14 w-14 shrink-0 rounded border border-zinc-200 bg-white p-0.5" />
+                      <img src={qrPreviews[selectedTable.opaque_code]} alt="QR" className="h-14 w-14 shrink-0 rounded border border-[var(--separator)] bg-[var(--bg-cell)] p-0.5" />
                     )}
                     <div className="min-w-0 flex-1 space-y-1">
-                      <p className="truncate font-mono text-[10px] text-zinc-600">{selectedTable.opaque_code}</p>
+                      <p className="truncate font-mono text-[12px] text-[var(--label-2)]">{selectedTable.opaque_code}</p>
                       <div className="flex flex-wrap gap-1">
-                        <button type="button" onClick={() => copyQrLink(selectedTable.opaque_code!)} className="inline-flex h-6 items-center gap-1 rounded border border-zinc-200 bg-white px-1.5 text-[10px] font-semibold text-zinc-700 hover:bg-zinc-100">
+                        <button type="button" onClick={() => copyQrLink(selectedTable.opaque_code!)} className="inline-flex h-6 items-center gap-1 rounded border border-[var(--separator)] bg-[var(--bg-cell)] px-1.5 text-[12px] font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]">
                           {copiedCode === selectedTable.opaque_code ? <><Check className="h-2.5 w-2.5 text-emerald-600" /> Copied</> : <><Copy className="h-2.5 w-2.5" /> Link</>}
                         </button>
-                        <a href={`${APP_URLS.customer}/q/${selectedTable.opaque_code}`} target="_blank" rel="noreferrer" className="inline-flex h-6 items-center gap-1 rounded border border-zinc-200 bg-white px-1.5 text-[10px] font-semibold text-zinc-700 hover:bg-zinc-100">
+                        <a href={`${resolveQrBaseUrl()}/q/${selectedTable.opaque_code}`} target="_blank" rel="noreferrer" className="inline-flex h-6 items-center gap-1 rounded border border-[var(--separator)] bg-[var(--bg-cell)] px-1.5 text-[12px] font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]">
                           <ExternalLink className="h-2.5 w-2.5" /> Test
                         </a>
-                        <button type="button" onClick={() => printSingleQr(selectedTable)} className="inline-flex h-6 items-center gap-1 rounded border border-zinc-200 bg-white px-1.5 text-[10px] font-semibold text-zinc-700 hover:bg-zinc-100">
+                        <button type="button" onClick={() => printSingleQr(selectedTable)} className="inline-flex h-6 items-center gap-1 rounded border border-[var(--separator)] bg-[var(--bg-cell)] px-1.5 text-[12px] font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]">
                           <Printer className="h-2.5 w-2.5" /> Tent
                         </button>
                       </div>
                       {confirmRegenId === selectedTable.id ? (
                         <div className="flex gap-1">
-                          <button type="button" onClick={() => void regenerateTableQr(selectedTable.id)} className="h-5 rounded bg-rose-700 px-2 text-[10px] font-semibold text-white">Confirm</button>
-                          <button type="button" onClick={() => setConfirmRegenId(null)} className="h-5 rounded border border-zinc-200 bg-white px-2 text-[10px]">Cancel</button>
+                          <button type="button" onClick={() => void regenerateTableQr(selectedTable.id)} className="h-5 rounded bg-rose-700 px-2 text-[12px] font-semibold text-white">Confirm</button>
+                          <button type="button" onClick={() => setConfirmRegenId(null)} className="h-5 rounded border border-[var(--separator)] bg-[var(--bg-cell)] px-2 text-[12px]">Cancel</button>
                         </div>
                       ) : (
-                        <button type="button" onClick={() => setConfirmRegenId(selectedTable.id)} className="inline-flex items-center gap-1 text-[10px] font-semibold text-rose-700 hover:underline">
+                        <button type="button" onClick={() => setConfirmRegenId(selectedTable.id)} className="inline-flex items-center gap-1 text-[12px] font-semibold text-rose-700 hover:underline">
                           <RefreshCw className="h-2.5 w-2.5" /> Regenerate
                         </button>
                       )}
                     </div>
                   </div>
                 ) : (
-                  <p className="mt-1 text-xs text-zinc-400">No active QR.</p>
+                  <p className="mt-1 text-xs text-[var(--label-3)]">No active QR.</p>
                 )}
               </div>
 
               {/* Status + Close Session + Delete */}
-              <div className="mt-3.5 border-t border-zinc-100 pt-3">
+              <div className="mt-3.5 border-t border-[var(--separator)] pt-3">
                 <div className="grid grid-cols-3 gap-1">
                   {['available', 'occupied', 'ordering', 'needs_service', 'closed'].map((st) => (
                     <button
@@ -2160,8 +2170,8 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                       type="button"
                       disabled={busyAction}
                       onClick={() => void setTableStatus(selectedTable.id, st)}
-                      className={`h-6 rounded border text-[10px] font-semibold capitalize ${
-                        selectedTable.status === st ? 'border-zinc-900 bg-zinc-900 text-white' : 'border-zinc-200 text-zinc-600 hover:bg-zinc-50'
+                      className={`h-6 rounded border text-[12px] font-semibold capitalize ${
+                        selectedTable.status === st ? 'border-zinc-900 bg-zinc-900 text-white' : 'border-[var(--separator)] text-[var(--label-2)] hover:bg-[var(--fill-2)]/55'
                       }`}
                     >
                       {st.replace('_', ' ')}
@@ -2169,18 +2179,18 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                   ))}
                 </div>
                 {selectedTable.open_session_id && (
-                  <button type="button" onClick={() => void closeTableSession(selectedTable.id)} className="mt-2 inline-flex h-7 w-full items-center justify-center gap-1 rounded-lg border border-zinc-300 text-[11px] font-semibold text-zinc-800 hover:bg-zinc-50">
+                  <button type="button" onClick={() => void closeTableSession(selectedTable.id)} className="mt-2 inline-flex h-7 w-full items-center justify-center gap-1 rounded-lg border border-[var(--separator)] text-[12px] font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55">
                     <Lock className="h-3 w-3" /> Close Session
                   </button>
                 )}
                 <div className="mt-2">
                   {confirmDeleteTableId === selectedTable.id ? (
                     <div className="flex gap-1.5 rounded-lg border border-rose-200 bg-rose-50 p-2">
-                      <button type="button" onClick={() => void deleteTable(selectedTable.id)} className="h-7 flex-1 rounded bg-rose-700 text-[11px] font-semibold text-white">Confirm Remove</button>
-                      <button type="button" onClick={() => setConfirmDeleteTableId(null)} className="h-7 rounded border border-zinc-200 bg-white px-2.5 text-[11px]">Cancel</button>
+                      <button type="button" onClick={() => void deleteTable(selectedTable.id)} className="h-7 flex-1 rounded bg-rose-700 text-[12px] font-semibold text-white">Confirm Remove</button>
+                      <button type="button" onClick={() => setConfirmDeleteTableId(null)} className="h-7 rounded border border-[var(--separator)] bg-[var(--bg-cell)] px-2.5 text-[12px]">Cancel</button>
                     </div>
                   ) : (
-                    <button type="button" onClick={() => setConfirmDeleteTableId(selectedTable.id)} className="inline-flex h-7 w-full items-center justify-center gap-1 rounded-lg border border-rose-200 bg-rose-50 text-[11px] font-semibold text-rose-700 hover:bg-rose-100">
+                    <button type="button" onClick={() => setConfirmDeleteTableId(selectedTable.id)} className="inline-flex h-7 w-full items-center justify-center gap-1 rounded-lg border border-rose-200 bg-rose-50 text-[12px] font-semibold text-rose-700 hover:bg-rose-100">
                       <Trash2 className="h-3 w-3" /> Remove Table
                     </button>
                   )}
@@ -2188,26 +2198,26 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
               </div>
             </div>
           ) : selectedFixture ? (
-            <div className="rounded-xl border border-zinc-200 bg-white p-4">
-              <div className="flex items-center justify-between border-b border-zinc-100 pb-2.5">
-                <h3 className="text-sm font-bold text-zinc-900">Edit Fixture</h3>
-                <span className="rounded bg-zinc-100 px-2 py-0.5 font-mono text-[10px] uppercase text-zinc-600">{fKind}</span>
+            <div className="rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] p-4">
+              <div className="flex items-center justify-between border-b border-[var(--separator)] pb-2.5">
+                <h3 className="text-sm font-bold text-[var(--label)]">Edit Fixture</h3>
+                <span className="rounded bg-[var(--fill-2)] px-2 py-0.5 font-mono text-[12px] uppercase text-[var(--label-2)]">{fKind}</span>
               </div>
               <form onSubmit={saveFixtureDetails} className="mt-3 space-y-3">
                 <div>
-                  <label className="text-[10px] font-medium text-zinc-500">Label</label>
-                  <input value={fLabel} onChange={(e) => setFLabel(e.target.value)} className="mt-0.5 h-8 w-full rounded-lg border border-zinc-300 px-2 text-xs" />
+                  <label className="text-[12px] font-medium text-[var(--label-2)]">Label</label>
+                  <input value={fLabel} onChange={(e) => setFLabel(e.target.value)} className="mt-0.5 h-8 w-full rounded-lg border border-[var(--separator)] px-2 text-xs" />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[10px] font-medium text-zinc-500">Type</label>
-                    <select value={fKind} onChange={(e) => setFKind(e.target.value as FixtureKind)} className="mt-0.5 h-8 w-full rounded-lg border border-zinc-300 px-2 text-xs">
+                    <label className="text-[12px] font-medium text-[var(--label-2)]">Type</label>
+                    <select value={fKind} onChange={(e) => setFKind(e.target.value as FixtureKind)} className="mt-0.5 h-8 w-full rounded-lg border border-[var(--separator)] px-2 text-xs">
                       {FIXTURE_PRESETS.map((fp) => <option key={fp.kind} value={fp.kind}>{fp.label}</option>)}
                     </select>
                   </div>
                   <div>
-                    <label className="text-[10px] font-medium text-zinc-500">Zone</label>
-                    <select value={fZone} onChange={(e) => setFZone(e.target.value)} className="mt-0.5 h-8 w-full rounded-lg border border-zinc-300 px-2 text-xs">
+                    <label className="text-[12px] font-medium text-[var(--label-2)]">Zone</label>
+                    <select value={fZone} onChange={(e) => setFZone(e.target.value)} className="mt-0.5 h-8 w-full rounded-lg border border-[var(--separator)] px-2 text-xs">
                       <option value="">Unassigned</option>
                       {zones.map((z) => <option key={z.id} value={z.id}>{z.name}</option>)}
                     </select>
@@ -2215,7 +2225,7 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                 </div>
                 <div>
                   <div className="flex items-center justify-between">
-                    <label className="text-[10px] font-medium text-zinc-500">Size (px)</label>
+                    <label className="text-[12px] font-medium text-[var(--label-2)]">Size (px)</label>
                     <div className="flex gap-1">
                       {FIXTURE_SIZE_PRESETS.map((sp) => (
                         <button
@@ -2226,7 +2236,7 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                             setFH(sp.h);
                             applyFixtureGeo(selectedFixture.id, { w: sp.w, h: sp.h });
                           }}
-                          className="h-5 rounded bg-zinc-100 px-1.5 text-[10px] font-semibold text-zinc-600 hover:bg-zinc-200"
+                          className="h-5 rounded bg-[var(--fill-2)] px-1.5 text-[12px] font-semibold text-[var(--label-2)] hover:bg-[var(--fill)]"
                         >
                           {sp.label}
                         </button>
@@ -2241,7 +2251,7 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                         setFW(v);
                         applyFixtureGeo(selectedFixture.id, { w: v });
                       }}
-                      className="h-8 w-full rounded-lg border border-zinc-300 px-2 font-mono text-xs tabular-nums"
+                      className="h-8 w-full rounded-lg border border-[var(--separator)] px-2 font-mono text-xs tabular-nums"
                     />
                     <input
                       type="number" min={8} max={580} value={fH}
@@ -2250,14 +2260,14 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                         setFH(v);
                         applyFixtureGeo(selectedFixture.id, { h: v });
                       }}
-                      className="h-8 w-full rounded-lg border border-zinc-300 px-2 font-mono text-xs tabular-nums"
+                      className="h-8 w-full rounded-lg border border-[var(--separator)] px-2 font-mono text-xs tabular-nums"
                     />
                   </div>
                 </div>
                 <div>
-                  <div className="flex items-center justify-between text-[10px]">
-                    <span className="font-medium text-zinc-500">Rotation</span>
-                    <span className="font-mono font-semibold text-zinc-700 tabular-nums">{fR}°</span>
+                  <div className="flex items-center justify-between text-[12px]">
+                    <span className="font-medium text-[var(--label-2)]">Rotation</span>
+                    <span className="font-mono font-semibold text-[var(--label)] tabular-nums">{fR}°</span>
                   </div>
                   <input
                     type="range" min={0} max={345} step={15} value={fR}
@@ -2271,7 +2281,7 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
                 </div>
                 <div className="flex gap-1.5">
                   <button type="submit" disabled={busyAction} className="h-8 flex-1 rounded-lg bg-zinc-900 text-xs font-semibold text-white hover:bg-zinc-800">Save Fixture</button>
-                  <button type="button" disabled={busyAction} onClick={() => void duplicateSelectedFixture(selectedFixture)} title="Duplicate fixture" className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 text-zinc-600 hover:bg-zinc-50">
+                  <button type="button" disabled={busyAction} onClick={() => void duplicateSelectedFixture(selectedFixture)} title="Duplicate fixture" className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--separator)] text-[var(--label-2)] hover:bg-[var(--fill-2)]/55">
                     <Copy className="h-3.5 w-3.5" />
                   </button>
                 </div>
@@ -2281,28 +2291,28 @@ img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#7
               </form>
             </div>
           ) : (
-            <div className="rounded-xl border border-zinc-200 bg-white p-4">
-              <h3 className="text-sm font-bold text-zinc-900">Floor Summary</h3>
-              <p className="mt-0.5 text-[11px] text-zinc-500">Select any table or fixture to customize it.</p>
+            <div className="rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] p-4">
+              <h3 className="text-sm font-bold text-[var(--label)]">Floor Summary</h3>
+              <p className="mt-0.5 text-[12px] text-[var(--label-2)]">Select any table or fixture to customize it.</p>
               <div className="mt-3 grid grid-cols-2 gap-2">
-                <div className="rounded-lg bg-zinc-50 p-2.5">
-                  <p className="text-[10px] uppercase text-zinc-400">Tables</p>
-                  <p className="font-mono text-lg font-bold text-zinc-900 tabular-nums">{visibleTables.length}</p>
+                <div className="rounded-lg bg-[var(--fill-2)]/55 p-2.5">
+                  <p className="text-[12px] uppercase text-[var(--label-3)]">Tables</p>
+                  <p className="font-mono text-lg font-bold text-[var(--label)] tabular-nums">{visibleTables.length}</p>
                 </div>
-                <div className="rounded-lg bg-zinc-50 p-2.5">
-                  <p className="text-[10px] uppercase text-zinc-400">Seats</p>
-                  <p className="font-mono text-lg font-bold text-zinc-900 tabular-nums">{totalSeats}</p>
+                <div className="rounded-lg bg-[var(--fill-2)]/55 p-2.5">
+                  <p className="text-[12px] uppercase text-[var(--label-3)]">Seats</p>
+                  <p className="font-mono text-lg font-bold text-[var(--label)] tabular-nums">{totalSeats}</p>
                 </div>
-                <div className="rounded-lg bg-zinc-50 p-2.5">
-                  <p className="text-[10px] uppercase text-zinc-400">Assigned</p>
+                <div className="rounded-lg bg-[var(--fill-2)]/55 p-2.5">
+                  <p className="text-[12px] uppercase text-[var(--label-3)]">Assigned</p>
                   <p className="font-mono text-lg font-bold text-emerald-700 tabular-nums">{assignedCount}/{visibleTables.length}</p>
                 </div>
-                <div className="rounded-lg bg-zinc-50 p-2.5">
-                  <p className="text-[10px] uppercase text-zinc-400">Requests</p>
+                <div className="rounded-lg bg-[var(--fill-2)]/55 p-2.5">
+                  <p className="text-[12px] uppercase text-[var(--label-3)]">Requests</p>
                   <p className="font-mono text-lg font-bold text-amber-700 tabular-nums">{openRequestsCount}</p>
                 </div>
               </div>
-              <button type="button" onClick={onPrintAll} className="mt-3 inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-white text-xs font-semibold text-zinc-800 hover:bg-zinc-50">
+              <button type="button" onClick={onPrintAll} className="mt-3 inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] text-xs font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55">
                 <Printer className="h-3.5 w-3.5" />
                 Print All QR Tents
               </button>

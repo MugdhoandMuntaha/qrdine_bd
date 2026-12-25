@@ -4,6 +4,7 @@ import React, { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { CreditCard, ShieldCheck, CheckCircle2, XCircle, Loader2, ArrowLeft } from 'lucide-react';
+import { CustomerTopBar } from '@/components/CustomerTopBar';
 
 function SandboxGatewayInner() {
   const sp = useSearchParams();
@@ -42,95 +43,105 @@ function SandboxGatewayInner() {
         router.push('/');
       }
     } catch {
-      setError('Network error processing payment');
+      setError('Could not process payment. Check your connection and retry.');
       setLoading(false);
     }
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#FAF8F5] px-4 py-12">
-      <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-[#C2410C]">
-              <CreditCard className="h-5 w-5" />
+    <main className="mx-auto flex w-full max-w-[460px] flex-1 flex-col justify-center px-4 py-10">
+      <div className="apple-card p-6 sm:p-7">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-[13px] bg-[var(--accent-soft)] text-[var(--accent-text)]">
+              <CreditCard className="h-5 w-5" strokeWidth={1.75} />
             </div>
             <div>
-              <h1 className="text-base font-bold text-zinc-900">SSLCommerz Sandbox Checkout</h1>
-              <p className="text-xs text-zinc-500">Server-Verified Payment Simulator</p>
+              <h1 className="text-[17px] font-semibold tracking-[-0.01em] text-[var(--label)]">
+                SSLCommerz Checkout
+              </h1>
+              <p className="text-[12px] text-[var(--label-2)]">Sandbox Payment Simulator</p>
             </div>
           </div>
-          <ShieldCheck className="h-5 w-5 text-emerald-600" />
+          <ShieldCheck className="h-5 w-5 text-[var(--green)]" strokeWidth={1.75} />
         </div>
 
-        <div className="mt-6 rounded-xl border border-zinc-200 bg-zinc-50 p-4">
-          <div className="flex justify-between text-xs text-zinc-500">
+        <div className="mt-5 rounded-[14px] bg-[var(--fill-2)]/60 p-4">
+          <div className="flex items-center justify-between text-[12px] text-[var(--label-2)]">
             <span>Transaction ID</span>
-            <span className="font-mono text-zinc-800">{tranId || 'N/A'}</span>
+            <span className="font-mono text-[var(--label)]">{tranId || 'N/A'}</span>
           </div>
-          <div className="mt-2 flex items-baseline justify-between border-t border-zinc-200 pt-2">
-            <span className="text-sm font-medium text-zinc-700">Payable Amount</span>
-            <span className="font-mono text-2xl font-bold text-zinc-900">
+          <div className="mt-2.5 flex items-baseline justify-between border-t border-[var(--separator)] pt-2.5">
+            <span className="text-[14px] font-medium text-[var(--label)]">Payable Amount</span>
+            <span className="font-mono text-[26px] font-bold tabular-nums text-[var(--label)]">
               ৳{(amountPoisha / 100).toLocaleString('en-BD', { minimumFractionDigits: 2 })}
             </span>
           </div>
         </div>
 
-        <p className="mt-4 text-xs leading-relaxed text-zinc-500">
-          In sandbox mode, confirming executes a real server-side HMAC verification and posts an immutable
-          payment ledger entry before redirecting to your order token.
+        <p className="mt-4 text-[13px] leading-relaxed text-[var(--label-2)]">
+          Confirming runs a server-side HMAC verification and posts an immutable ledger entry before
+          taking you to your live order tracker.
         </p>
 
         {error && (
-          <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-800">
+          <div
+            role="alert"
+            className="mt-4 rounded-[12px] border border-[var(--red)]/25 bg-[var(--red)]/10 px-3.5 py-2.5 text-[13px] text-[var(--red)]"
+          >
             {error}
           </div>
         )}
 
-        <div className="mt-6 space-y-3">
+        <div className="mt-6 space-y-2.5">
           <button
-            onClick={() => processPayment('VALID')}
+            type="button"
+            onClick={() => void processPayment('VALID')}
             disabled={loading || !tranId || !restaurantId || amountPoisha <= 0}
-            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-50"
+            className="apple-btn-primary !min-h-[46px] w-full !rounded-[12px] !text-[15px]"
           >
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
-            Authorize & Complete Payment
+            Authorize & Pay
           </button>
 
           <button
-            onClick={() => processPayment('FAILED')}
+            type="button"
+            onClick={() => void processPayment('FAILED')}
             disabled={loading}
-            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-white px-4 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 disabled:opacity-50"
+            className="apple-btn-secondary !min-h-[44px] w-full !rounded-[12px] !text-[var(--red)]"
           >
             <XCircle className="h-4 w-4" />
-            Cancel / Simulate Failed Payment
+            Cancel / Simulate Failed
           </button>
         </div>
 
         {accessToken && (
           <Link
             href={`/track/${encodeURIComponent(accessToken)}`}
-            className="mt-5 inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-900"
+            className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--accent-text)] hover:underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Return to Order Tracking
           </Link>
         )}
       </div>
-    </div>
+    </main>
   );
 }
 
 export default function SandboxGatewayPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#FAF8F5]">
-          <Loader2 className="h-8 w-8 animate-spin text-[#C2410C]" />
-        </div>
-      }
-    >
-      <SandboxGatewayInner />
-    </Suspense>
+    <div className="flex min-h-screen flex-col text-[var(--label)]">
+      <CustomerTopBar backHref="/" backLabel="Home" title="Payment" />
+      <Suspense
+        fallback={
+          <div className="flex flex-1 items-center justify-center">
+            <Loader2 className="h-6 w-6 animate-spin text-[var(--accent-text)]" />
+          </div>
+        }
+      >
+        <SandboxGatewayInner />
+      </Suspense>
+    </div>
   );
 }

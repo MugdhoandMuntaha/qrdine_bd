@@ -1,23 +1,27 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { QrCode, Lock, Mail, ArrowRight, ShieldAlert } from 'lucide-react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { QrCode, Lock, Mail, ArrowRight, ShieldAlert, Loader2 } from 'lucide-react';
 import { APP_URLS } from '@qrdine/ui/urls';
+import { CustomerTopBar } from '@/components/CustomerTopBar';
 
 const DEMO_ACCOUNTS = [
-  { label: 'Super Admin', email: 'admin@qrdine.app', pass: 'Admin@123456', dest: APP_URLS.superAdmin },
+  { label: 'Customer Account', email: 'customer@qrdine.app', pass: 'Customer@123456', dest: '/customer/orders' },
   { label: 'Restaurant Owner', email: 'owner@dhakaspice.app', pass: 'Owner@123456', dest: APP_URLS.admin },
   { label: 'Manager', email: 'manager@dhakaspice.app', pass: 'Staff@123456', dest: APP_URLS.admin },
   { label: 'Cashier (POS)', email: 'cashier@dhakaspice.app', pass: 'Staff@123456', dest: APP_URLS.staff },
   { label: 'Kitchen Staff (KDS)', email: 'kitchen@dhakaspice.app', pass: 'Staff@123456', dest: APP_URLS.kitchen },
   { label: 'Waiter', email: 'waiter@dhakaspice.app', pass: 'Staff@123456', dest: APP_URLS.staff },
-  { label: 'Registered Customer', email: 'customer@qrdine.app', pass: 'Customer@123456', dest: '/customer/orders' },
+  { label: 'Super Admin', email: 'admin@qrdine.app', pass: 'Admin@123456', dest: APP_URLS.superAdmin },
 ];
 
-export default function LoginPage() {
+function LoginFormInner() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextPath = searchParams.get('next');
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [totpCode, setTotpCode] = useState('');
@@ -50,12 +54,13 @@ export default function LoginPage() {
         return;
       }
 
-      if (redirectHint) {
-        if (redirectHint.startsWith('http')) {
-          window.location.href = redirectHint;
+      const target = redirectHint || (nextPath && nextPath.startsWith('/') ? nextPath : undefined);
+      if (target) {
+        if (target.startsWith('http')) {
+          window.location.href = target;
           return;
         }
-        router.push(redirectHint);
+        router.push(target);
       } else if (data.user?.isSuperAdmin) {
         window.location.href = APP_URLS.superAdmin;
         return;
@@ -70,149 +75,171 @@ export default function LoginPage() {
       }
       router.refresh();
     } catch {
-      setError('Network error. Please retry.');
+      setError('Could not reach the server. Check your connection and try again.');
       setLoading(false);
     }
   }
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-[#FAF8F5] px-4 py-12 sm:px-6">
-      <div className="mx-auto w-full max-w-md">
-        <Link href="/" className="mb-8 flex items-center justify-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#C2410C] text-white">
-            <QrCode className="h-5 w-5" />
+    <main className="mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-center px-4 py-10">
+      <div className="mb-6 flex flex-col items-center text-center">
+        <div className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-[var(--accent-fill)] text-white shadow-sm">
+          <QrCode className="h-6 w-6" strokeWidth={2} />
+        </div>
+        <h1 className="mt-4 text-[24px] font-semibold tracking-[-0.02em] text-[var(--label)]">
+          Sign In to QR Dine
+        </h1>
+        <p className="mt-1 text-[14px] text-[var(--label-2)]">
+          View your orders, bookings, loyalty rewards, or workspace.
+        </p>
+      </div>
+
+      <div className="apple-card p-6">
+        {error && (
+          <div
+            role="alert"
+            className="mb-4 flex items-start gap-2 rounded-[12px] border border-[var(--red)]/25 bg-[var(--red)]/10 p-3 text-[13px] text-[var(--red)]"
+          >
+            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{error}</span>
           </div>
-          <span className="text-xl font-bold tracking-tight text-zinc-900">QR Dine</span>
-        </Link>
+        )}
 
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8">
-          <h1 className="text-xl font-bold text-zinc-900">Sign in to QR Dine</h1>
-          <p className="mt-1 text-sm text-zinc-500">
-            Access your restaurant workspace, KDS, customer orders, or platform console.
-          </p>
+        <form
+          className="space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submitLogin(email, password);
+          }}
+        >
+          <div>
+            <label htmlFor="email" className="mb-1.5 block text-[13px] font-medium text-[var(--label-2)]">
+              Email Address
+            </label>
+            <div className="relative">
+              <Mail className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[var(--label-2)]" strokeWidth={1.75} />
+              <input
+                id="email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="apple-field !min-h-[44px] pl-10"
+              />
+            </div>
+          </div>
 
-          {error && (
-            <div className="mt-4 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
-              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{error}</span>
+          <div>
+            <div className="mb-1.5 flex items-center justify-between">
+              <label htmlFor="password" className="text-[13px] font-medium text-[var(--label-2)]">
+                Password
+              </label>
+              <Link href="/forgot-password" className="text-[12px] font-medium text-[var(--accent-text)] hover:underline">
+                Forgot Password?
+              </Link>
+            </div>
+            <div className="relative">
+              <Lock className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[var(--label-2)]" strokeWidth={1.75} />
+              <input
+                id="password"
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                className="apple-field !min-h-[44px] pl-10"
+              />
+            </div>
+          </div>
+
+          {needs2fa && (
+            <div>
+              <label htmlFor="totp" className="mb-1.5 block text-[13px] font-medium text-[var(--label-2)]">
+                Two-Factor Code
+              </label>
+              <input
+                id="totp"
+                type="text"
+                inputMode="numeric"
+                required
+                value={totpCode}
+                onChange={(e) => setTotpCode(e.target.value)}
+                placeholder="123456"
+                className="apple-field !min-h-[44px] tracking-widest"
+              />
             </div>
           )}
 
-          <form
-            className="mt-6 space-y-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-              submitLogin(email, password);
-            }}
+          <button
+            type="submit"
+            disabled={loading}
+            className="apple-btn-primary !min-h-[46px] w-full !rounded-[12px] !text-[15px]"
           >
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-zinc-700">
-                Email address
-              </label>
-              <div className="relative mt-1">
-                <Mail className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-zinc-400" />
-                <input
-                  id="email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="owner@dhakaspice.app"
-                  className="h-11 w-full rounded-xl border border-zinc-300 bg-white pl-10 pr-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#C2410C] focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between">
-                <label htmlFor="password" className="block text-sm font-medium text-zinc-700">
-                  Password
-                </label>
-                <Link href="/forgot-password" className="text-xs text-[#C2410C] hover:text-[#9A3412] hover:underline">
-                  Forgot password?
-                </Link>
-              </div>
-              <div className="relative mt-1">
-                <Lock className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-zinc-400" />
-                <input
-                  id="password"
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="h-11 w-full rounded-xl border border-zinc-300 bg-white pl-10 pr-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#C2410C] focus:outline-none"
-                />
-              </div>
-            </div>
-
-            {needs2fa && (
-              <div>
-                <label htmlFor="totp" className="block text-sm font-medium text-zinc-700">
-                  2FA Authenticator Code
-                </label>
-                <input
-                  id="totp"
-                  type="text"
-                  required
-                  value={totpCode}
-                  onChange={(e) => setTotpCode(e.target.value)}
-                  placeholder="123456"
-                  className="mt-1 h-11 w-full rounded-xl border border-zinc-300 px-3 font-mono text-sm tracking-widest"
-                />
-              </div>
+            {loading ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Signing In…
+              </>
+            ) : (
+              <>
+                Sign In
+                <ArrowRight className="h-4 w-4" />
+              </>
             )}
+          </button>
+        </form>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#C2410C] px-4 text-sm font-semibold text-white transition hover:bg-[#9A3412] disabled:opacity-50"
-            >
-              {loading ? 'Signing in...' : 'Sign In'}
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </form>
-
-          <p className="mt-5 text-center text-sm text-zinc-600">
-            New restaurant or customer?{' '}
-            <Link href="/register" className="font-semibold text-[#C2410C] hover:underline">
-              Create account
-            </Link>
-          </p>
-        </div>
-
-        {/* Non-production quick role switcher for testing */}
-        {process.env.NODE_ENV !== 'production' && (
-          <div className="mt-6 rounded-2xl border border-zinc-200 bg-white p-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                Demo Sandbox Quick Login
-              </span>
-              <span className="rounded bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">
-                Dev Only
-              </span>
-            </div>
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              {DEMO_ACCOUNTS.map((acc) => (
-                <button
-                  key={acc.email}
-                  type="button"
-                  disabled={loading}
-                  onClick={() => {
-                    setEmail(acc.email);
-                    setPassword(acc.pass);
-                    submitLogin(acc.email, acc.pass, acc.dest);
-                  }}
-                  className="rounded-lg border border-zinc-200 px-2.5 py-2 text-left text-xs font-medium text-zinc-700 transition hover:border-orange-300 hover:bg-orange-50/50"
-                >
-                  <div className="font-semibold text-zinc-900">{acc.label}</div>
-                  <div className="truncate text-[11px] text-zinc-500">{acc.email}</div>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
+        <p className="mt-5 text-center text-[13px] text-[var(--label-2)]">
+          New to QR Dine?{' '}
+          <Link href="/register" className="font-semibold text-[var(--accent-text)] hover:underline">
+            Create Account
+          </Link>
+        </p>
       </div>
+
+      {process.env.NODE_ENV !== 'production' && (
+        <div className="apple-card mt-5 overflow-hidden">
+          <div className="border-b border-[var(--separator)] px-4 py-2.5 text-[12px] font-semibold uppercase tracking-[0.02em] text-[var(--label-2)]">
+            Quick Demo Access
+          </div>
+          <div className="divide-y divide-[var(--separator)]">
+            {DEMO_ACCOUNTS.map((acc) => (
+              <button
+                key={acc.email}
+                type="button"
+                disabled={loading}
+                onClick={() => {
+                  setEmail(acc.email);
+                  setPassword(acc.pass);
+                  void submitLogin(acc.email, acc.pass, acc.dest);
+                }}
+                className="flex min-h-[44px] w-full items-center justify-between gap-2 px-4 py-2 text-left text-[13px] transition hover:bg-[var(--fill-2)]/50 disabled:opacity-50"
+              >
+                <span className="font-medium text-[var(--label)]">{acc.label}</span>
+                <span className="truncate font-mono text-[12px] text-[var(--label-2)]">{acc.email}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <div className="flex min-h-screen flex-col text-[var(--label)]">
+      <CustomerTopBar backHref="/" backLabel="Home" title="Sign In" />
+      <Suspense
+        fallback={
+          <div className="flex flex-1 items-center justify-center">
+            <Loader2 className="h-6 w-6 animate-spin text-[var(--accent-text)]" />
+          </div>
+        }
+      >
+        <LoginFormInner />
+      </Suspense>
     </div>
   );
 }

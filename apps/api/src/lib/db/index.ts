@@ -260,7 +260,10 @@ export async function ensureBootstrapped(): Promise<void> {
       const { ensureSeeded } = await import('@/lib/db/seed');
       await runMigrations();
       await ensureSeeded();
-    })();
+    })().catch((err) => {
+      global.__qrdineBootstrapped = undefined;
+      throw err;
+    });
   }
   return global.__qrdineBootstrapped;
 }

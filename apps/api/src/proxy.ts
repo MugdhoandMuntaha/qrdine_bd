@@ -10,20 +10,18 @@ const CSRF_EXEMPT_PREFIXES = [
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
 const DEFAULT_ALLOWED_APP_HOSTS = [
+  'localhost:3000',
   'localhost:3001',
   'localhost:3002',
-  'localhost:3006',
   'localhost:3003',
   'localhost:3004',
   'localhost:3005',
-  'localhost:4000',
+  '127.0.0.1:3000',
   '127.0.0.1:3001',
   '127.0.0.1:3002',
-  '127.0.0.1:3006',
   '127.0.0.1:3003',
   '127.0.0.1:3004',
   '127.0.0.1:3005',
-  '127.0.0.1:4000',
 ];
 
 const ALLOWED_APP_HOSTS = new Set(
@@ -32,6 +30,35 @@ const ALLOWED_APP_HOSTS = new Set(
     .map((h) => h.trim())
     .filter(Boolean)
 );
+
+const DEV_ALLOWED_PORTS = new Set(['3000', '3001', '3002', '3003', '3004', '3005']);
+
+function isLocalDevOriginHost(originHost: string): boolean {
+  if (process.env.NODE_ENV === 'production') return false;
+  const lastColon = originHost.lastIndexOf(':');
+  const hostname = lastColon > -1 ? originHost.slice(0, lastColon) : originHost;
+  const port = lastColon > -1 ? originHost.slice(lastColon + 1) : '';
+  if (
+    !port &&
+    (hostname.endsWith('.trycloudflare.com') ||
+      hostname.endsWith('.lhr.life') ||
+      hostname.endsWith('.ngrok-free.app') ||
+      hostname.endsWith('.ngrok.io') ||
+      hostname.endsWith('.loca.lt'))
+  ) {
+    return true;
+  }
+  if (port && !DEV_ALLOWED_PORTS.has(port)) return false;
+  if (hostname.endsWith('.local')) return true;
+  if (/^192\.168\.\d{1,3}\.\d{1,3}$/.test(hostname)) return true;
+  if (/^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(hostname)) return true;
+  const m172 = hostname.match(/^172\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/);
+  if (m172) {
+    const second = Number(m172[1]);
+    if (second >= 16 && second <= 31) return true;
+  }
+  return false;
+}
 
 const CUSTOMER_PAGE_PREFIXES = ['/r/', '/q/', '/track/', '/customer'];
 const CUSTOMER_API_PREFIXES = ['/api/public/'];
@@ -60,7 +87,8 @@ export async function proxy(request: NextRequest) {
           const isAllowed =
             originHost === host ||
             (forwardedHost && originHost === forwardedHost) ||
-            ALLOWED_APP_HOSTS.has(originHost);
+            ALLOWED_APP_HOSTS.has(originHost) ||
+            isLocalDevOriginHost(originHost);
           if (!isAllowed) {
             return NextResponse.json(
               { error: 'Cross-origin state-changing request rejected', code: 'CSRF_ORIGIN_MISMATCH' },

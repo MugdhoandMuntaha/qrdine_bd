@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { QrCode, AlertTriangle } from 'lucide-react';
+import { QrCode, AlertTriangle, Loader2 } from 'lucide-react';
 
 export default function QrResolverPage() {
   const params = useParams<{ code: string }>();
@@ -21,7 +21,7 @@ export default function QrResolverPage() {
         if (!res.ok || !data.valid) {
           setError({
             title: data.restaurantName || 'QR Code Unavailable',
-            message: data.message || 'This QR code is no longer active. Please ask restaurant staff.',
+            message: data.message || 'This QR code is no longer active. Please ask a staff member for a new code.',
           });
           return;
         }
@@ -35,39 +35,47 @@ export default function QrResolverPage() {
         if (active) {
           setError({
             title: 'Connection Issue',
-            message: 'Unable to verify QR code right now. Please check your connection and try again.',
+            message: 'Unable to verify this QR code right now. Check your connection and try again.',
           });
         }
       }
     }
-    resolveQr();
+    void resolveQr();
     return () => {
       active = false;
     };
   }, [params.code, router]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#FAF8F5] px-4">
-      <div className="w-full max-w-sm rounded-2xl border border-zinc-200 bg-white p-6 text-center shadow-sm">
+    <div className="flex min-h-screen items-center justify-center px-5">
+      <div className="apple-card w-full max-w-sm rounded-[24px] p-8 text-center">
         {error ? (
           <>
-            <AlertTriangle className="mx-auto h-10 w-10 text-amber-600" />
-            <h1 className="mt-3 text-lg font-semibold text-zinc-900">{error.title}</h1>
-            <p className="mt-1.5 text-sm text-zinc-600">{error.message}</p>
-            <Link
-              href="/"
-              className="mt-5 inline-flex h-11 items-center justify-center rounded-xl bg-zinc-900 px-5 text-sm font-semibold text-white"
-            >
-              Return Home
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-[18px] bg-[var(--orange)]/12 text-[var(--orange)]">
+              <AlertTriangle className="h-7 w-7" strokeWidth={1.75} />
+            </div>
+            <h1 className="mt-4 text-[18px] font-semibold tracking-[-0.015em] text-[var(--label)]">
+              {error.title}
+            </h1>
+            <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--label-2)]">
+              {error.message}
+            </p>
+            <Link href="/" className="apple-btn-primary mt-6 !min-h-[44px] w-full !text-[15px]">
+              Browse Restaurants
             </Link>
           </>
         ) : (
           <>
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-[#C2410C]">
-              <QrCode className="h-6 w-6" />
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-[18px] bg-[var(--accent-soft)] text-[var(--accent-text)]">
+              <QrCode className="h-7 w-7" strokeWidth={1.75} />
             </div>
-            <h1 className="mt-4 text-base font-semibold text-zinc-900">Opening Menu...</h1>
-            <p className="mt-1 text-sm text-zinc-500">Verifying table session securely</p>
+            <h1 className="mt-4 text-[17px] font-semibold tracking-[-0.015em] text-[var(--label)]">
+              Opening Menu…
+            </h1>
+            <p className="mt-1 inline-flex items-center gap-2 text-[14px] text-[var(--label-2)]">
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--accent-text)]" />
+              Verifying your table session
+            </p>
           </>
         )}
       </div>

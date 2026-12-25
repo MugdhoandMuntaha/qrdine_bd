@@ -904,8 +904,8 @@ export function MenuCatalogStudio() {
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2 py-12 text-sm text-zinc-500">
-        <Loader2 className="h-5 w-5 animate-spin text-[#C2410C]" />
+      <div className="flex items-center gap-2 py-12 text-sm text-[var(--label-2)]">
+        <Loader2 className="h-5 w-5 animate-spin text-[var(--accent-text)]" />
         Loading menu catalog...
       </div>
     );
@@ -915,21 +915,21 @@ export function MenuCatalogStudio() {
     <div className="space-y-5">
       {/* Compact KPI Strip */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-xl border border-zinc-200 bg-white px-4 py-3.5">
-          <p className="text-[11px] font-medium text-zinc-500">Total Dishes</p>
-          <p className="mt-0.5 font-mono text-xl font-bold text-zinc-900 tabular-nums">{items.length}</p>
+        <div className="rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] px-4 py-3.5">
+          <p className="text-[12px] font-medium text-[var(--label-2)]">Total Dishes</p>
+          <p className="mt-0.5 font-mono text-xl font-bold text-[var(--label)] tabular-nums">{items.length}</p>
         </div>
-        <div className="rounded-xl border border-zinc-200 bg-white px-4 py-3.5">
-          <p className="text-[11px] font-medium text-zinc-500">Live on Menu</p>
+        <div className="rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] px-4 py-3.5">
+          <p className="text-[12px] font-medium text-[var(--label-2)]">Live on Menu</p>
           <p className="mt-0.5 font-mono text-xl font-bold text-emerald-700 tabular-nums">{liveCount}</p>
         </div>
-        <div className="rounded-xl border border-zinc-200 bg-white px-4 py-3.5">
-          <p className="text-[11px] font-medium text-zinc-500">Low / Sold Out</p>
+        <div className="rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] px-4 py-3.5">
+          <p className="text-[12px] font-medium text-[var(--label-2)]">Low / Sold Out</p>
           <p className="mt-0.5 font-mono text-xl font-bold text-amber-700 tabular-nums">{alertCount}</p>
         </div>
-        <div className="rounded-xl border border-zinc-200 bg-white px-4 py-3.5">
-          <p className="text-[11px] font-medium text-zinc-500">Categories</p>
-          <p className="mt-0.5 font-mono text-xl font-bold text-zinc-900 tabular-nums">{categories.length}</p>
+        <div className="rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] px-4 py-3.5">
+          <p className="text-[12px] font-medium text-[var(--label-2)]">Categories</p>
+          <p className="mt-0.5 font-mono text-xl font-bold text-[var(--label)] tabular-nums">{categories.length}</p>
         </div>
       </div>
 
@@ -952,22 +952,22 @@ export function MenuCatalogStudio() {
         {/* Left: Catalog Editor */}
         <div className="min-w-0 space-y-4">
           {/* Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-zinc-200 bg-white p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] p-3">
             <div className="flex flex-1 flex-wrap items-center gap-2">
               <div className="relative min-w-[180px] flex-1 max-w-xs">
-                <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-zinc-400" />
+                <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[var(--label-3)]" />
                 <input
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search dishes, tags..."
-                  className="h-9 w-full rounded-lg border border-zinc-200 bg-zinc-50 pl-8 pr-3 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-[#C2410C] focus:bg-white focus:outline-none"
+                  className="h-9 w-full rounded-lg border border-[var(--separator)] bg-[var(--fill-2)]/55 pl-8 pr-3 text-xs text-[var(--label)] placeholder:text-[var(--label-3)] focus:border-[var(--accent)] focus:bg-[var(--bg-cell)] focus:outline-none"
                 />
               </div>
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
                 aria-label="Filter availability"
-                className="h-9 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-700"
+                className="h-9 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-2.5 text-xs font-medium text-[var(--label)]"
               >
                 <option value="all">All Status</option>
                 <option value="in_stock">Available</option>
@@ -978,13 +978,13 @@ export function MenuCatalogStudio() {
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
-              <div className="inline-flex rounded-lg border border-zinc-200 bg-zinc-50 p-0.5">
+              <div className="inline-flex rounded-lg border border-[var(--separator)] bg-[var(--fill-2)]/55 p-0.5">
                 <button
                   type="button"
                   onClick={() => setViewMode('cards')}
                   title="Card Grid"
                   className={`flex h-7 w-7 items-center justify-center rounded-md ${
-                    viewMode === 'cards' ? 'bg-white text-zinc-900 shadow-xs' : 'text-zinc-500'
+                    viewMode === 'cards' ? 'bg-[var(--bg-cell)] text-[var(--label)] shadow-xs' : 'text-[var(--label-2)]'
                   }`}
                 >
                   <LayoutGrid className="h-3.5 w-3.5" />
@@ -994,7 +994,7 @@ export function MenuCatalogStudio() {
                   onClick={() => setViewMode('table')}
                   title="Compact Table"
                   className={`flex h-7 w-7 items-center justify-center rounded-md ${
-                    viewMode === 'table' ? 'bg-white text-zinc-900 shadow-xs' : 'text-zinc-500'
+                    viewMode === 'table' ? 'bg-[var(--bg-cell)] text-[var(--label)] shadow-xs' : 'text-[var(--label-2)]'
                   }`}
                 >
                   <List className="h-3.5 w-3.5" />
@@ -1007,7 +1007,7 @@ export function MenuCatalogStudio() {
                 className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition ${
                   showPreview
                     ? 'border-zinc-900 bg-zinc-900 text-white'
-                    : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50'
+                    : 'border-[var(--separator)] bg-[var(--bg-cell)] text-[var(--label)] hover:bg-[var(--fill-2)]/55'
                 }`}
               >
                 <Smartphone className="h-3.5 w-3.5" />
@@ -1017,7 +1017,7 @@ export function MenuCatalogStudio() {
               <button
                 type="button"
                 onClick={openCreateDish}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#C2410C] px-3.5 text-xs font-semibold text-white transition hover:bg-[#9A3412]"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--accent-fill)] px-3.5 text-xs font-semibold text-white transition hover:brightness-105"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add Dish
@@ -1033,7 +1033,7 @@ export function MenuCatalogStudio() {
               className={`h-8 rounded-full border px-3 text-xs font-semibold transition ${
                 activeCatId === 'all'
                   ? 'border-zinc-900 bg-zinc-900 text-white'
-                  : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50'
+                  : 'border-[var(--separator)] bg-[var(--bg-cell)] text-[var(--label)] hover:bg-[var(--fill-2)]/55'
               }`}
             >
               All <span className="ml-1 opacity-70 tabular-nums">{items.length}</span>
@@ -1052,8 +1052,8 @@ export function MenuCatalogStudio() {
                   }}
                   className={`h-8 rounded-full border px-3 text-xs font-semibold transition ${
                     active
-                      ? 'border-[#C2410C] bg-[#C2410C] text-white'
-                      : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50'
+                      ? 'border-[var(--accent)] bg-[var(--accent-fill)] text-white'
+                      : 'border-[var(--separator)] bg-[var(--bg-cell)] text-[var(--label)] hover:bg-[var(--fill-2)]/55'
                   }`}
                 >
                   {c.name} <span className="ml-1 opacity-75 tabular-nums">{cnt}</span>
@@ -1068,7 +1068,7 @@ export function MenuCatalogStudio() {
                   value={newCatName}
                   onChange={(e) => setNewCatName(e.target.value)}
                   placeholder="Category name"
-                  className="h-8 w-36 rounded-full border border-zinc-300 bg-white px-3 text-xs focus:border-[#C2410C] focus:outline-none"
+                  className="h-8 w-36 rounded-full border border-[var(--separator)] bg-[var(--bg-cell)] px-3 text-xs focus:border-[var(--accent)] focus:outline-none"
                 />
                 <button type="submit" className="h-8 rounded-full bg-zinc-900 px-3 text-xs font-semibold text-white">
                   Add
@@ -1076,7 +1076,7 @@ export function MenuCatalogStudio() {
                 <button
                   type="button"
                   onClick={() => setAddingCat(false)}
-                  className="h-8 rounded-full px-2 text-xs text-zinc-500 hover:bg-zinc-100"
+                  className="h-8 rounded-full px-2 text-xs text-[var(--label-2)] hover:bg-[var(--fill-2)]"
                 >
                   Cancel
                 </button>
@@ -1085,7 +1085,7 @@ export function MenuCatalogStudio() {
               <button
                 type="button"
                 onClick={() => setAddingCat(true)}
-                className="inline-flex h-8 items-center gap-1 rounded-full border border-dashed border-zinc-300 px-3 text-xs font-medium text-zinc-600 hover:border-zinc-500 hover:text-zinc-900"
+                className="inline-flex h-8 items-center gap-1 rounded-full border border-dashed border-[var(--separator)] px-3 text-xs font-medium text-[var(--label-2)] hover:border-zinc-500 hover:text-[var(--label)]"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Category
@@ -1093,19 +1093,19 @@ export function MenuCatalogStudio() {
             )}
 
             {activeCatId !== 'all' && !addingCat && (
-              <div className="ml-1 inline-flex items-center gap-1 border-l border-zinc-200 pl-2">
+              <div className="ml-1 inline-flex items-center gap-1 border-l border-[var(--separator)] pl-2">
                 {renamingCat ? (
                   <form onSubmit={renameCategory} className="inline-flex items-center gap-1">
                     <input
                       autoFocus
                       value={renameCatName}
                       onChange={(e) => setRenameCatName(e.target.value)}
-                      className="h-7 w-32 rounded-lg border border-zinc-300 bg-white px-2 text-xs"
+                      className="h-7 w-32 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-2 text-xs"
                     />
-                    <button type="submit" className="h-7 rounded-lg bg-zinc-900 px-2.5 text-[11px] font-semibold text-white">
+                    <button type="submit" className="h-7 rounded-lg bg-zinc-900 px-2.5 text-[12px] font-semibold text-white">
                       Save
                     </button>
-                    <button type="button" onClick={() => setRenamingCat(false)} className="h-7 px-2 text-[11px] text-zinc-500">
+                    <button type="button" onClick={() => setRenamingCat(false)} className="h-7 px-2 text-[12px] text-[var(--label-2)]">
                       Cancel
                     </button>
                   </form>
@@ -1114,11 +1114,11 @@ export function MenuCatalogStudio() {
                     <button
                       type="button"
                       onClick={() => void deleteCategory()}
-                      className="h-7 rounded-lg bg-rose-700 px-2.5 text-[11px] font-semibold text-white"
+                      className="h-7 rounded-lg bg-rose-700 px-2.5 text-[12px] font-semibold text-white"
                     >
                       Confirm Delete
                     </button>
-                    <button type="button" onClick={() => setConfirmDeleteCat(false)} className="h-7 px-2 text-[11px] text-zinc-500">
+                    <button type="button" onClick={() => setConfirmDeleteCat(false)} className="h-7 px-2 text-[12px] text-[var(--label-2)]">
                       Cancel
                     </button>
                   </div>
@@ -1132,7 +1132,7 @@ export function MenuCatalogStudio() {
                         setRenamingCat(true);
                       }}
                       title="Rename category"
-                      className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50"
+                      className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] text-[var(--label-2)] hover:bg-[var(--fill-2)]/55"
                     >
                       <Pencil className="h-3 w-3" />
                     </button>
@@ -1163,8 +1163,8 @@ export function MenuCatalogStudio() {
                 return (
                   <article
                     key={it.id}
-                    className={`flex flex-col justify-between rounded-xl border bg-white p-4 transition hover:border-zinc-300 ${
-                      !it.is_published ? 'border-dashed border-zinc-300 opacity-75' : 'border-zinc-200'
+                    className={`flex flex-col justify-between rounded-xl border bg-[var(--bg-cell)] p-4 transition hover:border-[var(--separator)] ${
+                      !it.is_published ? 'border-dashed border-[var(--separator)] opacity-75' : 'border-[var(--separator)]'
                     }`}
                   >
                     <div>
@@ -1173,32 +1173,32 @@ export function MenuCatalogStudio() {
                           <img
                             src={it.image_url}
                             alt={it.name}
-                            className="h-18 w-18 shrink-0 rounded-lg border border-zinc-200 object-cover"
+                            className="h-18 w-18 shrink-0 rounded-lg border border-[var(--separator)] object-cover"
                           />
                         ) : (
-                          <div className="flex h-18 w-18 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-300">
+                          <div className="flex h-18 w-18 shrink-0 items-center justify-center rounded-lg border border-[var(--separator)] bg-[var(--fill-2)]/55 text-zinc-300">
                             <UtensilsCrossed className="h-6 w-6" />
                           </div>
                         )}
                         <div className="min-w-0 flex-1">
                           <div className="flex items-start justify-between gap-2">
-                            <h3 className="truncate text-sm font-bold text-zinc-900">{it.name}</h3>
-                            <span className="shrink-0 font-mono text-sm font-bold text-zinc-900 tabular-nums">
+                            <h3 className="truncate text-sm font-bold text-[var(--label)]">{it.name}</h3>
+                            <span className="shrink-0 font-mono text-sm font-bold text-[var(--label)] tabular-nums">
                               {fmt(it.price_poisha)}
                             </span>
                           </div>
-                          <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-zinc-500">
+                          <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-[var(--label-2)]">
                             {it.description || 'No description yet.'}
                           </p>
-                          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px]">
-                            <span className="rounded bg-zinc-100 px-1.5 py-0.5 font-medium text-zinc-700">
+                          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[12px]">
+                            <span className="rounded bg-[var(--fill-2)] px-1.5 py-0.5 font-medium text-[var(--label)]">
                               {cat?.name || 'Uncategorized'}
                             </span>
-                            <span className="inline-flex items-center gap-0.5 rounded bg-zinc-50 px-1.5 py-0.5 text-zinc-600">
+                            <span className="inline-flex items-center gap-0.5 rounded bg-[var(--fill-2)]/55 px-1.5 py-0.5 text-[var(--label-2)]">
                               <Clock className="h-2.5 w-2.5" />
                               {it.preparation_minutes}m
                             </span>
-                            <span className="inline-flex items-center gap-0.5 rounded bg-zinc-50 px-1.5 py-0.5 capitalize text-zinc-600">
+                            <span className="inline-flex items-center gap-0.5 rounded bg-[var(--fill-2)]/55 px-1.5 py-0.5 capitalize text-[var(--label-2)]">
                               <ChefHat className="h-2.5 w-2.5" />
                               {it.station_code}
                             </span>
@@ -1214,7 +1214,7 @@ export function MenuCatalogStudio() {
                               </span>
                             )}
                             {it.sku && (
-                              <span className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-zinc-500">
+                              <span className="rounded bg-[var(--fill-2)] px-1.5 py-0.5 font-mono text-[var(--label-2)]">
                                 {it.sku}
                               </span>
                             )}
@@ -1228,9 +1228,9 @@ export function MenuCatalogStudio() {
                       </div>
 
                       {(vCount > 0 || aCount > 0 || (it.dietary_labels || []).length > 0 || (it.allergens || []).length > 0) && (
-                        <div className="mt-2.5 flex flex-wrap gap-1 border-t border-zinc-100 pt-2.5 text-[10px]">
+                        <div className="mt-2.5 flex flex-wrap gap-1 border-t border-[var(--separator)] pt-2.5 text-[12px]">
                           {(it.dietary_labels || []).map((tag) => (
-                            <span key={tag} className="rounded-full border border-zinc-200 px-2 py-0.5 font-medium text-zinc-600">
+                            <span key={tag} className="rounded-full border border-[var(--separator)] px-2 py-0.5 font-medium text-[var(--label-2)]">
                               {tag}
                             </span>
                           ))}
@@ -1240,7 +1240,7 @@ export function MenuCatalogStudio() {
                             </span>
                           )}
                           {vCount > 0 && (
-                            <span className="rounded-full bg-orange-50 px-2 py-0.5 font-medium text-[#C2410C]">
+                            <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 font-medium text-[var(--accent-text)]">
                               {vCount} variant{vCount > 1 ? 's' : ''}
                             </span>
                           )}
@@ -1254,13 +1254,13 @@ export function MenuCatalogStudio() {
                     </div>
 
                     {/* Quick Actions */}
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-100 pt-3">
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--separator)] pt-3">
                       <div className="flex items-center gap-1.5">
                         <select
                           value={it.availability_status}
                           onChange={(e) => void patchQuick(it.id, { availabilityStatus: e.target.value })}
                           aria-label={`Availability for ${it.name}`}
-                          className="h-7 rounded-md border border-zinc-200 bg-zinc-50 px-1.5 text-[11px] font-medium text-zinc-700"
+                          className="h-7 rounded-md border border-[var(--separator)] bg-[var(--fill-2)]/55 px-1.5 text-[12px] font-medium text-[var(--label)]"
                         >
                           <option value="in_stock">Available</option>
                           <option value="low_stock">Low Stock</option>
@@ -1271,10 +1271,10 @@ export function MenuCatalogStudio() {
                           type="button"
                           onClick={() => void patchQuick(it.id, { isPublished: !it.is_published })}
                           title={it.is_published ? 'Hide from customer menu' : 'Publish to customer menu'}
-                          className={`inline-flex h-7 items-center gap-1 rounded-md border px-2 text-[11px] font-semibold transition ${
+                          className={`inline-flex h-7 items-center gap-1 rounded-md border px-2 text-[12px] font-semibold transition ${
                             it.is_published
                               ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                              : 'border-zinc-200 bg-zinc-100 text-zinc-600'
+                              : 'border-[var(--separator)] bg-[var(--fill-2)] text-[var(--label-2)]'
                           }`}
                         >
                           {it.is_published ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
@@ -1290,14 +1290,14 @@ export function MenuCatalogStudio() {
                               setConfirmDeleteItemId(null);
                               void patchQuick(it.id, { deleteItem: true }, `Removed "${it.name}".`);
                             }}
-                            className="h-7 rounded-md bg-rose-700 px-2 text-[11px] font-semibold text-white"
+                            className="h-7 rounded-md bg-rose-700 px-2 text-[12px] font-semibold text-white"
                           >
                             Confirm
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteItemId(null)}
-                            className="h-7 rounded-md border border-zinc-200 px-2 text-[11px] text-zinc-600"
+                            className="h-7 rounded-md border border-[var(--separator)] px-2 text-[12px] text-[var(--label-2)]"
                           >
                             Cancel
                           </button>
@@ -1307,7 +1307,7 @@ export function MenuCatalogStudio() {
                           <button
                             type="button"
                             onClick={() => openEditDish(it)}
-                            className="inline-flex h-7 items-center gap-1 rounded-md border border-zinc-200 bg-white px-2 text-[11px] font-semibold text-zinc-700 hover:bg-zinc-50"
+                            className="inline-flex h-7 items-center gap-1 rounded-md border border-[var(--separator)] bg-[var(--bg-cell)] px-2 text-[12px] font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
                           >
                             <Pencil className="h-3 w-3" />
                             Edit
@@ -1316,7 +1316,7 @@ export function MenuCatalogStudio() {
                             type="button"
                             onClick={() => void duplicateDish(it)}
                             title="Duplicate dish"
-                            className="flex h-7 w-7 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50"
+                            className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--separator)] bg-[var(--bg-cell)] text-[var(--label-2)] hover:bg-[var(--fill-2)]/55"
                           >
                             <Copy className="h-3 w-3" />
                           </button>
@@ -1336,18 +1336,18 @@ export function MenuCatalogStudio() {
               })}
 
               {filteredItems.length === 0 && (
-                <div className="col-span-full rounded-xl border border-dashed border-zinc-300 bg-white p-12 text-center">
-                  <p className="text-sm font-semibold text-zinc-700">No dishes found</p>
-                  <p className="mt-1 text-xs text-zinc-500">Adjust your filters or add a new dish to your menu.</p>
+                <div className="col-span-full rounded-xl border border-dashed border-[var(--separator)] bg-[var(--bg-cell)] p-12 text-center">
+                  <p className="text-sm font-semibold text-[var(--label)]">No dishes found</p>
+                  <p className="mt-1 text-xs text-[var(--label-2)]">Adjust your filters or add a new dish to your menu.</p>
                 </div>
               )}
             </div>
           ) : (
             /* Compact Table View */
-            <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white">
+            <div className="overflow-hidden rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)]">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[660px] text-left text-xs">
-                  <thead className="border-b border-zinc-200 bg-zinc-50 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
+                  <thead className="border-b border-[var(--separator)] bg-[var(--fill-2)]/55 text-[12px] font-semibold uppercase tracking-wide text-[var(--label-2)]">
                     <tr>
                       <th className="px-4 py-2.5">Dish</th>
                       <th className="px-4 py-2.5">Category</th>
@@ -1357,32 +1357,32 @@ export function MenuCatalogStudio() {
                       <th className="px-4 py-2.5 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-100">
+                  <tbody className="divide-y divide-[var(--separator)]">
                     {filteredItems.map((it) => {
                       const cat = categories.find((c) => c.id === it.category_id);
                       const margin = calcMarginPct(it.price_poisha, it.cost_poisha);
                       return (
-                        <tr key={it.id} className={!it.is_published ? 'bg-zinc-50/70 opacity-75' : 'hover:bg-zinc-50/50'}>
+                        <tr key={it.id} className={!it.is_published ? 'bg-[var(--fill-2)]/55 opacity-75' : 'hover:bg-[var(--fill-2)]/55'}>
                           <td className="px-4 py-2.5">
                             <div className="flex items-center gap-2.5">
                               {it.image_url ? (
-                                <img src={it.image_url} alt={it.name} className="h-9 w-9 rounded-md border border-zinc-200 object-cover" />
+                                <img src={it.image_url} alt={it.name} className="h-9 w-9 rounded-md border border-[var(--separator)] object-cover" />
                               ) : (
-                                <div className="flex h-9 w-9 items-center justify-center rounded-md bg-zinc-100 text-zinc-400">
+                                <div className="flex h-9 w-9 items-center justify-center rounded-md bg-[var(--fill-2)] text-[var(--label-3)]">
                                   <UtensilsCrossed className="h-4 w-4" />
                                 </div>
                               )}
                               <div>
-                                <p className="font-semibold text-zinc-900">{it.name}</p>
-                                <p className="text-[10px] text-zinc-500">
+                                <p className="font-semibold text-[var(--label)]">{it.name}</p>
+                                <p className="text-[12px] text-[var(--label-2)]">
                                   {it.preparation_minutes}m · {it.station_code}
                                   {margin !== null ? ` · ${margin}% margin` : ''}
                                 </p>
                               </div>
                             </div>
                           </td>
-                          <td className="px-4 py-2.5 text-zinc-600">{cat?.name || '—'}</td>
-                          <td className="px-4 py-2.5 text-right font-mono font-semibold text-zinc-900 tabular-nums">
+                          <td className="px-4 py-2.5 text-[var(--label-2)]">{cat?.name || '—'}</td>
+                          <td className="px-4 py-2.5 text-right font-mono font-semibold text-[var(--label)] tabular-nums">
                             {fmt(it.price_poisha)}
                           </td>
                           <td className="px-4 py-2.5">
@@ -1394,8 +1394,8 @@ export function MenuCatalogStudio() {
                             <button
                               type="button"
                               onClick={() => void patchQuick(it.id, { isPublished: !it.is_published })}
-                              className={`inline-flex h-6 items-center gap-1 rounded px-2 text-[10px] font-semibold ${
-                                it.is_published ? 'bg-emerald-50 text-emerald-800' : 'bg-zinc-100 text-zinc-600'
+                              className={`inline-flex h-6 items-center gap-1 rounded px-2 text-[12px] font-semibold ${
+                                it.is_published ? 'bg-emerald-50 text-emerald-800' : 'bg-[var(--fill-2)] text-[var(--label-2)]'
                               }`}
                             >
                               {it.is_published ? 'Live' : 'Hidden'}
@@ -1406,7 +1406,7 @@ export function MenuCatalogStudio() {
                               <button
                                 type="button"
                                 onClick={() => openEditDish(it)}
-                                className="inline-flex h-7 items-center gap-1 rounded-md border border-zinc-200 px-2 font-semibold text-zinc-700 hover:bg-zinc-50"
+                                className="inline-flex h-7 items-center gap-1 rounded-md border border-[var(--separator)] px-2 font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
                               >
                                 <Pencil className="h-3 w-3" />
                                 Edit
@@ -1414,7 +1414,7 @@ export function MenuCatalogStudio() {
                               <button
                                 type="button"
                                 onClick={() => void duplicateDish(it)}
-                                className="flex h-7 w-7 items-center justify-center rounded-md border border-zinc-200 text-zinc-600 hover:bg-zinc-50"
+                                className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--separator)] text-[var(--label-2)] hover:bg-[var(--fill-2)]/55"
                               >
                                 <Copy className="h-3 w-3" />
                               </button>
@@ -1434,8 +1434,8 @@ export function MenuCatalogStudio() {
         {showPreview && (
           <aside className="xl:sticky xl:top-[76px] xl:self-start">
             <div className="mb-2 flex items-center justify-between px-1">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-700">
-                <Smartphone className="h-3.5 w-3.5 text-[#C2410C]" />
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--label)]">
+                <Smartphone className="h-3.5 w-3.5 text-[var(--accent-text)]" />
                 Live Customer Preview
               </div>
               <div className="flex items-center gap-1.5">
@@ -1443,7 +1443,7 @@ export function MenuCatalogStudio() {
                   value={previewLayout}
                   onChange={(e) => setPreviewLayout(e.target.value as 'grid' | 'list' | 'compact')}
                   aria-label="Preview layout"
-                  className="h-6 rounded border border-zinc-200 bg-white px-1.5 text-[10px] font-medium text-zinc-600"
+                  className="h-6 rounded border border-[var(--separator)] bg-[var(--bg-cell)] px-1.5 text-[12px] font-medium text-[var(--label-2)]"
                 >
                   <option value="grid">Grid</option>
                   <option value="list">List</option>
@@ -1454,7 +1454,7 @@ export function MenuCatalogStudio() {
                     href={`${APP_URLS.customer}/r/${restaurant.slug}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex h-6 items-center gap-0.5 rounded border border-zinc-200 bg-white px-2 text-[10px] font-semibold text-[#C2410C] hover:bg-zinc-50"
+                    className="inline-flex h-6 items-center gap-0.5 rounded border border-[var(--separator)] bg-[var(--bg-cell)] px-2 text-[12px] font-semibold text-[var(--accent-text)] hover:bg-[var(--fill-2)]/55"
                   >
                     Open
                     <ExternalLink className="h-2.5 w-2.5" />
@@ -1490,7 +1490,7 @@ export function MenuCatalogStudio() {
                         ) : (
                           <div
                             style={{ backgroundColor: theme.accent_color }}
-                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[10px] font-bold text-white"
+                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[12px] font-bold text-white"
                           >
                             {(restaurant?.name || 'QR').slice(0, 2).toUpperCase()}
                           </div>
@@ -1499,7 +1499,7 @@ export function MenuCatalogStudio() {
                           <p className="truncate text-xs font-bold leading-tight">
                             {restaurant?.name || 'Your Restaurant'}
                           </p>
-                          <p className="text-[10px] opacity-65">
+                          <p className="text-[12px] opacity-65">
                             {restaurant?.city || 'Table QR Menu'} · Table T1
                           </p>
                         </div>
@@ -1516,7 +1516,7 @@ export function MenuCatalogStudio() {
                         value={previewSearch}
                         onChange={(e) => setPreviewSearch(e.target.value)}
                         placeholder="Search menu..."
-                        className="h-7 w-full rounded-lg border border-black/10 bg-white/80 pl-7 pr-2 text-[11px] text-zinc-900 placeholder:text-zinc-400 focus:outline-none"
+                        className="h-7 w-full rounded-lg border border-black/10 bg-[var(--bg-cell)] pl-7 pr-2 text-[12px] text-[var(--label)] placeholder:text-[var(--label-3)] focus:outline-none"
                       />
                     </div>
 
@@ -1530,7 +1530,7 @@ export function MenuCatalogStudio() {
                             ? { backgroundColor: theme.accent_color, color: '#FFFFFF' }
                             : undefined
                         }
-                        className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                        className={`shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${
                           previewCatId === 'all' ? '' : 'bg-black/5 opacity-75'
                         }`}
                       >
@@ -1546,7 +1546,7 @@ export function MenuCatalogStudio() {
                               ? { backgroundColor: theme.accent_color, color: '#FFFFFF' }
                               : undefined
                           }
-                          className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                          className={`shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${
                             previewCatId === c.id ? '' : 'bg-black/5 opacity-75'
                           }`}
                         >
@@ -1560,13 +1560,13 @@ export function MenuCatalogStudio() {
                 {/* Guest Menu Body */}
                 <div className="flex-1 overflow-y-auto p-3">
                   {modalOpen && dName.trim() && (
-                    <div className="mb-2 rounded-lg border border-orange-300 bg-orange-50 px-2.5 py-1 text-[10px] font-semibold text-orange-900">
+                    <div className="mb-2 rounded-lg border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-2.5 py-1 text-[12px] font-semibold text-orange-900">
                       Showing live unsaved draft for &ldquo;{dName.trim()}&rdquo;
                     </div>
                   )}
 
                   {livePreviewItems.length === 0 ? (
-                    <div className="py-12 text-center text-[11px] opacity-55">
+                    <div className="py-12 text-center text-[12px] opacity-55">
                       No published dishes in this view.
                     </div>
                   ) : previewLayout === 'grid' ? (
@@ -1582,11 +1582,11 @@ export function MenuCatalogStudio() {
                               setPreviewVariantIdx(0);
                               setPreviewAddonIds(new Set());
                             }}
-                            className={`overflow-hidden rounded-xl border border-black/10 bg-white text-left text-zinc-900 transition hover:shadow-sm ${
+                            className={`overflow-hidden rounded-xl border border-black/10 bg-[var(--bg-cell)] text-left text-[var(--label)] transition hover:shadow-sm ${
                               soldOut ? 'opacity-55' : ''
                             }`}
                           >
-                            <div className="relative h-20 w-full bg-zinc-100">
+                            <div className="relative h-20 w-full bg-[var(--fill-2)]">
                               {it.image_url ? (
                                 <img src={it.image_url} alt={it.name} className="h-full w-full object-cover" />
                               ) : (
@@ -1601,9 +1601,9 @@ export function MenuCatalogStudio() {
                               )}
                             </div>
                             <div className="p-2">
-                              <p className="line-clamp-1 text-[11px] font-bold">{it.name}</p>
+                              <p className="line-clamp-1 text-[12px] font-bold">{it.name}</p>
                               <div className="mt-1 flex items-center justify-between">
-                                <span className="font-mono text-[11px] font-bold tabular-nums">
+                                <span className="font-mono text-[12px] font-bold tabular-nums">
                                   {fmt(it.price_poisha)}
                                 </span>
                                 <span
@@ -1631,7 +1631,7 @@ export function MenuCatalogStudio() {
                               setPreviewVariantIdx(0);
                               setPreviewAddonIds(new Set());
                             }}
-                            className={`flex w-full items-center gap-2.5 rounded-xl border border-black/10 bg-white p-2 text-left text-zinc-900 ${
+                            className={`flex w-full items-center gap-2.5 rounded-xl border border-black/10 bg-[var(--bg-cell)] p-2 text-left text-[var(--label)] ${
                               soldOut ? 'opacity-55' : ''
                             }`}
                           >
@@ -1639,17 +1639,17 @@ export function MenuCatalogStudio() {
                               it.image_url ? (
                                 <img src={it.image_url} alt={it.name} className="h-14 w-14 shrink-0 rounded-lg object-cover" />
                               ) : (
-                                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-zinc-100 text-zinc-300">
+                                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-[var(--fill-2)] text-zinc-300">
                                   <UtensilsCrossed className="h-4 w-4" />
                                 </div>
                               )
                             )}
                             <div className="min-w-0 flex-1">
-                              <p className="truncate text-[11px] font-bold">{it.name}</p>
+                              <p className="truncate text-[12px] font-bold">{it.name}</p>
                               {previewLayout === 'list' && it.description && (
-                                <p className="line-clamp-1 text-[10px] text-zinc-500">{it.description}</p>
+                                <p className="line-clamp-1 text-[12px] text-[var(--label-2)]">{it.description}</p>
                               )}
-                              <p className="mt-0.5 font-mono text-[11px] font-bold tabular-nums">
+                              <p className="mt-0.5 font-mono text-[12px] font-bold tabular-nums">
                                 {fmt(it.price_poisha)}
                               </p>
                             </div>
@@ -1669,18 +1669,18 @@ export function MenuCatalogStudio() {
                 {/* In-phone Guest Item Detail Sheet */}
                 {previewItem && (
                   <div className="absolute inset-0 z-20 flex flex-col justify-end bg-black/45">
-                    <div className="max-h-[82%] overflow-y-auto rounded-t-2xl bg-white p-4 text-zinc-900">
+                    <div className="max-h-[82%] overflow-y-auto rounded-t-2xl bg-[var(--bg-cell)] p-4 text-[var(--label)]">
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <p className="text-sm font-bold">{previewItem.name}</p>
-                          <p className="mt-0.5 text-[11px] text-zinc-500">
+                          <p className="mt-0.5 text-[12px] text-[var(--label-2)]">
                             {previewItem.description || 'Prepared fresh to order.'}
                           </p>
                         </div>
                         <button
                           type="button"
                           onClick={() => setPreviewItem(null)}
-                          className="rounded-full bg-zinc-100 p-1 text-zinc-600"
+                          className="rounded-full bg-[var(--fill-2)] p-1 text-[var(--label-2)]"
                         >
                           <X className="h-3.5 w-3.5" />
                         </button>
@@ -1695,7 +1695,7 @@ export function MenuCatalogStudio() {
                             </span>
                           )}
                           {(previewItem.dietary_labels || []).map((b) => (
-                            <span key={b} className="rounded-full border border-zinc-200 bg-zinc-50 px-2 py-0.5 font-medium text-zinc-700">
+                            <span key={b} className="rounded-full border border-[var(--separator)] bg-[var(--fill-2)]/55 px-2 py-0.5 font-medium text-[var(--label)]">
                               {b}
                             </span>
                           ))}
@@ -1709,7 +1709,7 @@ export function MenuCatalogStudio() {
 
                       {activePreviewVariants.length > 0 && (
                         <div className="mt-3">
-                          <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
+                          <p className="text-[12px] font-semibold uppercase tracking-wide text-[var(--label-2)]">
                             Choose Option
                           </p>
                           <div className="mt-1.5 space-y-1">
@@ -1718,8 +1718,8 @@ export function MenuCatalogStudio() {
                                 key={idx}
                                 type="button"
                                 onClick={() => setPreviewVariantIdx(idx)}
-                                className={`flex w-full items-center justify-between rounded-lg border px-2.5 py-1.5 text-[11px] ${
-                                  previewVariantIdx === idx ? 'border-zinc-900 bg-zinc-50 font-semibold' : 'border-zinc-200'
+                                className={`flex w-full items-center justify-between rounded-lg border px-2.5 py-1.5 text-[12px] ${
+                                  previewVariantIdx === idx ? 'border-zinc-900 bg-[var(--fill-2)]/55 font-semibold' : 'border-[var(--separator)]'
                                 }`}
                               >
                                 <span>{v.name}</span>
@@ -1734,7 +1734,7 @@ export function MenuCatalogStudio() {
 
                       {activePreviewAddons.length > 0 && (
                         <div className="mt-3">
-                          <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
+                          <p className="text-[12px] font-semibold uppercase tracking-wide text-[var(--label-2)]">
                             Add-ons
                           </p>
                           <div className="mt-1.5 space-y-1">
@@ -1752,8 +1752,8 @@ export function MenuCatalogStudio() {
                                       return next;
                                     });
                                   }}
-                                  className={`flex w-full items-center justify-between rounded-lg border px-2.5 py-1.5 text-[11px] ${
-                                    checked ? 'border-zinc-900 bg-zinc-50 font-semibold' : 'border-zinc-200'
+                                  className={`flex w-full items-center justify-between rounded-lg border px-2.5 py-1.5 text-[12px] ${
+                                    checked ? 'border-zinc-900 bg-[var(--fill-2)]/55 font-semibold' : 'border-[var(--separator)]'
                                   }`}
                                 >
                                   <span>{a.name}</span>
@@ -1778,7 +1778,7 @@ export function MenuCatalogStudio() {
                 )}
 
                 {/* Subtle phone footer */}
-                <div className="shrink-0 border-t border-black/10 bg-white/85 px-3 py-1.5 text-center text-[9px] font-medium text-zinc-500">
+                <div className="shrink-0 border-t border-black/10 bg-[var(--bg-cell)]/85 px-3 py-1.5 text-center text-[9px] font-medium text-[var(--label-2)]">
                   Tap any dish to preview variants &amp; add-ons
                 </div>
               </div>
@@ -1798,22 +1798,22 @@ export function MenuCatalogStudio() {
         <form onSubmit={saveDish} className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="text-xs font-medium text-zinc-600">Dish Name</label>
+              <label className="text-xs font-medium text-[var(--label-2)]">Dish Name</label>
               <input
                 required
                 value={dName}
                 onChange={(e) => setDName(e.target.value)}
                 placeholder="e.g. Old Dhaka Kacchi Biryani"
-                className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-3 text-sm focus:border-[#C2410C] focus:outline-none"
+                className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-3 text-sm focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
             <div>
               <div className="flex items-center justify-between">
-                <label className="text-xs font-medium text-zinc-600">Category</label>
+                <label className="text-xs font-medium text-[var(--label-2)]">Category</label>
                 <button
                   type="button"
                   onClick={() => setModalAddingCat((v) => !v)}
-                  className="text-[11px] font-semibold text-[#C2410C] hover:underline"
+                  className="text-[12px] font-semibold text-[var(--accent-text)] hover:underline"
                 >
                   {modalAddingCat ? 'Close' : '+ New'}
                 </button>
@@ -1831,7 +1831,7 @@ export function MenuCatalogStudio() {
                       }
                     }}
                     placeholder="New category name"
-                    className="h-9 flex-1 rounded-lg border border-zinc-300 px-2.5 text-sm focus:border-[#C2410C] focus:outline-none"
+                    className="h-9 flex-1 rounded-lg border border-[var(--separator)] px-2.5 text-sm focus:border-[var(--accent)] focus:outline-none"
                   />
                   <button
                     type="button"
@@ -1847,7 +1847,7 @@ export function MenuCatalogStudio() {
                   required
                   value={dCatId}
                   onChange={(e) => setDCatId(e.target.value)}
-                  className="mt-1 h-9 w-full rounded-lg border border-zinc-300 bg-white px-2.5 text-sm focus:border-[#C2410C] focus:outline-none"
+                  className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-2.5 text-sm focus:border-[var(--accent)] focus:outline-none"
                 >
                   <option value="">Select category...</option>
                   {categories.map((c) => (
@@ -1859,19 +1859,19 @@ export function MenuCatalogStudio() {
           </div>
 
           <div>
-            <label className="text-xs font-medium text-zinc-600">Description</label>
+            <label className="text-xs font-medium text-[var(--label-2)]">Description</label>
             <textarea
               rows={2}
               value={dDesc}
               onChange={(e) => setDDesc(e.target.value)}
               placeholder="Short appetizing note for guests..."
-              className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-[#C2410C] focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-[var(--separator)] px-3 py-2 text-sm focus:border-[var(--accent)] focus:outline-none"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div>
-              <label className="text-xs font-medium text-zinc-600">Price (BDT)</label>
+              <label className="text-xs font-medium text-[var(--label-2)]">Price (BDT)</label>
               <input
                 type="number"
                 step="0.01"
@@ -1879,11 +1879,11 @@ export function MenuCatalogStudio() {
                 required
                 value={dPriceBdt}
                 onChange={(e) => setDPriceBdt(e.target.value)}
-                className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-2.5 font-mono text-sm tabular-nums"
+                className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-2.5 font-mono text-sm tabular-nums"
               />
             </div>
             <div>
-              <label className="text-xs font-medium text-zinc-600">
+              <label className="text-xs font-medium text-[var(--label-2)]">
                 Cost (BDT) {draftMargin !== null && <span className="text-emerald-700">({draftMargin}%)</span>}
               </label>
               <input
@@ -1893,11 +1893,11 @@ export function MenuCatalogStudio() {
                 placeholder="Optional"
                 value={dCostBdt}
                 onChange={(e) => setDCostBdt(e.target.value)}
-                className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-2.5 font-mono text-sm tabular-nums"
+                className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-2.5 font-mono text-sm tabular-nums"
               />
             </div>
             <div>
-              <label className="text-xs font-medium text-zinc-600">Prep (min)</label>
+              <label className="text-xs font-medium text-[var(--label-2)]">Prep (min)</label>
               <input
                 type="number"
                 min="1"
@@ -1905,16 +1905,16 @@ export function MenuCatalogStudio() {
                 required
                 value={dPrepMins}
                 onChange={(e) => setDPrepMins(e.target.value)}
-                className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-2.5 font-mono text-sm tabular-nums"
+                className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-2.5 font-mono text-sm tabular-nums"
               />
             </div>
             <div>
               <div className="flex items-center justify-between">
-                <label className="text-xs font-medium text-zinc-600">Station</label>
+                <label className="text-xs font-medium text-[var(--label-2)]">Station</label>
                 <button
                   type="button"
                   onClick={() => setAddingStation((v) => !v)}
-                  className="text-[11px] font-semibold text-[#C2410C] hover:underline"
+                  className="text-[12px] font-semibold text-[var(--accent-text)] hover:underline"
                 >
                   {addingStation ? 'Close' : '+ Custom'}
                 </button>
@@ -1932,12 +1932,12 @@ export function MenuCatalogStudio() {
                       }
                     }}
                     placeholder="e.g. tandoor"
-                    className="h-9 min-w-0 flex-1 rounded-lg border border-zinc-300 px-2 text-xs"
+                    className="h-9 min-w-0 flex-1 rounded-lg border border-[var(--separator)] px-2 text-xs"
                   />
                   <button
                     type="button"
                     onClick={addCustomStation}
-                    className="h-9 rounded-lg bg-zinc-900 px-2.5 text-[11px] font-semibold text-white"
+                    className="h-9 rounded-lg bg-zinc-900 px-2.5 text-[12px] font-semibold text-white"
                   >
                     Add
                   </button>
@@ -1946,7 +1946,7 @@ export function MenuCatalogStudio() {
                 <select
                   value={dStation}
                   onChange={(e) => setDStation(e.target.value)}
-                  className="mt-1 h-9 w-full rounded-lg border border-zinc-300 bg-white px-2 text-xs capitalize"
+                  className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-2 text-xs capitalize"
                 >
                   {stationPool.map((st) => (
                     <option key={st} value={st}>{st}</option>
@@ -1959,11 +1959,11 @@ export function MenuCatalogStudio() {
           {/* Availability, SKU & Tax Exempt */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <div>
-              <label className="text-xs font-medium text-zinc-600">Availability</label>
+              <label className="text-xs font-medium text-[var(--label-2)]">Availability</label>
               <select
                 value={dAvailability}
                 onChange={(e) => setDAvailability(e.target.value as typeof dAvailability)}
-                className="mt-1 h-8 w-full rounded-lg border border-zinc-300 bg-white px-2 text-xs"
+                className="mt-1 h-8 w-full rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-2 text-xs"
               >
                 <option value="in_stock">Available</option>
                 <option value="low_stock">Low Stock</option>
@@ -1972,15 +1972,15 @@ export function MenuCatalogStudio() {
               </select>
             </div>
             <div>
-              <label className="text-xs font-medium text-zinc-600">SKU / Code</label>
+              <label className="text-xs font-medium text-[var(--label-2)]">SKU / Code</label>
               <input
                 value={dSku}
                 onChange={(e) => setDSku(e.target.value)}
                 placeholder="e.g. BIR-01"
-                className="mt-1 h-8 w-full rounded-lg border border-zinc-300 px-2.5 font-mono text-xs"
+                className="mt-1 h-8 w-full rounded-lg border border-[var(--separator)] px-2.5 font-mono text-xs"
               />
             </div>
-            <label className="col-span-2 flex h-8 cursor-pointer items-center gap-2 self-end rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 text-xs font-medium text-zinc-700 sm:col-span-1">
+            <label className="col-span-2 flex h-8 cursor-pointer items-center gap-2 self-end rounded-lg border border-[var(--separator)] bg-[var(--fill-2)]/55 px-2.5 text-xs font-medium text-[var(--label)] sm:col-span-1">
               <input
                 type="checkbox"
                 checked={dTaxExempt}
@@ -1994,11 +1994,11 @@ export function MenuCatalogStudio() {
           {/* Spice Level (preset + custom creator) */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-medium text-zinc-600">Spice Level</label>
+              <label className="text-xs font-medium text-[var(--label-2)]">Spice Level</label>
               <button
                 type="button"
                 onClick={() => setAddingSpice((v) => !v)}
-                className="text-[11px] font-semibold text-[#C2410C] hover:underline"
+                className="text-[12px] font-semibold text-[var(--accent-text)] hover:underline"
               >
                 {addingSpice ? 'Close' : '+ Custom'}
               </button>
@@ -2020,7 +2020,7 @@ export function MenuCatalogStudio() {
                     className={`h-8 rounded-lg border px-3 text-xs font-semibold transition ${
                       active
                         ? 'border-rose-600 bg-rose-50 text-rose-700'
-                        : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50'
+                        : 'border-[var(--separator)] bg-[var(--bg-cell)] text-[var(--label-2)] hover:bg-[var(--fill-2)]/55'
                     }`}
                   >
                     {sp.label}
@@ -2030,7 +2030,7 @@ export function MenuCatalogStudio() {
               })}
             </div>
             {addingSpice && (
-              <div className="flex flex-wrap items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 p-2">
+              <div className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--separator)] bg-[var(--fill-2)]/55 p-2">
                 <input
                   autoFocus
                   value={newSpiceLabel}
@@ -2042,13 +2042,13 @@ export function MenuCatalogStudio() {
                     }
                   }}
                   placeholder="e.g. Naga Fire, Extra Mild"
-                  className="h-8 min-w-[140px] flex-1 rounded-lg border border-zinc-300 bg-white px-2.5 text-xs"
+                  className="h-8 min-w-[140px] flex-1 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-2.5 text-xs"
                 />
                 <select
                   value={newSpiceLevel}
                   onChange={(e) => setNewSpiceLevel(Number(e.target.value))}
                   aria-label="Heat intensity"
-                  className="h-8 rounded-lg border border-zinc-300 bg-white px-2 text-xs"
+                  className="h-8 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-2 text-xs"
                 >
                   <option value={0}>Heat 0 (Mild)</option>
                   <option value={1}>Heat 1</option>
@@ -2068,7 +2068,7 @@ export function MenuCatalogStudio() {
 
           {/* Badges / Dietary Labels (preset + custom creator) */}
           <div className="space-y-2">
-            <label className="text-xs font-medium text-zinc-600">Badges &amp; Dietary Labels</label>
+            <label className="text-xs font-medium text-[var(--label-2)]">Badges &amp; Dietary Labels</label>
             <div className="flex flex-wrap gap-1.5">
               {badgePool.map((tag) => {
                 const active = dDietary.some((x) => x.toLowerCase() === tag.toLowerCase());
@@ -2076,10 +2076,10 @@ export function MenuCatalogStudio() {
                 return (
                   <span
                     key={tag}
-                    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
+                    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[12px] font-semibold transition ${
                       active
                         ? 'border-zinc-900 bg-zinc-900 text-white'
-                        : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50'
+                        : 'border-[var(--separator)] bg-[var(--bg-cell)] text-[var(--label-2)] hover:bg-[var(--fill-2)]/55'
                     }`}
                   >
                     <button
@@ -2117,12 +2117,12 @@ export function MenuCatalogStudio() {
                   }
                 }}
                 placeholder="Create custom badge (e.g. Signature, Seasonal, Chef's Pick)..."
-                className="h-8 flex-1 rounded-lg border border-zinc-300 px-2.5 text-xs"
+                className="h-8 flex-1 rounded-lg border border-[var(--separator)] px-2.5 text-xs"
               />
               <button
                 type="button"
                 onClick={addCustomBadge}
-                className="h-8 rounded-lg border border-zinc-300 bg-white px-3 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+                className="h-8 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-3 text-xs font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
               >
                 + Add Badge
               </button>
@@ -2132,7 +2132,7 @@ export function MenuCatalogStudio() {
           {/* Allergens + Extra Search Tags */}
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-zinc-600">Allergens</label>
+              <label className="text-xs font-medium text-[var(--label-2)]">Allergens</label>
               <div className="flex flex-wrap gap-1">
                 {allergenPool.map((al) => {
                   const active = dAllergens.some((x) => x.toLowerCase() === al.toLowerCase());
@@ -2140,10 +2140,10 @@ export function MenuCatalogStudio() {
                   return (
                     <span
                       key={al}
-                      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[12px] font-semibold ${
                         active
                           ? 'border-amber-500 bg-amber-50 text-amber-900'
-                          : 'border-zinc-200 bg-white text-zinc-600'
+                          : 'border-[var(--separator)] bg-[var(--bg-cell)] text-[var(--label-2)]'
                       }`}
                     >
                       <button
@@ -2176,41 +2176,41 @@ export function MenuCatalogStudio() {
                     }
                   }}
                   placeholder="Add custom allergen..."
-                  className="h-7 flex-1 rounded-lg border border-zinc-300 px-2 text-[11px]"
+                  className="h-7 flex-1 rounded-lg border border-[var(--separator)] px-2 text-[12px]"
                 />
                 <button
                   type="button"
                   onClick={addCustomAllergen}
-                  className="h-7 rounded-lg border border-zinc-300 bg-white px-2 text-[11px] font-semibold text-zinc-700"
+                  className="h-7 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-2 text-[12px] font-semibold text-[var(--label)]"
                 >
                   + Add
                 </button>
               </div>
             </div>
             <div>
-              <label className="text-xs font-medium text-zinc-600">Extra Tags (comma separated)</label>
+              <label className="text-xs font-medium text-[var(--label-2)]">Extra Tags (comma separated)</label>
               <input
                 value={dCustomTag}
                 onChange={(e) => setDCustomTag(e.target.value)}
                 placeholder="e.g. Weekend Special, Combo"
-                className="mt-1 h-8 w-full rounded-lg border border-zinc-300 px-2.5 text-xs"
+                className="mt-1 h-8 w-full rounded-lg border border-[var(--separator)] px-2.5 text-xs"
               />
-              <p className="mt-1 text-[10px] text-zinc-400">Saved for filtering &amp; POS search.</p>
+              <p className="mt-1 text-[12px] text-[var(--label-3)]">Saved for filtering &amp; POS search.</p>
             </div>
           </div>
 
           {/* Photo Upload, Direct URL & Stock Library */}
-          <div className="rounded-xl border border-zinc-200 bg-zinc-50/60 p-3">
+          <div className="rounded-xl border border-[var(--separator)] bg-[var(--fill-2)]/55 p-3">
             <div className="flex flex-wrap items-center gap-3">
               {dImageUrl ? (
-                <img src={dImageUrl} alt="Dish preview" className="h-14 w-14 rounded-lg border border-zinc-200 object-cover" />
+                <img src={dImageUrl} alt="Dish preview" className="h-14 w-14 rounded-lg border border-[var(--separator)] object-cover" />
               ) : (
-                <div className="flex h-14 w-14 items-center justify-center rounded-lg border border-dashed border-zinc-300 bg-white text-zinc-300">
+                <div className="flex h-14 w-14 items-center justify-center rounded-lg border border-dashed border-[var(--separator)] bg-[var(--bg-cell)] text-zinc-300">
                   <ImageIcon className="h-5 w-5" />
                 </div>
               )}
               <div className="flex flex-1 flex-wrap items-center gap-2">
-                <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 text-xs font-semibold text-zinc-700 hover:bg-zinc-50">
+                <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-3 text-xs font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55">
                   <Upload className="h-3.5 w-3.5" />
                   {dUploading ? 'Uploading...' : 'Upload Photo'}
                   <input type="file" accept="image/*" className="sr-only" onChange={(e) => void uploadPhoto(e)} />
@@ -2242,12 +2242,12 @@ export function MenuCatalogStudio() {
                   }
                 }}
                 placeholder="Or paste image URL (https://...)"
-                className="h-8 flex-1 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs"
+                className="h-8 flex-1 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-2.5 text-xs"
               />
               <button
                 type="button"
                 onClick={applyDirectImageUrl}
-                className="h-8 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+                className="h-8 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-3 text-xs font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
               >
                 Apply
               </button>
@@ -2257,12 +2257,12 @@ export function MenuCatalogStudio() {
                 value={imgQuery}
                 onChange={(e) => setImgQuery(e.target.value)}
                 placeholder="Search approved photo library..."
-                className="h-8 flex-1 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs"
+                className="h-8 flex-1 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-2.5 text-xs"
               />
               <button
                 type="button"
                 onClick={() => void searchStockPhotos()}
-                className="h-8 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+                className="h-8 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-3 text-xs font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
               >
                 Suggest
               </button>
@@ -2279,7 +2279,7 @@ export function MenuCatalogStudio() {
                       setDImageDirty(true);
                     }}
                     className={`overflow-hidden rounded-lg border-2 ${
-                      dImageUrl === sg.image_url ? 'border-[#C2410C]' : 'border-transparent'
+                      dImageUrl === sg.image_url ? 'border-[var(--accent)]' : 'border-transparent'
                     }`}
                   >
                     <img src={sg.image_url} alt={sg.alt_text} className="h-12 w-full object-cover" />
@@ -2291,13 +2291,13 @@ export function MenuCatalogStudio() {
 
           {/* Variants & Add-ons */}
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2 rounded-xl border border-zinc-200 p-3">
+            <div className="space-y-2 rounded-xl border border-[var(--separator)] p-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-zinc-800">Variants (Sizes / Portions)</span>
+                <span className="text-xs font-semibold text-[var(--label)]">Variants (Sizes / Portions)</span>
                 <button
                   type="button"
                   onClick={() => setDVariants((v) => [...v, { name: '', deltaBdt: '0' }])}
-                  className="text-xs font-semibold text-[#C2410C] hover:underline"
+                  className="text-xs font-semibold text-[var(--accent-text)] hover:underline"
                 >
                   + Add
                 </button>
@@ -2308,34 +2308,34 @@ export function MenuCatalogStudio() {
                     value={v.name}
                     onChange={(e) => setDVariants((arr) => arr.map((x, idx) => (idx === i ? { ...x, name: e.target.value } : x)))}
                     placeholder="e.g. Large"
-                    className="h-8 flex-1 rounded-lg border border-zinc-300 px-2 text-xs"
+                    className="h-8 flex-1 rounded-lg border border-[var(--separator)] px-2 text-xs"
                   />
                   <input
                     type="number"
                     value={v.deltaBdt}
                     onChange={(e) => setDVariants((arr) => arr.map((x, idx) => (idx === i ? { ...x, deltaBdt: e.target.value } : x)))}
                     placeholder="+/- ৳"
-                    className="h-8 w-20 rounded-lg border border-zinc-300 px-2 font-mono text-xs tabular-nums"
+                    className="h-8 w-20 rounded-lg border border-[var(--separator)] px-2 font-mono text-xs tabular-nums"
                   />
                   <button
                     type="button"
                     onClick={() => setDVariants((arr) => arr.filter((_, idx) => idx !== i))}
-                    className="rounded p-1 text-zinc-400 hover:text-rose-600"
+                    className="rounded p-1 text-[var(--label-3)] hover:text-rose-600"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
                 </div>
               ))}
-              {dVariants.length === 0 && <p className="text-[11px] text-zinc-400">No variants added.</p>}
+              {dVariants.length === 0 && <p className="text-[12px] text-[var(--label-3)]">No variants added.</p>}
             </div>
 
-            <div className="space-y-2 rounded-xl border border-zinc-200 p-3">
+            <div className="space-y-2 rounded-xl border border-[var(--separator)] p-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-zinc-800">Add-ons (Extras)</span>
+                <span className="text-xs font-semibold text-[var(--label)]">Add-ons (Extras)</span>
                 <button
                   type="button"
                   onClick={() => setDAddons((a) => [...a, { name: '', priceBdt: '50' }])}
-                  className="text-xs font-semibold text-[#C2410C] hover:underline"
+                  className="text-xs font-semibold text-[var(--accent-text)] hover:underline"
                 >
                   + Add
                 </button>
@@ -2346,7 +2346,7 @@ export function MenuCatalogStudio() {
                     value={a.name}
                     onChange={(e) => setDAddons((arr) => arr.map((x, idx) => (idx === i ? { ...x, name: e.target.value } : x)))}
                     placeholder="e.g. Extra Cheese"
-                    className="h-8 flex-1 rounded-lg border border-zinc-300 px-2 text-xs"
+                    className="h-8 flex-1 rounded-lg border border-[var(--separator)] px-2 text-xs"
                   />
                   <input
                     type="number"
@@ -2354,33 +2354,33 @@ export function MenuCatalogStudio() {
                     value={a.priceBdt}
                     onChange={(e) => setDAddons((arr) => arr.map((x, idx) => (idx === i ? { ...x, priceBdt: e.target.value } : x)))}
                     placeholder="৳"
-                    className="h-8 w-20 rounded-lg border border-zinc-300 px-2 font-mono text-xs tabular-nums"
+                    className="h-8 w-20 rounded-lg border border-[var(--separator)] px-2 font-mono text-xs tabular-nums"
                   />
                   <button
                     type="button"
                     onClick={() => setDAddons((arr) => arr.filter((_, idx) => idx !== i))}
-                    className="rounded p-1 text-zinc-400 hover:text-rose-600"
+                    className="rounded p-1 text-[var(--label-3)] hover:text-rose-600"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
                 </div>
               ))}
-              {dAddons.length === 0 && <p className="text-[11px] text-zinc-400">No add-ons added.</p>}
+              {dAddons.length === 0 && <p className="text-[12px] text-[var(--label-3)]">No add-ons added.</p>}
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 border-t border-zinc-100 pt-4">
+          <div className="flex justify-end gap-2 border-t border-[var(--separator)] pt-4">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="h-9 rounded-lg border border-zinc-200 px-4 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+              className="h-9 rounded-lg border border-[var(--separator)] px-4 text-xs font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={dSaving}
-              className="h-9 rounded-lg bg-[#C2410C] px-5 text-xs font-semibold text-white hover:bg-[#9A3412] disabled:opacity-60"
+              className="h-9 rounded-lg bg-[var(--accent-fill)] px-5 text-xs font-semibold text-white hover:brightness-105 disabled:opacity-60"
             >
               {dSaving ? 'Saving...' : editingItemId ? 'Save Dish' : 'Create Dish'}
             </button>

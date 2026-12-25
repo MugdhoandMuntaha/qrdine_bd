@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { QrCode, Lock, Mail, ArrowRight, ShieldAlert } from 'lucide-react';
 import { APP_URLS } from './urls';
+import { ThemeSwitcher } from './ThemeSwitcher';
 
 export interface DemoAccount {
   label: string;
@@ -60,32 +61,41 @@ export function PortalLoginForm({
       router.push(redirectTo);
       router.refresh();
     } catch {
-      setError('Network error. Please retry.');
+      setError('Could not reach the server. Check your connection and retry.');
       setLoading(false);
     }
   }
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-[#FAF8F5] px-4 py-12 sm:px-6">
+    <div className="relative flex min-h-screen flex-col justify-center bg-[var(--bg-grouped)] px-4 py-12 text-[var(--label)] sm:px-6">
+      <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
+        <ThemeSwitcher />
+      </div>
+
       <div className="mx-auto w-full max-w-md">
         <a href={APP_URLS.customer} className="mb-8 flex items-center justify-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#C2410C] text-white">
-            <QrCode className="h-5 w-5" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[var(--accent-fill)] text-white shadow-sm">
+            <QrCode className="h-5 w-5" strokeWidth={2} />
           </div>
-          <div>
-            <span className="text-xl font-bold tracking-tight text-zinc-900">QR Dine</span>
-            <span className="ml-2 rounded-md bg-orange-100 px-2 py-0.5 text-[11px] font-semibold text-[#C2410C]">
+          <div className="flex items-center gap-2">
+            <span className="text-[20px] font-semibold tracking-[-0.02em] text-[var(--label)]">
+              QR Dine
+            </span>
+            <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[12px] font-semibold text-[var(--accent-text)]">
               {accentLabel}
             </span>
           </div>
         </a>
 
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8">
-          <h1 className="text-xl font-bold text-zinc-900">{title}</h1>
-          <p className="mt-1 text-sm text-zinc-500">{subtitle}</p>
+        <div className="apple-card p-6 shadow-sm sm:p-8">
+          <h1 className="text-[22px] font-semibold tracking-[-0.02em] text-[var(--label)]">{title}</h1>
+          <p className="mt-1 text-[14px] text-[var(--label-2)]">{subtitle}</p>
 
           {error && (
-            <div className="mt-4 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
+            <div
+              role="alert"
+              className="mt-4 flex items-start gap-2 rounded-[12px] border border-[var(--red)]/25 bg-[var(--red)]/10 p-3 text-[13px] text-[var(--red)]"
+            >
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -99,29 +109,29 @@ export function PortalLoginForm({
             }}
           >
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-zinc-700">
-                Email address
+              <label htmlFor="email" className="mb-1.5 block text-[13px] font-medium text-[var(--label-2)]">
+                Email Address
               </label>
-              <div className="relative mt-1">
-                <Mail className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-zinc-400" />
+              <div className="relative">
+                <Mail className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[var(--label-2)]" strokeWidth={1.75} />
                 <input
                   id="email"
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@dhakaspice.app"
-                  className="h-11 w-full rounded-xl border border-zinc-300 bg-white pl-10 pr-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#C2410C] focus:outline-none"
+                  placeholder="name@restaurant.app"
+                  className="apple-field !min-h-[44px] pl-10"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-zinc-700">
+              <label htmlFor="password" className="mb-1.5 block text-[13px] font-medium text-[var(--label-2)]">
                 Password
               </label>
-              <div className="relative mt-1">
-                <Lock className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-zinc-400" />
+              <div className="relative">
+                <Lock className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[var(--label-2)]" strokeWidth={1.75} />
                 <input
                   id="password"
                   type="password"
@@ -129,14 +139,14 @@ export function PortalLoginForm({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
-                  className="h-11 w-full rounded-xl border border-zinc-300 bg-white pl-10 pr-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#C2410C] focus:outline-none"
+                  className="apple-field !min-h-[44px] pl-10"
                 />
               </div>
             </div>
 
             {needs2fa && (
               <div>
-                <label htmlFor="totp" className="block text-sm font-medium text-zinc-700">
+                <label htmlFor="totp" className="mb-1.5 block text-[13px] font-medium text-[var(--label-2)]">
                   Two-Factor Code
                 </label>
                 <input
@@ -147,7 +157,7 @@ export function PortalLoginForm({
                   value={totpCode}
                   onChange={(e) => setTotpCode(e.target.value)}
                   placeholder="123456"
-                  className="mt-1 h-11 w-full rounded-xl border border-zinc-300 bg-white px-3 text-sm tracking-widest text-zinc-900 focus:border-[#C2410C] focus:outline-none"
+                  className="apple-field !min-h-[44px] tracking-widest"
                 />
               </div>
             )}
@@ -155,16 +165,16 @@ export function PortalLoginForm({
             <button
               type="submit"
               disabled={loading}
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#C2410C] px-4 text-sm font-semibold text-white transition hover:bg-[#9A3412] disabled:opacity-60"
+              className="apple-btn-primary !min-h-[44px] w-full !text-[15px]"
             >
-              {loading ? 'Signing in...' : 'Sign In'}
+              {loading ? 'Signing In…' : 'Sign In'}
               {!loading && <ArrowRight className="h-4 w-4" />}
             </button>
           </form>
 
           {demoAccounts.length > 0 && (
-            <div className="mt-6 border-t border-zinc-100 pt-5">
-              <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            <div className="mt-6 border-t border-[var(--separator)] pt-5">
+              <div className="text-[12px] font-semibold uppercase tracking-[0.02em] text-[var(--label-2)]">
                 Quick Demo Access
               </div>
               <div className="mt-2.5 space-y-2">
@@ -178,30 +188,30 @@ export function PortalLoginForm({
                       setPassword(acc.pass);
                       void submitLogin(acc.email, acc.pass);
                     }}
-                    className="flex w-full items-center justify-between rounded-xl border border-zinc-200 px-3 py-2 text-left text-xs transition hover:border-orange-300 hover:bg-orange-50/50 disabled:opacity-60"
+                    className="flex min-h-[44px] w-full items-center justify-between rounded-[12px] border border-[var(--separator)] bg-[var(--fill-2)]/40 px-3.5 py-2 text-left text-[13px] transition hover:border-[var(--accent)]/50 hover:bg-[var(--accent-soft)] disabled:opacity-60"
                   >
-                    <span className="font-semibold text-zinc-900">{acc.label}</span>
-                    <span className="font-mono text-zinc-500">{acc.email}</span>
+                    <span className="font-semibold text-[var(--label)]">{acc.label}</span>
+                    <span className="font-mono text-[12px] text-[var(--label-2)]">{acc.email}</span>
                   </button>
                 ))}
               </div>
             </div>
           )}
 
-          <div className="mt-5 flex flex-wrap justify-between gap-2 border-t border-zinc-100 pt-4 text-xs text-zinc-500">
-            <a href={APP_URLS.customer} className="hover:text-zinc-900 hover:underline">
-              Customer Site
+          <div className="mt-5 flex flex-wrap justify-between gap-2 border-t border-[var(--separator)] pt-4 text-[12px] text-[var(--label-2)]">
+            <a href={APP_URLS.customer} className="hover:text-[var(--accent-text)] hover:underline">
+              Customer
             </a>
-            <a href={APP_URLS.admin} className="hover:text-zinc-900 hover:underline">
+            <a href={APP_URLS.admin} className="hover:text-[var(--accent-text)] hover:underline">
               Admin
             </a>
-            <a href={APP_URLS.staff} className="hover:text-zinc-900 hover:underline">
+            <a href={APP_URLS.staff} className="hover:text-[var(--accent-text)] hover:underline">
               Staff POS
             </a>
-            <a href={APP_URLS.kitchen} className="hover:text-zinc-900 hover:underline">
+            <a href={APP_URLS.kitchen} className="hover:text-[var(--accent-text)] hover:underline">
               Kitchen KDS
             </a>
-            <a href={APP_URLS.superAdmin} className="hover:text-zinc-900 hover:underline">
+            <a href={APP_URLS.superAdmin} className="hover:text-[var(--accent-text)] hover:underline">
               Super Admin
             </a>
           </div>

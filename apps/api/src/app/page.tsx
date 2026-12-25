@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 const PORTALS = [
   { name: 'Customer Website', url: process.env.NEXT_PUBLIC_CUSTOMER_URL || 'http://localhost:3001', desc: 'QR menus, ordering, live tracking, auth' },
   { name: 'Restaurant Admin', url: process.env.NEXT_PUBLIC_ADMIN_URL || 'http://localhost:3002', desc: 'Menu, POS, analytics, CRM, email, team' },
-  { name: 'Staff POS & Floor', url: process.env.NEXT_PUBLIC_STAFF_URL || 'http://localhost:3006', desc: 'Live orders, cashier POS, tables & QR, cash closing' },
+  { name: 'Staff POS & Floor', url: process.env.NEXT_PUBLIC_STAFF_URL || 'http://localhost:3003', desc: 'Live orders, cashier POS, tables & QR, cash closing' },
   { name: 'Kitchen Display (KDS)', url: process.env.NEXT_PUBLIC_KITCHEN_URL || 'http://localhost:3004', desc: 'Real-time station queue & prep status' },
   { name: 'Super Admin Console', url: process.env.NEXT_PUBLIC_SUPER_ADMIN_URL || 'http://localhost:3005', desc: 'Tenants, plans, finance, security, platform config' },
 ];

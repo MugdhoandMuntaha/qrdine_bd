@@ -3,7 +3,8 @@
 import React, { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { QrCode, Lock, Eye, EyeOff, CheckCircle, AlertTriangle } from 'lucide-react';
+import { Lock, Eye, EyeOff, CheckCircle2, AlertTriangle, Loader2 } from 'lucide-react';
+import { CustomerTopBar } from '@/components/CustomerTopBar';
 
 function ResetPasswordForm() {
   const router = useRouter();
@@ -22,7 +23,6 @@ function ResetPasswordForm() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-
     if (password !== confirmPassword) {
       setError('Passwords do not match.');
       return;
@@ -31,7 +31,6 @@ function ResetPasswordForm() {
       setError('Password must be at least 8 characters.');
       return;
     }
-
     setLoading(true);
     try {
       const res = await fetch('/api/auth/reset-password', {
@@ -42,7 +41,7 @@ function ResetPasswordForm() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Reset failed');
       setDone(true);
-      setTimeout(() => router.push('/login'), 3000);
+      setTimeout(() => router.push('/login'), 2500);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Something went wrong');
     } finally {
@@ -53,18 +52,15 @@ function ResetPasswordForm() {
   if (done) {
     return (
       <div className="text-center">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-green-50">
-          <CheckCircle className="h-6 w-6 text-green-600" aria-hidden="true" />
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--green)]/12 text-[var(--green)]">
+          <CheckCircle2 className="h-6 w-6" />
         </div>
-        <h1 className="text-xl font-bold text-zinc-900">Password updated</h1>
-        <p className="mt-2 text-sm text-zinc-500">
-          Your password has been reset successfully. Redirecting to sign in…
+        <h1 className="mt-4 text-[20px] font-semibold text-[var(--label)]">Password Updated</h1>
+        <p className="mt-2 text-[14px] text-[var(--label-2)]">
+          Your password has been reset. Redirecting to sign in…
         </p>
-        <Link
-          href="/login"
-          className="mt-4 inline-block text-sm font-medium text-[#C2410C] hover:text-[#9A3412]"
-        >
-          Sign in now
+        <Link href="/login" className="apple-btn-primary mt-5 !min-h-[44px] w-full">
+          Sign In Now
         </Link>
       </div>
     );
@@ -72,28 +68,30 @@ function ResetPasswordForm() {
 
   return (
     <>
-      <h1 className="text-xl font-bold text-zinc-900">Set new password</h1>
-      <p className="mt-1 text-sm text-zinc-500">
+      <h1 className="text-[20px] font-semibold tracking-[-0.015em] text-[var(--label)]">
+        Set New Password
+      </h1>
+      <p className="mt-1 text-[14px] text-[var(--label-2)]">
         Choose a strong password with at least 8 characters.
       </p>
 
       {error && (
-        <div className="mt-4 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          {error}
+        <div
+          role="alert"
+          className="mt-4 flex items-start gap-2 rounded-[12px] border border-[var(--red)]/25 bg-[var(--red)]/10 p-3 text-[13px] text-[var(--red)]"
+        >
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{error}</span>
         </div>
       )}
 
       <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
         <div>
-          <label htmlFor="password" className="block text-sm font-medium text-zinc-700">
-            New password
+          <label htmlFor="password" className="mb-1.5 block text-[13px] font-medium text-[var(--label-2)]">
+            New Password
           </label>
-          <div className="relative mt-1">
-            <Lock
-              className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-zinc-400"
-              aria-hidden="true"
-            />
+          <div className="relative">
+            <Lock className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[var(--label-2)]" strokeWidth={1.75} />
             <input
               id="password"
               type={showPassword ? 'text' : 'password'}
@@ -102,79 +100,71 @@ function ResetPasswordForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Min. 8 characters"
-              className="h-11 w-full rounded-xl border border-zinc-300 bg-white pl-10 pr-10 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#C2410C] focus:outline-none focus:ring-2 focus:ring-[#C2410C]/20"
+              className="apple-field !min-h-[44px] pl-10 pr-10"
             />
             <button
               type="button"
               onClick={() => setShowPassword((s) => !s)}
-              className="absolute right-3 top-3 text-zinc-400 hover:text-zinc-600"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="absolute right-3 top-3 text-[var(--label-2)] hover:text-[var(--label)]"
             >
-              {showPassword ? (
-                <EyeOff className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <Eye className="h-4 w-4" aria-hidden="true" />
-              )}
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
         </div>
 
         <div>
-          <label htmlFor="confirmPassword" className="block text-sm font-medium text-zinc-700">
-            Confirm new password
+          <label htmlFor="confirmPassword" className="mb-1.5 block text-[13px] font-medium text-[var(--label-2)]">
+            Confirm Password
           </label>
-          <div className="relative mt-1">
-            <Lock
-              className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-zinc-400"
-              aria-hidden="true"
-            />
-            <input
-              id="confirmPassword"
-              type={showPassword ? 'text' : 'password'}
-              required
-              minLength={8}
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Repeat password"
-              className="h-11 w-full rounded-xl border border-zinc-300 bg-white pl-10 pr-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#C2410C] focus:outline-none focus:ring-2 focus:ring-[#C2410C]/20"
-            />
-          </div>
+          <input
+            id="confirmPassword"
+            type={showPassword ? 'text' : 'password'}
+            required
+            minLength={8}
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            placeholder="Re-enter new password"
+            className="apple-field !min-h-[44px]"
+          />
         </div>
 
         <button
           type="submit"
-          disabled={loading || !password || !confirmPassword || !token}
-          className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#C2410C] text-sm font-semibold text-white transition hover:bg-[#9A3412] disabled:opacity-50"
+          disabled={loading || !token}
+          className="apple-btn-primary !min-h-[46px] w-full !rounded-[12px] !text-[15px]"
         >
-          {loading ? 'Updating…' : 'Update password'}
+          {loading ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Updating…
+            </>
+          ) : (
+            'Update Password'
+          )}
         </button>
       </form>
-
-      <p className="mt-6 text-center text-sm text-zinc-500">
-        <Link href="/forgot-password" className="font-medium text-[#C2410C] hover:text-[#9A3412]">
-          Request a new link
-        </Link>
-      </p>
     </>
   );
 }
 
 export default function ResetPasswordPage() {
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-[#FAF8F5] px-4 py-12 sm:px-6">
-      <div className="mx-auto w-full max-w-md">
-        <Link href="/" className="mb-8 flex items-center justify-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#C2410C] text-white">
-            <QrCode className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <span className="text-xl font-bold tracking-tight text-zinc-900">QR Dine</span>
-        </Link>
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8">
-          <Suspense fallback={<div className="text-sm text-zinc-500">Loading…</div>}>
+    <div className="flex min-h-screen flex-col text-[var(--label)]">
+      <CustomerTopBar backHref="/login" backLabel="Sign In" title="New Password" />
+      <main className="mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-center px-4 py-10">
+        <div className="apple-card p-6 sm:p-7">
+          <Suspense
+            fallback={
+              <div className="flex items-center justify-center py-6">
+                <Loader2 className="h-5 w-5 animate-spin text-[var(--accent-text)]" />
+              </div>
+            }
+          >
             <ResetPasswordForm />
           </Suspense>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

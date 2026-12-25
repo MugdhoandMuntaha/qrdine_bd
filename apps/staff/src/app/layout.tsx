@@ -1,19 +1,21 @@
 import type { Metadata } from 'next';
-import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
+import { THEME_INIT_SCRIPT } from '@qrdine/ui/ThemeSwitcher';
+import { LiquidGlassRefraction } from '@qrdine/ui/LiquidGlassRefraction';
 import './globals.css';
 
-const plusJakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-plus-jakarta', display: 'swap' });
-const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains-mono', display: 'swap' });
-
 export const metadata: Metadata = {
-  title: "QR Dine — Staff POS & Floor Portal",
-  description: "Front-of-house live orders, staff POS, table QR codes, and cash closing.",
+  title: 'QR Dine — Staff POS & Floor',
+  description: 'Front-of-house live orders, staff POS, table QR codes, and cash closing.',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${plusJakarta.variable} ${jetbrainsMono.variable}`}>
-      <body className="min-h-screen bg-[#FAF8F5] text-zinc-900 antialiased selection:bg-orange-100 selection:text-orange-900">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="min-h-screen text-[var(--label)] antialiased">
+        <LiquidGlassRefraction />
         {children}
       </body>
     </html>

@@ -3,14 +3,15 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { QrCode, CheckCircle2, AlertTriangle, Loader2 } from 'lucide-react';
+import { CheckCircle2, AlertTriangle, Loader2 } from 'lucide-react';
+import { CustomerTopBar } from '@/components/CustomerTopBar';
 
 function VerifyEmailContent() {
   const searchParams = useSearchParams();
   const token = searchParams.get('token') ?? '';
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>(token ? 'loading' : 'error');
   const [message, setMessage] = useState(
-    token ? 'Verifying your email address...' : 'Missing verification token in the link.'
+    token ? 'Verifying your email address…' : 'Missing verification token in the link.'
   );
 
   useEffect(() => {
@@ -47,37 +48,31 @@ function VerifyEmailContent() {
     <div className="text-center">
       {status === 'loading' && (
         <>
-          <Loader2 className="mx-auto mb-4 h-8 w-8 animate-spin text-[#C2410C]" aria-hidden="true" />
-          <h1 className="text-xl font-bold text-zinc-900">Verifying email</h1>
-          <p className="mt-2 text-sm text-zinc-500">{message}</p>
+          <Loader2 className="mx-auto h-9 w-9 animate-spin text-[var(--accent-text)]" />
+          <h1 className="mt-4 text-[20px] font-semibold text-[var(--label)]">Verifying Email</h1>
+          <p className="mt-2 text-[14px] text-[var(--label-2)]">{message}</p>
         </>
       )}
       {status === 'success' && (
         <>
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50">
-            <CheckCircle2 className="h-6 w-6 text-emerald-600" aria-hidden="true" />
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--green)]/12 text-[var(--green)]">
+            <CheckCircle2 className="h-6 w-6" />
           </div>
-          <h1 className="text-xl font-bold text-zinc-900">Email verified</h1>
-          <p className="mt-2 text-sm text-zinc-500">{message}</p>
-          <Link
-            href="/login"
-            className="mt-6 inline-flex h-11 items-center justify-center rounded-xl bg-[#C2410C] px-6 text-sm font-semibold text-white hover:bg-[#9A3412]"
-          >
+          <h1 className="mt-4 text-[20px] font-semibold text-[var(--label)]">Email Verified</h1>
+          <p className="mt-2 text-[14px] text-[var(--label-2)]">{message}</p>
+          <Link href="/login" className="apple-btn-primary mt-6 !min-h-[44px] w-full !rounded-[12px]">
             Continue to Sign In
           </Link>
         </>
       )}
       {status === 'error' && (
         <>
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-rose-50">
-            <AlertTriangle className="h-6 w-6 text-rose-600" aria-hidden="true" />
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--red)]/12 text-[var(--red)]">
+            <AlertTriangle className="h-6 w-6" />
           </div>
-          <h1 className="text-xl font-bold text-zinc-900">Verification failed</h1>
-          <p className="mt-2 text-sm text-rose-700">{message}</p>
-          <Link
-            href="/login"
-            className="mt-6 inline-block text-sm font-semibold text-[#C2410C] hover:underline"
-          >
+          <h1 className="mt-4 text-[20px] font-semibold text-[var(--label)]">Verification Failed</h1>
+          <p className="mt-2 text-[14px] text-[var(--label-2)]">{message}</p>
+          <Link href="/login" className="apple-btn-secondary mt-6 !min-h-[44px] w-full !rounded-[12px]">
             Back to Sign In
           </Link>
         </>
@@ -88,20 +83,21 @@ function VerifyEmailContent() {
 
 export default function VerifyEmailPage() {
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-[#FAF8F5] px-4 py-12 sm:px-6">
-      <div className="mx-auto w-full max-w-md">
-        <Link href="/" className="mb-8 flex items-center justify-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#C2410C] text-white">
-            <QrCode className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <span className="text-xl font-bold tracking-tight text-zinc-900">QR Dine</span>
-        </Link>
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8">
-          <Suspense fallback={<div className="text-sm text-zinc-500">Loading...</div>}>
+    <div className="flex min-h-screen flex-col text-[var(--label)]">
+      <CustomerTopBar backHref="/" backLabel="Home" title="Verify Email" />
+      <main className="mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-center px-4 py-10">
+        <div className="apple-card p-6 sm:p-8">
+          <Suspense
+            fallback={
+              <div className="flex items-center justify-center py-6">
+                <Loader2 className="h-5 w-5 animate-spin text-[var(--accent-text)]" />
+              </div>
+            }
+          >
             <VerifyEmailContent />
           </Suspense>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

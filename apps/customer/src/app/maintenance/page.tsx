@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { Wrench, Clock, ShieldCheck } from 'lucide-react';
 import { APP_URLS } from '@qrdine/ui/urls';
+import { CustomerTopBar } from '@/components/CustomerTopBar';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,7 +14,7 @@ interface MaintenanceState {
 }
 
 async function fetchMaintenanceState(): Promise<MaintenanceState> {
-  const apiUrl = process.env.API_INTERNAL_URL || 'http://localhost:4000';
+  const apiUrl = process.env.API_INTERNAL_URL || 'http://localhost:3000';
   try {
     const res = await fetch(`${apiUrl}/api/maintenance`, { cache: 'no-store' });
     if (res.ok) return await res.json();
@@ -32,57 +33,63 @@ export default async function MaintenancePage() {
   const state = await fetchMaintenanceState();
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-stone-50 px-4 py-12 text-zinc-900">
-      <div className="w-full max-w-lg rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-100 text-amber-800">
-            <Wrench className="h-5 w-5" />
+    <div className="flex min-h-screen flex-col text-[var(--label)]">
+      <CustomerTopBar backHref="/" backLabel="Home" title="Service Status" />
+
+      <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col justify-center px-4 py-10">
+        <div className="apple-card p-7">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-[var(--orange)]/12 text-[var(--orange)]">
+              <Wrench className="h-6 w-6" strokeWidth={1.75} />
+            </div>
+            <div>
+              <p className="text-[12px] font-semibold uppercase tracking-[0.02em] text-[var(--orange)]">
+                {state.maintenance_mode ? 'Scheduled Maintenance' : 'Platform Operational'}
+              </p>
+              <h1 className="text-[20px] font-semibold tracking-[-0.015em] text-[var(--label)]">
+                QR Dine Service Notice
+              </h1>
+            </div>
           </div>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-amber-700">
-              {state.maintenance_mode ? 'Scheduled Maintenance' : 'Platform Operational'}
-            </p>
-            <h1 className="text-xl font-bold text-zinc-900">QR Dine Service Notice</h1>
+
+          <p className="mt-5 text-[14px] leading-relaxed text-[var(--label-2)]">
+            {state.maintenance_mode
+              ? state.maintenance_message
+              : 'Platform maintenance is not currently active. You can return to the main menu portal.'}
+          </p>
+
+          {state.maintenance_scheduled_end && (
+            <div className="mt-4 flex items-center gap-2.5 rounded-[12px] bg-[var(--fill-2)]/60 px-4 py-3 text-[13px] text-[var(--label-2)]">
+              <Clock className="h-4 w-4 shrink-0 text-[var(--accent-text)]" />
+              <span>
+                Expected completion:{' '}
+                <strong className="text-[var(--label)]">
+                  {new Date(state.maintenance_scheduled_end).toLocaleString()}
+                </strong>
+              </span>
+            </div>
+          )}
+
+          {state.emergency_notice && (
+            <div className="mt-4 rounded-[12px] border border-[var(--orange)]/25 bg-[var(--orange)]/10 px-4 py-3 text-[13px] text-[var(--label)]">
+              {state.emergency_notice}
+            </div>
+          )}
+
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--separator)] pt-5">
+            <Link href="/" className="apple-btn-primary !min-h-[40px]">
+              Return Home
+            </Link>
+            <a
+              href={APP_URLS.superAdmin}
+              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--accent-text)] hover:underline"
+            >
+              <ShieldCheck className="h-4 w-4" />
+              Super Admin Access
+            </a>
           </div>
         </div>
-
-        <p className="mt-5 text-sm leading-relaxed text-zinc-700">
-          {state.maintenance_mode
-            ? state.maintenance_message
-            : 'Platform maintenance is not currently active. You may return to the main portal.'}
-        </p>
-
-        {state.maintenance_scheduled_end && (
-          <div className="mt-4 flex items-center gap-2 rounded-xl border border-zinc-200 bg-stone-50 px-4 py-3 text-xs text-zinc-600">
-            <Clock className="h-4 w-4 text-teal-700" />
-            <span>
-              Expected completion: <strong>{new Date(state.maintenance_scheduled_end).toLocaleString()}</strong>
-            </span>
-          </div>
-        )}
-
-        {state.emergency_notice && (
-          <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
-            {state.emergency_notice}
-          </div>
-        )}
-
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-5 text-xs text-zinc-500">
-          <Link
-            href="/"
-            className="rounded-lg border border-zinc-200 px-3 py-1.5 font-medium text-zinc-700 hover:bg-zinc-50"
-          >
-            Return Home
-          </Link>
-          <a
-            href={APP_URLS.superAdmin}
-            className="inline-flex items-center gap-1.5 font-medium text-teal-700 hover:text-teal-800"
-          >
-            <ShieldCheck className="h-4 w-4" />
-            Super Admin Access
-          </a>
-        </div>
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }

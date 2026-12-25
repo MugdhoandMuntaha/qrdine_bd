@@ -423,7 +423,7 @@ export function FinanceBillingPanel({
     }
   }
 
-  if (loading && !overview) return <Loader2 className="h-6 w-6 animate-spin text-[#C2410C]" />;
+  if (loading && !overview) return <Loader2 className="h-6 w-6 animate-spin text-[var(--accent-text)]" />;
 
   return (
     <div className="space-y-6">
@@ -450,7 +450,7 @@ export function FinanceBillingPanel({
                 key={t.id}
                 onClick={() => setSubTab(t.id as typeof subTab)}
                 className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition ${
-                  subTab === t.id ? 'bg-[#C2410C] text-white' : 'bg-white text-zinc-700 hover:bg-zinc-100'
+                  subTab === t.id ? 'bg-[var(--accent-fill)] text-white' : 'bg-[var(--bg-cell)] text-[var(--label)] hover:bg-[var(--fill-2)]'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -464,7 +464,7 @@ export function FinanceBillingPanel({
           <select
             value={days}
             onChange={(e) => setDays(Number(e.target.value))}
-            className="h-9 rounded-xl border border-zinc-300 bg-white px-3 text-xs"
+            className="h-9 rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] px-3 text-xs"
           >
             <option value={7}>Last 7 Days</option>
             <option value={30}>Last 30 Days</option>
@@ -473,7 +473,7 @@ export function FinanceBillingPanel({
           </select>
           <a
             href={`/api/super-admin/finance/overview?days=${days}&export=csv`}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-3 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] px-3 text-xs font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
           >
             <Download className="h-3.5 w-3.5" />
             Export CSV
@@ -485,40 +485,40 @@ export function FinanceBillingPanel({
       {subTab === 'overview' && overview && (
         <div className="space-y-6">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-              <p className="text-xs text-zinc-500">Total Revenue ({overview.periodDays}d)</p>
-              <p className="mt-1 font-mono text-2xl font-bold text-zinc-900">{fmt(overview.kpis.totalRevenuePoisha)}</p>
-              <p className="mt-1 text-xs text-zinc-500">
+            <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
+              <p className="text-xs text-[var(--label-2)]">Total Revenue ({overview.periodDays}d)</p>
+              <p className="mt-1 font-mono text-2xl font-bold text-[var(--label)]">{fmt(overview.kpis.totalRevenuePoisha)}</p>
+              <p className="mt-1 text-xs text-[var(--label-2)]">
                 Net {fmt(overview.kpis.netRevenuePoisha)} · Sub {fmt(overview.kpis.subscriptionRevenuePoisha)}
               </p>
             </div>
-            <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-              <p className="text-xs text-zinc-500">MRR / ARR</p>
-              <p className="mt-1 font-mono text-2xl font-bold text-zinc-900">{fmt(overview.kpis.mrrPoisha)}</p>
-              <p className="mt-1 text-xs text-zinc-500">ARR {fmt(overview.kpis.arrPoisha)}</p>
+            <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
+              <p className="text-xs text-[var(--label-2)]">MRR / ARR</p>
+              <p className="mt-1 font-mono text-2xl font-bold text-[var(--label)]">{fmt(overview.kpis.mrrPoisha)}</p>
+              <p className="mt-1 text-xs text-[var(--label-2)]">ARR {fmt(overview.kpis.arrPoisha)}</p>
             </div>
-            <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-              <p className="text-xs text-zinc-500">Outstanding Dues</p>
+            <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
+              <p className="text-xs text-[var(--label-2)]">Outstanding Dues</p>
               <p className="mt-1 font-mono text-2xl font-bold text-amber-700">{fmt(overview.kpis.outstandingDuesPoisha)}</p>
-              <p className="mt-1 text-xs text-zinc-500">
+              <p className="mt-1 text-xs text-[var(--label-2)]">
                 {overview.kpis.pendingCount} unpaid orders · {overview.kpis.overdueInvoicesCount} overdue inv
               </p>
             </div>
-            <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-              <p className="text-xs text-zinc-500">Success Rate & Refunds</p>
+            <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
+              <p className="text-xs text-[var(--label-2)]">Success Rate & Refunds</p>
               <p className="mt-1 font-mono text-2xl font-bold text-emerald-700">{overview.kpis.paymentSuccessRatePct}%</p>
-              <p className="mt-1 text-xs text-zinc-500">
+              <p className="mt-1 text-xs text-[var(--label-2)]">
                 Refunds {fmt(overview.kpis.totalRefundsPoisha)} · {overview.kpis.failedPaymentsCount} failed
               </p>
             </div>
           </div>
 
           {/* Revenue Trend Chart */}
-          <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-            <h3 className="text-sm font-bold text-zinc-900">Revenue & Refund Trend (BDT)</h3>
+          <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
+            <h3 className="text-sm font-bold text-[var(--label)]">Revenue & Refund Trend (BDT)</h3>
             <div className="mt-4 h-64 w-full">
               {overview.dailyTrend.length === 0 ? (
-                <div className="flex h-full items-center justify-center text-xs text-zinc-400">
+                <div className="flex h-full items-center justify-center text-xs text-[var(--label-3)]">
                   No financial activity in the selected range.
                 </div>
               ) : (
@@ -529,7 +529,7 @@ export function FinanceBillingPanel({
                     <YAxis tick={{ fontSize: 11 }} />
                     <Tooltip />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
-                    <Bar dataKey="orderCollectedBdt" name="Order Payments (৳)" fill="#C2410C" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="orderCollectedBdt" name="Order Payments (৳)" fill="#0071ec" radius={[4, 4, 0, 0]} />
                     <Bar dataKey="subscriptionBdt" name="Subscriptions (৳)" fill="#18181B" radius={[4, 4, 0, 0]} />
                     <Bar dataKey="refundedBdt" name="Refunds (৳)" fill="#E11D48" radius={[4, 4, 0, 0]} />
                   </BarChart>
@@ -540,11 +540,11 @@ export function FinanceBillingPanel({
 
           <div className="grid gap-6 lg:grid-cols-2">
             {/* Plan Breakdown */}
-            <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
-              <div className="border-b border-zinc-200 px-4 py-3 text-sm font-bold text-zinc-900">Revenue by Plan</div>
+            <div className="overflow-hidden rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)]">
+              <div className="border-b border-[var(--separator)] px-4 py-3 text-sm font-bold text-[var(--label)]">Revenue by Plan</div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-zinc-50 uppercase text-zinc-500">
+                  <thead className="bg-[var(--fill-2)]/55 uppercase text-[var(--label-2)]">
                     <tr>
                       <th className="px-4 py-2.5">Plan</th>
                       <th className="px-4 py-2.5">Tenants</th>
@@ -552,10 +552,10 @@ export function FinanceBillingPanel({
                       <th className="px-4 py-2.5">Order Volume</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-100">
+                  <tbody className="divide-y divide-[var(--separator)]">
                     {overview.planBreakdown.map((p) => (
                       <tr key={p.plan_code}>
-                        <td className="px-4 py-2.5 font-semibold text-zinc-900">{p.plan_name}</td>
+                        <td className="px-4 py-2.5 font-semibold text-[var(--label)]">{p.plan_name}</td>
                         <td className="px-4 py-2.5 font-mono">{p.subscriber_count}</td>
                         <td className="px-4 py-2.5 font-mono font-semibold">{fmt(p.subscription_revenue_poisha)}</td>
                         <td className="px-4 py-2.5 font-mono">{fmt(p.order_revenue_poisha)}</td>
@@ -567,13 +567,13 @@ export function FinanceBillingPanel({
             </div>
 
             {/* Restaurant Breakdown */}
-            <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
-              <div className="border-b border-zinc-200 px-4 py-3 text-sm font-bold text-zinc-900">
+            <div className="overflow-hidden rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)]">
+              <div className="border-b border-[var(--separator)] px-4 py-3 text-sm font-bold text-[var(--label)]">
                 Restaurant Financial Summary
               </div>
               <div className="max-h-80 overflow-x-auto overflow-y-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-zinc-50 uppercase text-zinc-500">
+                  <thead className="bg-[var(--fill-2)]/55 uppercase text-[var(--label-2)]">
                     <tr>
                       <th className="px-4 py-2.5">Restaurant</th>
                       <th className="px-4 py-2.5">Collected</th>
@@ -581,10 +581,10 @@ export function FinanceBillingPanel({
                       <th className="px-4 py-2.5">Failed</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-100">
+                  <tbody className="divide-y divide-[var(--separator)]">
                     {overview.restaurantBreakdown.map((r) => (
                       <tr key={r.id}>
-                        <td className="px-4 py-2.5 font-semibold text-zinc-900">{r.name}</td>
+                        <td className="px-4 py-2.5 font-semibold text-[var(--label)]">{r.name}</td>
                         <td className="px-4 py-2.5 font-mono">{fmt(r.collected_poisha)}</td>
                         <td className="px-4 py-2.5 font-mono text-amber-700">
                           {fmt(Number(r.outstanding_order_poisha) + Number(r.outstanding_invoice_poisha))}
@@ -603,17 +603,17 @@ export function FinanceBillingPanel({
       {/* 2. Transactions & Refunds */}
       {subTab === 'transactions' && (
         <div className="space-y-6">
-          <div className="flex flex-wrap gap-2 rounded-2xl border border-zinc-200 bg-white p-3">
+          <div className="flex flex-wrap gap-2 rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-3">
             <div className="relative min-w-[200px] flex-1">
-              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[var(--label-3)]" />
               <input
                 value={txSearch}
                 onChange={(e) => setTxSearch(e.target.value)}
                 placeholder="Search restaurant, order token, or failure reason..."
-                className="h-9 w-full rounded-xl border border-zinc-300 pl-9 pr-3 text-xs"
+                className="h-9 w-full rounded-xl border border-[var(--separator)] pl-9 pr-3 text-xs"
               />
             </div>
-            <select value={txStatus} onChange={(e) => setTxStatus(e.target.value)} className="h-9 rounded-xl border border-zinc-300 px-3 text-xs">
+            <select value={txStatus} onChange={(e) => setTxStatus(e.target.value)} className="h-9 rounded-xl border border-[var(--separator)] px-3 text-xs">
               <option value="">All Statuses</option>
               <option value="paid">Paid</option>
               <option value="pending">Pending</option>
@@ -622,17 +622,17 @@ export function FinanceBillingPanel({
               <option value="partially_refunded">Partially Refunded</option>
               <option value="refunded">Refunded</option>
             </select>
-            <select value={txMethod} onChange={(e) => setTxMethod(e.target.value)} className="h-9 rounded-xl border border-zinc-300 px-3 text-xs">
+            <select value={txMethod} onChange={(e) => setTxMethod(e.target.value)} className="h-9 rounded-xl border border-[var(--separator)] px-3 text-xs">
               <option value="">All Methods</option>
               <option value="cash">Cash</option>
               <option value="online">Online</option>
             </select>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+          <div className="overflow-hidden rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)]">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-zinc-50 font-semibold uppercase text-zinc-500">
+                <thead className="bg-[var(--fill-2)]/55 font-semibold uppercase text-[var(--label-2)]">
                   <tr>
                     <th className="px-4 py-2.5">Restaurant / Token</th>
                     <th className="px-4 py-2.5">Method</th>
@@ -642,11 +642,11 @@ export function FinanceBillingPanel({
                     <th className="px-4 py-2.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-100">
+                <tbody className="divide-y divide-[var(--separator)]">
                   {txRows.map((tx) => (
                     <tr key={tx.id}>
                       <td className="px-4 py-3">
-                        <p className="font-semibold text-zinc-900">
+                        <p className="font-semibold text-[var(--label)]">
                           {tx.restaurant_name} · <span className="font-mono">#{tx.token_number}</span>
                         </p>
                         {tx.failure_reason && <p className="text-rose-700">{tx.failure_reason} (retries: {tx.retry_count})</p>}
@@ -655,18 +655,18 @@ export function FinanceBillingPanel({
                       <td className="px-4 py-3 font-mono font-semibold">
                         {fmt(tx.amount_poisha)}
                         {Number(tx.refunded_amount_poisha) > 0 && (
-                          <span className="block text-[11px] text-rose-700">-{fmt(tx.refunded_amount_poisha)} ref</span>
+                          <span className="block text-[12px] text-rose-700">-{fmt(tx.refunded_amount_poisha)} ref</span>
                         )}
                       </td>
                       <td className="px-4 py-3">
                         <StatusBadge tone={orderStatusTone(tx.status)}>{tx.status.replace('_', ' ')}</StatusBadge>
                       </td>
-                      <td className="px-4 py-3 font-mono text-zinc-500">{new Date(tx.created_at).toLocaleDateString()}</td>
+                      <td className="px-4 py-3 font-mono text-[var(--label-2)]">{new Date(tx.created_at).toLocaleDateString()}</td>
                       <td className="px-4 py-3 text-right">
                         <div className="inline-flex flex-wrap justify-end gap-1.5">
                           <button
                             onClick={() => openTxDetail(tx.id)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1 font-semibold text-zinc-700 hover:bg-zinc-50"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[var(--separator)] px-2.5 py-1 font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
                           >
                             <Eye className="h-3 w-3" />
                             Detail
@@ -698,13 +698,13 @@ export function FinanceBillingPanel({
           </div>
 
           {/* Refund Requests & History */}
-          <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
-            <div className="border-b border-zinc-200 px-4 py-3 text-sm font-bold text-zinc-900">
+          <div className="overflow-hidden rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)]">
+            <div className="border-b border-[var(--separator)] px-4 py-3 text-sm font-bold text-[var(--label)]">
               Platform Refund History & Pending Approvals ({refundRows.length})
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-zinc-50 uppercase text-zinc-500">
+                <thead className="bg-[var(--fill-2)]/55 uppercase text-[var(--label-2)]">
                   <tr>
                     <th className="px-4 py-2.5">Restaurant / Order</th>
                     <th className="px-4 py-2.5">Amount</th>
@@ -713,10 +713,10 @@ export function FinanceBillingPanel({
                     <th className="px-4 py-2.5 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-100">
+                <tbody className="divide-y divide-[var(--separator)]">
                   {refundRows.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-4 py-6 text-center text-zinc-400">
+                      <td colSpan={5} className="px-4 py-6 text-center text-[var(--label-3)]">
                         No refunds recorded yet.
                       </td>
                     </tr>
@@ -727,7 +727,7 @@ export function FinanceBillingPanel({
                           {rf.restaurant_name} · #{rf.token_number}
                         </td>
                         <td className="px-4 py-2.5 font-mono font-semibold">{fmt(rf.amount_poisha)}</td>
-                        <td className="px-4 py-2.5 text-zinc-600">{rf.reason}</td>
+                        <td className="px-4 py-2.5 text-[var(--label-2)]">{rf.reason}</td>
                         <td className="px-4 py-2.5">
                           <StatusBadge tone={orderStatusTone(rf.status)}>{rf.status}</StatusBadge>
                         </td>
@@ -742,7 +742,7 @@ export function FinanceBillingPanel({
                               </button>
                               <button
                                 onClick={() => decideRefund(rf.id, 'reject')}
-                                className="rounded-lg border border-zinc-200 px-2.5 py-1 font-semibold text-zinc-600"
+                                className="rounded-lg border border-[var(--separator)] px-2.5 py-1 font-semibold text-[var(--label-2)]"
                               >
                                 Reject
                               </button>
@@ -762,11 +762,11 @@ export function FinanceBillingPanel({
       {/* 3. Centralized Invoices */}
       {subTab === 'invoices' && (
         <div className="space-y-6">
-          <form onSubmit={createInvoice} className="grid gap-2 rounded-2xl border border-zinc-200 bg-white p-4 sm:grid-cols-5">
+          <form onSubmit={createInvoice} className="grid gap-2 rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-4 sm:grid-cols-5">
             <select
               value={newInvRestId}
               onChange={(e) => setNewInvRestId(e.target.value)}
-              className="h-9 rounded-xl border border-zinc-300 px-3 text-xs"
+              className="h-9 rounded-xl border border-[var(--separator)] px-3 text-xs"
             >
               {restaurants.map((r) => (
                 <option key={r.id} value={r.id}>
@@ -781,7 +781,7 @@ export function FinanceBillingPanel({
               placeholder="Amount (BDT)"
               value={newInvAmountBdt}
               onChange={(e) => setNewInvAmountBdt(e.target.value)}
-              className="h-9 rounded-xl border border-zinc-300 px-3 font-mono text-xs"
+              className="h-9 rounded-xl border border-[var(--separator)] px-3 font-mono text-xs"
             />
             <input
               type="number"
@@ -789,27 +789,27 @@ export function FinanceBillingPanel({
               placeholder="Discount (BDT)"
               value={newInvDiscountBdt}
               onChange={(e) => setNewInvDiscountBdt(e.target.value)}
-              className="h-9 rounded-xl border border-zinc-300 px-3 font-mono text-xs"
+              className="h-9 rounded-xl border border-[var(--separator)] px-3 font-mono text-xs"
             />
             <input
               placeholder="Line item / notes"
               value={newInvNotes}
               onChange={(e) => setNewInvNotes(e.target.value)}
-              className="h-9 rounded-xl border border-zinc-300 px-3 text-xs"
+              className="h-9 rounded-xl border border-[var(--separator)] px-3 text-xs"
             />
-            <button type="submit" className="h-9 rounded-xl bg-[#C2410C] px-3 text-xs font-semibold text-white">
+            <button type="submit" className="h-9 rounded-xl bg-[var(--accent-fill)] px-3 text-xs font-semibold text-white">
               Create Invoice
             </button>
           </form>
 
-          <div className="flex flex-wrap gap-2 rounded-2xl border border-zinc-200 bg-white p-3">
+          <div className="flex flex-wrap gap-2 rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-3">
             <input
               value={invSearch}
               onChange={(e) => setInvSearch(e.target.value)}
               placeholder="Search invoice # or restaurant..."
-              className="h-9 min-w-[200px] flex-1 rounded-xl border border-zinc-300 px-3 text-xs"
+              className="h-9 min-w-[200px] flex-1 rounded-xl border border-[var(--separator)] px-3 text-xs"
             />
-            <select value={invStatus} onChange={(e) => setInvStatus(e.target.value)} className="h-9 rounded-xl border border-zinc-300 px-3 text-xs">
+            <select value={invStatus} onChange={(e) => setInvStatus(e.target.value)} className="h-9 rounded-xl border border-[var(--separator)] px-3 text-xs">
               <option value="">All Statuses</option>
               <option value="open">Open</option>
               <option value="paid">Paid</option>
@@ -818,10 +818,10 @@ export function FinanceBillingPanel({
             </select>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+          <div className="overflow-hidden rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)]">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-zinc-50 font-semibold uppercase text-zinc-500">
+                <thead className="bg-[var(--fill-2)]/55 font-semibold uppercase text-[var(--label-2)]">
                   <tr>
                     <th className="px-4 py-2.5">Invoice #</th>
                     <th className="px-4 py-2.5">Restaurant</th>
@@ -831,28 +831,28 @@ export function FinanceBillingPanel({
                     <th className="px-4 py-2.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-100">
+                <tbody className="divide-y divide-[var(--separator)]">
                   {invRows.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="px-4 py-6 text-center text-zinc-400">
+                      <td colSpan={6} className="px-4 py-6 text-center text-[var(--label-3)]">
                         No invoices found.
                       </td>
                     </tr>
                   ) : (
                     invRows.map((inv) => (
                       <tr key={inv.id}>
-                        <td className="px-4 py-2.5 font-mono font-semibold text-zinc-900">{inv.invoice_number}</td>
+                        <td className="px-4 py-2.5 font-mono font-semibold text-[var(--label)]">{inv.invoice_number}</td>
                         <td className="px-4 py-2.5">{inv.restaurant_name}</td>
                         <td className="px-4 py-2.5 font-mono font-semibold">{fmt(inv.total_poisha)}</td>
                         <td className="px-4 py-2.5">
                           <StatusBadge tone={orderStatusTone(inv.status)}>{inv.status}</StatusBadge>
                         </td>
-                        <td className="px-4 py-2.5 font-mono text-zinc-500">{new Date(inv.due_date).toLocaleDateString()}</td>
+                        <td className="px-4 py-2.5 font-mono text-[var(--label-2)]">{new Date(inv.due_date).toLocaleDateString()}</td>
                         <td className="px-4 py-2.5 text-right">
                           <div className="inline-flex flex-wrap justify-end gap-1.5">
                             <button
                               onClick={() => printInvoice(inv)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1 font-semibold text-zinc-700 hover:bg-zinc-50"
+                              className="inline-flex items-center gap-1 rounded-lg border border-[var(--separator)] px-2.5 py-1 font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
                             >
                               <Printer className="h-3 w-3" />
                               Print
@@ -890,14 +890,14 @@ export function FinanceBillingPanel({
       {subTab === 'reconciliation' && recon && (
         <div className="space-y-6">
           <div className="grid gap-4 md:grid-cols-2">
-            <div className="rounded-2xl border border-zinc-200 bg-white p-5">
+            <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-zinc-900">SSLCommerz Gateway Status</h3>
+                <h3 className="text-sm font-bold text-[var(--label)]">SSLCommerz Gateway Status</h3>
                 <StatusBadge tone={recon.gateway.credentialsConfigured ? 'success' : 'warning'}>
                   {recon.gateway.mode} · {recon.gateway.credentialsConfigured ? 'Configured' : 'Keys Not Set'}
                 </StatusBadge>
               </div>
-              <p className="mt-2 text-xs text-zinc-600">
+              <p className="mt-2 text-xs text-[var(--label-2)]">
                 Webhook: <code className="font-mono">{recon.gateway.webhookEndpoint}</code>
               </p>
               {!recon.gateway.credentialsConfigured && (
@@ -907,10 +907,10 @@ export function FinanceBillingPanel({
               )}
             </div>
 
-            <div className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-5">
+            <div className="flex flex-col justify-between rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
               <div>
-                <h3 className="text-sm font-bold text-zinc-900">Financial Reconciliation</h3>
-                <p className="mt-1 text-xs text-zinc-600">
+                <h3 className="text-sm font-bold text-[var(--label)]">Financial Reconciliation</h3>
+                <p className="mt-1 text-xs text-[var(--label-2)]">
                   Checked {recon.scan.totalChecked} payments ·{' '}
                   <strong className={recon.scan.discrepancyCount > 0 ? 'text-rose-700' : 'text-emerald-700'}>
                     {recon.scan.discrepancyCount} discrepancies detected
@@ -932,12 +932,12 @@ export function FinanceBillingPanel({
               <h3 className="text-xs font-bold uppercase text-amber-900">Flagged Payments Requiring Resolution</h3>
               <div className="mt-2 space-y-2">
                 {recon.scan.flaggedPayments.map((fp) => (
-                  <div key={fp.id} className="flex items-center justify-between rounded-xl bg-white p-3 text-xs">
+                  <div key={fp.id} className="flex items-center justify-between rounded-xl bg-[var(--bg-cell)] p-3 text-xs">
                     <div>
-                      <p className="font-semibold text-zinc-900">
+                      <p className="font-semibold text-[var(--label)]">
                         {fp.restaurant_name} · #{fp.token_number} ({fmt(fp.amount_poisha)})
                       </p>
-                      <p className="text-zinc-600">{fp.reconciliation_note}</p>
+                      <p className="text-[var(--label-2)]">{fp.reconciliation_note}</p>
                     </div>
                     <button
                       onClick={() => resolvePayment(fp.id)}
@@ -952,17 +952,17 @@ export function FinanceBillingPanel({
           )}
 
           <div className="grid gap-6 lg:grid-cols-2">
-            <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-              <h3 className="text-sm font-bold text-zinc-900">Recent Gateway Webhooks</h3>
+            <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
+              <h3 className="text-sm font-bold text-[var(--label)]">Recent Gateway Webhooks</h3>
               <div className="mt-3 max-h-64 space-y-2 overflow-y-auto text-xs">
                 {recon.recentWebhooks.length === 0 ? (
-                  <p className="text-zinc-400">No webhook events received yet.</p>
+                  <p className="text-[var(--label-3)]">No webhook events received yet.</p>
                 ) : (
                   recon.recentWebhooks.map((wh) => (
-                    <div key={wh.id} className="flex items-center justify-between rounded-xl border border-zinc-100 p-2.5">
+                    <div key={wh.id} className="flex items-center justify-between rounded-xl border border-[var(--separator)] p-2.5">
                       <div className="min-w-0 pr-2">
-                        <p className="truncate font-mono font-semibold text-zinc-900">{wh.external_event_id}</p>
-                        <p className="text-zinc-500">{wh.restaurant_name || 'Platform'}</p>
+                        <p className="truncate font-mono font-semibold text-[var(--label)]">{wh.external_event_id}</p>
+                        <p className="text-[var(--label-2)]">{wh.restaurant_name || 'Platform'}</p>
                       </div>
                       <StatusBadge tone={wh.processing_status === 'processed' ? 'success' : 'danger'}>
                         {wh.processing_status}
@@ -973,21 +973,21 @@ export function FinanceBillingPanel({
               </div>
             </div>
 
-            <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-              <h3 className="text-sm font-bold text-zinc-900">Reconciliation Run History</h3>
+            <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
+              <h3 className="text-sm font-bold text-[var(--label)]">Reconciliation Run History</h3>
               <div className="mt-3 max-h-64 space-y-2 overflow-y-auto text-xs">
                 {recon.runs.length === 0 ? (
-                  <p className="text-zinc-400">No reconciliation scans recorded yet.</p>
+                  <p className="text-[var(--label-3)]">No reconciliation scans recorded yet.</p>
                 ) : (
                   recon.runs.map((run) => (
-                    <div key={run.id} className="flex items-center justify-between rounded-xl border border-zinc-100 p-2.5">
+                    <div key={run.id} className="flex items-center justify-between rounded-xl border border-[var(--separator)] p-2.5">
                       <div>
-                        <p className="font-semibold text-zinc-900">
+                        <p className="font-semibold text-[var(--label)]">
                           Checked {run.total_checked} · {run.discrepancy_count} discrepancies
                         </p>
-                        <p className="text-zinc-500">{run.run_by_email || 'Super Admin'}</p>
+                        <p className="text-[var(--label-2)]">{run.run_by_email || 'Super Admin'}</p>
                       </div>
-                      <span className="font-mono text-zinc-500">{new Date(run.created_at).toLocaleString()}</span>
+                      <span className="font-mono text-[var(--label-2)]">{new Date(run.created_at).toLocaleString()}</span>
                     </div>
                   ))
                 )}
@@ -1006,7 +1006,7 @@ export function FinanceBillingPanel({
       >
         {!txDetail ? (
           <div className="flex justify-center py-8">
-            <Loader2 className="h-6 w-6 animate-spin text-[#C2410C]" />
+            <Loader2 className="h-6 w-6 animate-spin text-[var(--accent-text)]" />
           </div>
         ) : (
           <pre className="max-h-[65vh] overflow-auto rounded-xl bg-zinc-950 p-4 font-mono text-xs text-zinc-100">

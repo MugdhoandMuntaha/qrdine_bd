@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { StatusBadge, orderStatusTone } from '@qrdine/ui/Badge';
 import { APP_URLS } from '@qrdine/ui/urls';
+import { ThemeSwitcher } from '@qrdine/ui/ThemeSwitcher';
 
 interface KdsItem {
   id: string;
@@ -178,79 +179,74 @@ export default function KdsPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-zinc-950 text-white">
-        <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-grouped)] text-[var(--label)]">
+        <Loader2 className="h-8 w-8 animate-spin text-[var(--accent)]" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100">
+    <div className="min-h-screen text-[var(--label)]">
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-zinc-800 bg-zinc-900/95 backdrop-blur">
+      <header data-refract="0.55" className="apple-glass apple-glass-text sticky top-0 z-30 border-b">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#C2410C] text-white">
-              <ChefHat className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[var(--accent-fill)] text-white">
+              <ChefHat className="h-5 w-5" strokeWidth={1.75} />
             </div>
             <div>
-              <h1 className="text-base font-bold text-white">Kitchen Display System</h1>
-              <div className="flex items-center gap-2 text-xs text-zinc-400">
-                <span className={`inline-block h-2 w-2 rounded-full ${connected ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+              <h1 className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--label)]">Kitchen Display System</h1>
+              <div className="flex items-center gap-2 text-[12px] text-[var(--label-2)]">
+                <span className={`inline-block h-2 w-2 rounded-full ${connected ? 'bg-[var(--green)]' : 'bg-[var(--orange)]'}`} />
                 <span>{connected ? 'Realtime SSE Connected' : 'Polling Fallback'}</span>
                 <span>·</span>
-                <span>{orders.length} active ticket(s)</span>
+                <span className="tabular-nums">{orders.length} active ticket(s)</span>
               </div>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              onClick={() => setSelectedStation('')}
-              className={`min-h-[36px] rounded-xl px-3 text-xs font-semibold transition ${
-                selectedStation === '' ? 'bg-[#C2410C] text-white' : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'
-              }`}
-            >
-              All Stations
-            </button>
-            {stations.map((st) => (
+            <ThemeSwitcher />
+            <div role="group" aria-label="Kitchen Stations" className="apple-segmented">
               <button
-                key={st.code}
-                onClick={() => setSelectedStation(st.code)}
-                className={`min-h-[36px] rounded-xl px-3 text-xs font-semibold transition ${
-                  selectedStation === st.code
-                    ? 'bg-[#C2410C] text-white'
-                    : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'
-                }`}
+                type="button"
+                aria-pressed={selectedStation === ''}
+                onClick={() => setSelectedStation('')}
+                className="apple-segmented-btn"
               >
-                {st.name}
+                All Stations
               </button>
-            ))}
+              {stations.map((st) => (
+                <button
+                  key={st.code}
+                  type="button"
+                  aria-pressed={selectedStation === st.code}
+                  onClick={() => setSelectedStation(st.code)}
+                  className="apple-segmented-btn"
+                >
+                  {st.name}
+                </button>
+              ))}
+            </div>
 
             <button
               onClick={fetchQueue}
-              aria-label="Refresh queue"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-700 bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
+              aria-label="Refresh Queue"
+              className="apple-btn-secondary !w-[34px] !px-0"
             >
-              <RefreshCw className="h-4 w-4" />
+              <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.75} />
             </button>
-            <a
-              href={APP_URLS.staff}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-800 px-3 text-xs font-medium text-zinc-200 hover:bg-zinc-700"
-            >
-              <Store className="h-3.5 w-3.5" />
+            <a href={APP_URLS.staff} className="apple-btn-secondary">
+              <Store className="h-3.5 w-3.5" strokeWidth={1.75} />
               Staff POS
             </a>
-            <a
-              href={APP_URLS.admin}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-800 px-3 text-xs font-medium text-zinc-200 hover:bg-zinc-700"
-            >
-              <Store className="h-3.5 w-3.5" />
+            <a href={APP_URLS.admin} className="apple-btn-secondary">
+              <Store className="h-3.5 w-3.5" strokeWidth={1.75} />
               Admin
             </a>
             <button
               onClick={logout}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-800 px-3 text-xs font-medium text-zinc-300 hover:bg-zinc-700"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-[var(--separator)] bg-[var(--fill-2)] px-3 text-xs font-medium text-[var(--label-2)] hover:bg-[var(--fill)]"
             >
               <LogOut className="h-3.5 w-3.5" />
               Sign Out
@@ -277,11 +273,11 @@ export default function KdsPage() {
               {activePings.map((p) => (
                 <div
                   key={p.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-amber-800/50 bg-zinc-900 px-3.5 py-2.5"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-amber-800/50 bg-[var(--bg-cell)] px-3.5 py-2.5"
                 >
                   <div>
                     <p className="font-mono text-sm font-bold text-amber-300">#{p.token_number}</p>
-                    <p className="text-xs text-zinc-300">{p.reason}</p>
+                    <p className="text-xs text-[var(--label-2)]">{p.reason}</p>
                   </div>
                   <button
                     onClick={() => acknowledgePing(p.order_id)}
@@ -297,10 +293,10 @@ export default function KdsPage() {
         )}
 
         {orders.length === 0 ? (
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-12 text-center">
-            <ChefHat className="mx-auto h-10 w-10 text-zinc-600" />
-            <p className="mt-3 text-base font-semibold text-zinc-300">Kitchen queue is clear</p>
-            <p className="mt-1 text-xs text-zinc-500">New table QR and POS orders appear here automatically.</p>
+          <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-12 text-center">
+            <ChefHat className="mx-auto h-10 w-10 text-[var(--label-2)]" />
+            <p className="mt-3 text-base font-semibold text-[var(--label-2)]">Kitchen queue is clear</p>
+            <p className="mt-1 text-xs text-[var(--label-2)]">New table QR and POS orders appear here automatically.</p>
           </div>
         ) : (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -311,28 +307,28 @@ export default function KdsPage() {
               return (
                 <div
                   key={ord.id}
-                  className={`flex flex-col justify-between rounded-2xl border bg-zinc-900 p-4 ${
-                    isHighPriority ? 'border-amber-500' : 'border-zinc-800'
+                  className={`flex flex-col justify-between rounded-2xl border bg-[var(--bg-cell)] p-4 ${
+                    isHighPriority ? 'border-amber-500' : 'border-[var(--separator)]'
                   }`}
                 >
                   <div>
                     {/* Ticket Header */}
-                    <div className="flex items-start justify-between gap-2 border-b border-zinc-800 pb-3">
+                    <div className="flex items-start justify-between gap-2 border-b border-[var(--separator)] pb-3">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-2xl font-bold text-white">#{ord.token_number}</span>
+                          <span className="font-mono text-2xl font-bold text-[var(--label)]">#{ord.token_number}</span>
                           {ord.priority > 0 && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-rose-900/70 px-2 py-0.5 text-[11px] font-semibold text-rose-200">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-rose-900/70 px-2 py-0.5 text-[12px] font-semibold text-rose-200">
                               <Flame className="h-3 w-3" /> Rush
                             </span>
                           )}
                           {ord.has_active_ping && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-900/70 px-2 py-0.5 text-[11px] font-semibold text-amber-200">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-900/70 px-2 py-0.5 text-[12px] font-semibold text-amber-200">
                               <Bell className="h-3 w-3" /> Ping
                             </span>
                           )}
                         </div>
-                        <p className="mt-0.5 text-xs text-zinc-400">
+                        <p className="mt-0.5 text-xs text-[var(--label-3)]">
                           {ord.table_number ? `Table ${ord.table_number}` : ord.order_source.replace('_', ' ')} ·{' '}
                           <span className="font-mono">{ageMin}m ago</span>
                         </p>
@@ -351,17 +347,17 @@ export default function KdsPage() {
                       {ord.items.map((it) => (
                         <div
                           key={it.id}
-                          className="flex items-start justify-between gap-2 rounded-xl border border-zinc-800 bg-zinc-950/60 p-2.5"
+                          className="flex items-start justify-between gap-2 rounded-xl border border-[var(--separator)] bg-[var(--bg-grouped)]/60 p-2.5"
                         >
                           <div className="min-w-0">
-                            <p className="text-sm font-semibold text-zinc-100">
+                            <p className="text-sm font-semibold text-[var(--label)]">
                               <span className="font-mono text-orange-400">{it.quantity}x</span> {it.item_name_snapshot}
                             </p>
                             {it.variant_name_snapshot && (
-                              <p className="text-xs text-zinc-400">{it.variant_name_snapshot}</p>
+                              <p className="text-xs text-[var(--label-3)]">{it.variant_name_snapshot}</p>
                             )}
                             {it.modifiers?.length > 0 && (
-                              <p className="text-xs text-zinc-500">+ {it.modifiers.join(', ')}</p>
+                              <p className="text-xs text-[var(--label-2)]">+ {it.modifiers.join(', ')}</p>
                             )}
                             {it.special_instructions && (
                               <p className="mt-0.5 text-xs text-amber-300">Note: {it.special_instructions}</p>
@@ -379,7 +375,7 @@ export default function KdsPage() {
                             className={`min-h-[32px] shrink-0 rounded-lg px-2.5 text-xs font-semibold transition ${
                               it.item_status === 'ready'
                                 ? 'bg-emerald-700 text-white'
-                                : 'border border-zinc-700 bg-zinc-800 text-zinc-200 hover:bg-zinc-700'
+                                : 'border border-[var(--separator)] bg-[var(--fill-2)] text-[var(--label)] hover:bg-[var(--fill)]'
                             }`}
                           >
                             {it.item_status === 'ready' ? 'Done' : 'Mark Ready'}
@@ -390,8 +386,8 @@ export default function KdsPage() {
                   </div>
 
                   {/* Ticket Controls */}
-                  <div className="mt-4 space-y-2 border-t border-zinc-800 pt-3">
-                    <div className="flex items-center justify-between text-xs text-zinc-400">
+                  <div className="mt-4 space-y-2 border-t border-[var(--separator)] pt-3">
+                    <div className="flex items-center justify-between text-xs text-[var(--label-3)]">
                       <span className="inline-flex items-center gap-1">
                         <Clock className="h-3.5 w-3.5" />
                         ETA {ord.estimated_prep_minutes}m
@@ -402,7 +398,7 @@ export default function KdsPage() {
                             key={m}
                             onClick={() => adjustEta(ord.id, m)}
                             disabled={busyId === ord.id}
-                            className="rounded-lg border border-zinc-700 px-2 py-1 text-[11px] text-zinc-300 hover:bg-zinc-800"
+                            className="rounded-lg border border-[var(--separator)] px-2 py-1 text-[12px] text-[var(--label-2)] hover:bg-[var(--fill-2)]"
                           >
                             Set {m}m
                           </button>
@@ -425,7 +421,7 @@ export default function KdsPage() {
                         <button
                           onClick={() => updateOrderStatus(ord.id, 'preparing')}
                           disabled={busyId === ord.id}
-                          className="col-span-2 flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[#C2410C] text-xs font-semibold text-white hover:bg-[#9A3412]"
+                          className="col-span-2 flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[var(--accent-fill)] text-xs font-semibold text-white hover:brightness-105"
                         >
                           <ChefHat className="h-4 w-4" />
                           Start Preparing
@@ -455,7 +451,7 @@ export default function KdsPage() {
                         <button
                           onClick={() => updateOrderStatus(ord.id, 'collected')}
                           disabled={busyId === ord.id}
-                          className="col-span-2 flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-zinc-100 text-xs font-semibold text-zinc-900 hover:bg-white"
+                          className="col-span-2 flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[var(--fill-2)] text-xs font-semibold text-[var(--label)] hover:bg-[var(--bg-cell)]"
                         >
                           <ArrowRight className="h-4 w-4" />
                           Mark Collected

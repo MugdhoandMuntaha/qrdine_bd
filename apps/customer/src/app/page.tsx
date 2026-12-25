@@ -1,17 +1,9 @@
 import Link from 'next/link';
+import { QrCode, ChevronRight, User, UtensilsCrossed, Home, Receipt, Camera, ScanLine } from 'lucide-react';
 import { StatusBadge, orderStatusTone } from '@qrdine/ui/Badge';
 import { APP_URLS } from '@qrdine/ui/urls';
-import {
-  QrCode,
-  ChefHat,
-  Store,
-  ShieldCheck,
-  ArrowRight,
-  UtensilsCrossed,
-  Clock,
-  CreditCard,
-  ShoppingBag,
-} from 'lucide-react';
+import { ThemeSwitcher } from '@qrdine/ui/ThemeSwitcher';
+import { QuickQrBar } from '@/components/QuickQrBar';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,7 +17,7 @@ interface RestaurantRow {
 }
 
 async function fetchApprovedRestaurants(): Promise<RestaurantRow[]> {
-  const apiUrl = process.env.API_INTERNAL_URL || 'http://localhost:4000';
+  const apiUrl = process.env.API_INTERNAL_URL || 'http://localhost:3000';
   try {
     const res = await fetch(`${apiUrl}/api/public/restaurants`, { cache: 'no-store' });
     if (!res.ok) return [];
@@ -36,234 +28,179 @@ async function fetchApprovedRestaurants(): Promise<RestaurantRow[]> {
   }
 }
 
-export default async function HomePage() {
+export default async function CustomerHomePage() {
   const restaurants = await fetchApprovedRestaurants();
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-zinc-900">
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-[#FAF8F5]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+    <div className="min-h-screen pb-28 text-[var(--label)]">
+      {/* Liquid Glass Top Bar */}
+      <header data-refract="0.55" className="apple-glass apple-glass-text sticky top-0 z-30 border-b">
+        <div className="mx-auto flex h-[56px] max-w-[680px] items-center justify-between gap-2 px-4">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#C2410C] text-white">
-              <QrCode className="h-5 w-5" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-[var(--accent-fill)] text-white">
+              <QrCode className="h-[18px] w-[18px]" strokeWidth={2} />
             </div>
-            <div>
-              <span className="text-base font-bold tracking-tight text-zinc-900">QR Dine</span>
-              <span className="ml-2 hidden rounded-md bg-zinc-200/70 px-1.5 py-0.5 text-[11px] font-medium text-zinc-700 sm:inline">
-                Customer Portal
-              </span>
-            </div>
+            <span className="text-[16px] font-semibold tracking-[-0.015em] text-[var(--label)]">
+              QR Dine
+            </span>
           </Link>
-          <nav className="flex items-center gap-2 sm:gap-3">
+
+          <div className="flex items-center gap-2">
+            <ThemeSwitcher />
+            <Link
+              href="/customer/orders"
+              aria-label="My Orders and Account"
+              className="apple-btn-secondary !min-h-[34px] !px-2.5"
+            >
+              <User className="h-3.5 w-3.5" strokeWidth={1.75} />
+              <span className="hidden sm:inline">Account</span>
+            </Link>
+          </div>
+        </div>
+      </header>
+      <div className="apple-scroll-edge" aria-hidden="true" />
+
+      <main className="mx-auto max-w-[680px] space-y-6 px-4 pt-8">
+        {/* Compact Mobile-App Hero */}
+        <section className="px-1 text-center sm:text-left">
+          <h1 className="text-[30px] font-semibold leading-[1.12] tracking-[-0.025em] text-[var(--label)] sm:text-[34px]">
+            Scan, order, and enjoy.
+          </h1>
+          <p className="mt-2.5 text-[16px] leading-relaxed text-[var(--label-2)]">
+            Open any restaurant menu from your table QR code, customize dishes, pay your way, and track preparation live.
+          </p>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5 sm:justify-start">
+            <Link
+              href="/scan"
+              className="apple-btn-primary !min-h-[46px] !rounded-[14px] !px-5 !text-[15px]"
+            >
+              <Camera className="h-4 w-4" strokeWidth={2} />
+              Scan Table QR
+            </Link>
+            <Link
+              href="/q/qr-demo-t1"
+              className="apple-btn-secondary !min-h-[46px] !rounded-[14px] !px-4 !text-[15px]"
+            >
+              Demo Table
+            </Link>
             <Link
               href="/login"
-              className="rounded-lg px-3 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-200/60 hover:text-zinc-900"
+              className="apple-btn-secondary !min-h-[46px] !rounded-[14px] !px-4 !text-[15px]"
             >
               Sign In
             </Link>
-            <Link
-              href="/register"
-              className="rounded-lg bg-[#C2410C] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#9A3412]"
-            >
-              Onboard Restaurant
-            </Link>
-          </nav>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-        {/* Hero */}
-        <section className="grid gap-10 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-medium text-zinc-700">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#C2410C]" />
-              Multi-Tenant PostgreSQL RLS · SSLCommerz Ready · Real-Time KDS
-            </div>
-            <h1 className="mt-4 text-3xl font-bold tracking-tight text-zinc-900 sm:text-5xl sm:leading-[1.15]">
-              Table QR ordering, kitchen display, and restaurant control in one platform.
-            </h1>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-zinc-600 sm:text-lg">
-              Built for busy restaurants and cafés. Guests scan a table or counter QR code, browse
-              custom-themed menus, and track live order tokens while staff coordinate seamlessly
-              across POS, KDS, cash verification, and daily closing.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link
-                href="/q/qr-demo-t1"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#C2410C] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#9A3412]"
-              >
-                <QrCode className="h-4 w-4" />
-                Scan Demo Table T1 QR
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/login"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-zinc-300 bg-white px-5 py-2.5 text-sm font-semibold text-zinc-800 transition hover:bg-zinc-50"
-              >
-                Open Staff / Admin Portal
-              </Link>
-            </div>
           </div>
-
-          {/* Role Portals Card */}
-          <div className="lg:col-span-5">
-            <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-500">
-                Platform Workspaces (Separate Apps)
-              </h2>
-              <div className="mt-4 space-y-3">
-                <a
-                  href={APP_URLS.admin}
-                  className="flex items-center justify-between rounded-xl border border-zinc-200 p-3.5 transition hover:border-orange-300 hover:bg-orange-50/40"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-zinc-100 text-zinc-800">
-                      <Store className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <div className="text-sm font-semibold text-zinc-900">Restaurant Admin</div>
-                      <div className="text-xs text-zinc-500">Menu, Analytics, CRM, Email, Team</div>
-                    </div>
-                  </div>
-                  <ArrowRight className="h-4 w-4 text-zinc-400" />
-                </a>
-
-                <a
-                  href={APP_URLS.staff}
-                  className="flex items-center justify-between rounded-xl border border-zinc-200 p-3.5 transition hover:border-orange-300 hover:bg-orange-50/40"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-zinc-100 text-zinc-800">
-                      <ShoppingBag className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <div className="text-sm font-semibold text-zinc-900">Staff POS &amp; Floor</div>
-                      <div className="text-xs text-zinc-500">Live Orders, POS, Tables &amp; QR, Cash Closing</div>
-                    </div>
-                  </div>
-                  <ArrowRight className="h-4 w-4 text-zinc-400" />
-                </a>
-
-                <a
-                  href={APP_URLS.kitchen}
-                  className="flex items-center justify-between rounded-xl border border-zinc-200 p-3.5 transition hover:border-orange-300 hover:bg-orange-50/40"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-zinc-100 text-zinc-800">
-                      <ChefHat className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <div className="text-sm font-semibold text-zinc-900">Kitchen Display System (KDS)</div>
-                      <div className="text-xs text-zinc-500">Live order queue, stations, ETA &amp; pings</div>
-                    </div>
-                  </div>
-                  <ArrowRight className="h-4 w-4 text-zinc-400" />
-                </a>
-
-                <a
-                  href={APP_URLS.superAdmin}
-                  className="flex items-center justify-between rounded-xl border border-zinc-200 p-3.5 transition hover:border-orange-300 hover:bg-orange-50/40"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-zinc-100 text-zinc-800">
-                      <ShieldCheck className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <div className="text-sm font-semibold text-zinc-900">Super Admin Console</div>
-                      <div className="text-xs text-zinc-500">Tenants, Onboarding Queue, Plans, Audit</div>
-                    </div>
-                  </div>
-                  <ArrowRight className="h-4 w-4 text-zinc-400" />
-                </a>
-              </div>
-            </div>
+          <div className="mt-5">
+            <QuickQrBar />
           </div>
         </section>
 
-        {/* Live Restaurants Directory */}
-        <section className="mt-16">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-xl font-bold text-zinc-900">Live Restaurants on QR Dine</h2>
-              <p className="mt-1 text-sm text-zinc-600">
-                Try the customer QR ordering experience directly on an active tenant.
-              </p>
-            </div>
+        {/* Restaurants Grouped List (iOS Settings-style card) */}
+        <section className="space-y-2.5">
+          <div className="flex items-center justify-between px-1">
+            <h2 className="text-[13px] font-semibold uppercase tracking-[0.02em] text-[var(--label-2)]">
+              Restaurants
+            </h2>
+            <span className="text-[12px] tabular-nums text-[var(--label-2)]">
+              {restaurants.length} available
+            </span>
           </div>
 
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="apple-card divide-y divide-[var(--separator)] overflow-hidden">
             {restaurants.length === 0 ? (
-              <div className="col-span-full rounded-2xl border border-zinc-200 bg-white p-6 text-sm text-zinc-600">
-                No restaurants loaded yet. Ensure the API server is running at{' '}
-                <code className="font-mono">{APP_URLS.api}</code> and refresh.
+              <div className="px-5 py-10 text-center">
+                <UtensilsCrossed className="mx-auto h-7 w-7 text-[var(--label-3)]" strokeWidth={1.5} />
+                <p className="mt-2.5 text-[15px] font-semibold text-[var(--label)]">
+                  No Restaurants Available
+                </p>
+                <p className="mt-1 text-[13px] text-[var(--label-2)]">
+                  Scan a table QR code at a participating venue or check back shortly.
+                </p>
               </div>
             ) : (
-              restaurants.map((rest) => (
-                <div
-                  key={rest.id}
-                  className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-5 transition hover:border-zinc-300"
+              restaurants.map((r) => (
+                <Link
+                  key={r.id}
+                  href={`/r/${r.slug}`}
+                  className="flex min-h-[68px] items-center justify-between gap-3 px-4 py-3 transition hover:bg-[var(--fill-2)]/45 active:bg-[var(--fill-2)]"
                 >
-                  <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-base font-semibold text-zinc-900">{rest.name}</h3>
-                      <StatusBadge tone={orderStatusTone(rest.operational_status)}>
-                        {rest.operational_status}
-                      </StatusBadge>
+                  <div className="flex min-w-0 items-center gap-3.5">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] bg-[var(--accent-soft)] text-[16px] font-semibold text-[var(--accent-text)]">
+                      {r.name.charAt(0).toUpperCase()}
                     </div>
-                    <p className="mt-1 text-xs text-zinc-500">
-                      {rest.city ?? 'Bangladesh'} · <span className="font-mono">/r/{rest.slug}</span>
-                    </p>
+                    <div className="min-w-0">
+                      <p className="truncate text-[16px] font-semibold tracking-[-0.01em] text-[var(--label)]">
+                        {r.name}
+                      </p>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[13px] text-[var(--label-2)]">
+                        <span>{r.city || 'Bangladesh'}</span>
+                        <span>·</span>
+                        <StatusBadge tone={orderStatusTone(r.operational_status)} className="!px-2 !py-0 !text-[12px]">
+                          <span className="capitalize">{r.operational_status}</span>
+                        </StatusBadge>
+                      </div>
+                    </div>
                   </div>
-
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    <Link
-                      href={`/r/${rest.slug}`}
-                      className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-zinc-800"
-                    >
-                      <UtensilsCrossed className="h-3.5 w-3.5" />
-                      Browse Menu
-                    </Link>
-                    {rest.slug === 'demo-bistro' && (
-                      <Link
-                        href="/q/qr-demo-counter"
-                        className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-zinc-300 px-3 py-2 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50"
-                      >
-                        Counter QR
-                      </Link>
-                    )}
-                  </div>
-                </div>
+                  <ChevronRight className="h-5 w-5 shrink-0 text-[var(--label-3)]" strokeWidth={1.75} />
+                </Link>
               ))
             )}
           </div>
         </section>
 
-        {/* Core Capabilities Grid */}
-        <section className="mt-16 grid gap-6 sm:grid-cols-3">
-          <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-            <Clock className="h-5 w-5 text-[#C2410C]" />
-            <h3 className="mt-3 text-sm font-semibold text-zinc-900">Real-Time Tokens &amp; ETA</h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-zinc-600">
-              Sequential daily tokens, server-computed prep times with queue load, and live SSE status updates.
-            </p>
+        {/* Minimal Footer */}
+        <footer className="flex flex-wrap items-center justify-between gap-3 px-1 pt-4 text-[12px] text-[var(--label-2)]">
+          <div className="flex flex-wrap gap-4">
+            <Link href="/customer/orders" className="hover:text-[var(--accent-text)]">
+              My Orders
+            </Link>
+            <Link href="/register" className="hover:text-[var(--accent-text)]">
+              Create Account
+            </Link>
           </div>
-          <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-            <CreditCard className="h-5 w-5 text-[#C2410C]" />
-            <h3 className="mt-3 text-sm font-semibold text-zinc-900">Cash &amp; Online Verification</h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-zinc-600">
-              Separate order and payment states. Counter cash verification, SSLCommerz webhooks, and locked daily closings.
-            </p>
+          <div className="flex flex-wrap gap-3 text-[var(--label-3)]">
+            <a href={APP_URLS.admin} className="hover:text-[var(--label)]">Admin</a>
+            <a href={APP_URLS.staff} className="hover:text-[var(--label)]">POS</a>
+            <a href={APP_URLS.kitchen} className="hover:text-[var(--label)]">KDS</a>
           </div>
-          <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-            <ShieldCheck className="h-5 w-5 text-[#C2410C]" />
-            <h3 className="mt-3 text-sm font-semibold text-zinc-900">Defense-in-Depth Isolation</h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-zinc-600">
-              PostgreSQL Row-Level Security on every tenant table, server-side RBAC, TOTP 2FA, and full audit trails.
-            </p>
-          </div>
-        </section>
+        </footer>
       </main>
+
+      {/* Floating Liquid Glass Bottom Tab Bar */}
+      <nav
+        aria-label="Customer Navigation"
+        data-refract="0.9"
+        className="apple-glass apple-glass-text fixed inset-x-0 bottom-[calc(10px+env(safe-area-inset-bottom))] z-30 mx-auto flex min-h-[58px] w-[min(92vw,390px)] items-center justify-around rounded-[28px] border px-2 shadow-lg"
+      >
+        <Link
+          href="/"
+          className="flex min-h-[44px] min-w-[60px] flex-col items-center justify-center gap-0.5 rounded-[16px] px-3 text-[11px] font-semibold text-[var(--accent-text)]"
+        >
+          <Home className="h-[19px] w-[19px]" strokeWidth={1.85} />
+          Home
+        </Link>
+        <Link
+          href="/scan"
+          className="flex min-h-[44px] min-w-[60px] flex-col items-center justify-center gap-0.5 rounded-[16px] px-3 text-[11px] font-medium text-[var(--label-2)] transition hover:text-[var(--label)]"
+        >
+          <ScanLine className="h-[19px] w-[19px]" strokeWidth={1.85} />
+          Scan QR
+        </Link>
+        <Link
+          href="/customer/orders"
+          className="flex min-h-[44px] min-w-[60px] flex-col items-center justify-center gap-0.5 rounded-[16px] px-3 text-[11px] font-medium text-[var(--label-2)] transition hover:text-[var(--label)]"
+        >
+          <Receipt className="h-[19px] w-[19px]" strokeWidth={1.85} />
+          Orders
+        </Link>
+        <Link
+          href="/customer/orders?tab=profile"
+          className="flex min-h-[44px] min-w-[60px] flex-col items-center justify-center gap-0.5 rounded-[16px] px-3 text-[11px] font-medium text-[var(--label-2)] transition hover:text-[var(--label)]"
+        >
+          <User className="h-[19px] w-[19px]" strokeWidth={1.85} />
+          Account
+        </Link>
+      </nav>
     </div>
   );
 }

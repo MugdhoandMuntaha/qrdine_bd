@@ -17,6 +17,7 @@ import { SecurityCenterPanel } from '@/components/super-admin/SecurityCenterTab'
 import { PlatformAnalyticsPanel } from '@/components/super-admin/PlatformAnalyticsTab';
 import { EmailCenterTab } from '@/components/super-admin/EmailCenterTab';
 import { APP_URLS } from '@qrdine/ui/urls';
+import { ThemeSwitcher } from '@qrdine/ui/ThemeSwitcher';
 
 interface TenantRow {
   id: string;
@@ -244,46 +245,47 @@ export default function SuperAdminPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FAF8F5]">
-        <Loader2 className="h-8 w-8 animate-spin text-[#C2410C]" />
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-grouped)]">
+        <Loader2 className="h-8 w-8 animate-spin text-[var(--accent-text)]" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-zinc-900">
-      <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6">
+    <div className="min-h-screen text-[var(--label)]">
+      <header data-refract="0.55" className="apple-glass apple-glass-text sticky top-0 z-30 border-b">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-900 text-white">
-              <ShieldCheck className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[var(--accent-fill)] text-white">
+              <ShieldCheck className="h-5 w-5" strokeWidth={1.75} />
             </div>
             <div>
-              <h1 className="text-base font-bold text-zinc-900">QR Dine Super Admin</h1>
-              <p className="text-xs text-zinc-500">Multi-tenant approvals, subscriptions & platform audit</p>
+              <h1 className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--label)]">QR Dine Super Admin</h1>
+              <p className="text-[12px] text-[var(--label-2)]">Multi-tenant approvals, subscriptions & platform audit</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <ThemeSwitcher />
             <button
               onClick={loadAll}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-200 text-zinc-600 hover:bg-zinc-50"
+              className="apple-btn-secondary !w-[34px] !px-0"
               aria-label="Refresh"
             >
-              <RefreshCw className="h-4 w-4" />
+              <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.75} />
             </button>
             <button
               onClick={() => setShowCreate((v) => !v)}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#C2410C] px-3.5 text-xs font-semibold text-white hover:bg-[#9A3412]"
+              className="apple-btn-primary"
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="h-4 w-4" strokeWidth={2} />
               New Tenant
             </button>
             <button
               onClick={logout}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-zinc-200 px-3 text-xs font-medium text-zinc-600 hover:bg-zinc-50"
+              className="apple-btn-secondary"
             >
-              <LogOut className="h-3.5 w-3.5" />
+              <LogOut className="h-3.5 w-3.5" strokeWidth={1.75} />
               Sign Out
             </button>
           </div>
@@ -306,49 +308,49 @@ export default function SuperAdminPage() {
         {/* KPI Cards */}
         {metrics && (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-              <p className="text-xs font-medium text-zinc-500">Total Restaurants</p>
-              <p className="mt-1 font-mono text-2xl font-bold text-zinc-900">{metrics.totalTenants}</p>
-              <p className="mt-1 text-xs text-zinc-500">
+            <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
+              <p className="text-xs font-medium text-[var(--label-2)]">Total Restaurants</p>
+              <p className="mt-1 font-mono text-2xl font-bold text-[var(--label)]">{metrics.totalTenants}</p>
+              <p className="mt-1 text-xs text-[var(--label-2)]">
                 {metrics.approvedTenants} approved · {metrics.pendingTenants} pending
               </p>
             </div>
-            <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-              <p className="text-xs font-medium text-zinc-500">Estimated MRR</p>
-              <p className="mt-1 font-mono text-2xl font-bold text-zinc-900">{fmt(metrics.mrrEstimatePoisha)}</p>
-              <p className="mt-1 text-xs text-zinc-500">Active & trial billed plans</p>
+            <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
+              <p className="text-xs font-medium text-[var(--label-2)]">Estimated MRR</p>
+              <p className="mt-1 font-mono text-2xl font-bold text-[var(--label)]">{fmt(metrics.mrrEstimatePoisha)}</p>
+              <p className="mt-1 text-xs text-[var(--label-2)]">Active & trial billed plans</p>
             </div>
-            <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-              <p className="text-xs font-medium text-zinc-500">Platform Orders</p>
-              <p className="mt-1 font-mono text-2xl font-bold text-zinc-900">{metrics.totalOrders}</p>
-              <p className="mt-1 text-xs text-zinc-500">{metrics.activeOrders} active in kitchens</p>
+            <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
+              <p className="text-xs font-medium text-[var(--label-2)]">Platform Orders</p>
+              <p className="mt-1 font-mono text-2xl font-bold text-[var(--label)]">{metrics.totalOrders}</p>
+              <p className="mt-1 text-xs text-[var(--label-2)]">{metrics.activeOrders} active in kitchens</p>
             </div>
-            <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-              <p className="text-xs font-medium text-zinc-500">Open Complaints</p>
-              <p className="mt-1 font-mono text-2xl font-bold text-zinc-900">{metrics.openComplaints}</p>
-              <p className="mt-1 text-xs text-zinc-500">{metrics.suspendedTenants} suspended tenants</p>
+            <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
+              <p className="text-xs font-medium text-[var(--label-2)]">Open Complaints</p>
+              <p className="mt-1 font-mono text-2xl font-bold text-[var(--label)]">{metrics.openComplaints}</p>
+              <p className="mt-1 text-xs text-[var(--label-2)]">{metrics.suspendedTenants} suspended tenants</p>
             </div>
           </div>
         )}
 
         {/* Create Tenant Drawer */}
         {showCreate && (
-          <form onSubmit={createTenant} className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
-            <h2 className="text-base font-bold text-zinc-900">Create Restaurant Tenant</h2>
+          <form onSubmit={createTenant} className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-6 shadow-sm">
+            <h2 className="text-base font-bold text-[var(--label)]">Create Restaurant Tenant</h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
               <input
                 required
                 placeholder="Restaurant Name"
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
-                className="h-11 rounded-xl border border-zinc-300 px-3 text-sm"
+                className="h-11 rounded-xl border border-[var(--separator)] px-3 text-sm"
               />
               <input
                 required
                 placeholder="Owner Full Name"
                 value={ownerName}
                 onChange={(e) => setOwnerName(e.target.value)}
-                className="h-11 rounded-xl border border-zinc-300 px-3 text-sm"
+                className="h-11 rounded-xl border border-[var(--separator)] px-3 text-sm"
               />
               <input
                 required
@@ -356,14 +358,14 @@ export default function SuperAdminPage() {
                 placeholder="Owner Email"
                 value={ownerEmail}
                 onChange={(e) => setOwnerEmail(e.target.value)}
-                className="h-11 rounded-xl border border-zinc-300 px-3 text-sm"
+                className="h-11 rounded-xl border border-[var(--separator)] px-3 text-sm"
               />
               <input
                 required
                 placeholder="Owner Phone"
                 value={ownerPhone}
                 onChange={(e) => setOwnerPhone(e.target.value)}
-                className="h-11 rounded-xl border border-zinc-300 px-3 text-sm"
+                className="h-11 rounded-xl border border-[var(--separator)] px-3 text-sm"
               />
               <input
                 required
@@ -372,12 +374,12 @@ export default function SuperAdminPage() {
                 placeholder="Initial Password (8+ chars)"
                 value={ownerPassword}
                 onChange={(e) => setOwnerPassword(e.target.value)}
-                className="h-11 rounded-xl border border-zinc-300 px-3 text-sm"
+                className="h-11 rounded-xl border border-[var(--separator)] px-3 text-sm"
               />
               <select
                 value={planCode}
                 onChange={(e) => setPlanCode(e.target.value as 'starter' | 'growth' | 'pro')}
-                className="h-11 rounded-xl border border-zinc-300 px-3 text-sm"
+                className="h-11 rounded-xl border border-[var(--separator)] px-3 text-sm"
               >
                 <option value="starter">Starter Plan</option>
                 <option value="growth">Growth Plan</option>
@@ -388,14 +390,14 @@ export default function SuperAdminPage() {
               <button
                 type="button"
                 onClick={() => setShowCreate(false)}
-                className="min-h-[40px] rounded-xl border border-zinc-200 px-4 text-xs font-semibold text-zinc-600"
+                className="min-h-[40px] rounded-xl border border-[var(--separator)] px-4 text-xs font-semibold text-[var(--label-2)]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={creating}
-                className="min-h-[40px] rounded-xl bg-[#C2410C] px-4 text-xs font-semibold text-white hover:bg-[#9A3412]"
+                className="min-h-[40px] rounded-xl bg-[var(--accent-fill)] px-4 text-xs font-semibold text-white hover:brightness-105"
               >
                 {creating ? 'Creating...' : 'Provision Tenant'}
               </button>
@@ -404,7 +406,7 @@ export default function SuperAdminPage() {
         )}
 
         {/* Navigation Tabs */}
-        <div className="flex flex-wrap gap-2 border-b border-zinc-200 pb-2">
+        <div className="flex flex-wrap gap-2 border-b border-[var(--separator)] pb-2">
           {[
             { id: 'tenants', label: 'Restaurants & Approvals', icon: Building2 },
             { id: 'plans', label: 'Plans & Coupons', icon: CreditCard },
@@ -424,7 +426,7 @@ export default function SuperAdminPage() {
                 key={t.id}
                 onClick={() => setTab(t.id as 'tenants' | 'plans' | 'subscriptions' | 'finance' | 'analytics' | 'support' | 'email' | 'config' | 'security' | 'audit' | 'monitoring')}
                 className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl px-4 text-xs font-semibold transition ${
-                  tab === t.id ? 'bg-zinc-900 text-white' : 'bg-white text-zinc-600 hover:bg-zinc-100'
+                  tab === t.id ? 'bg-zinc-900 text-white' : 'bg-[var(--bg-cell)] text-[var(--label-2)] hover:bg-[var(--fill-2)]'
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -437,20 +439,20 @@ export default function SuperAdminPage() {
         {/* Tenants Table */}
         {tab === 'tenants' && (
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-zinc-200 bg-white p-3">
+            <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-3">
               <div className="relative min-w-[200px] flex-1">
-                <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
+                <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[var(--label-3)]" />
                 <input
                   value={tenantSearch}
                   onChange={(e) => setTenantSearch(e.target.value)}
                   placeholder="Search restaurant name, slug, or email..."
-                  className="h-9 w-full rounded-xl border border-zinc-300 pl-9 pr-3 text-xs"
+                  className="h-9 w-full rounded-xl border border-[var(--separator)] pl-9 pr-3 text-xs"
                 />
               </div>
               <select
                 value={tenantStatusFilter}
                 onChange={(e) => setTenantStatusFilter(e.target.value)}
-                className="h-9 rounded-xl border border-zinc-300 px-3 text-xs"
+                className="h-9 rounded-xl border border-[var(--separator)] px-3 text-xs"
               >
                 <option value="">All Statuses</option>
                 <option value="pending_verification">Pending Verification</option>
@@ -460,10 +462,10 @@ export default function SuperAdminPage() {
               </select>
             </div>
 
-          <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+          <div className="overflow-hidden rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)]">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-zinc-200 bg-zinc-50 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                <thead className="border-b border-[var(--separator)] bg-[var(--fill-2)]/55 text-xs font-semibold uppercase tracking-wider text-[var(--label-2)]">
                   <tr>
                     <th className="px-4 py-3">Restaurant</th>
                     <th className="px-4 py-3">Onboarding</th>
@@ -472,12 +474,12 @@ export default function SuperAdminPage() {
                     <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-100">
+                <tbody className="divide-y divide-[var(--separator)]">
                   {tenants.map((t) => (
-                    <tr key={t.id} className="hover:bg-zinc-50/70">
+                    <tr key={t.id} className="hover:bg-[var(--fill-2)]/55">
                       <td className="px-4 py-3.5">
-                        <div className="font-semibold text-zinc-900">{t.name}</div>
-                        <div className="text-xs text-zinc-500">
+                        <div className="font-semibold text-[var(--label)]">{t.name}</div>
+                        <div className="text-xs text-[var(--label-2)]">
                           /{t.slug} · {t.city || 'BD'} · {t.owner_name || t.email}
                         </div>
                       </td>
@@ -492,17 +494,17 @@ export default function SuperAdminPage() {
                         </div>
                       </td>
                       <td className="px-4 py-3.5">
-                        <div className="font-medium text-zinc-800">{t.plan_name || 'None'}</div>
-                        <div className="text-xs text-zinc-500">{t.subscription_status || 'inactive'}</div>
+                        <div className="font-medium text-[var(--label)]">{t.plan_name || 'None'}</div>
+                        <div className="text-xs text-[var(--label-2)]">{t.subscription_status || 'inactive'}</div>
                       </td>
-                      <td className="px-4 py-3.5 font-mono text-xs text-zinc-600">
+                      <td className="px-4 py-3.5 font-mono text-xs text-[var(--label-2)]">
                         {t.table_count} tables · {t.order_count} orders · {t.branch_count ?? 1} branches
                       </td>
                       <td className="px-4 py-3.5">
                         <div className="flex flex-wrap justify-end gap-2">
                           <button
                             onClick={() => setSelectedTenantId(t.id)}
-                            className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-zinc-300 bg-white px-2.5 text-xs font-semibold text-zinc-800 hover:bg-zinc-50"
+                            className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-2.5 text-xs font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
                           >
                             <Eye className="h-3.5 w-3.5" />
                             Manage
@@ -511,7 +513,7 @@ export default function SuperAdminPage() {
                             href={`${APP_URLS.customer}/r/${t.slug}`}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-zinc-200 px-2.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+                            className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-[var(--separator)] px-2.5 text-xs font-medium text-[var(--label)] hover:bg-[var(--fill-2)]/55"
                           >
                             <Store className="h-3.5 w-3.5" />
                             Menu
@@ -575,10 +577,10 @@ export default function SuperAdminPage() {
 
         {/* Audit Log Tab */}
         {tab === 'audit' && (
-          <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+          <div className="overflow-hidden rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)]">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-zinc-200 bg-zinc-50 font-semibold uppercase tracking-wider text-zinc-500">
+                <thead className="border-b border-[var(--separator)] bg-[var(--fill-2)]/55 font-semibold uppercase tracking-wider text-[var(--label-2)]">
                   <tr>
                     <th className="px-4 py-3">Time</th>
                     <th className="px-4 py-3">Action</th>
@@ -587,18 +589,18 @@ export default function SuperAdminPage() {
                     <th className="px-4 py-3">Reason</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-100">
+                <tbody className="divide-y divide-[var(--separator)]">
                   {auditLogs.map((l) => (
                     <tr key={l.id}>
-                      <td className="whitespace-nowrap px-4 py-3 font-mono text-zinc-500">
+                      <td className="whitespace-nowrap px-4 py-3 font-mono text-[var(--label-2)]">
                         {new Date(l.created_at).toLocaleString()}
                       </td>
-                      <td className="px-4 py-3 font-mono font-semibold text-zinc-900">{l.action}</td>
-                      <td className="px-4 py-3 text-zinc-700">
+                      <td className="px-4 py-3 font-mono font-semibold text-[var(--label)]">{l.action}</td>
+                      <td className="px-4 py-3 text-[var(--label)]">
                         {l.actor_email || l.actor_role} ({l.actor_role})
                       </td>
-                      <td className="px-4 py-3 text-zinc-600">{l.restaurant_name || 'Platform'}</td>
-                      <td className="px-4 py-3 text-zinc-500">{l.reason || '—'}</td>
+                      <td className="px-4 py-3 text-[var(--label-2)]">{l.restaurant_name || 'Platform'}</td>
+                      <td className="px-4 py-3 text-[var(--label-2)]">{l.reason || '—'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -616,69 +618,69 @@ export default function SuperAdminPage() {
         {tab === 'monitoring' && monitoring && (
           <div className="space-y-6">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-                <p className="text-xs font-medium text-zinc-500">Database & Migration</p>
-                <p className="mt-1 font-mono text-base font-bold text-zinc-900">
+              <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
+                <p className="text-xs font-medium text-[var(--label-2)]">Database & Migration</p>
+                <p className="mt-1 font-mono text-base font-bold text-[var(--label)]">
                   {monitoring.health.dbEngine} ({monitoring.health.productionDbReady ? 'PostgreSQL' : 'Local PGlite'})
                 </p>
-                <p className="mt-1 truncate font-mono text-xs text-zinc-500">
+                <p className="mt-1 truncate font-mono text-xs text-[var(--label-2)]">
                   {monitoring.health.migrationVersion}
                 </p>
               </div>
-              <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-                <p className="text-xs font-medium text-zinc-500">Email & Payment Providers</p>
-                <p className="mt-1 font-mono text-base font-bold text-zinc-900">
+              <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
+                <p className="text-xs font-medium text-[var(--label-2)]">Email & Payment Providers</p>
+                <p className="mt-1 font-mono text-base font-bold text-[var(--label)]">
                   Email: {monitoring.health.emailProvider}
                 </p>
-                <p className="mt-1 text-xs text-zinc-500">
+                <p className="mt-1 text-xs text-[var(--label-2)]">
                   SSLCommerz: {monitoring.health.paymentGatewayMode} (
                   {monitoring.health.paymentCredentialsConfigured ? 'keys set' : 'no keys'})
                 </p>
               </div>
-              <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-                <p className="text-xs font-medium text-zinc-500">Realtime SSE Bus</p>
-                <p className="mt-1 font-mono text-base font-bold text-zinc-900">
+              <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
+                <p className="text-xs font-medium text-[var(--label-2)]">Realtime SSE Bus</p>
+                <p className="mt-1 font-mono text-base font-bold text-[var(--label)]">
                   {monitoring.health.realtime.totalSubscribers} subscribers
                 </p>
-                <p className="mt-1 text-xs text-zinc-500">
+                <p className="mt-1 text-xs text-[var(--label-2)]">
                   {monitoring.health.realtime.restaurantChannels} KDS · {monitoring.health.realtime.orderChannels} order streams
                 </p>
               </div>
-              <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-                <p className="text-xs font-medium text-zinc-500">24h Failure & Security Alerts</p>
-                <p className="mt-1 font-mono text-base font-bold text-zinc-900">
+              <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
+                <p className="text-xs font-medium text-[var(--label-2)]">24h Failure & Security Alerts</p>
+                <p className="mt-1 font-mono text-base font-bold text-[var(--label)]">
                   {monitoring.alerts.failedPayments24h + monitoring.alerts.failedEmails24h + monitoring.alerts.failedWebhooks24h} alerts
                 </p>
-                <p className="mt-1 text-xs text-zinc-500">
+                <p className="mt-1 text-xs text-[var(--label-2)]">
                   {monitoring.alerts.reconciliationNeeded} recon · {monitoring.alerts.lockedAccounts} locked users · {monitoring.alerts.overdueOrders} overdue
                 </p>
               </div>
             </div>
 
             <div className="grid gap-6 lg:grid-cols-2">
-              <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-                <h3 className="text-sm font-bold text-zinc-900">Recent Email Delivery Failures</h3>
+              <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
+                <h3 className="text-sm font-bold text-[var(--label)]">Recent Email Delivery Failures</h3>
                 {monitoring.recentFailedEmails.length === 0 ? (
-                  <p className="mt-3 text-xs text-zinc-500">No email delivery failures recorded.</p>
+                  <p className="mt-3 text-xs text-[var(--label-2)]">No email delivery failures recorded.</p>
                 ) : (
                   <div className="mt-3 space-y-2">
                     {monitoring.recentFailedEmails.map((em) => (
                       <div key={em.id} className="rounded-xl border border-rose-100 bg-rose-50/50 p-3 text-xs">
-                        <div className="flex items-center justify-between font-semibold text-zinc-900">
+                        <div className="flex items-center justify-between font-semibold text-[var(--label)]">
                           <span>{em.recipient_email} ({em.template_code})</span>
                           <span className="font-mono text-rose-700">{em.provider}</span>
                         </div>
-                        <p className="mt-1 text-zinc-600">{em.error_message || 'Delivery failed'}</p>
+                        <p className="mt-1 text-[var(--label-2)]">{em.error_message || 'Delivery failed'}</p>
                       </div>
                     ))}
                   </div>
                 )}
               </div>
 
-              <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-                <h3 className="text-sm font-bold text-zinc-900">Webhook & Payment Reconciliation Alerts</h3>
+              <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
+                <h3 className="text-sm font-bold text-[var(--label)]">Webhook & Payment Reconciliation Alerts</h3>
                 {monitoring.recentFailedWebhooks.length === 0 && monitoring.reconciliationPayments.length === 0 ? (
-                  <p className="mt-3 text-xs text-zinc-500">No webhook failures or payment mismatches.</p>
+                  <p className="mt-3 text-xs text-[var(--label-2)]">No webhook failures or payment mismatches.</p>
                 ) : (
                   <div className="mt-3 space-y-2">
                     {monitoring.reconciliationPayments.map((rp) => (
@@ -691,7 +693,7 @@ export default function SuperAdminPage() {
                     ))}
                     {monitoring.recentFailedWebhooks.map((wh) => (
                       <div key={wh.id} className="rounded-xl border border-rose-100 bg-rose-50/50 p-3 text-xs">
-                        <p className="font-semibold text-zinc-900">
+                        <p className="font-semibold text-[var(--label)]">
                           {wh.restaurant_name || 'Unknown'} · {wh.external_event_id}
                         </p>
                         <p className="mt-1 text-rose-700">{wh.error_message || wh.processing_status}</p>

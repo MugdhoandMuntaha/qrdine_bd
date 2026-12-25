@@ -5,10 +5,17 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   Store,
+  LayoutDashboard,
   Settings,
   LayoutGrid,
   UtensilsCrossed,
+  CalendarClock,
+  Package,
   BarChart3,
+  Tag,
+  Gift,
+  Mail,
+  MessageSquare,
   Users,
   ShoppingBag,
   ChefHat,
@@ -16,49 +23,70 @@ import {
   RefreshCw,
   LogOut,
   Loader2,
-  PlayCircle,
-  Clock,
-  PauseCircle,
+  PanelLeft,
 } from 'lucide-react';
 import { StatusBadge, orderStatusTone } from '@qrdine/ui/Badge';
 import { TablesQrPanel } from '@qrdine/ui/restaurant/TablesPaymentsTab';
+import { OverviewTab, type OverviewSummary } from '@/components/admin/OverviewTab';
 import { RestaurantSetupTab } from '@/components/admin/RestaurantSetupTab';
 import { MenuCatalogStudio } from '@/components/admin/MenuCatalogStudio';
+import { ReservationsTab } from '@/components/admin/ReservationsTab';
+import { InventoryExpensesTab } from '@/components/admin/InventoryExpensesTab';
 import { SalesReportTab } from '@/components/admin/SalesReportTab';
+import { MarketingTab } from '@/components/admin/MarketingTab';
+import { CrmLoyaltyTab } from '@/components/admin/CrmLoyaltyTab';
+import { EmailServicesTab } from '@/components/admin/EmailServicesTab';
+import { FeedbackBillingTab } from '@/components/admin/FeedbackBillingTab';
 import { EmployeeManagementTab } from '@/components/admin/EmployeeManagementTab';
 import { APP_URLS } from '@qrdine/ui/urls';
+import { ThemeSwitcher } from '@qrdine/ui/ThemeSwitcher';
 
-type AdminTab = 'setup' | 'layout' | 'menu' | 'sales' | 'employees';
+type AdminTab =
+  | 'overview'
+  | 'setup'
+  | 'layout'
+  | 'menu'
+  | 'reservations'
+  | 'inventory'
+  | 'sales'
+  | 'marketing'
+  | 'crm'
+  | 'email'
+  | 'feedback_billing'
+  | 'employees';
 
-interface OverviewData {
-  restaurant: {
-    id: string;
-    slug: string;
-    name: string;
-    onboarding_status: string;
-    operational_status: string;
-  };
-  businessDate: string;
-  roleCode: string;
-}
+type TabGroup = 'Operations' | 'Business';
 
-const TABS: Array<{
+interface TabMeta {
   id: AdminTab;
+  group: TabGroup;
   label: string;
   shortDesc: string;
-  icon: React.ComponentType<{ className?: string }>;
-}> = [
-  { id: 'setup', label: 'Restaurant Setup', shortDesc: 'Profile, theme, tax, checkout rules & branches', icon: Settings },
-  { id: 'layout', label: 'Restaurant Layout', shortDesc: 'Floor plan editor, tables, chairs, QR & waiters', icon: LayoutGrid },
-  { id: 'menu', label: 'Menu Card', shortDesc: 'Categories, dishes, variants, add-ons & live preview', icon: UtensilsCrossed },
-  { id: 'sales', label: 'Sales Report', shortDesc: 'Revenue trends, peak hours, mixes & CSV export', icon: BarChart3 },
-  { id: 'employees', label: 'Employees', shortDesc: 'Staff accounts, roles, shifts & attendance', icon: Users },
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+}
+
+const TABS: TabMeta[] = [
+  { id: 'overview', group: 'Operations', label: 'Overview', shortDesc: 'Today’s metrics, active orders, and platform announcements', icon: LayoutDashboard },
+  { id: 'setup', group: 'Operations', label: 'Setup', shortDesc: 'Profile, branding, tax, checkout rules, and branches', icon: Settings },
+  { id: 'layout', group: 'Operations', label: 'Floor Plan', shortDesc: 'Zones, tables, chairs, QR codes, and waiter assignments', icon: LayoutGrid },
+  { id: 'menu', group: 'Operations', label: 'Menu Card', shortDesc: 'Categories, dishes, variants, add-ons, and live preview', icon: UtensilsCrossed },
+  { id: 'reservations', group: 'Operations', label: 'Reservations', shortDesc: 'Table bookings, overlap checks, and walk-in waitlist', icon: CalendarClock },
+  { id: 'inventory', group: 'Operations', label: 'Inventory', shortDesc: 'Stock alerts, movements, and operating expenses', icon: Package },
+  { id: 'sales', group: 'Business', label: 'Sales Report', shortDesc: 'Revenue trends, peak hours, mixes, and CSV export', icon: BarChart3 },
+  { id: 'marketing', group: 'Business', label: 'Coupons', shortDesc: 'Promo codes, discount caps, and redemption limits', icon: Tag },
+  { id: 'crm', group: 'Business', label: 'CRM & Loyalty', shortDesc: 'Customer profiles, points rules, tiers, and rewards', icon: Gift },
+  { id: 'email', group: 'Business', label: 'Email Center', shortDesc: 'Sender identity, campaigns, providers, and quota', icon: Mail },
+  { id: 'feedback_billing', group: 'Business', label: 'Feedback & Plan', shortDesc: 'Guest ratings, complaints, plan usage, and invoices', icon: MessageSquare },
+  { id: 'employees', group: 'Business', label: 'Employees', shortDesc: 'Team accounts, roles, shifts, and attendance', icon: Users },
 ];
+
+const GROUPS: TabGroup[] = ['Operations', 'Business'];
 
 export default function RestaurantAdminPage() {
   const router = useRouter();
-  const [tab, setTab] = useState<AdminTab>('setup');
-  const [data, setData] = useState<OverviewData | null>(null);
+  const [tab, setTab] = useState<AdminTab>('overview');
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [data, setData] = useState<OverviewSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [statusBusy, setStatusBusy] = useState(false);
@@ -75,10 +103,10 @@ export default function RestaurantAdminPage() {
         setError(d.error || 'Could not load restaurant workspace');
         return;
       }
-      setData(d);
+      setData(d as OverviewSummary);
       setError('');
     } catch {
-      setError('Network error loading dashboard');
+      setError('Could not reach the server. Check your connection and try again.');
     } finally {
       setLoading(false);
     }
@@ -118,19 +146,22 @@ export default function RestaurantAdminPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FAF8F5]">
-        <Loader2 className="h-6 w-6 animate-spin text-[#C2410C]" />
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-grouped)]">
+        <Loader2 className="h-6 w-6 animate-spin text-[var(--accent-text)]" />
       </div>
     );
   }
 
   if (error || !data) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FAF8F5] px-4">
-        <div className="max-w-sm rounded-xl border border-zinc-200 bg-white p-6 text-center">
-          <p className="text-sm font-semibold text-rose-700">{error || 'Access denied'}</p>
-          <Link href="/login" className="mt-4 inline-block text-sm font-semibold text-[#C2410C] hover:underline">
-            Sign in with admin account
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-grouped)] px-4">
+        <div className="apple-card max-w-sm p-6 text-center">
+          <p className="text-[15px] font-semibold text-[var(--red)]">{error || 'Access denied'}</p>
+          <p className="mt-1.5 text-[13px] text-[var(--label-2)]">
+            Sign in with an active restaurant owner or manager account to continue.
+          </p>
+          <Link href="/login" className="apple-btn-primary mt-5 inline-flex">
+            Sign In
           </Link>
         </div>
       </div>
@@ -141,168 +172,189 @@ export default function RestaurantAdminPage() {
   const activeMeta = TABS.find((t) => t.id === tab)!;
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-zinc-900">
-      {/* Compact Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/95 backdrop-blur print:hidden">
-        <div className="flex flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 lg:px-5">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#C2410C] text-white">
-              <Store className="h-4 w-4" />
+    <div className="min-h-screen text-[var(--label)]">
+      {/* Liquid Glass Top Toolbar (floating functional chrome only) */}
+      <header data-refract="0.55" className="apple-glass apple-glass-text sticky top-0 z-30 border-b print:hidden">
+        <div className="flex min-h-[56px] flex-wrap items-center justify-between gap-3 px-4 py-2 lg:px-5">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen((open) => !open)}
+              aria-label="Toggle Sidebar"
+              aria-expanded={sidebarOpen}
+              className="hidden h-8 w-8 items-center justify-center rounded-[8px] text-[var(--label-2)] transition hover:bg-[var(--fill-2)] hover:text-[var(--label)] lg:inline-flex"
+            >
+              <PanelLeft className="h-[18px] w-[18px]" strokeWidth={1.75} />
+            </button>
+
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-[var(--accent-fill)] text-white">
+              <Store className="h-4 w-4" strokeWidth={2} />
             </div>
-            <div>
+
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h1 className="text-sm font-bold text-zinc-900">{rest.name}</h1>
+                <h1 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-[var(--label)]">
+                  {rest.name}
+                </h1>
                 <StatusBadge tone={orderStatusTone(rest.operational_status)}>
-                  {rest.operational_status}
+                  <span className="capitalize">{rest.operational_status}</span>
                 </StatusBadge>
               </div>
-              <p className="text-[10px] text-zinc-500">
-                <span className="font-semibold capitalize">{data.roleCode}</span> · Day{' '}
+              <p className="text-[12px] text-[var(--label-2)]">
+                <span className="capitalize">{data.roleCode}</span> ·{' '}
                 <span className="font-mono tabular-nums">{data.businessDate}</span>
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            <div className="flex rounded-lg border border-zinc-200 bg-zinc-50 p-0.5">
-              <button
-                disabled={statusBusy}
-                onClick={() => void setOperationalStatus('open')}
-                className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold transition ${
-                  rest.operational_status === 'open' ? 'bg-emerald-700 text-white' : 'text-zinc-600 hover:text-zinc-900'
-                }`}
-              >
-                <PlayCircle className="h-3 w-3" />
-                Open
-              </button>
-              <button
-                disabled={statusBusy}
-                onClick={() => void setOperationalStatus('busy')}
-                className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold transition ${
-                  rest.operational_status === 'busy' ? 'bg-amber-600 text-white' : 'text-zinc-600 hover:text-zinc-900'
-                }`}
-              >
-                <Clock className="h-3 w-3" />
-                Busy
-              </button>
-              <button
-                disabled={statusBusy}
-                onClick={() => void setOperationalStatus('paused')}
-                className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold transition ${
-                  rest.operational_status === 'paused' ? 'bg-rose-700 text-white' : 'text-zinc-600 hover:text-zinc-900'
-                }`}
-              >
-                <PauseCircle className="h-3 w-3" />
-                Pause
-              </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Appearance: Light / Dark / System */}
+            <ThemeSwitcher />
+
+            {/* Apple Segmented Control: Open | Busy | Pause */}
+            <div role="group" aria-label="Operational Status" className="apple-segmented">
+              {(['open', 'busy', 'paused'] as const).map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  disabled={statusBusy}
+                  aria-pressed={rest.operational_status === status}
+                  onClick={() => void setOperationalStatus(status)}
+                  className="apple-segmented-btn capitalize"
+                >
+                  {status === 'paused' ? 'Pause' : status}
+                </button>
+              ))}
             </div>
 
-            <a
-              href={APP_URLS.staff}
-              className="inline-flex h-7 items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 text-[11px] font-semibold text-zinc-700 hover:bg-zinc-50"
-            >
-              <ShoppingBag className="h-3 w-3" />
+            <a href={APP_URLS.staff} className="apple-btn-secondary">
+              <ShoppingBag className="h-3.5 w-3.5" strokeWidth={1.75} />
               POS
             </a>
-            <a
-              href={APP_URLS.kitchen}
-              className="inline-flex h-7 items-center gap-1 rounded-lg bg-zinc-900 px-2.5 text-[11px] font-semibold text-white hover:bg-zinc-800"
-            >
-              <ChefHat className="h-3 w-3" />
+            <a href={APP_URLS.kitchen} className="apple-btn-secondary">
+              <ChefHat className="h-3.5 w-3.5" strokeWidth={1.75} />
               KDS
             </a>
             <a
               href={`${APP_URLS.customer}/r/${rest.slug}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-7 items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 text-[11px] font-semibold text-zinc-700 hover:bg-zinc-50"
+              className="apple-btn-secondary"
             >
               Menu
-              <ExternalLink className="h-2.5 w-2.5" />
+              <ExternalLink className="h-3 w-3 text-[var(--label-2)]" strokeWidth={1.75} />
             </a>
             <button
+              type="button"
               onClick={() => void loadOverview()}
-              aria-label="Refresh"
-              className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-200 text-zinc-600 hover:bg-zinc-50"
+              aria-label="Refresh Dashboard"
+              className="apple-btn-secondary !w-[34px] !px-0"
             >
-              <RefreshCw className="h-3 w-3" />
+              <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.75} />
             </button>
-            <button
-              onClick={logout}
-              className="inline-flex h-7 items-center gap-1 rounded-lg border border-zinc-200 px-2 text-[11px] font-medium text-zinc-600 hover:bg-zinc-50"
-            >
-              <LogOut className="h-3 w-3" />
-              Out
+            <button type="button" onClick={logout} className="apple-btn-secondary">
+              <LogOut className="h-3.5 w-3.5" strokeWidth={1.75} />
+              Sign Out
             </button>
           </div>
         </div>
 
-        {/* Mobile Pill Nav */}
-        <div className="border-t border-zinc-100 bg-zinc-50/70 lg:hidden">
+        {/* Mobile scrollable nav bar (>=44px touch targets) */}
+        <nav aria-label="Primary Navigation" className="border-t border-[var(--separator)] lg:hidden">
           <div className="flex gap-1 overflow-x-auto px-3 py-1.5">
             {TABS.map((t) => {
               const Icon = t.icon;
+              const active = tab === t.id;
               return (
                 <button
                   key={t.id}
+                  type="button"
+                  aria-current={active ? 'page' : undefined}
                   onClick={() => setTab(t.id)}
-                  className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition ${
-                    tab === t.id ? 'bg-[#C2410C] text-white' : 'text-zinc-700 hover:bg-white'
+                  className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-medium transition ${
+                    active
+                      ? 'bg-[var(--accent-soft)] font-semibold text-[var(--accent-text)]'
+                      : 'text-[var(--label-2)] hover:bg-[var(--fill-2)] hover:text-[var(--label)]'
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" />
+                  <Icon className="h-4 w-4" strokeWidth={1.75} />
                   {t.label}
                 </button>
               );
             })}
           </div>
-        </div>
+        </nav>
       </header>
 
-      <div className="flex min-h-[calc(100vh-53px)]">
-        {/* Compact 5-item Desktop Sidebar */}
-        <aside className="hidden w-52 shrink-0 border-r border-zinc-200 bg-white lg:block print:hidden">
-          <nav className="sticky top-[53px] space-y-1 p-3">
-            <p className="mb-2 px-2.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-              Admin
-            </p>
-            {TABS.map((item) => {
-              const Icon = item.icon;
-              const active = tab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => setTab(item.id)}
-                  className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium transition ${
-                    active
-                      ? 'bg-orange-50 font-semibold text-[#C2410C]'
-                      : 'text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900'
-                  }`}
-                >
-                  <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#C2410C]' : 'text-zinc-400'}`} />
-                  <span className="truncate">{item.label}</span>
-                </button>
-              );
-            })}
-          </nav>
-        </aside>
+      <div className="flex min-h-[calc(100vh-56px)]">
+        {/* Collapsible macOS Split View Sidebar (Liquid Glass chrome, max 2 groups) */}
+        {sidebarOpen && (
+          <aside
+            aria-label="Workspace Sections"
+            className="apple-glass apple-glass-text hidden w-[260px] shrink-0 border-r lg:block print:hidden"
+          >
+            <nav className="sticky top-[56px] max-h-[calc(100vh-56px)] space-y-6 overflow-y-auto p-3.5">
+              {GROUPS.map((group) => (
+                <div key={group} className="space-y-0.5">
+                  <p className="mb-1.5 px-3 text-[12px] font-semibold uppercase tracking-[0.02em] text-[var(--label-2)]">
+                    {group}
+                  </p>
+                  {TABS.filter((item) => item.group === group).map((item) => {
+                    const Icon = item.icon;
+                    const active = tab === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        aria-current={active ? 'page' : undefined}
+                        onClick={() => setTab(item.id)}
+                        className={`flex min-h-[38px] w-full items-center gap-2.5 rounded-[10px] px-3 text-left text-[14px] transition ${
+                          active
+                            ? 'bg-[var(--fill-2)] font-semibold text-[var(--accent-text)]'
+                            : 'font-normal text-[var(--label)] hover:bg-[var(--fill-2)]/60'
+                        }`}
+                      >
+                        <Icon
+                          className={`h-[17px] w-[17px] shrink-0 ${active ? 'text-[var(--accent-text)]' : 'text-[var(--label-2)]'}`}
+                          strokeWidth={active ? 2 : 1.75}
+                        />
+                        <span className="truncate">{item.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
+            </nav>
+          </aside>
+        )}
 
-        {/* Main Workspace */}
-        <main className="min-w-0 flex-1 px-4 py-5 sm:px-6">
-          <div className="mx-auto max-w-[1400px]">
-            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b border-zinc-200/80 pb-3">
-              <div>
-                <h2 className="text-base font-bold tracking-tight text-zinc-900">
-                  {activeMeta.label}
-                </h2>
-                <p className="text-xs text-zinc-500">{activeMeta.shortDesc}</p>
-              </div>
-            </div>
+        {/* Solid Grouped Main Content Area */}
+        <main className="min-w-0 flex-1 px-4 py-6 sm:px-7">
+          <div className="mx-auto max-w-[1360px]">
+            <header className="mb-6">
+              <h2 className="text-[26px] font-semibold leading-tight tracking-[-0.02em] text-[var(--label)]">
+                {activeMeta.label}
+              </h2>
+              <p className="mt-1 text-[14px] text-[var(--label-2)]">{activeMeta.shortDesc}</p>
+            </header>
 
+            {tab === 'overview' && (
+              <OverviewTab
+                overview={data}
+                onRefresh={loadOverview}
+                onNavigate={(nextTab) => setTab(nextTab)}
+              />
+            )}
             {tab === 'setup' && <RestaurantSetupTab onSaved={loadOverview} />}
             {tab === 'layout' && <TablesQrPanel />}
             {tab === 'menu' && <MenuCatalogStudio />}
+            {tab === 'reservations' && <ReservationsTab />}
+            {tab === 'inventory' && <InventoryExpensesTab />}
             {tab === 'sales' && <SalesReportTab />}
+            {tab === 'marketing' && <MarketingTab />}
+            {tab === 'crm' && <CrmLoyaltyTab />}
+            {tab === 'email' && <EmailServicesTab />}
+            {tab === 'feedback_billing' && <FeedbackBillingTab />}
             {tab === 'employees' && <EmployeeManagementTab />}
           </div>
         </main>

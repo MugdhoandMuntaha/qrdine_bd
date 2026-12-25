@@ -68,13 +68,53 @@ export function TablesQrPanel() {
   const [cqLabel, setCqLabel] = useState('');
   const [cqType, setCqType] = useState<'counter' | 'menu_only'>('counter');
 
+  // Public/LAN base URL encoded inside generated & printed table QR codes
+  const [qrBaseUrl, setQrBaseUrl] = useState<string>(() => APP_URLS.customerQrOrigin);
+  const [qrBaseMounted, setQrBaseMounted] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('qrdine_qr_base_url');
+      if (saved && saved.trim()) {
+        setQrBaseUrl(saved.trim());
+      } else {
+        setQrBaseUrl(APP_URLS.customerQrOrigin);
+      }
+    } catch {
+      setQrBaseUrl(APP_URLS.customerQrOrigin);
+    }
+    setQrBaseMounted(true);
+  }, []);
+
+  const normalizedQrBase = (qrBaseUrl.trim() || APP_URLS.customerQrOrigin).replace(/\/+$/, '');
+
+  const handleQrBaseChange = (val: string) => {
+    setQrBaseUrl(val);
+    try {
+      const trimmed = val.trim();
+      if (trimmed) localStorage.setItem('qrdine_qr_base_url', trimmed);
+      else localStorage.removeItem('qrdine_qr_base_url');
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const resetQrBase = () => {
+    const def = APP_URLS.customerQrOrigin;
+    setQrBaseUrl(def);
+    try {
+      localStorage.removeItem('qrdine_qr_base_url');
+    } catch {
+      // ignore storage errors
+    }
+  };
+
   const ensureQrPreviews = useCallback(async (codes: string[]) => {
     const missing = codes.filter(Boolean);
     if (missing.length === 0) return;
-    const customerOrigin = APP_URLS.customer;
     const entries = await Promise.all(
       missing.map(async (code) => {
-        const dataUrl = await QRCode.toDataURL(`${customerOrigin}/q/${code}`, { width: 220, margin: 1 });
+        const dataUrl = await QRCode.toDataURL(`${normalizedQrBase}/q/${code}`, { width: 220, margin: 1 });
         return [code, dataUrl] as const;
       })
     );
@@ -83,7 +123,19 @@ export function TablesQrPanel() {
       for (const [code, dataUrl] of entries) next[code] = dataUrl;
       return next;
     });
-  }, []);
+  }, [normalizedQrBase]);
+
+  // Regenerate all QR previews whenever the base URL changes
+  useEffect(() => {
+    if (!qrBaseMounted) return;
+    const codes = [
+      ...tables.map((t) => t.opaque_code).filter(Boolean),
+      ...counterQrs.map((cq) => cq.opaque_code).filter(Boolean),
+    ] as string[];
+    if (codes.length > 0) {
+      void ensureQrPreviews(codes);
+    }
+  }, [qrBaseMounted, normalizedQrBase, tables, counterQrs, ensureQrPreviews]);
 
   const load = useCallback(async () => {
     const res = await fetch('/api/restaurant/tables');
@@ -326,7 +378,7 @@ export function TablesQrPanel() {
           <div class="sub">${escapeHtml(c.subtitle)}</div>
           <img src="${c.img}" alt="${escapeHtml(c.title)}" />
           <div class="cta">Scan with phone camera to view menu & order</div>
-          <div class="code">${escapeHtml(c.code)}</div>
+          <div class="code">${escapeHtml(`${normalizedQrBase}/q/${c.code}`)}</div>
         </div>`
       )
       .join('')}
@@ -336,7 +388,7 @@ export function TablesQrPanel() {
     w.document.close();
   }
 
-  if (loading) return <Loader2 className="h-6 w-6 animate-spin text-[#C2410C]" />;
+  if (loading) return <Loader2 className="h-6 w-6 animate-spin text-[var(--accent-text)]" />;
 
   return (
     <div className="space-y-6">
@@ -350,12 +402,12 @@ export function TablesQrPanel() {
           </div>
           <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {requests.map((r) => (
-              <div key={r.id} className="flex items-center justify-between rounded-xl bg-white p-3 shadow-xs">
+              <div key={r.id} className="flex items-center justify-between rounded-xl bg-[var(--bg-cell)] p-3 shadow-xs">
                 <div>
-                  <p className="text-sm font-semibold text-zinc-900">
+                  <p className="text-sm font-semibold text-[var(--label)]">
                     Table {r.table_number || '—'} · {r.request_type.replace('_', ' ')}
                   </p>
-                  {r.note && <p className="text-xs text-zinc-500">{r.note}</p>}
+                  {r.note && <p className="text-xs text-[var(--label-2)]">{r.note}</p>}
                 </div>
                 <button
                   onClick={() => resolveRequest(r.id)}
@@ -369,14 +421,43 @@ export function TablesQrPanel() {
         </div>
       )}
 
+      {/* QR Link Base URL (so native phone camera apps open a reachable address) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] px-4 py-2.5">
+        <div className="min-w-0 flex-1">
+          <p className="text-[12px] font-semibold text-[var(--label)]">QR Link Base URL</p>
+          <p className="text-[12px] text-[var(--label-2)]">
+            Phones scanning with their native Camera app open this URL + <span className="font-mono">/q/&lt;code&gt;</span>.
+          </p>
+        </div>
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          <input
+            type="url"
+            value={qrBaseUrl}
+            onChange={(e) => handleQrBaseChange(e.target.value)}
+            placeholder={APP_URLS.customerQrOrigin}
+            aria-label="QR Link Base URL"
+            className="apple-field !min-h-[34px] w-full font-mono !text-[12px] sm:w-[260px]"
+          />
+          {qrBaseUrl !== APP_URLS.customerQrOrigin && (
+            <button
+              type="button"
+              onClick={resetQrBase}
+              className="apple-btn-secondary !min-h-[34px] shrink-0 !px-2.5 !text-[12px]"
+            >
+              Reset
+            </button>
+          )}
+        </div>
+      </div>
+
       {/* View Mode Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex rounded-lg border border-zinc-200 bg-white p-0.5">
+        <div className="inline-flex rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] p-0.5">
           <button
             type="button"
             onClick={() => setViewMode('floor')}
             className={`inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-semibold transition ${
-              viewMode === 'floor' ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:text-zinc-900'
+              viewMode === 'floor' ? 'bg-zinc-900 text-white' : 'text-[var(--label-2)] hover:text-[var(--label)]'
             }`}
           >
             <LayoutGrid className="h-3.5 w-3.5" />
@@ -386,7 +467,7 @@ export function TablesQrPanel() {
             type="button"
             onClick={() => setViewMode('list')}
             className={`inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-semibold transition ${
-              viewMode === 'list' ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:text-zinc-900'
+              viewMode === 'list' ? 'bg-zinc-900 text-white' : 'text-[var(--label-2)] hover:text-[var(--label)]'
             }`}
           >
             <List className="h-3.5 w-3.5" />
@@ -396,7 +477,7 @@ export function TablesQrPanel() {
         <button
           type="button"
           onClick={printAllQrs}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-3 text-xs font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
         >
           <Printer className="h-3.5 w-3.5" />
           Print All QR Cards
@@ -420,44 +501,44 @@ export function TablesQrPanel() {
         />
       ) : (
         <>
-      <form onSubmit={createTable} className="grid gap-3 rounded-2xl border border-zinc-200 bg-white p-5 sm:grid-cols-2 lg:grid-cols-7">
+      <form onSubmit={createTable} className="grid gap-3 rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5 sm:grid-cols-2 lg:grid-cols-7">
         <div>
-          <label className="block text-xs font-medium text-zinc-600">Table #</label>
+          <label className="block text-xs font-medium text-[var(--label-2)]">Table #</label>
           <input
             required
             placeholder="T7"
             value={tableNumber}
             onChange={(e) => setTableNumber(e.target.value)}
-            className="mt-1 h-10 w-full rounded-xl border border-zinc-300 px-3 font-mono text-sm"
+            className="mt-1 h-10 w-full rounded-xl border border-[var(--separator)] px-3 font-mono text-sm"
           />
         </div>
         <div className="lg:col-span-2">
-          <label className="block text-xs font-medium text-zinc-600">Display Name</label>
+          <label className="block text-xs font-medium text-[var(--label-2)]">Display Name</label>
           <input
             required
             placeholder="Window Booth"
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
-            className="mt-1 h-10 w-full rounded-xl border border-zinc-300 px-3 text-sm"
+            className="mt-1 h-10 w-full rounded-xl border border-[var(--separator)] px-3 text-sm"
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-zinc-600">Seats</label>
+          <label className="block text-xs font-medium text-[var(--label-2)]">Seats</label>
           <input
             type="number"
             min="1"
             max="30"
             value={seatsCount}
             onChange={(e) => setSeatsCount(e.target.value)}
-            className="mt-1 h-10 w-full rounded-xl border border-zinc-300 px-3 text-sm tabular-nums"
+            className="mt-1 h-10 w-full rounded-xl border border-[var(--separator)] px-3 text-sm tabular-nums"
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-zinc-600">Shape</label>
+          <label className="block text-xs font-medium text-[var(--label-2)]">Shape</label>
           <select
             value={newShape}
             onChange={(e) => setNewShape(e.target.value as 'round' | 'square' | 'rectangle')}
-            className="mt-1 h-10 w-full rounded-xl border border-zinc-300 bg-white px-2.5 text-xs"
+            className="mt-1 h-10 w-full rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] px-2.5 text-xs"
           >
             <option value="square">Square</option>
             <option value="round">Round</option>
@@ -465,11 +546,11 @@ export function TablesQrPanel() {
           </select>
         </div>
         <div>
-          <label className="block text-xs font-medium text-zinc-600">Zone</label>
+          <label className="block text-xs font-medium text-[var(--label-2)]">Zone</label>
           <select
             value={newZoneId}
             onChange={(e) => setNewZoneId(e.target.value)}
-            className="mt-1 h-10 w-full rounded-xl border border-zinc-300 bg-white px-2.5 text-xs"
+            className="mt-1 h-10 w-full rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] px-2.5 text-xs"
           >
             <option value="">Unassigned</option>
             {zones.map((z) => (
@@ -478,11 +559,11 @@ export function TablesQrPanel() {
           </select>
         </div>
         <div>
-          <label className="block text-xs font-medium text-zinc-600">Waiter</label>
+          <label className="block text-xs font-medium text-[var(--label-2)]">Waiter</label>
           <select
             value={newWaiterId}
             onChange={(e) => setNewWaiterId(e.target.value)}
-            className="mt-1 h-10 w-full rounded-xl border border-zinc-300 bg-white px-2.5 text-xs"
+            className="mt-1 h-10 w-full rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] px-2.5 text-xs"
           >
             <option value="">Unassigned</option>
             {staffMembers.map((st) => (
@@ -493,7 +574,7 @@ export function TablesQrPanel() {
         <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-7">
           <button
             type="submit"
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#C2410C] px-4 text-xs font-semibold text-white hover:bg-[#9A3412]"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[var(--accent-fill)] px-4 text-xs font-semibold text-white hover:brightness-105"
           >
             <Plus className="h-4 w-4" />
             Add Table + QR
@@ -501,7 +582,7 @@ export function TablesQrPanel() {
           <button
             type="button"
             onClick={printAllQrs}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-4 text-xs font-semibold text-zinc-800 hover:bg-zinc-50"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] px-4 text-xs font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
           >
             <Printer className="h-4 w-4" />
             Print QR Cards
@@ -511,24 +592,24 @@ export function TablesQrPanel() {
 
       {/* Search & Zone Filter */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-semibold text-zinc-600 tabular-nums">
+        <span className="text-xs font-semibold text-[var(--label-2)] tabular-nums">
           Showing {filteredTables.length} of {tables.length} tables
         </span>
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-zinc-400" />
+            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[var(--label-3)]" />
             <input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search table or waiter..."
-              className="h-9 w-52 rounded-lg border border-zinc-200 bg-white pl-8 pr-3 text-xs focus:border-[#C2410C] focus:outline-none"
+              className="h-9 w-52 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] pl-8 pr-3 text-xs focus:border-[var(--accent)] focus:outline-none"
             />
           </div>
           <select
             value={filterZoneId}
             onChange={(e) => setFilterZoneId(e.target.value)}
             aria-label="Filter by zone"
-            className="h-9 rounded-lg border border-zinc-200 bg-white px-2.5 text-xs font-medium text-zinc-700"
+            className="h-9 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-2.5 text-xs font-medium text-[var(--label)]"
           >
             <option value="all">All Zones</option>
             <option value="unassigned">Unassigned</option>
@@ -543,27 +624,27 @@ export function TablesQrPanel() {
         {filteredTables.map((t) => {
           const zoneName = zones.find((z) => z.id === t.zone_id)?.name;
           return (
-          <div key={t.id} className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-4">
+          <div key={t.id} className="flex flex-col justify-between rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-4">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <p className="truncate font-mono text-base font-bold text-zinc-900">
+                <p className="truncate font-mono text-base font-bold text-[var(--label)]">
                   {t.table_number} · {t.display_name}
                 </p>
-                <p className="mt-0.5 text-xs text-zinc-500">
+                <p className="mt-0.5 text-xs text-[var(--label-2)]">
                   {t.seats_count} seats · <span className="capitalize">{t.shape}</span> · QR v{t.token_version ?? 1}
                 </p>
                 <div className="mt-1.5 flex flex-wrap gap-1">
                   {zoneName && (
-                    <span className="rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-medium text-zinc-700">
+                    <span className="rounded bg-[var(--fill-2)] px-1.5 py-0.5 text-[12px] font-medium text-[var(--label)]">
                       {zoneName}
                     </span>
                   )}
                   {t.waiter_name || t.waiter_email ? (
-                    <span className="rounded bg-orange-50 px-1.5 py-0.5 text-[10px] font-medium text-[#C2410C]">
+                    <span className="rounded bg-[var(--accent-soft)] px-1.5 py-0.5 text-[12px] font-medium text-[var(--accent-text)]">
                       Waiter: {t.waiter_name || t.waiter_email}
                     </span>
                   ) : (
-                    <span className="rounded bg-zinc-50 px-1.5 py-0.5 text-[10px] text-zinc-400">
+                    <span className="rounded bg-[var(--fill-2)]/55 px-1.5 py-0.5 text-[12px] text-[var(--label-3)]">
                       No waiter
                     </span>
                   )}
@@ -573,19 +654,19 @@ export function TablesQrPanel() {
             </div>
 
             {t.opaque_code && (
-              <div className="my-4 flex items-center gap-3 rounded-xl border border-zinc-100 bg-zinc-50 p-3">
+              <div className="my-4 flex items-center gap-3 rounded-xl border border-[var(--separator)] bg-[var(--fill-2)]/55 p-3">
                 {qrPreviews[t.opaque_code] ? (
-                  <img src={qrPreviews[t.opaque_code]} alt={`QR ${t.table_number}`} className="h-20 w-20 rounded-lg bg-white p-1" />
+                  <img src={qrPreviews[t.opaque_code]} alt={`QR ${t.table_number}`} className="h-20 w-20 rounded-lg bg-[var(--bg-cell)] p-1" />
                 ) : (
-                  <QrCode className="h-16 w-16 text-zinc-400" />
+                  <QrCode className="h-16 w-16 text-[var(--label-3)]" />
                 )}
                 <div className="min-w-0 flex-1 text-xs">
-                  <p className="truncate font-mono font-semibold text-zinc-800">{t.opaque_code}</p>
+                  <p className="truncate font-mono font-semibold text-[var(--label)]">{t.opaque_code}</p>
                   <a
-                    href={`${APP_URLS.customer}/q/${t.opaque_code}`}
+                    href={`${normalizedQrBase}/q/${t.opaque_code}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-1 inline-flex items-center gap-1 font-medium text-[#C2410C] hover:underline"
+                    className="mt-1 inline-flex items-center gap-1 font-medium text-[var(--accent-text)] hover:underline"
                   >
                     Open QR Link
                     <ExternalLink className="h-3 w-3" />
@@ -607,7 +688,7 @@ export function TablesQrPanel() {
                   <button
                     type="button"
                     onClick={() => setConfirmDeleteId(null)}
-                    className="h-8 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700"
+                    className="h-8 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-3 text-xs font-semibold text-[var(--label)]"
                   >
                     Cancel
                   </button>
@@ -624,7 +705,7 @@ export function TablesQrPanel() {
                   <button
                     type="button"
                     onClick={() => setConfirmRegenId(null)}
-                    className="h-8 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700"
+                    className="h-8 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-3 text-xs font-semibold text-[var(--label)]"
                   >
                     Cancel
                   </button>
@@ -634,7 +715,7 @@ export function TablesQrPanel() {
                   <button
                     type="button"
                     onClick={() => openEditTable(t)}
-                    className="inline-flex h-9 flex-1 items-center justify-center gap-1 rounded-xl border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+                    className="inline-flex h-9 flex-1 items-center justify-center gap-1 rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] text-xs font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
                   >
                     <Pencil className="h-3.5 w-3.5" />
                     Edit
@@ -642,7 +723,7 @@ export function TablesQrPanel() {
                   <button
                     type="button"
                     onClick={() => setConfirmRegenId(t.id)}
-                    className="inline-flex h-9 flex-1 items-center justify-center gap-1 rounded-xl border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+                    className="inline-flex h-9 flex-1 items-center justify-center gap-1 rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] text-xs font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
                     Rotate QR
@@ -662,27 +743,27 @@ export function TablesQrPanel() {
           );
         })}
         {filteredTables.length === 0 && (
-          <div className="col-span-full rounded-2xl border border-dashed border-zinc-300 bg-white p-10 text-center text-xs text-zinc-400">
+          <div className="col-span-full rounded-2xl border border-dashed border-[var(--separator)] bg-[var(--bg-cell)] p-10 text-center text-xs text-[var(--label-3)]">
             No tables match your filter.
           </div>
         )}
       </div>
 
       {/* Counter / Menu-Only QR CRUD */}
-      <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-        <h3 className="text-sm font-bold text-zinc-900">Counter / Menu-Only QR Codes</h3>
+      <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
+        <h3 className="text-sm font-bold text-[var(--label)]">Counter / Menu-Only QR Codes</h3>
         <form onSubmit={createCounterQr} className="mt-3 flex flex-wrap items-center gap-2">
           <input
             required
             placeholder="Label (e.g. Takeaway Counter 1)"
             value={cqLabel}
             onChange={(e) => setCqLabel(e.target.value)}
-            className="h-9 min-w-[200px] flex-1 rounded-lg border border-zinc-300 px-3 text-xs"
+            className="h-9 min-w-[200px] flex-1 rounded-lg border border-[var(--separator)] px-3 text-xs"
           />
           <select
             value={cqType}
             onChange={(e) => setCqType(e.target.value as 'counter' | 'menu_only')}
-            className="h-9 rounded-lg border border-zinc-300 bg-white px-2.5 text-xs"
+            className="h-9 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-2.5 text-xs"
           >
             <option value="counter">Counter Order QR</option>
             <option value="menu_only">Menu Only QR</option>
@@ -700,22 +781,22 @@ export function TablesQrPanel() {
             {counterQrs.map((cq) => (
               <div
                 key={cq.id}
-                className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-800"
+                className="inline-flex items-center gap-2 rounded-xl border border-[var(--separator)] bg-[var(--fill-2)]/55 px-3 py-1.5 text-xs font-semibold text-[var(--label)]"
               >
                 <a
-                  href={`${APP_URLS.customer}/q/${cq.opaque_code}`}
+                  href={`${normalizedQrBase}/q/${cq.opaque_code}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 hover:text-[#C2410C]"
+                  className="inline-flex items-center gap-1.5 hover:text-[var(--accent-text)]"
                 >
-                  <QrCode className="h-4 w-4 text-[#C2410C]" />
+                  <QrCode className="h-4 w-4 text-[var(--accent-text)]" />
                   {cq.label} ({cq.qr_type})
                 </a>
                 <button
                   type="button"
                   onClick={() => void deleteCounterQr(cq.id)}
                   aria-label={`Remove ${cq.label}`}
-                  className="ml-1 rounded p-0.5 text-zinc-400 hover:bg-rose-50 hover:text-rose-700"
+                  className="ml-1 rounded p-0.5 text-[var(--label-3)] hover:bg-rose-50 hover:text-rose-700"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -735,16 +816,16 @@ export function TablesQrPanel() {
         <form onSubmit={saveEditedTable} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-zinc-600">Table #</label>
+              <label className="block text-xs font-medium text-[var(--label-2)]">Table #</label>
               <input
                 required
                 value={editNum}
                 onChange={(e) => setEditNum(e.target.value)}
-                className="mt-1 h-10 w-full rounded-lg border border-zinc-300 px-3 font-mono text-sm"
+                className="mt-1 h-10 w-full rounded-lg border border-[var(--separator)] px-3 font-mono text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-zinc-600">Seats</label>
+              <label className="block text-xs font-medium text-[var(--label-2)]">Seats</label>
               <input
                 type="number"
                 min="1"
@@ -752,26 +833,26 @@ export function TablesQrPanel() {
                 required
                 value={editSeats}
                 onChange={(e) => setEditSeats(e.target.value)}
-                className="mt-1 h-10 w-full rounded-lg border border-zinc-300 px-3 font-mono text-sm tabular-nums"
+                className="mt-1 h-10 w-full rounded-lg border border-[var(--separator)] px-3 font-mono text-sm tabular-nums"
               />
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium text-zinc-600">Display Name</label>
+            <label className="block text-xs font-medium text-[var(--label-2)]">Display Name</label>
             <input
               required
               value={editName}
               onChange={(e) => setEditName(e.target.value)}
-              className="mt-1 h-10 w-full rounded-lg border border-zinc-300 px-3 text-sm"
+              className="mt-1 h-10 w-full rounded-lg border border-[var(--separator)] px-3 text-sm"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-zinc-600">Shape</label>
+              <label className="block text-xs font-medium text-[var(--label-2)]">Shape</label>
               <select
                 value={editShape}
                 onChange={(e) => setEditShape(e.target.value as 'round' | 'square' | 'rectangle')}
-                className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm"
+                className="mt-1 h-10 w-full rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-3 text-sm"
               >
                 <option value="round">Round</option>
                 <option value="square">Square</option>
@@ -779,11 +860,11 @@ export function TablesQrPanel() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-zinc-600">Zone</label>
+              <label className="block text-xs font-medium text-[var(--label-2)]">Zone</label>
               <select
                 value={editZoneId}
                 onChange={(e) => setEditZoneId(e.target.value)}
-                className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm"
+                className="mt-1 h-10 w-full rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-3 text-sm"
               >
                 <option value="">Unassigned</option>
                 {zones.map((z) => (
@@ -794,11 +875,11 @@ export function TablesQrPanel() {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-zinc-600">Assigned Waiter</label>
+              <label className="block text-xs font-medium text-[var(--label-2)]">Assigned Waiter</label>
               <select
                 value={editWaiterId}
                 onChange={(e) => setEditWaiterId(e.target.value)}
-                className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm"
+                className="mt-1 h-10 w-full rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-3 text-sm"
               >
                 <option value="">Unassigned</option>
                 {staffMembers.map((st) => (
@@ -809,11 +890,11 @@ export function TablesQrPanel() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-zinc-600">Status</label>
+              <label className="block text-xs font-medium text-[var(--label-2)]">Status</label>
               <select
                 value={editStatus}
                 onChange={(e) => setEditStatus(e.target.value)}
-                className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm"
+                className="mt-1 h-10 w-full rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-3 text-sm"
               >
                 <option value="available">Available</option>
                 <option value="occupied">Occupied</option>
@@ -823,18 +904,18 @@ export function TablesQrPanel() {
               </select>
             </div>
           </div>
-          <div className="flex justify-end gap-2 border-t border-zinc-100 pt-4">
+          <div className="flex justify-end gap-2 border-t border-[var(--separator)] pt-4">
             <button
               type="button"
               onClick={() => setEditingTable(null)}
-              className="h-9 rounded-lg border border-zinc-200 px-4 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+              className="h-9 rounded-lg border border-[var(--separator)] px-4 text-xs font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={editSaving}
-              className="h-9 rounded-lg bg-[#C2410C] px-4 text-xs font-semibold text-white hover:bg-[#9A3412] disabled:opacity-60"
+              className="h-9 rounded-lg bg-[var(--accent-fill)] px-4 text-xs font-semibold text-white hover:brightness-105 disabled:opacity-60"
             >
               {editSaving ? 'Saving...' : 'Save Changes'}
             </button>
@@ -1025,7 +1106,7 @@ export function PaymentsClosingPanel() {
     }
   }
 
-  if (loading) return <Loader2 className="h-6 w-6 animate-spin text-[#C2410C]" />;
+  if (loading) return <Loader2 className="h-6 w-6 animate-spin text-[var(--accent-text)]" />;
 
   return (
     <div className="space-y-6">
@@ -1034,33 +1115,33 @@ export function PaymentsClosingPanel() {
 
       {summary && (
         <div className="grid gap-4 sm:grid-cols-4">
-          <div className="rounded-2xl border border-zinc-200 bg-white p-4">
-            <p className="text-xs text-zinc-500">Today Gross ({businessDate})</p>
+          <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-4">
+            <p className="text-xs text-[var(--label-2)]">Today Gross ({businessDate})</p>
             <p className="mt-1 font-mono text-xl font-bold">{fmt(summary.grossSalesPoisha)}</p>
           </div>
-          <div className="rounded-2xl border border-zinc-200 bg-white p-4">
-            <p className="text-xs text-zinc-500">Cash Verified</p>
+          <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-4">
+            <p className="text-xs text-[var(--label-2)]">Cash Verified</p>
             <p className="mt-1 font-mono text-xl font-bold">{fmt(summary.cashSalesPoisha)}</p>
           </div>
-          <div className="rounded-2xl border border-zinc-200 bg-white p-4">
-            <p className="text-xs text-zinc-500">Online Sales</p>
+          <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-4">
+            <p className="text-xs text-[var(--label-2)]">Online Sales</p>
             <p className="mt-1 font-mono text-xl font-bold">{fmt(summary.onlineSalesPoisha)}</p>
           </div>
-          <div className="rounded-2xl border border-zinc-200 bg-white p-4">
-            <p className="text-xs text-zinc-500">Refunds</p>
+          <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-4">
+            <p className="text-xs text-[var(--label-2)]">Refunds</p>
             <p className="mt-1 font-mono text-xl font-bold text-rose-700">{fmt(summary.refundsPoisha)}</p>
           </div>
         </div>
       )}
 
       {/* Payments Table */}
-      <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
-        <div className="border-b border-zinc-200 px-4 py-3 text-sm font-bold text-zinc-900">
+      <div className="overflow-hidden rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)]">
+        <div className="border-b border-[var(--separator)] px-4 py-3 text-sm font-bold text-[var(--label)]">
           Payments & Cash Drawer Queue
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-zinc-50 text-xs font-semibold uppercase text-zinc-500">
+            <thead className="bg-[var(--fill-2)]/55 text-xs font-semibold uppercase text-[var(--label-2)]">
               <tr>
                 <th className="px-4 py-2.5">Token</th>
                 <th className="px-4 py-2.5">Method</th>
@@ -1069,7 +1150,7 @@ export function PaymentsClosingPanel() {
                 <th className="px-4 py-2.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-100">
+            <tbody className="divide-y divide-[var(--separator)]">
               {payments.map((p) => (
                 <tr key={p.id}>
                   <td className="px-4 py-3 font-mono font-semibold">#{p.token_number}</td>
@@ -1092,7 +1173,7 @@ export function PaymentsClosingPanel() {
                       <div className="inline-flex flex-wrap justify-end gap-1.5">
                         <button
                           onClick={() => printReceipt(p)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--separator)] px-2.5 py-1.5 text-xs font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
                         >
                           <Printer className="h-3.5 w-3.5" />
                           Receipt
@@ -1115,11 +1196,11 @@ export function PaymentsClosingPanel() {
 
       {/* Refund Approvals */}
       {refunds.length > 0 && (
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-          <h3 className="text-sm font-bold text-zinc-900">Refund Requests</h3>
+        <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
+          <h3 className="text-sm font-bold text-[var(--label)]">Refund Requests</h3>
           <div className="mt-3 space-y-2">
             {refunds.map((rf) => (
-              <div key={rf.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-100 p-3 text-xs">
+              <div key={rf.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--separator)] p-3 text-xs">
                 <div>
                   <span className="font-mono font-bold">#{rf.token_number}</span> · {fmt(rf.amount_poisha)} · {rf.reason}
                 </div>
@@ -1135,7 +1216,7 @@ export function PaymentsClosingPanel() {
                       </button>
                       <button
                         onClick={() => decideRefund(rf.id, 'reject')}
-                        className="rounded-lg border border-zinc-200 px-2.5 py-1 font-semibold text-zinc-600"
+                        className="rounded-lg border border-[var(--separator)] px-2.5 py-1 font-semibold text-[var(--label-2)]"
                       >
                         Reject
                       </button>
@@ -1150,30 +1231,30 @@ export function PaymentsClosingPanel() {
 
       {/* Daily Closing */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <form onSubmit={submitClosing} className="rounded-2xl border border-zinc-200 bg-white p-5">
+        <form onSubmit={submitClosing} className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
           <div className="flex items-center gap-2">
-            <Lock className="h-4 w-4 text-[#C2410C]" />
-            <h3 className="text-sm font-bold text-zinc-900">Close & Lock Business Day ({businessDate})</h3>
+            <Lock className="h-4 w-4 text-[var(--accent-text)]" />
+            <h3 className="text-sm font-bold text-[var(--label)]">Close & Lock Business Day ({businessDate})</h3>
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="text-xs font-medium text-zinc-600">Opening Float (BDT)</label>
+              <label className="text-xs font-medium text-[var(--label-2)]">Opening Float (BDT)</label>
               <input
                 type="number"
                 min="0"
                 value={openingCashBdt}
                 onChange={(e) => setOpeningCashBdt(e.target.value)}
-                className="mt-1 h-10 w-full rounded-xl border border-zinc-300 px-3 text-sm font-mono"
+                className="mt-1 h-10 w-full rounded-xl border border-[var(--separator)] px-3 text-sm font-mono"
               />
             </div>
             <div>
-              <label className="text-xs font-medium text-zinc-600">Counted Drawer Cash (BDT)</label>
+              <label className="text-xs font-medium text-[var(--label-2)]">Counted Drawer Cash (BDT)</label>
               <input
                 type="number"
                 min="0"
                 value={countedCashBdt}
                 onChange={(e) => setCountedCashBdt(e.target.value)}
-                className="mt-1 h-10 w-full rounded-xl border border-zinc-300 px-3 text-sm font-mono"
+                className="mt-1 h-10 w-full rounded-xl border border-[var(--separator)] px-3 text-sm font-mono"
               />
             </div>
           </div>
@@ -1181,7 +1262,7 @@ export function PaymentsClosingPanel() {
             placeholder="Variance reason (required if counted differs from expected)"
             value={varianceReason}
             onChange={(e) => setVarianceReason(e.target.value)}
-            className="mt-3 h-10 w-full rounded-xl border border-zinc-300 px-3 text-xs"
+            className="mt-3 h-10 w-full rounded-xl border border-[var(--separator)] px-3 text-xs"
           />
           <button
             type="submit"
@@ -1191,22 +1272,22 @@ export function PaymentsClosingPanel() {
           </button>
         </form>
 
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-          <h3 className="text-sm font-bold text-zinc-900">Recent Daily Closings</h3>
+        <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
+          <h3 className="text-sm font-bold text-[var(--label)]">Recent Daily Closings</h3>
           <div className="mt-3 space-y-2">
             {closings.length === 0 ? (
-              <p className="text-xs text-zinc-400">No closed days yet.</p>
+              <p className="text-xs text-[var(--label-3)]">No closed days yet.</p>
             ) : (
               closings.map((c) => (
-                <div key={c.id} className="flex items-center justify-between rounded-xl border border-zinc-100 p-3 text-xs">
+                <div key={c.id} className="flex items-center justify-between rounded-xl border border-[var(--separator)] p-3 text-xs">
                   <div>
-                    <p className="font-mono font-bold text-zinc-900">{c.business_date}</p>
-                    <p className="text-zinc-500">
+                    <p className="font-mono font-bold text-[var(--label)]">{c.business_date}</p>
+                    <p className="text-[var(--label-2)]">
                       Expected {fmt(c.expected_cash_poisha)} · Counted {fmt(c.counted_cash_poisha)}
                     </p>
                   </div>
                   <div className="text-right font-mono">
-                    <p className="font-semibold text-zinc-900">Net {fmt(c.net_sales_poisha)}</p>
+                    <p className="font-semibold text-[var(--label)]">Net {fmt(c.net_sales_poisha)}</p>
                     <p className={Number(c.variance_poisha) === 0 ? 'text-emerald-700' : 'text-amber-700'}>
                       Var {fmt(c.variance_poisha)}
                     </p>

@@ -2,7 +2,8 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { QrCode, Mail, ArrowLeft, CheckCircle } from 'lucide-react';
+import { Mail, ArrowLeft, CheckCircle2, Loader2 } from 'lucide-react';
+import { CustomerTopBar } from '@/components/CustomerTopBar';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -33,58 +34,57 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-[#FAF8F5] px-4 py-12 sm:px-6">
-      <div className="mx-auto w-full max-w-md">
-        <Link href="/" className="mb-8 flex items-center justify-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#C2410C] text-white">
-            <QrCode className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <span className="text-xl font-bold tracking-tight text-zinc-900">QR Dine</span>
-        </Link>
+    <div className="flex min-h-screen flex-col text-[var(--label)]">
+      <CustomerTopBar backHref="/login" backLabel="Sign In" title="Reset Password" />
 
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8">
+      <main className="mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-center px-4 py-10">
+        <div className="apple-card p-6 sm:p-7">
           {sent ? (
             <div className="text-center">
-              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-green-50">
-                <CheckCircle className="h-6 w-6 text-green-600" aria-hidden="true" />
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--green)]/12 text-[var(--green)]">
+                <CheckCircle2 className="h-6 w-6" />
               </div>
-              <h1 className="text-xl font-bold text-zinc-900">Check your email</h1>
-              <p className="mt-2 text-sm text-zinc-500">
-                If an account exists for <strong>{email}</strong>, we sent a password reset link.
-                Check your inbox and spam folder.
+              <h1 className="mt-4 text-[20px] font-semibold tracking-[-0.015em] text-[var(--label)]">
+                Check Your Email
+              </h1>
+              <p className="mt-2 text-[14px] leading-relaxed text-[var(--label-2)]">
+                If an account exists for <strong className="text-[var(--label)]">{email}</strong>, we sent a
+                reset link. Check your inbox and spam folder.
               </p>
-              <p className="mt-4 text-xs text-zinc-400">The link expires in 1 hour.</p>
+              <p className="mt-3 text-[12px] text-[var(--label-3)]">The link expires in 1 hour.</p>
               <Link
                 href="/login"
-                className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-[#C2410C] hover:text-[#9A3412]"
+                className="apple-btn-primary mt-6 !min-h-[44px] w-full !rounded-[12px]"
               >
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                Back to sign in
+                <ArrowLeft className="h-4 w-4" />
+                Back to Sign In
               </Link>
             </div>
           ) : (
             <>
-              <h1 className="text-xl font-bold text-zinc-900">Forgot your password?</h1>
-              <p className="mt-1 text-sm text-zinc-500">
-                Enter your email and we&apos;ll send you a reset link.
+              <h1 className="text-[20px] font-semibold tracking-[-0.015em] text-[var(--label)]">
+                Forgot Your Password?
+              </h1>
+              <p className="mt-1 text-[14px] text-[var(--label-2)]">
+                Enter your email address and we’ll send a secure reset link.
               </p>
 
               {error && (
-                <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
+                <div
+                  role="alert"
+                  className="mt-4 rounded-[12px] border border-[var(--red)]/25 bg-[var(--red)]/10 p-3 text-[13px] text-[var(--red)]"
+                >
                   {error}
                 </div>
               )}
 
               <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
                 <div>
-                  <label htmlFor="email" className="block text-sm font-medium text-zinc-700">
-                    Email address
+                  <label htmlFor="email" className="mb-1.5 block text-[13px] font-medium text-[var(--label-2)]">
+                    Email Address
                   </label>
-                  <div className="relative mt-1">
-                    <Mail
-                      className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-zinc-400"
-                      aria-hidden="true"
-                    />
+                  <div className="relative">
+                    <Mail className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[var(--label-2)]" strokeWidth={1.75} />
                     <input
                       id="email"
                       type="email"
@@ -92,7 +92,7 @@ export default function ForgotPasswordPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
-                      className="h-11 w-full rounded-xl border border-zinc-300 bg-white pl-10 pr-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#C2410C] focus:outline-none focus:ring-2 focus:ring-[#C2410C]/20"
+                      className="apple-field !min-h-[44px] pl-10"
                     />
                   </div>
                 </div>
@@ -100,22 +100,22 @@ export default function ForgotPasswordPage() {
                 <button
                   type="submit"
                   disabled={loading || !email}
-                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#C2410C] text-sm font-semibold text-white transition hover:bg-[#9A3412] disabled:opacity-50"
+                  className="apple-btn-primary !min-h-[46px] w-full !rounded-[12px] !text-[15px]"
                 >
-                  {loading ? 'Sending…' : 'Send reset link'}
+                  {loading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Sending…
+                    </>
+                  ) : (
+                    'Send Reset Link'
+                  )}
                 </button>
               </form>
-
-              <p className="mt-6 text-center text-sm text-zinc-500">
-                Remember it?{' '}
-                <Link href="/login" className="font-medium text-[#C2410C] hover:text-[#9A3412]">
-                  Sign in
-                </Link>
-              </p>
             </>
           )}
         </div>
-      </div>
+      </main>
     </div>
   );
 }

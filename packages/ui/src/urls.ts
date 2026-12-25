@@ -1,8 +1,57 @@
+function resolveServiceUrl(envUrl: string | undefined, port: number): string {
+  if (envUrl && envUrl.trim().length > 0) {
+    return envUrl.replace(/\/+$/, '');
+  }
+  if (typeof window !== 'undefined' && window.location?.hostname) {
+    const proto = window.location.protocol === 'https:' ? 'https:' : 'http:';
+    return `${proto}//${window.location.hostname}:${port}`;
+  }
+  return `http://localhost:${port}`;
+}
+
+function resolveCustomerQrOrigin(): string {
+  const configured = process.env.NEXT_PUBLIC_CUSTOMER_URL;
+  if (configured && configured.trim().length > 0) {
+    return configured.trim().replace(/\/+$/, '');
+  }
+  if (typeof window !== 'undefined' && window.location?.hostname) {
+    const host = window.location.hostname.toLowerCase();
+    const isLoopback = host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]';
+    if (!isLoopback) {
+      if (!window.location.port) {
+        return window.location.origin.replace(/\/+$/, '');
+      }
+      const proto = window.location.protocol === 'https:' ? 'https:' : 'http:';
+      return `${proto}//${window.location.hostname}:3001`;
+    }
+  }
+  const lanUrl = process.env.NEXT_PUBLIC_LAN_CUSTOMER_URL;
+  if (lanUrl && lanUrl.trim().length > 0) {
+    return lanUrl.trim().replace(/\/+$/, '');
+  }
+  return 'http://localhost:3001';
+}
+
 export const APP_URLS = {
-  api: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000',
-  customer: process.env.NEXT_PUBLIC_CUSTOMER_URL || 'http://localhost:3001',
-  admin: process.env.NEXT_PUBLIC_ADMIN_URL || 'http://localhost:3002',
-  staff: process.env.NEXT_PUBLIC_STAFF_URL || 'http://localhost:3006',
-  kitchen: process.env.NEXT_PUBLIC_KITCHEN_URL || 'http://localhost:3004',
-  superAdmin: process.env.NEXT_PUBLIC_SUPER_ADMIN_URL || 'http://localhost:3005',
-} as const;
+  get api(): string {
+    return resolveServiceUrl(process.env.NEXT_PUBLIC_API_URL, 3000);
+  },
+  get customer(): string {
+    return resolveServiceUrl(process.env.NEXT_PUBLIC_CUSTOMER_URL, 3001);
+  },
+  get customerQrOrigin(): string {
+    return resolveCustomerQrOrigin();
+  },
+  get admin(): string {
+    return resolveServiceUrl(process.env.NEXT_PUBLIC_ADMIN_URL, 3002);
+  },
+  get staff(): string {
+    return resolveServiceUrl(process.env.NEXT_PUBLIC_STAFF_URL, 3003);
+  },
+  get kitchen(): string {
+    return resolveServiceUrl(process.env.NEXT_PUBLIC_KITCHEN_URL, 3004);
+  },
+  get superAdmin(): string {
+    return resolveServiceUrl(process.env.NEXT_PUBLIC_SUPER_ADMIN_URL, 3005);
+  },
+};

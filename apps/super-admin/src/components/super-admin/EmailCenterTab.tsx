@@ -168,8 +168,8 @@ export function EmailCenterTab() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-zinc-900">Super Admin Email Center</h2>
-          <p className="text-xs text-zinc-500">
+          <h2 className="text-lg font-semibold text-[var(--label)]">Super Admin Email Center</h2>
+          <p className="text-xs text-[var(--label-2)]">
             Central Resend infrastructure, global quotas, shop-owned providers, domains, plans, and queue/DLQ.
           </p>
         </div>
@@ -180,7 +180,7 @@ export function EmailCenterTab() {
               type="button"
               onClick={() => setSubTab(t)}
               className={`min-h-[36px] rounded-xl px-3 text-xs font-semibold capitalize ${
-                subTab === t ? 'bg-[#0F766E] text-white' : 'border border-zinc-200 bg-white text-zinc-700'
+                subTab === t ? 'bg-[#0F766E] text-white' : 'border border-[var(--separator)] bg-[var(--bg-cell)] text-[var(--label)]'
               }`}
             >
               {t === 'tenants' ? 'BYOP & Domains' : t}
@@ -196,7 +196,7 @@ export function EmailCenterTab() {
           <button
             type="button"
             onClick={load}
-            className="inline-flex min-h-[36px] items-center rounded-xl border border-zinc-200 bg-white px-3 text-xs text-zinc-700"
+            className="inline-flex min-h-[36px] items-center rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] px-3 text-xs text-[var(--label)]"
           >
             <RefreshCw className="h-3.5 w-3.5" />
           </button>
@@ -216,29 +216,29 @@ export function EmailCenterTab() {
 
       {subTab === 'overview' && data && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-zinc-200 bg-white p-4">
-            <div className="text-[11px] font-medium text-zinc-500">Total Emails</div>
-            <div className="mt-1 text-2xl font-bold text-zinc-900">{data.overview.total}</div>
-            <div className="text-[11px] text-zinc-500">
+          <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-4">
+            <div className="text-[12px] font-medium text-[var(--label-2)]">Total Emails</div>
+            <div className="mt-1 text-2xl font-bold text-[var(--label)]">{data.overview.total}</div>
+            <div className="text-[12px] text-[var(--label-2)]">
               {data.overview.transactional} tx · {data.overview.marketing} marketing
             </div>
           </div>
-          <div className="rounded-2xl border border-zinc-200 bg-white p-4">
-            <div className="text-[11px] font-medium text-zinc-500">Sent &amp; Delivered</div>
+          <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-4">
+            <div className="text-[12px] font-medium text-[var(--label-2)]">Sent &amp; Delivered</div>
             <div className="mt-1 text-2xl font-bold text-emerald-700">{data.overview.sent + data.overview.delivered}</div>
-            <div className="text-[11px] text-zinc-500">{data.overview.delivered} webhook-confirmed</div>
+            <div className="text-[12px] text-[var(--label-2)]">{data.overview.delivered} webhook-confirmed</div>
           </div>
-          <div className="rounded-2xl border border-zinc-200 bg-white p-4">
-            <div className="text-[11px] font-medium text-zinc-500">Queue &amp; Deferred</div>
+          <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-4">
+            <div className="text-[12px] font-medium text-[var(--label-2)]">Queue &amp; Deferred</div>
             <div className="mt-1 text-2xl font-bold text-amber-700">{data.overview.queued + data.overview.quotaDeferred}</div>
-            <div className="text-[11px] text-zinc-500">{data.overview.quotaDeferred} quota-deferred</div>
+            <div className="text-[12px] text-[var(--label-2)]">{data.overview.quotaDeferred} quota-deferred</div>
           </div>
-          <div className="rounded-2xl border border-zinc-200 bg-white p-4">
-            <div className="text-[11px] font-medium text-zinc-500">Failures / DLQ</div>
+          <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-4">
+            <div className="text-[12px] font-medium text-[var(--label-2)]">Failures / DLQ</div>
             <div className="mt-1 text-2xl font-bold text-red-600">
               {data.overview.deadLetter + data.overview.bounced + data.overview.complained}
             </div>
-            <div className="text-[11px] text-zinc-500">
+            <div className="text-[12px] text-[var(--label-2)]">
               {data.overview.deadLetter} DLQ · {data.overview.bounced} bounced
             </div>
           </div>
@@ -264,16 +264,16 @@ export function EmailCenterTab() {
               });
               setApiKey('');
             }}
-            className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-5"
+            className="space-y-3 rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5"
           >
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-zinc-900">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--label)]">
               <Mail className="h-4 w-4 text-[#0F766E]" /> Central Provider &amp; Global Quotas
             </h3>
             <div className="grid gap-2 sm:grid-cols-2">
               <select
                 value={provider}
                 onChange={(e) => setProvider(e.target.value as 'resend' | 'smtp' | 'disabled')}
-                className="h-10 rounded-xl border border-zinc-300 px-3 text-xs"
+                className="h-10 rounded-xl border border-[var(--separator)] px-3 text-xs"
               >
                 <option value="resend">Resend (Central)</option>
                 <option value="smtp">SMTP Fallback</option>
@@ -284,7 +284,7 @@ export function EmailCenterTab() {
                 placeholder={data.platformConfig.hasCentralApiKey ? 'Encrypted key saved (enter to rotate)' : 'Central Resend API Key'}
                 value={apiKey}
                 onChange={(e) => setApiKey(e.target.value)}
-                className="h-10 rounded-xl border border-zinc-300 px-3 text-xs"
+                className="h-10 rounded-xl border border-[var(--separator)] px-3 text-xs"
               />
             </div>
             <div className="grid gap-2 sm:grid-cols-2">
@@ -292,37 +292,37 @@ export function EmailCenterTab() {
                 value={domain}
                 onChange={(e) => setDomain(e.target.value)}
                 placeholder="notify.qrdine.com"
-                className="h-10 rounded-xl border border-zinc-300 px-3 text-xs"
+                className="h-10 rounded-xl border border-[var(--separator)] px-3 text-xs"
               />
               <input
                 value={senderAddr}
                 onChange={(e) => setSenderAddr(e.target.value)}
                 placeholder="orders@notify.qrdine.com"
-                className="h-10 rounded-xl border border-zinc-300 px-3 text-xs"
+                className="h-10 rounded-xl border border-[var(--separator)] px-3 text-xs"
               />
             </div>
             <div className="grid gap-2 sm:grid-cols-3">
               <div>
-                <label className="text-[11px] text-zinc-500">Global Daily Limit</label>
-                <input type="number" value={dailyLim} onChange={(e) => setDailyLim(e.target.value)} className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-2.5 text-xs" />
+                <label className="text-[12px] text-[var(--label-2)]">Global Daily Limit</label>
+                <input type="number" value={dailyLim} onChange={(e) => setDailyLim(e.target.value)} className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-2.5 text-xs" />
               </div>
               <div>
-                <label className="text-[11px] text-zinc-500">Global Monthly Limit</label>
-                <input type="number" value={monthlyLim} onChange={(e) => setMonthlyLim(e.target.value)} className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-2.5 text-xs" />
+                <label className="text-[12px] text-[var(--label-2)]">Global Monthly Limit</label>
+                <input type="number" value={monthlyLim} onChange={(e) => setMonthlyLim(e.target.value)} className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-2.5 text-xs" />
               </div>
               <div>
-                <label className="text-[11px] text-zinc-500">Reserved Tx (%)</label>
-                <input type="number" value={reservedPct} onChange={(e) => setReservedPct(e.target.value)} className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-2.5 text-xs" />
+                <label className="text-[12px] text-[var(--label-2)]">Reserved Tx (%)</label>
+                <input type="number" value={reservedPct} onChange={(e) => setReservedPct(e.target.value)} className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-2.5 text-xs" />
               </div>
             </div>
             <div className="grid gap-2 sm:grid-cols-2">
               <div>
-                <label className="text-[11px] text-zinc-500">Marketing Daily Cap</label>
-                <input type="number" value={mktDaily} onChange={(e) => setMktDaily(e.target.value)} className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-2.5 text-xs" />
+                <label className="text-[12px] text-[var(--label-2)]">Marketing Daily Cap</label>
+                <input type="number" value={mktDaily} onChange={(e) => setMktDaily(e.target.value)} className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-2.5 text-xs" />
               </div>
               <div>
-                <label className="text-[11px] text-zinc-500">Alert Threshold (%)</label>
-                <input type="number" value={alertPct} onChange={(e) => setAlertPct(e.target.value)} className="mt-1 h-9 w-full rounded-lg border border-zinc-300 px-2.5 text-xs" />
+                <label className="text-[12px] text-[var(--label-2)]">Alert Threshold (%)</label>
+                <input type="number" value={alertPct} onChange={(e) => setAlertPct(e.target.value)} className="mt-1 h-9 w-full rounded-lg border border-[var(--separator)] px-2.5 text-xs" />
               </div>
             </div>
             <div className="flex gap-2 pt-1">
@@ -332,30 +332,30 @@ export function EmailCenterTab() {
               <button
                 type="button"
                 onClick={() => runAction({ action: 'test_central_connection' })}
-                className="min-h-[38px] rounded-xl border border-zinc-300 px-4 text-xs font-semibold text-zinc-700"
+                className="min-h-[38px] rounded-xl border border-[var(--separator)] px-4 text-xs font-semibold text-[var(--label)]"
               >
                 Test Connection &amp; DNS
               </button>
             </div>
           </form>
 
-          <div className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-5">
+          <div className="space-y-3 rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
             <div className="flex items-center justify-between">
-              <h3 className="flex items-center gap-2 text-sm font-semibold text-zinc-900">
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--label)]">
                 <Globe className="h-4 w-4 text-[#0F766E]" /> Central Domain Status
               </h3>
               <StatusBadge
                 tone={data.platformConfig.central_domain_status === 'verified' ? 'success' : 'warning'}
               >{data.platformConfig.central_domain_status}</StatusBadge>
             </div>
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-[var(--label-2)]">
               Health: <strong>{data.platformConfig.provider_health_status}</strong>
             </p>
-            <div className="space-y-2 text-[11px]">
+            <div className="space-y-2 text-[12px]">
               {(data.platformConfig.central_dns_records ?? []).map((r, i) => (
-                <div key={i} className="rounded-lg border border-zinc-200 bg-zinc-50 p-2">
-                  <div className="font-semibold text-zinc-800">{r.type} · {r.name}</div>
-                  <div className="break-all font-mono text-zinc-600">{r.value}</div>
+                <div key={i} className="rounded-lg border border-[var(--separator)] bg-[var(--fill-2)]/55 p-2">
+                  <div className="font-semibold text-[var(--label)]">{r.type} · {r.name}</div>
+                  <div className="break-all font-mono text-[var(--label-2)]">{r.value}</div>
                 </div>
               ))}
             </div>
@@ -365,25 +365,25 @@ export function EmailCenterTab() {
 
       {subTab === 'tenants' && data && (
         <div className="grid gap-6 lg:grid-cols-2">
-          <div className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-5">
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-zinc-900">
+          <div className="space-y-3 rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--label)]">
               <Server className="h-4 w-4 text-[#0F766E]" /> Shop-Owned Providers (BYOP)
             </h3>
             {data.tenantProviders.length === 0 ? (
-              <p className="py-6 text-center text-xs text-zinc-400">No shop-owned providers registered.</p>
+              <p className="py-6 text-center text-xs text-[var(--label-3)]">No shop-owned providers registered.</p>
             ) : (
               data.tenantProviders.map((tp) => (
-                <div key={tp.id} className="flex items-center justify-between rounded-xl border border-zinc-200 p-3 text-xs">
+                <div key={tp.id} className="flex items-center justify-between rounded-xl border border-[var(--separator)] p-3 text-xs">
                   <div>
-                    <div className="font-bold text-zinc-900">{tp.restaurant_name} · {tp.display_label}</div>
-                    <div className="text-[11px] text-zinc-500">{tp.provider_type.toUpperCase()} · {tp.sender_address}</div>
+                    <div className="font-bold text-[var(--label)]">{tp.restaurant_name} · {tp.display_label}</div>
+                    <div className="text-[12px] text-[var(--label-2)]">{tp.provider_type.toUpperCase()} · {tp.sender_address}</div>
                   </div>
                   <div className="flex items-center gap-2">
                     <StatusBadge tone={tp.verification_status === 'verified' ? 'success' : 'warning'}>{tp.verification_status}</StatusBadge>
                     <button
                       type="button"
                       onClick={() => runAction({ action: 'toggle_tenant_provider', providerId: tp.id, isActive: !tp.is_active })}
-                      className="rounded-lg border border-zinc-300 px-2.5 py-1 text-[11px] font-semibold"
+                      className="rounded-lg border border-[var(--separator)] px-2.5 py-1 text-[12px] font-semibold"
                     >
                       {tp.is_active ? 'Deactivate' : 'Activate'}
                     </button>
@@ -393,18 +393,18 @@ export function EmailCenterTab() {
             )}
           </div>
 
-          <div className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-5">
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-zinc-900">
+          <div className="space-y-3 rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--label)]">
               <ShieldCheck className="h-4 w-4 text-[#0F766E]" /> Domain Verification Records
             </h3>
             {data.domains.length === 0 ? (
-              <p className="py-6 text-center text-xs text-zinc-400">No custom domains pending verification.</p>
+              <p className="py-6 text-center text-xs text-[var(--label-3)]">No custom domains pending verification.</p>
             ) : (
               data.domains.map((d) => (
-                <div key={d.id} className="flex items-center justify-between rounded-xl border border-zinc-200 p-3 text-xs">
+                <div key={d.id} className="flex items-center justify-between rounded-xl border border-[var(--separator)] p-3 text-xs">
                   <div>
-                    <div className="font-bold text-zinc-900">{d.domain}</div>
-                    <div className="text-[11px] text-zinc-500">{d.restaurant_name || 'Platform'} · {d.scope}</div>
+                    <div className="font-bold text-[var(--label)]">{d.domain}</div>
+                    <div className="text-[12px] text-[var(--label-2)]">{d.restaurant_name || 'Platform'} · {d.scope}</div>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <StatusBadge tone={d.verification_status === 'verified' ? 'success' : 'warning'}>{d.verification_status}</StatusBadge>
@@ -412,7 +412,7 @@ export function EmailCenterTab() {
                       <button
                         type="button"
                         onClick={() => runAction({ action: 'verify_domain', domainId: d.id, status: 'verified' })}
-                        className="rounded-lg bg-[#0F766E] px-2.5 py-1 text-[11px] font-semibold text-white"
+                        className="rounded-lg bg-[#0F766E] px-2.5 py-1 text-[12px] font-semibold text-white"
                       >
                         Verify
                       </button>
@@ -428,15 +428,15 @@ export function EmailCenterTab() {
       {subTab === 'plans' && data && (
         <div className="grid gap-4 md:grid-cols-3">
           {data.plans.map((p) => (
-            <div key={p.id} className="space-y-2 rounded-2xl border border-zinc-200 bg-white p-5 text-xs">
+            <div key={p.id} className="space-y-2 rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5 text-xs">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-zinc-900">{p.name}</span>
+                <span className="font-bold text-[var(--label)]">{p.name}</span>
                 <StatusBadge tone="info">{p.service_tier}</StatusBadge>
               </div>
               <div className="text-sm font-bold text-[#0F766E]">
                 {fmtBdt(p.monthly_price_poisha)}/mo · {fmtBdt(p.yearly_price_poisha)}/yr
               </div>
-              <div className="text-[11px] text-zinc-500">
+              <div className="text-[12px] text-[var(--label-2)]">
                 Tx: {p.daily_transactional_limit}/day ({p.monthly_transactional_limit}/mo)
                 <br />
                 Mkt: {p.daily_marketing_limit}/day ({p.monthly_marketing_limit}/mo)
@@ -447,18 +447,18 @@ export function EmailCenterTab() {
       )}
 
       {subTab === 'logs' && data && (
-        <div className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-5">
+        <div className="space-y-3 rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
           <div className="flex flex-wrap gap-2">
             <input
               placeholder="Search recipient, subject, or shop..."
               value={searchQ}
               onChange={(e) => setSearchQ(e.target.value)}
-              className="h-9 min-w-[220px] rounded-xl border border-zinc-300 px-3 text-xs"
+              className="h-9 min-w-[220px] rounded-xl border border-[var(--separator)] px-3 text-xs"
             />
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="h-9 rounded-xl border border-zinc-300 px-3 text-xs"
+              className="h-9 rounded-xl border border-[var(--separator)] px-3 text-xs"
             >
               <option value="">All Statuses</option>
               <option value="queued">Queued</option>
@@ -473,7 +473,7 @@ export function EmailCenterTab() {
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-zinc-200 text-[11px] uppercase text-zinc-500">
+              <thead className="border-b border-[var(--separator)] text-[12px] uppercase text-[var(--label-2)]">
                 <tr>
                   <th className="py-2 pr-3">Shop</th>
                   <th className="py-2 pr-3">Event</th>
@@ -483,13 +483,13 @@ export function EmailCenterTab() {
                   <th className="py-2">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-100">
+              <tbody className="divide-y divide-[var(--separator)]">
                 {data.jobs.map((j) => (
                   <tr key={j.id}>
-                    <td className="py-2 pr-3 font-medium text-zinc-900">{j.restaurant_name}</td>
-                    <td className="py-2 pr-3 text-zinc-600">{j.event_type}</td>
-                    <td className="py-2 pr-3 text-zinc-600">{j.recipient_email}</td>
-                    <td className="py-2 pr-3 text-zinc-500">{j.provider_scope}</td>
+                    <td className="py-2 pr-3 font-medium text-[var(--label)]">{j.restaurant_name}</td>
+                    <td className="py-2 pr-3 text-[var(--label-2)]">{j.event_type}</td>
+                    <td className="py-2 pr-3 text-[var(--label-2)]">{j.recipient_email}</td>
+                    <td className="py-2 pr-3 text-[var(--label-2)]">{j.provider_scope}</td>
                     <td className="py-2 pr-3">
                       <StatusBadge
                         tone={j.status === 'delivered' || j.status === 'sent' ? 'success' : j.status === 'dead_letter' || j.status === 'bounced' ? 'danger' : 'warning'}
@@ -500,7 +500,7 @@ export function EmailCenterTab() {
                         <button
                           type="button"
                           onClick={() => runAction({ action: 'retry_job', jobId: j.id })}
-                          className="rounded-lg border border-zinc-300 px-2 py-1 text-[11px] font-semibold"
+                          className="rounded-lg border border-[var(--separator)] px-2 py-1 text-[12px] font-semibold"
                         >
                           Retry
                         </button>

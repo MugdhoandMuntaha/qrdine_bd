@@ -5,10 +5,10 @@ param(
 $ErrorActionPreference = "Stop"
 
 $apps = @(
-    @{ Name = "API Gateway";     Script = "dev:api";         Url = "http://localhost:4000" },
+    @{ Name = "API Gateway";     Script = "dev:api";         Url = "http://localhost:3000" },
     @{ Name = "Customer Site";   Script = "dev:customer";    Url = "http://localhost:3001" },
     @{ Name = "Restaurant Admin";Script = "dev:admin";       Url = "http://localhost:3002" },
-    @{ Name = "Staff POS";       Script = "dev:staff";       Url = "http://localhost:3006" },
+    @{ Name = "Staff POS";       Script = "dev:staff";       Url = "http://localhost:3003" },
     @{ Name = "Kitchen KDS";     Script = "dev:kitchen";     Url = "http://localhost:3004" },
     @{ Name = "Super Admin";     Script = "dev:super-admin"; Url = "http://localhost:3005" }
 )

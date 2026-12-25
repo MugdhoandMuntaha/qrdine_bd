@@ -3,13 +3,37 @@ import { cn } from './utils';
 
 type Tone = 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'accent';
 
-const TONE_MAP: Record<Tone, string> = {
-  neutral: 'bg-zinc-100 text-zinc-700 border-zinc-200',
-  success: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-  warning: 'bg-amber-50 text-amber-800 border-amber-200',
-  danger: 'bg-rose-50 text-rose-800 border-rose-200',
-  info: 'bg-sky-50 text-sky-800 border-sky-200',
-  accent: 'bg-orange-50 text-orange-800 border-orange-200',
+const TONE_STYLE: Record<Tone, React.CSSProperties> = {
+  neutral: {
+    backgroundColor: 'var(--badge-neutral-bg)',
+    color: 'var(--badge-neutral-text)',
+    borderColor: 'var(--badge-neutral-border)',
+  },
+  success: {
+    backgroundColor: 'var(--badge-success-bg)',
+    color: 'var(--badge-success-text)',
+    borderColor: 'var(--badge-success-border)',
+  },
+  warning: {
+    backgroundColor: 'var(--badge-warning-bg)',
+    color: 'var(--badge-warning-text)',
+    borderColor: 'var(--badge-warning-border)',
+  },
+  danger: {
+    backgroundColor: 'var(--badge-danger-bg)',
+    color: 'var(--badge-danger-text)',
+    borderColor: 'var(--badge-danger-border)',
+  },
+  info: {
+    backgroundColor: 'var(--badge-info-bg)',
+    color: 'var(--badge-info-text)',
+    borderColor: 'var(--badge-info-border)',
+  },
+  accent: {
+    backgroundColor: 'var(--badge-accent-bg)',
+    color: 'var(--badge-accent-text)',
+    borderColor: 'var(--badge-accent-border)',
+  },
 };
 
 export function StatusBadge({
@@ -23,9 +47,9 @@ export function StatusBadge({
 }) {
   return (
     <span
+      style={TONE_STYLE[tone]}
       className={cn(
-        'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium leading-5',
-        TONE_MAP[tone],
+        'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium leading-4',
         className
       )}
     >
