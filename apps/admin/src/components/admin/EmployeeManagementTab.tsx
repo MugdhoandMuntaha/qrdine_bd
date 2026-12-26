@@ -108,7 +108,7 @@ export function EmployeeManagementTab() {
   // Filters & inline confirmations
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'disabled'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'invited' | 'disabled'>('all');
   const [confirmDisableId, setConfirmDisableId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
@@ -681,12 +681,13 @@ export function EmployeeManagementTab() {
           </select>
           <select
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as 'all' | 'active' | 'disabled')}
+            onChange={(e) => setStatusFilter(e.target.value as 'all' | 'active' | 'invited' | 'disabled')}
             aria-label="Filter by status"
             className="h-9 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-2.5 text-xs font-medium text-[var(--label)]"
           >
             <option value="all">All Status</option>
             <option value="active">Active</option>
+            <option value="invited">Invited (Pending)</option>
             <option value="disabled">Disabled</option>
           </select>
         </div>
@@ -757,8 +758,16 @@ export function EmployeeManagementTab() {
                       )}
                     </td>
                     <td className="px-4 py-3">
-                      <StatusBadge tone={m.status === 'active' ? 'success' : 'neutral'}>
-                        {m.status}
+                      <StatusBadge
+                        tone={
+                          m.status === 'active'
+                            ? 'success'
+                            : m.status === 'invited'
+                              ? 'warning'
+                              : 'neutral'
+                        }
+                      >
+                        {m.status === 'invited' ? 'Pending' : m.status}
                       </StatusBadge>
                     </td>
                     <td className="px-4 py-3">
@@ -854,6 +863,23 @@ export function EmployeeManagementTab() {
                                 >
                                   <ShieldOff className="h-3 w-3" />
                                   Disable
+                                </button>
+                              ) : m.status === 'invited' ? (
+                                <button
+                                  type="button"
+                                  disabled={busyId === m.membership_id}
+                                  onClick={() =>
+                                    void updateMember(
+                                      m.membership_id,
+                                      { status: 'active' },
+                                      'Approved staff signup',
+                                      'Staff member approved and activated.'
+                                    )
+                                  }
+                                  className="inline-flex h-7 items-center gap-1 rounded-md border border-emerald-500/40 bg-emerald-600 px-2.5 text-[12px] font-semibold text-white hover:bg-emerald-700"
+                                >
+                                  <ShieldCheck className="h-3 w-3" />
+                                  Approve
                                 </button>
                               ) : (
                                 <button

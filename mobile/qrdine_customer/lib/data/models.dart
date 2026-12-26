@@ -478,6 +478,51 @@ class OrderDetail {
   }
 }
 
+class AuthUser {
+  const AuthUser({
+    required this.userId,
+    this.email,
+    required this.fullName,
+    this.isSuperAdmin = false,
+  });
+
+  final String userId;
+  final String? email;
+  final String fullName;
+  final bool isSuperAdmin;
+
+  String get firstName {
+    final trimmed = fullName.trim();
+    if (trimmed.isEmpty) return 'Account';
+    return trimmed.split(RegExp(r'\s+')).first;
+  }
+
+  factory AuthUser.fromJson(Map<String, dynamic> json) {
+    return AuthUser(
+      userId: (json['userId'] ?? json['id'])?.toString() ?? '',
+      email: json['email']?.toString(),
+      fullName: json['fullName']?.toString() ?? json['email']?.toString() ?? 'User',
+      isSuperAdmin: json['isSuperAdmin'] == true,
+    );
+  }
+}
+
+class AuthActionResult {
+  const AuthActionResult({
+    required this.ok,
+    this.user,
+    this.requiresEmailConfirmation = false,
+    this.message,
+    this.authProvider,
+  });
+
+  final bool ok;
+  final AuthUser? user;
+  final bool requiresEmailConfirmation;
+  final String? message;
+  final String? authProvider;
+}
+
 int _toInt(dynamic value, {int fallback = 0}) {
   if (value is int) return value;
   if (value is num) return value.round();

@@ -1,7 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { rawQuery, withPublicContext } from '@/lib/db';
+import { ensureBootstrapped, rawQuery, withPublicContext } from '@/lib/db';
 import { createSession, verifyPassword, verifyTotpCode } from '@/lib/auth/session';
+import {
+  isSupabaseAuthConfigured,
+  resolveCallbackOrigin,
+  supabaseSignInWithPassword,
+  supabaseSignUp,
+} from '@/lib/auth/supabase';
 import { handleApiError, DomainError } from '@/lib/api-helpers';
 import { logAuditStandalone } from '@/lib/audit';
 import { checkRateLimit, getClientIp } from '@/lib/security';
@@ -13,8 +19,30 @@ const LoginSchema = z.object({
   totpCode: z.string().optional(),
 });
 
+interface LocalUserRow {
+  id: string;
+  email: string;
+  password_hash: string | null;
+  supabase_user_id: string | null;
+  is_super_admin: boolean;
+  is_active: boolean;
+  totp_enabled: boolean;
+  totp_secret: string | null;
+  failed_login_attempts: number;
+  locked_until: string | null;
+  full_name: string | null;
+}
+
+const USER_SELECT_COLS = `
+  u.id, u.email, u.password_hash, u.supabase_user_id, u.is_super_admin, u.is_active,
+  u.totp_enabled, u.totp_secret, u.failed_login_attempts, u.locked_until,
+  up.full_name
+`;
+
 export async function POST(req: NextRequest) {
   try {
+    await ensureBootstrapped();
+
     const ip = getClientIp(req);
     checkRateLimit(`login:ip:${ip}`, 15, 60_000, 'Too many login attempts. Try again in 1 minute.');
 
@@ -23,32 +51,87 @@ export async function POST(req: NextRequest) {
 
     checkRateLimit(`login:email:${email}`, 8, 300_000, 'Too many login attempts for this account. Try again in 5 minutes.');
 
-    const { rows } = await rawQuery<{
-      id: string;
-      email: string;
-      password_hash: string | null;
-      is_super_admin: boolean;
-      is_active: boolean;
-      totp_enabled: boolean;
-      totp_secret: string | null;
-      failed_login_attempts: number;
-      locked_until: string | null;
-      full_name: string | null;
-    }>(
-      `SELECT u.id, u.email, u.password_hash, u.is_super_admin, u.is_active,
-              u.totp_enabled, u.totp_secret, u.failed_login_attempts, u.locked_until,
-              up.full_name
-       FROM users u
-       LEFT JOIN user_profiles up ON up.user_id = u.id
-       WHERE LOWER(u.email) = $1 LIMIT 1`,
-      [email]
-    );
+    let sbAuthenticated = false;
+    let user: LocalUserRow | null = null;
 
-    if (rows.length === 0) {
-      throw new DomainError('Invalid email or password', 401, 'INVALID_CREDENTIALS');
+    if (isSupabaseAuthConfigured()) {
+      const sbRes = await supabaseSignInWithPassword(email, body.password);
+      if (sbRes.status === 'email_not_confirmed') {
+        throw new DomainError(
+          'Please confirm your email via the Supabase verification link before signing in.',
+          403,
+          'EMAIL_NOT_CONFIRMED'
+        );
+      }
+
+      if (sbRes.status === 'ok') {
+        sbAuthenticated = true;
+        const { rows } = await rawQuery<LocalUserRow>(
+          `SELECT ${USER_SELECT_COLS}
+           FROM users u
+           LEFT JOIN user_profiles up ON up.user_id = u.id
+           WHERE u.supabase_user_id = $1 OR LOWER(u.email) = $2
+           LIMIT 1`,
+          [sbRes.supabaseUserId, sbRes.email]
+        );
+
+        if (rows.length > 0) {
+          user = rows[0];
+          if (!user.supabase_user_id) {
+            await rawQuery(
+              `UPDATE users
+               SET supabase_user_id = $1,
+                   email_verified_at = COALESCE(email_verified_at, $2::timestamptz),
+                   updated_at = NOW()
+               WHERE id = $3`,
+              [sbRes.supabaseUserId, sbRes.emailConfirmedAt, user.id]
+            );
+            user.supabase_user_id = sbRes.supabaseUserId;
+          }
+        } else {
+          // Auto-provision local profile for users created directly in Supabase Dashboard
+          const displayName = sbRes.fullName ?? sbRes.email.split('@')[0] ?? 'User';
+          const { rows: [created] } = await rawQuery<{ id: string }>(
+            `INSERT INTO users (email, supabase_user_id, email_verified_at, is_active)
+             VALUES ($1, $2, $3::timestamptz, TRUE)
+             RETURNING id`,
+            [sbRes.email, sbRes.supabaseUserId, sbRes.emailConfirmedAt]
+          );
+          await rawQuery(
+            `INSERT INTO user_profiles (user_id, full_name) VALUES ($1, $2)`,
+            [created.id, displayName]
+          );
+          user = {
+            id: created.id,
+            email: sbRes.email,
+            password_hash: null,
+            supabase_user_id: sbRes.supabaseUserId,
+            is_super_admin: false,
+            is_active: true,
+            totp_enabled: false,
+            totp_secret: null,
+            failed_login_attempts: 0,
+            locked_until: null,
+            full_name: displayName,
+          };
+        }
+      }
     }
 
-    const user = rows[0];
+    if (!user) {
+      const { rows } = await rawQuery<LocalUserRow>(
+        `SELECT ${USER_SELECT_COLS}
+         FROM users u
+         LEFT JOIN user_profiles up ON up.user_id = u.id
+         WHERE LOWER(u.email) = $1 LIMIT 1`,
+        [email]
+      );
+      if (rows.length === 0) {
+        throw new DomainError('Invalid email or password', 401, 'INVALID_CREDENTIALS');
+      }
+      user = rows[0];
+    }
+
     if (!user.is_active) {
       throw new DomainError('Account is disabled. Contact your administrator.', 403, 'ACCOUNT_DISABLED');
     }
@@ -57,26 +140,50 @@ export async function POST(req: NextRequest) {
       throw new DomainError('Too many failed login attempts. Try again in a few minutes.', 429, 'ACCOUNT_LOCKED');
     }
 
-    if (!user.password_hash || !(await verifyPassword(body.password, user.password_hash))) {
-      const nextAttempts = user.failed_login_attempts + 1;
-      const lockUntil = nextAttempts >= 5 ? new Date(Date.now() + 10 * 60 * 1000) : null;
-      await rawQuery(
-        `UPDATE users SET failed_login_attempts = $1, locked_until = $2 WHERE id = $3`,
-        [nextAttempts, lockUntil, user.id]
-      );
-      await recordSecurityEvent({
-        category: 'authentication',
-        eventType: lockUntil ? 'auth.account_locked' : 'auth.login_failed',
-        severity: lockUntil ? 'high' : 'medium',
-        actorUserId: user.id,
-        ipAddress: ip,
-        source: '/api/auth/login',
-        summary: lockUntil
-          ? `Account ${user.email} locked after ${nextAttempts} failed login attempts`
-          : `Failed password attempt #${nextAttempts} for ${user.email}`,
-        metadata: { attempts: nextAttempts, locked: Boolean(lockUntil) },
-      }).catch(() => {});
-      throw new DomainError('Invalid email or password', 401, 'INVALID_CREDENTIALS');
+    if (!sbAuthenticated) {
+      if (!user.password_hash || !(await verifyPassword(body.password, user.password_hash))) {
+        const nextAttempts = user.failed_login_attempts + 1;
+        const lockUntil = nextAttempts >= 5 ? new Date(Date.now() + 10 * 60 * 1000) : null;
+        await rawQuery(
+          `UPDATE users SET failed_login_attempts = $1, locked_until = $2 WHERE id = $3`,
+          [nextAttempts, lockUntil, user.id]
+        );
+        await recordSecurityEvent({
+          category: 'authentication',
+          eventType: lockUntil ? 'auth.account_locked' : 'auth.login_failed',
+          severity: lockUntil ? 'high' : 'medium',
+          actorUserId: user.id,
+          ipAddress: ip,
+          source: '/api/auth/login',
+          summary: lockUntil
+            ? `Account ${user.email} locked after ${nextAttempts} failed login attempts`
+            : `Failed password attempt #${nextAttempts} for ${user.email}`,
+          metadata: { attempts: nextAttempts, locked: Boolean(lockUntil) },
+        }).catch(() => {});
+        throw new DomainError('Invalid email or password', 401, 'INVALID_CREDENTIALS');
+      }
+
+      // Best-effort non-blocking migration of legacy local account into Supabase Auth
+      if (isSupabaseAuthConfigured() && !user.supabase_user_id) {
+        const localUser = user;
+        const callbackUrl = `${resolveCallbackOrigin(req)}/auth/callback`;
+        void supabaseSignUp({
+          email,
+          password: body.password,
+          fullName: localUser.full_name ?? email.split('@')[0] ?? 'User',
+          roleIntent: localUser.is_super_admin ? 'super_admin' : 'migrated_local',
+          emailRedirectTo: callbackUrl,
+        })
+          .then(async (res) => {
+            if (res.status === 'ok') {
+              await rawQuery(
+                `UPDATE users SET supabase_user_id = $1 WHERE id = $2 AND supabase_user_id IS NULL`,
+                [res.supabaseUserId, localUser.id]
+              );
+            }
+          })
+          .catch(() => {});
+      }
     }
 
     let twoFaVerified = !user.totp_enabled;
@@ -143,12 +250,13 @@ export async function POST(req: NextRequest) {
         ipAddress: ip,
         source: '/api/auth/login',
         summary: `Super Admin login: ${user.email}`,
-        metadata: { twoFaVerified },
+        metadata: { twoFaVerified, authProvider: sbAuthenticated ? 'supabase' : 'local' },
       }).catch(() => {});
     }
 
     return NextResponse.json({
       ok: true,
+      authProvider: sbAuthenticated ? 'supabase' : 'local',
       user: {
         id: user.id,
         email: user.email,

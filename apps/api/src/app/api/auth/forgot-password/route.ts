@@ -6,6 +6,11 @@ import { checkRateLimit, getClientIp } from '@/lib/security';
 import { generateOpaqueToken, hmacSha256 } from '@/lib/utils';
 import { env } from '@/lib/env';
 import { sendPasswordResetEmail } from '@/lib/email/mailer';
+import {
+  isSupabaseAuthConfigured,
+  resolveCallbackOrigin,
+  supabaseSendPasswordReset,
+} from '@/lib/auth/supabase';
 
 const ForgotPasswordSchema = z.object({
   email: z.string().email(),
@@ -18,6 +23,14 @@ export async function POST(req: NextRequest) {
 
     const body = ForgotPasswordSchema.parse(await req.json());
     const email = body.email.trim().toLowerCase();
+
+    if (isSupabaseAuthConfigured()) {
+      try {
+        await supabaseSendPasswordReset(email, `${resolveCallbackOrigin(req)}/auth/callback`);
+      } catch {
+        // Non-blocking: local reset flow still continues below
+      }
+    }
 
     // Always return 200 — never leak whether email exists
     const { rows } = await rawQuery<{ id: string }>(

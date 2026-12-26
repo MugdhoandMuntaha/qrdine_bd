@@ -11,6 +11,7 @@
     "./Modal": "./src/Modal.tsx",
     "./urls": "./src/urls.ts",
     "./PortalLoginForm": "./src/PortalLoginForm.tsx",
+    "./SupabaseAuthCallback": "./src/SupabaseAuthCallback.tsx",
     "./restaurant/PosMenuTab": "./src/restaurant/PosMenuTab.tsx",
     "./restaurant/TablesPaymentsTab": "./src/restaurant/TablesPaymentsTab.tsx",
     "./restaurant/FloorPlanEditor": "./src/restaurant/FloorPlanEditor.tsx"

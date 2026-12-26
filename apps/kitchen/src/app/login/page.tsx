@@ -11,6 +11,8 @@ export default function KitchenLoginPage() {
       title="Kitchen Display Sign In"
       subtitle="Access the live station queue, prep timers, and order readiness controls."
       accentLabel="Kitchen"
+      portalMode="kitchen"
+      initialTab="login"
       demoAccounts={process.env.NODE_ENV !== 'production' ? DEMO_ACCOUNTS : []}
       redirectTo="/"
     />

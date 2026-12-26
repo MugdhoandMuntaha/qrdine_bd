@@ -8,10 +8,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'models.dart';
 
 class ApiException implements Exception {
-  ApiException(this.message, {this.statusCode});
+  ApiException(this.message, {this.statusCode, this.code});
 
   final String message;
   final int? statusCode;
+  final String? code;
 
   @override
   String toString() => message;
@@ -20,6 +21,7 @@ class ApiException implements Exception {
 class QrDineApiClient {
   QrDineApiClient({String? baseUrl}) : _baseUrl = baseUrl ?? resolveDefaultBaseUrl();
 
+  static const String _sessionCookieKey = 'qrdine_session_cookie';
   final String _baseUrl;
 
   String get baseUrl => _baseUrl;
@@ -37,6 +39,48 @@ class QrDineApiClient {
 
   Uri _uri(String path) => Uri.parse('$_baseUrl$path');
 
+  Future<String?> _loadSessionCookie() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final val = prefs.getString(_sessionCookieKey);
+      return (val != null && val.isNotEmpty) ? val : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _saveSessionCookieFromResponse(http.Response res) async {
+    final setCookie = res.headers['set-cookie'];
+    if (setCookie == null || setCookie.isEmpty) return;
+    final match = RegExp(r'(qrdine_session=[^;,\s]+)').firstMatch(setCookie);
+    if (match == null) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_sessionCookieKey, match.group(1)!);
+    } catch (_) {
+      // Ignore storage error
+    }
+  }
+
+  Future<void> _clearSessionCookie() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_sessionCookieKey);
+    } catch (_) {
+      // Ignore storage error
+    }
+  }
+
+  Future<Map<String, String>> _headers({bool json = false, bool auth = false}) async {
+    final map = <String, String>{};
+    if (json) map['Content-Type'] = 'application/json';
+    if (auth && !kIsWeb) {
+      final cookie = await _loadSessionCookie();
+      if (cookie != null) map['Cookie'] = cookie;
+    }
+    return map;
+  }
+
   Future<Map<String, dynamic>> _decodeJson(http.Response res) async {
     final decoded = jsonDecode(res.body);
     if (decoded is Map<String, dynamic>) {
@@ -47,11 +91,124 @@ class QrDineApiClient {
               decoded['message']?.toString() ??
               'Request failed (${res.statusCode})',
           statusCode: res.statusCode,
+          code: decoded['code']?.toString(),
         );
       }
       return decoded;
     }
     throw ApiException('Unexpected server response', statusCode: res.statusCode);
+  }
+
+  Future<AuthUser?> fetchMe() async {
+    try {
+      final headers = await _headers(auth: true);
+      final res = await http
+          .get(_uri('/api/auth/me'), headers: headers)
+          .timeout(const Duration(seconds: 10));
+      if (res.statusCode >= 400) return null;
+      final data = jsonDecode(res.body);
+      if (data is Map<String, dynamic> &&
+          data['authenticated'] == true &&
+          data['user'] is Map<String, dynamic>) {
+        return AuthUser.fromJson(data['user'] as Map<String, dynamic>);
+      }
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<AuthActionResult> login({
+    required String email,
+    required String password,
+  }) async {
+    final res = await http
+        .post(
+          _uri('/api/auth/login'),
+          headers: await _headers(json: true),
+          body: jsonEncode({
+            'email': email.trim().toLowerCase(),
+            'password': password,
+          }),
+        )
+        .timeout(const Duration(seconds: 20));
+    final data = await _decodeJson(res);
+    await _saveSessionCookieFromResponse(res);
+    final userJson = data['user'];
+    return AuthActionResult(
+      ok: data['ok'] == true,
+      user: userJson is Map<String, dynamic> ? AuthUser.fromJson(userJson) : null,
+      authProvider: data['authProvider']?.toString(),
+    );
+  }
+
+  Future<AuthActionResult> registerCustomer({
+    required String fullName,
+    required String email,
+    required String phone,
+    required String password,
+  }) async {
+    final res = await http
+        .post(
+          _uri('/api/auth/register'),
+          headers: await _headers(json: true),
+          body: jsonEncode({
+            'mode': 'customer',
+            'fullName': fullName.trim(),
+            'email': email.trim().toLowerCase(),
+            'phone': phone.trim(),
+            'password': password,
+          }),
+        )
+        .timeout(const Duration(seconds: 20));
+    final data = await _decodeJson(res);
+    final needsConfirm = data['requiresEmailConfirmation'] == true;
+    if (!needsConfirm) {
+      await _saveSessionCookieFromResponse(res);
+    }
+    return AuthActionResult(
+      ok: data['ok'] == true,
+      requiresEmailConfirmation: needsConfirm,
+      authProvider: data['authProvider']?.toString(),
+      message: needsConfirm
+          ? 'Check your email inbox to confirm your Supabase account before signing in.'
+          : null,
+    );
+  }
+
+  Future<String> resendConfirmation(String email) async {
+    final res = await http
+        .post(
+          _uri('/api/auth/supabase/resend'),
+          headers: await _headers(json: true),
+          body: jsonEncode({'email': email.trim().toLowerCase()}),
+        )
+        .timeout(const Duration(seconds: 15));
+    final data = await _decodeJson(res);
+    return data['message']?.toString() ?? 'Supabase confirmation email resent.';
+  }
+
+  Future<String> sendMagicLink(String email) async {
+    final res = await http
+        .post(
+          _uri('/api/auth/supabase/magic-link'),
+          headers: await _headers(json: true),
+          body: jsonEncode({'email': email.trim().toLowerCase()}),
+        )
+        .timeout(const Duration(seconds: 15));
+    final data = await _decodeJson(res);
+    return data['message']?.toString() ?? 'Check your email for your Supabase sign-in link.';
+  }
+
+  Future<void> logout() async {
+    try {
+      await http
+          .post(_uri('/api/auth/logout'), headers: await _headers(auth: true))
+          .timeout(const Duration(seconds: 10));
+    } catch (_) {
+      // Clear local session even if server unreachable
+    }
+    await _clearSessionCookie();
   }
 
   Future<List<RestaurantSummary>> fetchRestaurants() async {
@@ -125,7 +282,7 @@ class QrDineApiClient {
     final res = await http
         .post(
           _uri('/api/public/orders'),
-          headers: const {'Content-Type': 'application/json'},
+          headers: await _headers(json: true, auth: true),
           body: jsonEncode({
             'restaurantId': restaurantId,
             'tableId': tableId,

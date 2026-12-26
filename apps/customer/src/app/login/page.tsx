@@ -3,7 +3,16 @@
 import React, { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Lock, Mail, ArrowRight, ShieldAlert, Loader2 } from 'lucide-react';
+import {
+  Lock,
+  Mail,
+  ArrowRight,
+  ShieldAlert,
+  Loader2,
+  Sparkles,
+  RefreshCw,
+  CheckCircle2,
+} from 'lucide-react';
 import { APP_URLS } from '@qrdine/ui/urls';
 import { BrandMark } from '@/components/BrandMark';
 import { CustomerTopBar } from '@/components/CustomerTopBar';
@@ -29,9 +38,20 @@ function LoginFormInner() {
   const [needs2fa, setNeeds2fa] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [needsConfirmationEmail, setNeedsConfirmationEmail] = useState('');
+  const [resendBusy, setResendBusy] = useState(false);
+  const [resendNotice, setResendNotice] = useState('');
+
+  // Magic Link state
+  const [showMagicLink, setShowMagicLink] = useState(false);
+  const [magicEmail, setMagicEmail] = useState('');
+  const [magicBusy, setMagicBusy] = useState(false);
+  const [magicSent, setMagicSent] = useState('');
 
   async function submitLogin(loginEmail: string, loginPass: string, redirectHint?: string) {
     setError('');
+    setNeedsConfirmationEmail('');
+    setResendNotice('');
     setLoading(true);
     try {
       const res = await fetch('/api/auth/login', {
@@ -46,6 +66,9 @@ function LoginFormInner() {
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || 'Sign in failed');
+        if (data.code === 'EMAIL_NOT_CONFIRMED') {
+          setNeedsConfirmationEmail(loginEmail.trim().toLowerCase());
+        }
         setLoading(false);
         return;
       }
@@ -81,11 +104,69 @@ function LoginFormInner() {
     }
   }
 
+  async function handleResendConfirmation() {
+    if (!needsConfirmationEmail) return;
+    setResendBusy(true);
+    setResendNotice('');
+    setError('');
+    try {
+      const res = await fetch('/api/auth/supabase/resend', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: needsConfirmationEmail }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || 'Could not resend confirmation email.');
+      } else {
+        setResendNotice(data.message || 'Confirmation email resent.');
+      }
+    } catch {
+      setError('Could not reach the server.');
+    } finally {
+      setResendBusy(false);
+    }
+  }
+
+  async function handleSendMagicLink(e: React.FormEvent) {
+    e.preventDefault();
+    const target = (magicEmail || email).trim().toLowerCase();
+    if (!target) {
+      setError('Enter your email address first.');
+      return;
+    }
+    setMagicBusy(true);
+    setMagicSent('');
+    setError('');
+    try {
+      const safeNext = nextPath && nextPath.startsWith('/') ? nextPath : '/customer/orders';
+      const res = await fetch('/api/auth/supabase/magic-link', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: target, nextPath: safeNext }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || 'Could not send sign-in link.');
+      } else {
+        setMagicSent(data.message || 'Check your email for your sign-in link.');
+      }
+    } catch {
+      setError('Could not reach the server.');
+    } finally {
+      setMagicBusy(false);
+    }
+  }
+
   return (
     <main className="mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-center px-4 py-8">
       <div className="mb-6 flex flex-col items-center text-center">
         <BrandMark className="h-12 w-12 text-[#FF943B]" />
-        <h1 className="font-display mt-3 text-[36px] leading-none text-[#FF943B]">
+        <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.06em] text-[#FF943B]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#3ECF8E]" />
+          Supabase Auth
+        </span>
+        <h1 className="font-display mt-2.5 text-[36px] leading-none text-[#FF943B]">
           Welcome Back
         </h1>
         <p className="mt-2 text-[14px] text-white/75">
@@ -97,10 +178,30 @@ function LoginFormInner() {
         {error && (
           <div
             role="alert"
-            className="mb-4 flex items-start gap-2 rounded-[16px] bg-[#530901] p-3.5 text-[13px] text-[#FF943B]"
+            className="mb-4 flex flex-col gap-2 rounded-[16px] bg-[#530901] p-3.5 text-[13px] text-[#FF943B]"
           >
-            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>{error}</span>
+            <div className="flex items-start gap-2">
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{error}</span>
+            </div>
+            {needsConfirmationEmail && (
+              <button
+                type="button"
+                disabled={resendBusy}
+                onClick={() => void handleResendConfirmation()}
+                className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#FF943B] px-3 py-1 text-[12px] font-bold text-black hover:brightness-105 disabled:opacity-60"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${resendBusy ? 'animate-spin' : ''}`} />
+                {resendBusy ? 'Resending…' : 'Resend Confirmation Email'}
+              </button>
+            )}
+          </div>
+        )}
+
+        {resendNotice && (
+          <div className="mb-4 flex items-start gap-2 rounded-[16px] bg-[#DE950C] p-3.5 text-[13px] font-semibold text-black">
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{resendNotice}</span>
           </div>
         )}
 
@@ -188,6 +289,55 @@ function LoginFormInner() {
             )}
           </button>
         </form>
+
+        {/* Toggleable Supabase Email Magic Link */}
+        <div className="mt-4">
+          <button
+            type="button"
+            onClick={() => {
+              setShowMagicLink((prev) => !prev);
+              setMagicSent('');
+              setError('');
+              if (!magicEmail && email) setMagicEmail(email);
+            }}
+            className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full bg-[#530901] px-4 text-[13px] font-semibold text-white/90 transition hover:bg-black/40"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-[#FF943B]" />
+            {showMagicLink ? 'Hide Email Magic Link' : 'Sign in with Email Magic Link'}
+          </button>
+
+          {showMagicLink && (
+            <form
+              onSubmit={handleSendMagicLink}
+              className="mt-3 space-y-2.5 rounded-[18px] bg-[#530901] p-3.5"
+            >
+              <label htmlFor="magic-email" className="block text-[11px] font-bold uppercase tracking-[0.05em] text-white/70">
+                Passwordless Link via Supabase
+              </label>
+              <div className="flex gap-2">
+                <input
+                  id="magic-email"
+                  type="email"
+                  required
+                  value={magicEmail}
+                  onChange={(e) => setMagicEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="fd-input-dark !min-h-[42px] flex-1 !py-2 !text-[13px]"
+                />
+                <button
+                  type="submit"
+                  disabled={magicBusy}
+                  className="inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-full bg-[#FF943B] px-4 text-[13px] font-bold text-black hover:brightness-105 disabled:opacity-60"
+                >
+                  {magicBusy ? '…' : 'Send'}
+                </button>
+              </div>
+              {magicSent && (
+                <p className="text-[12px] font-semibold text-[#DE950C]">{magicSent}</p>
+              )}
+            </form>
+          )}
+        </div>
 
         <p className="mt-5 text-center text-[13px] text-white/75">
           New to QR Dine?{' '}

@@ -3,6 +3,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import '../data/api_client.dart';
 import '../data/models.dart';
 import '../theme/apple_theme.dart';
+import 'auth_screen.dart';
 import 'menu_screen.dart';
 import 'qr_scanner_screen.dart';
 
@@ -22,6 +23,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   List<RestaurantSummary> _restaurants = const [];
+  AuthUser? _currentUser;
   bool _loading = true;
   bool _demoLoading = false;
   String? _error;
@@ -30,6 +32,25 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _loadRestaurants();
+    _loadCurrentUser();
+  }
+
+  Future<void> _loadCurrentUser() async {
+    final me = await widget.api.fetchMe();
+    if (!mounted) return;
+    setState(() => _currentUser = me);
+  }
+
+  Future<void> _openAuth() async {
+    await Navigator.of(context).push<AuthUser?>(
+      CupertinoPageRoute<AuthUser?>(
+        builder: (_) => AuthScreen(
+          api: widget.api,
+          initialUser: _currentUser,
+        ),
+      ),
+    );
+    await _loadCurrentUser();
   }
 
   Future<void> _loadRestaurants() async {
@@ -110,6 +131,27 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
+        leading: CupertinoButton(
+          padding: EdgeInsets.zero,
+          minimumSize: Size.zero,
+          onPressed: _openAuth,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                _currentUser != null
+                    ? CupertinoIcons.person_crop_circle_fill
+                    : CupertinoIcons.person_crop_circle,
+                size: 22,
+              ),
+              const SizedBox(width: 4),
+              Text(
+                _currentUser != null ? _currentUser!.firstName : 'Sign In',
+                style: const TextStyle(fontSize: 15),
+              ),
+            ],
+          ),
+        ),
         middle: const Text('QR Dine'),
         trailing: ThemeCycleButton(controller: widget.themeController),
       ),

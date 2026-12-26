@@ -11,6 +11,8 @@ export default function AdminLoginPage() {
       title="Restaurant Admin Sign In"
       subtitle="Access menu management, analytics, CRM, email campaigns, and team settings."
       accentLabel="Admin"
+      portalMode="admin"
+      initialTab="login"
       demoAccounts={process.env.NODE_ENV !== 'production' ? DEMO_ACCOUNTS : []}
       redirectTo="/"
     />

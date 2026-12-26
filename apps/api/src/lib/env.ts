@@ -26,6 +26,7 @@ export const env = {
   get orderTokenSecret() {
     return getOrWarnDevSecret('ORDER_TOKEN_SECRET', 'order-token');
   },
+  superAdminSignupCode: process.env.SUPER_ADMIN_SIGNUP_CODE ?? '',
   sslcommerz: {
     storeId: process.env.SSLCOMMERZ_STORE_ID ?? '',
     storePassword: process.env.SSLCOMMERZ_STORE_PASSWORD ?? '',
@@ -33,6 +34,10 @@ export const env = {
   },
   supabase: {
     url: (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').replace(/\/+$/, ''),
+    publishableKey:
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+      '',
     serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? '',
     imageBucket: process.env.SUPABASE_IMAGE_BUCKET ?? 'menu-images',
   },
