@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
+import React, { Suspense, useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import {
@@ -855,7 +855,7 @@ function CheckoutSheet({
   );
 }
 
-export default function RestaurantMenuPage() {
+function RestaurantMenuPageInner() {
   const params = useParams<{ slug: string }>();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -1596,5 +1596,19 @@ export default function RestaurantMenuPage() {
         </div>
       </FoodSheet>
     </div>
+  );
+}
+
+export default function RestaurantMenuPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-[#6D0D02]">
+          <Loader2 className="h-8 w-8 animate-spin text-[#FF943B]" />
+        </div>
+      }
+    >
+      <RestaurantMenuPageInner />
+    </Suspense>
   );
 }
