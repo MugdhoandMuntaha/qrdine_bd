@@ -35,6 +35,7 @@ import {
   ShoppingBag,
 } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
+import { FreshMarketMenuView } from '@/components/FreshMarketMenuView';
 
 interface Variant {
   id: string;
@@ -862,6 +863,7 @@ function RestaurantMenuPageInner() {
   const slug = params.slug;
   const tableId = searchParams.get('tableId');
   const tableNumber = searchParams.get('tableNumber');
+  const themeOverride = searchParams.get('theme');
 
   const [restaurant, setRestaurant] = useState<RestaurantInfo | null>(null);
   const [settings, setSettings] = useState<RestaurantSettings | null>(null);
@@ -1090,6 +1092,38 @@ function RestaurantMenuPageInner() {
   }
 
   const orderingEnabled = restaurant.orderingEnabled;
+  const activeTheme =
+    themeOverride === 'fresh_market_green' || themeOverride === 'food_pop_maroon'
+      ? themeOverride
+      : settings.theme_preset === 'fresh_market_green'
+        ? 'fresh_market_green'
+        : 'food_pop_maroon';
+
+  if (activeTheme === 'fresh_market_green') {
+    return (
+      <FreshMarketMenuView
+        restaurant={restaurant}
+        settings={settings}
+        categories={categories}
+        items={items}
+        activeCoupons={activeCoupons}
+        tableId={tableId}
+        tableNumber={tableNumber}
+        cart={cart}
+        favorites={favorites}
+        recentTokens={recentTokens}
+        signedInUser={signedInUser}
+        serviceFeedback={serviceFeedback}
+        serviceBusy={serviceBusy}
+        onToggleFavorite={toggleFavorite}
+        onAddToCart={addToCart}
+        onUpdateQty={updateQty}
+        onOrderPlaced={handleOrderPlaced}
+        onSendServiceRequest={(reqType) => void sendServiceRequest(reqType)}
+      />
+    );
+  }
+
   const estPrep =
     (settings.default_prep_minutes || 15) +
     (restaurant.operational_status === 'busy' ? restaurant.busy_extra_prep_minutes || 0 : 0);

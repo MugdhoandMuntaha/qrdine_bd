@@ -38,7 +38,15 @@ const PatchSettingsSchema = z.object({
   timezone: z.string().max(60).optional(),
   bannerUrl: z.string().max(500).nullable().optional(),
   logoUrl: z.string().max(500).nullable().optional(),
-  themePreset: z.enum(['minimal_editorial', 'vibrant_fastfood', 'cafe_modern']).optional(),
+  themePreset: z
+    .enum([
+      'minimal_editorial',
+      'vibrant_fastfood',
+      'cafe_modern',
+      'food_pop_maroon',
+      'fresh_market_green',
+    ])
+    .optional(),
   accentColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
   backgroundColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
   textColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),

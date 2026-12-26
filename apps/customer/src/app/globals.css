@@ -243,6 +243,77 @@ body {
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
+
+  /* --------------------------------------------------------------------------
+   * Fresh Market Green Theme (Dribbble #27200176 by UX Crate Lab)
+   * Soft Mint Wash (#E4F7E3 -> #F6F6F6) · Vibrant Leaf-to-Emerald (#05CA01 -> #019A00)
+   * Dark Forest Promo Banner (#1D4E1E -> #061D07) · Floating White Capsule Nav
+   * -------------------------------------------------------------------------- */
+  .fm-shell {
+    color-scheme: light;
+    background: linear-gradient(180deg, #e4f7e3 0%, #edf5ee 16%, #f6f6f6 32%);
+    background-color: #f6f6f6;
+    color: #1c1c1c;
+  }
+
+  .fm-mint-stage {
+    background: linear-gradient(180deg, #e4f7e3 0%, #edf5ee 100%);
+  }
+
+  .fm-green-grad {
+    background: linear-gradient(180deg, #05ca01 0%, #04b801 50%, #019a00 100%);
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(3, 166, 1, 0.24);
+  }
+
+  .fm-green-grad:hover:not(:disabled) {
+    filter: brightness(0.97);
+  }
+
+  .fm-green-grad:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .fm-banner-forest {
+    background: linear-gradient(135deg, #1d4e1e 0%, #0f2f10 55%, #061d07 100%);
+  }
+
+  .fm-card {
+    background-color: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  }
+
+  .fm-floating-nav {
+    background-color: #ffffff;
+    border-radius: 9999px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.09);
+    border: 1px solid rgba(0, 0, 0, 0.04);
+  }
+
+  .fm-glass-pill {
+    background: rgba(12, 12, 12, 0.44);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+  }
+
+  .fm-tile-peach {
+    background: linear-gradient(180deg, #fff5f2 0%, #ffdcd1 100%);
+  }
+
+  .fm-tile-lime {
+    background: linear-gradient(180deg, #fcffe7 0%, #eeffa7 100%);
+  }
+
+  .fm-tile-mint {
+    background: linear-gradient(180deg, #ecffe9 0%, #cbfdc3 100%);
+  }
+
+  .fm-tile-periwinkle {
+    background: linear-gradient(180deg, #ebefff 0%, #c0cafd 100%);
+  }
 }
 
 :focus-visible {

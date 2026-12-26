@@ -11,8 +11,10 @@ import {
   Loader2,
   Check,
   Plus,
+  ExternalLink,
 } from 'lucide-react';
 import { StatusBadge } from '@qrdine/ui/Badge';
+import { APP_URLS } from '@qrdine/ui/urls';
 
 interface BranchRow {
   id: string;
@@ -40,6 +42,7 @@ export function RestaurantSetupTab({ onSaved }: { onSaved?: () => void }) {
   const [loadErr, setLoadErr] = useState('');
 
   // Section A: Profile & Contact
+  const [slug, setSlug] = useState('');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
@@ -52,7 +55,9 @@ export function RestaurantSetupTab({ onSaved }: { onSaved?: () => void }) {
   const [profileFb, setProfileFb] = useState<SectionFeedback>({});
 
   // Section B: Theme & Layout
-  const [themePreset, setThemePreset] = useState<'minimal_editorial' | 'vibrant_fastfood' | 'cafe_modern'>('minimal_editorial');
+  const [themePreset, setThemePreset] = useState<
+    'minimal_editorial' | 'vibrant_fastfood' | 'cafe_modern' | 'food_pop_maroon' | 'fresh_market_green'
+  >('food_pop_maroon');
   const [menuLayout, setMenuLayout] = useState<'grid' | 'list' | 'compact'>('grid');
   const [accentColor, setAccentColor] = useState('#C2410C');
   const [backgroundColor, setBackgroundColor] = useState('#FAF8F5');
@@ -105,6 +110,7 @@ export function RestaurantSetupTab({ onSaved }: { onSaved?: () => void }) {
       const rest = sData.restaurant || {};
       const st = sData.settings || {};
 
+      setSlug(rest.slug || '');
       setName(rest.name || '');
       setPhone(rest.phone || '');
       setAddress(rest.address || '');
@@ -407,19 +413,186 @@ export function RestaurantSetupTab({ onSaved }: { onSaved?: () => void }) {
           <FeedbackBar fb={themeFb} />
         </div>
 
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          <div>
-            <label className={LABEL_CLASS}>Theme Preset</label>
-            <select
-              value={themePreset}
-              onChange={(e) => setThemePreset(e.target.value as 'minimal_editorial' | 'vibrant_fastfood' | 'cafe_modern')}
-              className={INPUT_CLASS}
-            >
-              <option value="minimal_editorial">Minimal Editorial</option>
-              <option value="vibrant_fastfood">Vibrant Fastfood</option>
-              <option value="cafe_modern">Cafe Modern</option>
-            </select>
+        {/* Visual Customer Frontend Theme Picker */}
+        <div className="mt-5">
+          <p className={LABEL_CLASS}>Customer Frontend Theme</p>
+          <p className="mt-0.5 text-xs text-[var(--label-2)]">
+            Choose the storefront look guests see when they scan your table QR code.
+          </p>
+
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            {/* Theme 1: Bold Food-Pop (Chili Maroon) */}
+            {(() => {
+              const isSelected = themePreset !== 'fresh_market_green';
+              return (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setThemePreset('food_pop_maroon');
+                    setAccentColor('#FF943B');
+                    setBackgroundColor('#6D0D02');
+                    setTextColor('#FFFFFF');
+                  }}
+                  aria-pressed={isSelected}
+                  className={`group flex flex-col overflow-hidden rounded-xl border-2 text-left transition ${
+                    isSelected
+                      ? 'border-[#FF943B] ring-2 ring-[#FF943B]/25'
+                      : 'border-[var(--separator)] hover:border-[var(--label-3)]'
+                  }`}
+                >
+                  {/* Mini Visual Mockup */}
+                  <div className="relative w-full bg-[#6D0D02] p-3.5 text-white">
+                    <div className="flex items-center justify-between">
+                      <span className="h-2.5 w-16 rounded-full bg-[#FF943B]" />
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#7F2A20]">
+                        {isSelected ? <Check className="h-3 w-3 text-[#FF943B]" strokeWidth={3} /> : null}
+                      </span>
+                    </div>
+                    <div className="mt-2.5 h-6 w-full rounded-full bg-[#7F2A20]" />
+                    <div className="mt-2.5 flex gap-1.5">
+                      <span className="h-5 w-14 rounded-full bg-[#FF943B]" />
+                      <span className="h-5 w-12 rounded-full bg-[#7F2A20]" />
+                      <span className="h-5 w-12 rounded-full bg-[#7F2A20]" />
+                    </div>
+                    <div className="mt-3 grid grid-cols-2 gap-2">
+                      <div className="rounded-xl bg-[#DE950C] p-2.5 text-black">
+                        <div className="h-2 w-12 rounded-full bg-black/75" />
+                        <div className="mt-2 flex items-center justify-between">
+                          <span className="h-2 w-6 rounded-full bg-black/50" />
+                          <span className="h-4 w-10 rounded-full bg-white" />
+                        </div>
+                      </div>
+                      <div className="rounded-xl bg-[#0C8FDE] p-2.5 text-black">
+                        <div className="h-2 w-12 rounded-full bg-black/75" />
+                        <div className="mt-2 flex items-center justify-between">
+                          <span className="h-2 w-6 rounded-full bg-black/50" />
+                          <span className="h-4 w-10 rounded-full bg-white" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex flex-1 items-start justify-between gap-2 bg-[var(--bg-cell)] p-3.5">
+                    <div>
+                      <p className="text-sm font-semibold text-[var(--label)]">
+                        Bold Food-Pop (Chili Maroon)
+                      </p>
+                      <p className="mt-0.5 text-xs text-[var(--label-2)]">
+                        Poster headlines, chili-maroon backdrop, alternating gold &amp; cobalt dish cards.
+                      </p>
+                    </div>
+                    {isSelected && (
+                      <span className="shrink-0 rounded-full bg-[#FF943B]/20 px-2 py-0.5 text-[11px] font-semibold text-[#FF943B]">
+                        Selected
+                      </span>
+                    )}
+                  </div>
+                </button>
+              );
+            })()}
+
+            {/* Theme 2: Fresh Market (Mint & Emerald Green) */}
+            {(() => {
+              const isSelected = themePreset === 'fresh_market_green';
+              return (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setThemePreset('fresh_market_green');
+                    setAccentColor('#03A601');
+                    setBackgroundColor('#F6F6F6');
+                    setTextColor('#1C1C1C');
+                  }}
+                  aria-pressed={isSelected}
+                  className={`group flex flex-col overflow-hidden rounded-xl border-2 text-left transition ${
+                    isSelected
+                      ? 'border-[#03A601] ring-2 ring-[#03A601]/25'
+                      : 'border-[var(--separator)] hover:border-[var(--label-3)]'
+                  }`}
+                >
+                  {/* Mini Visual Mockup */}
+                  <div
+                    className="relative w-full p-3.5 text-[#1C1C1C]"
+                    style={{
+                      background: 'linear-gradient(180deg, #E4F7E3 0%, #EDF5EE 38%, #F6F6F6 100%)',
+                    }}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-1.5">
+                        <span className="h-5 w-5 rounded-full bg-[#DCEDD9]" />
+                        <span className="h-2.5 w-16 rounded-full bg-[#1C1C1C]/75" />
+                      </div>
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white shadow-sm">
+                        {isSelected ? <Check className="h-3 w-3 text-[#03A601]" strokeWidth={3} /> : null}
+                      </span>
+                    </div>
+                    <div className="mt-2.5 flex gap-1.5">
+                      <span className="h-6 flex-1 rounded-full bg-white shadow-sm" />
+                      <span
+                        className="h-6 w-6 rounded-full"
+                        style={{ background: 'linear-gradient(180deg, #05CA01 0%, #019A00 100%)' }}
+                      />
+                    </div>
+                    <div
+                      className="mt-2.5 flex items-center justify-between rounded-xl px-2.5 py-2 text-white"
+                      style={{ background: 'linear-gradient(135deg, #1D4E1E 0%, #061D07 100%)' }}
+                    >
+                      <span className="h-2 w-20 rounded-full bg-white/85" />
+                      <span className="h-3.5 w-9 rounded-full bg-white" />
+                    </div>
+                    <div className="mt-2.5 grid grid-cols-2 gap-2">
+                      <div className="rounded-xl bg-white p-1.5 shadow-sm">
+                        <div className="h-6 rounded-lg bg-[#E6F3E5]" />
+                        <div className="mt-1.5 flex items-center justify-between">
+                          <span className="h-2 w-8 rounded-full bg-[#1C1C1C]/70" />
+                          <span
+                            className="h-3.5 w-3.5 rounded-full"
+                            style={{ background: 'linear-gradient(180deg, #05CA01 0%, #019A00 100%)' }}
+                          />
+                        </div>
+                      </div>
+                      <div className="rounded-xl bg-white p-1.5 shadow-sm">
+                        <div className="h-6 rounded-lg bg-[#DCEDD9]" />
+                        <div className="mt-1.5 flex items-center justify-between">
+                          <span className="h-2 w-8 rounded-full bg-[#1C1C1C]/70" />
+                          <span
+                            className="h-3.5 w-3.5 rounded-full"
+                            style={{ background: 'linear-gradient(180deg, #05CA01 0%, #019A00 100%)' }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="mx-auto mt-2.5 flex h-5 w-32 items-center justify-between rounded-full bg-white px-1.5 shadow-md">
+                      <span
+                        className="h-3.5 w-10 rounded-full"
+                        style={{ background: 'linear-gradient(180deg, #05CA01 0%, #019A00 100%)' }}
+                      />
+                      <span className="h-2 w-2 rounded-full bg-[#8A8A8A]" />
+                      <span className="h-2 w-2 rounded-full bg-[#8A8A8A]" />
+                      <span className="h-2 w-2 rounded-full bg-[#8A8A8A]" />
+                    </div>
+                  </div>
+                  <div className="flex flex-1 items-start justify-between gap-2 bg-[var(--bg-cell)] p-3.5">
+                    <div>
+                      <p className="text-sm font-semibold text-[var(--label)]">
+                        Fresh Market (Emerald Green)
+                      </p>
+                      <p className="mt-0.5 text-xs text-[var(--label-2)]">
+                        Soft mint header wash, clean white dish cards, forest promo banner &amp; floating nav pill.
+                      </p>
+                    </div>
+                    {isSelected && (
+                      <span className="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                        Selected
+                      </span>
+                    )}
+                  </div>
+                </button>
+              );
+            })()}
           </div>
+        </div>
+
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label className={LABEL_CLASS}>Menu Layout</label>
             <select
@@ -510,13 +683,26 @@ export function RestaurantSetupTab({ onSaved }: { onSaved?: () => void }) {
             />
             Publish immediately to live QR menu
           </label>
-          <button
-            type="submit"
-            disabled={themeFb.busy}
-            className="inline-flex h-9 items-center gap-2 rounded-lg bg-zinc-900 px-4 text-xs font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-60"
-          >
-            {themeFb.busy ? 'Saving...' : 'Save Theme'}
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {slug && (
+              <a
+                href={`${APP_URLS.customer}/r/${slug}?theme=${themePreset === 'fresh_market_green' ? 'fresh_market_green' : 'food_pop_maroon'}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-3.5 text-xs font-semibold text-[var(--label)] transition hover:bg-[var(--fill-2)]"
+              >
+                Preview Theme
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            )}
+            <button
+              type="submit"
+              disabled={themeFb.busy}
+              className="inline-flex h-9 items-center gap-2 rounded-lg bg-zinc-900 px-4 text-xs font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-60"
+            >
+              {themeFb.busy ? 'Saving...' : 'Save Theme'}
+            </button>
+          </div>
         </div>
       </form>
 
