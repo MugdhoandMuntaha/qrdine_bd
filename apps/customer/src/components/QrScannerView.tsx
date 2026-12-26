@@ -411,30 +411,26 @@ export function QrScannerView({ mode = 'modal', onClose, onDetected }: QrScanner
             style={{ boxShadow: '0 0 0 9999px rgba(0, 0, 0, 0.52)' }}
           >
             {/* Corner Reticles */}
-            <span className="absolute -left-0.5 -top-0.5 h-9 w-9 rounded-tl-[24px] border-l-[3.5px] border-t-[3.5px] border-[#0A84FF]" />
-            <span className="absolute -right-0.5 -top-0.5 h-9 w-9 rounded-tr-[24px] border-r-[3.5px] border-t-[3.5px] border-[#0A84FF]" />
-            <span className="absolute -bottom-0.5 -left-0.5 h-9 w-9 rounded-bl-[24px] border-b-[3.5px] border-l-[3.5px] border-[#0A84FF]" />
-            <span className="absolute -bottom-0.5 -right-0.5 h-9 w-9 rounded-br-[24px] border-b-[3.5px] border-r-[3.5px] border-[#0A84FF]" />
+            <span className="absolute -left-0.5 -top-0.5 h-9 w-9 rounded-tl-[24px] border-l-[3.5px] border-t-[3.5px] border-[#FF943B]" />
+            <span className="absolute -right-0.5 -top-0.5 h-9 w-9 rounded-tr-[24px] border-r-[3.5px] border-t-[3.5px] border-[#FF943B]" />
+            <span className="absolute -bottom-0.5 -left-0.5 h-9 w-9 rounded-bl-[24px] border-b-[3.5px] border-l-[3.5px] border-[#FF943B]" />
+            <span className="absolute -bottom-0.5 -right-0.5 h-9 w-9 rounded-br-[24px] border-b-[3.5px] border-r-[3.5px] border-[#FF943B]" />
           </div>
         </div>
       )}
 
-      {/* Clear Liquid Glass Top Bar */}
+      {/* Top Bar */}
       <div className="relative z-10 flex items-center justify-between gap-2 px-4 pt-[calc(14px+env(safe-area-inset-top))]">
         <button
           type="button"
           onClick={handleClose}
           aria-label="Close scanner"
-          data-refract="0.8"
-          className="apple-glass-clear apple-glass-dim flex h-10 w-10 items-center justify-center rounded-full border text-white transition active:scale-95"
+          className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-white/15 bg-[#6D0D02]/80 text-white backdrop-blur-md transition active:scale-95"
         >
-          <X className="h-5 w-5" strokeWidth={2} />
+          <X className="h-5 w-5" strokeWidth={2.2} />
         </button>
 
-        <div
-          data-refract="0.6"
-          className="apple-glass-clear apple-glass-dim rounded-full border px-4 py-1.5 text-[14px] font-semibold tracking-[-0.01em] text-white"
-        >
+        <div className="rounded-full border border-white/15 bg-[#6D0D02]/80 px-4 py-2 text-[14px] font-semibold tracking-[-0.01em] text-white backdrop-blur-md">
           Scan Table QR
         </div>
 
@@ -444,18 +440,16 @@ export function QrScannerView({ mode = 'modal', onClose, onDetected }: QrScanner
               type="button"
               onClick={() => void toggleTorch()}
               aria-label={torchOn ? 'Turn off flashlight' : 'Turn on flashlight'}
-              data-refract="0.8"
-              className="apple-glass-clear apple-glass-dim flex h-10 w-10 items-center justify-center rounded-full border text-white transition active:scale-95"
+              className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-white/15 bg-[#6D0D02]/80 text-white backdrop-blur-md transition active:scale-95"
             >
-              {torchOn ? <Zap className="h-4.5 w-4.5 text-[#FFD60A]" /> : <ZapOff className="h-4.5 w-4.5" />}
+              {torchOn ? <Zap className="h-4.5 w-4.5 text-[#FF943B]" /> : <ZapOff className="h-4.5 w-4.5" />}
             </button>
           )}
           <button
             type="button"
             onClick={() => setFacingMode((f) => (f === 'environment' ? 'user' : 'environment'))}
             aria-label="Switch camera"
-            data-refract="0.8"
-            className="apple-glass-clear apple-glass-dim flex h-10 w-10 items-center justify-center rounded-full border text-white transition active:scale-95"
+            className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-white/15 bg-[#6D0D02]/80 text-white backdrop-blur-md transition active:scale-95"
           >
             <SwitchCamera className="h-4.5 w-4.5" strokeWidth={1.85} />
           </button>
@@ -465,8 +459,8 @@ export function QrScannerView({ mode = 'modal', onClose, onDetected }: QrScanner
       {/* Inline Toast */}
       {toast && (
         <div className="pointer-events-none relative z-20 mt-4 flex justify-center px-4">
-          <div className="apple-glass-clear apple-glass-dim inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[13px] font-medium text-white">
-            <AlertCircle className="h-4 w-4 text-[#FF9F0A]" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#6D0D02]/90 px-4 py-2 text-[13px] font-medium text-white backdrop-blur-md">
+            <AlertCircle className="h-4 w-4 text-[#FF943B]" />
             <span>{toast}</span>
           </div>
         </div>
@@ -476,29 +470,29 @@ export function QrScannerView({ mode = 'modal', onClose, onDetected }: QrScanner
       <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-6">
         {state === 'starting' && (
           <div className="flex flex-col items-center gap-3 text-center">
-            <Loader2 className="h-8 w-8 animate-spin text-[#0A84FF]" />
-            <p className="text-[14px] text-white/80">Opening camera…</p>
+            <Loader2 className="h-8 w-8 animate-spin text-[#FF943B]" />
+            <p className="text-[14px] text-white/85">Opening camera…</p>
           </div>
         )}
 
         {(state === 'unavailable' || state === 'denied') && (
-          <div className="w-full max-w-[360px] space-y-4 rounded-[22px] border border-white/15 bg-[#1D1D20]/95 p-5 text-center shadow-2xl">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0A84FF]/15 text-[#409CFF]">
-              <Camera className="h-6 w-6" strokeWidth={1.85} />
+          <div className="w-full max-w-[360px] space-y-4 rounded-[28px] bg-[#6D0D02] p-6 text-center shadow-2xl">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#FF943B] text-black">
+              <Camera className="h-6 w-6" strokeWidth={2.2} />
             </div>
             <div>
-              <p className="text-[16px] font-semibold text-white">
-                {state === 'denied' ? 'Camera Access Blocked' : 'Use Camera Photo'}
+              <p className="font-display text-[24px] leading-tight text-[#FF943B]">
+                {state === 'denied' ? 'Camera Blocked' : 'Scan From Photo'}
               </p>
-              <p className="mt-1.5 text-[13px] leading-relaxed text-white/70">{errorMsg}</p>
+              <p className="mt-1.5 text-[13px] leading-relaxed text-white/80">{errorMsg}</p>
             </div>
 
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2.5">
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={decodingPhoto}
-                className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[12px] bg-[#0071EC] px-4 text-[14px] font-semibold text-white transition hover:brightness-105 disabled:opacity-60"
+                className="fd-pill-white min-h-[48px] w-full px-4 text-[14px]"
               >
                 {decodingPhoto ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -511,7 +505,7 @@ export function QrScannerView({ mode = 'modal', onClose, onDetected }: QrScanner
               <button
                 type="button"
                 onClick={() => setRetryNonce((n) => n + 1)}
-                className="flex min-h-[40px] w-full items-center justify-center gap-2 rounded-[12px] border border-white/15 bg-white/10 px-4 text-[13px] font-semibold text-white transition hover:bg-white/15"
+                className="fd-pill-orange min-h-[44px] w-full px-4 text-[13px]"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Retry Camera
@@ -525,13 +519,13 @@ export function QrScannerView({ mode = 'modal', onClose, onDetected }: QrScanner
                 onChange={(e) => setManualCode(e.target.value)}
                 placeholder="Or enter QR code…"
                 aria-label="Enter QR code manually"
-                className="min-h-[40px] flex-1 rounded-[10px] border border-white/15 bg-white/10 px-3 text-[13px] text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-[#0A84FF]"
+                className="min-h-[42px] flex-1 rounded-full border border-white/15 bg-[#7F2A20] px-4 text-[13px] text-white placeholder:text-white/60 focus:border-[#FF943B] focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={!manualCode.trim()}
                 aria-label="Open code"
-                className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[10px] bg-white/15 text-white transition hover:bg-white/25 disabled:opacity-40"
+                className="fd-pill-white h-[42px] w-[42px] shrink-0"
               >
                 <ArrowRight className="h-4 w-4" />
               </button>
@@ -540,12 +534,9 @@ export function QrScannerView({ mode = 'modal', onClose, onDetected }: QrScanner
         )}
       </div>
 
-      {/* Clear Liquid Glass Bottom Pill */}
+      {/* Bottom Pill */}
       <div className="relative z-10 flex justify-center px-4 pb-[calc(24px+env(safe-area-inset-bottom))]">
-        <div
-          data-refract="0.8"
-          className="apple-glass-clear apple-glass-dim flex items-center gap-3 rounded-full border py-2 pl-4 pr-2 text-white"
-        >
+        <div className="flex items-center gap-3 rounded-full border border-white/15 bg-[#6D0D02]/85 py-2 pl-4 pr-2 text-white backdrop-blur-md">
           <span className="text-[13px] font-medium text-white/95">
             {state === 'scanning' ? 'Point camera at table QR' : 'Scan from photo'}
           </span>
@@ -553,12 +544,12 @@ export function QrScannerView({ mode = 'modal', onClose, onDetected }: QrScanner
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={decodingPhoto}
-            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full bg-white/20 px-3.5 text-[12px] font-semibold text-white transition hover:bg-white/30 active:scale-95 disabled:opacity-50"
+            className="fd-pill-orange min-h-[34px] px-3.5 text-[12px]"
           >
             {decodingPhoto ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
-              <ImagePlus className="h-3.5 w-3.5" strokeWidth={2} />
+              <ImagePlus className="h-3.5 w-3.5" strokeWidth={2.2} />
             )}
             Photo
           </button>

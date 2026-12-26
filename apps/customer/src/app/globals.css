@@ -1,3 +1,262 @@
 @import "tailwindcss";
 @source "../../../../packages/ui/src";
-@import "../../../../packages/ui/src/apple-theme.css";
+
+/*
+ * QR Dine Customer — Bold Food-Pop Editorial Theme
+ * Inspired by Munna Rahman's "Food Ordering App UI Design"
+ * Deep Chili-Maroon shell (#6D0D02) · Tangerine Orange (#FF943B)
+ * Alternating Mustard Gold (#DE950C) & Electric Cobalt Blue (#0C8FDE) dish cards
+ */
+
+:root {
+  color-scheme: dark;
+
+  --fd-maroon: #6d0d02;
+  --fd-maroon-deep: #530901;
+  --fd-maroon-soft: #7f2a20;
+  --fd-maroon-soft-hover: #923429;
+  --fd-orange: #ff943b;
+  --fd-orange-hover: #ffa65c;
+  --fd-gold: #de950c;
+  --fd-cobalt: #0c8fde;
+  --fd-dot-maroon: #953c25;
+  --fd-dot-gold: #9e6a08;
+  --fd-heart-red: #ff0107;
+
+  /* Semantic tokens used by shared @qrdine/ui StatusBadge & primitives */
+  --bg: var(--fd-maroon);
+  --bg-2: var(--fd-maroon-soft);
+  --bg-grouped: var(--fd-maroon);
+  --bg-cell: var(--fd-maroon-soft);
+  --bg-elevated: var(--fd-maroon-deep);
+  --label: #ffffff;
+  --label-2: rgba(255, 255, 255, 0.78);
+  --label-3: rgba(255, 255, 255, 0.56);
+  --label-4: rgba(255, 255, 255, 0.24);
+  --separator: rgba(255, 255, 255, 0.14);
+  --fill: rgba(255, 255, 255, 0.18);
+  --fill-2: rgba(255, 255, 255, 0.10);
+  --accent: var(--fd-orange);
+  --accent-fill: var(--fd-orange);
+  --accent-text: var(--fd-orange);
+  --accent-soft: rgba(255, 148, 59, 0.18);
+  --green: #4ade80;
+  --red: #ff5b5e;
+  --orange: #ff943b;
+
+  /* High-contrast Badge tokens for maroon / gold / cobalt surfaces */
+  --badge-neutral-bg: rgba(255, 255, 255, 0.16);
+  --badge-neutral-text: #ffffff;
+  --badge-neutral-border: rgba(255, 255, 255, 0.22);
+  --badge-success-bg: #16a34a;
+  --badge-success-text: #ffffff;
+  --badge-success-border: rgba(255, 255, 255, 0.18);
+  --badge-warning-bg: #ff943b;
+  --badge-warning-text: #000000;
+  --badge-warning-border: rgba(0, 0, 0, 0.12);
+  --badge-danger-bg: #dc2626;
+  --badge-danger-text: #ffffff;
+  --badge-danger-border: rgba(255, 255, 255, 0.18);
+  --badge-info-bg: #0c8fde;
+  --badge-info-text: #ffffff;
+  --badge-info-border: rgba(255, 255, 255, 0.18);
+  --badge-accent-bg: #ffffff;
+  --badge-accent-text: #000000;
+  --badge-accent-border: rgba(0, 0, 0, 0.1);
+}
+
+@theme inline {
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: var(--font-display), Impact, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+html,
+body {
+  background-color: #6d0d02;
+  color: #ffffff;
+  font-family: var(--font-body), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+@layer components {
+  .font-display {
+    font-family: var(--font-display), Impact, sans-serif;
+    letter-spacing: -0.01em;
+  }
+
+  .fd-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 9999px;
+    background-color: #7f2a20;
+    color: #ffffff;
+    transition: background-color 0.15s ease, transform 0.12s ease;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .fd-icon-btn:hover {
+    background-color: #923429;
+  }
+
+  .fd-icon-btn:active {
+    transform: scale(0.94);
+  }
+
+  .fd-pill-white {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 9999px;
+    background-color: #ffffff;
+    color: #000000;
+    font-weight: 700;
+    transition: background-color 0.15s ease, transform 0.12s ease, opacity 0.15s ease;
+    cursor: pointer;
+  }
+
+  .fd-pill-white:hover:not(:disabled) {
+    background-color: rgba(255, 255, 255, 0.92);
+  }
+
+  .fd-pill-white:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .fd-pill-white:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .fd-pill-orange {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 9999px;
+    background-color: #ff943b;
+    color: #000000;
+    font-weight: 700;
+    transition: background-color 0.15s ease, transform 0.12s ease, opacity 0.15s ease;
+    cursor: pointer;
+  }
+
+  .fd-pill-orange:hover:not(:disabled) {
+    background-color: #ffa65c;
+  }
+
+  .fd-pill-orange:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .fd-pill-orange:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .fd-pill-maroon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 9999px;
+    background-color: #7f2a20;
+    color: #ffffff;
+    font-weight: 600;
+    transition: background-color 0.15s ease, transform 0.12s ease;
+    cursor: pointer;
+  }
+
+  .fd-pill-maroon:hover:not(:disabled) {
+    background-color: #923429;
+  }
+
+  .fd-pill-maroon:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .fd-pill-maroon:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .fd-card-maroon {
+    border-radius: 28px;
+    background-color: #7f2a20;
+    color: #ffffff;
+  }
+
+  .fd-input {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 9999px;
+    background-color: #7f2a20;
+    padding: 0 18px;
+    font-size: 14px;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .fd-input::placeholder {
+    color: rgba(255, 255, 255, 0.65);
+  }
+
+  .fd-input:focus {
+    outline: none;
+    border-color: #ff943b;
+  }
+
+  .fd-input-dark {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 16px;
+    background-color: rgba(83, 9, 1, 0.65);
+    padding: 0 16px;
+    font-size: 14px;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .fd-input-dark::placeholder {
+    color: rgba(255, 255, 255, 0.55);
+  }
+
+  .fd-input-dark:focus {
+    outline: none;
+    border-color: #ff943b;
+    background-color: rgba(83, 9, 1, 0.85);
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+:focus-visible {
+  outline: 2.5px solid #ff943b;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

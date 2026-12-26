@@ -47,33 +47,33 @@ export default function QrResolverPage() {
   }, [params.code, router]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-5">
-      <div className="apple-card w-full max-w-sm rounded-[24px] p-8 text-center">
+    <div className="flex min-h-screen items-center justify-center bg-[#6D0D02] px-5">
+      <div className="w-full max-w-sm rounded-[32px] bg-[#DE950C] p-8 text-center text-black">
         {error ? (
           <>
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-[18px] bg-[var(--orange)]/12 text-[var(--orange)]">
-              <AlertTriangle className="h-7 w-7" strokeWidth={1.75} />
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-black text-[#FF943B]">
+              <AlertTriangle className="h-7 w-7" strokeWidth={2.2} />
             </div>
-            <h1 className="mt-4 text-[18px] font-semibold tracking-[-0.015em] text-[var(--label)]">
+            <h1 className="font-display mt-4 text-[28px] leading-tight text-black">
               {error.title}
             </h1>
-            <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--label-2)]">
+            <p className="mt-2 text-[14px] font-medium leading-relaxed text-black/80">
               {error.message}
             </p>
-            <Link href="/" className="apple-btn-primary mt-6 !min-h-[44px] w-full !text-[15px]">
+            <Link href="/" className="fd-pill-white mt-6 min-h-[48px] w-full text-[14px]">
               Browse Restaurants
             </Link>
           </>
         ) : (
           <>
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-[18px] bg-[var(--accent-soft)] text-[var(--accent-text)]">
-              <QrCode className="h-7 w-7" strokeWidth={1.75} />
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-black text-[#FF943B]">
+              <QrCode className="h-7 w-7" strokeWidth={2.2} />
             </div>
-            <h1 className="mt-4 text-[17px] font-semibold tracking-[-0.015em] text-[var(--label)]">
+            <h1 className="font-display mt-4 text-[28px] leading-tight text-black">
               Opening Menu…
             </h1>
-            <p className="mt-1 inline-flex items-center gap-2 text-[14px] text-[var(--label-2)]">
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--accent-text)]" />
+            <p className="mt-2 inline-flex items-center gap-2 text-[14px] font-semibold text-black/80">
+              <Loader2 className="h-4 w-4 animate-spin text-black" />
               Verifying your table session
             </p>
           </>

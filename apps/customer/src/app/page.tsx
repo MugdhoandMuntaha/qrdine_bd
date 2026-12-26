@@ -1,8 +1,7 @@
 import Link from 'next/link';
-import { QrCode, ChevronRight, User, UtensilsCrossed, Home, Receipt, Camera, ScanLine } from 'lucide-react';
-import { StatusBadge, orderStatusTone } from '@qrdine/ui/Badge';
+import { Camera, ArrowRight, User, UtensilsCrossed, MapPin } from 'lucide-react';
 import { APP_URLS } from '@qrdine/ui/urls';
-import { ThemeSwitcher } from '@qrdine/ui/ThemeSwitcher';
+import { BrandMark } from '@/components/BrandMark';
 import { QuickQrBar } from '@/components/QuickQrBar';
 
 export const dynamic = 'force-dynamic';
@@ -32,175 +31,178 @@ export default async function CustomerHomePage() {
   const restaurants = await fetchApprovedRestaurants();
 
   return (
-    <div className="min-h-screen pb-28 text-[var(--label)]">
-      {/* Liquid Glass Top Bar */}
-      <header data-refract="0.55" className="apple-glass apple-glass-text sticky top-0 z-30 border-b">
-        <div className="mx-auto flex h-[56px] max-w-[680px] items-center justify-between gap-2 px-4">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-[var(--accent-fill)] text-white">
-              <QrCode className="h-[18px] w-[18px]" strokeWidth={2} />
-            </div>
-            <span className="text-[16px] font-semibold tracking-[-0.015em] text-[var(--label)]">
-              QR Dine
-            </span>
-          </Link>
+    <div className="min-h-screen overflow-x-clip bg-[#6D0D02] pb-16 text-white">
+      {/* Screen 1 — Top Brand & Progress Bar */}
+      <header className="mx-auto flex h-[68px] max-w-[520px] items-center justify-between px-5 pt-2 md:max-w-[980px]">
+        <Link href="/" className="flex items-center gap-2.5" aria-label="QR Dine Home">
+          <BrandMark className="h-10 w-10 text-[#FF943B]" />
+          <span className="font-display text-[20px] tracking-[0.02em] text-[#FF943B]">
+            QR DINE
+          </span>
+        </Link>
 
-          <div className="flex items-center gap-2">
-            <ThemeSwitcher />
-            <Link
-              href="/customer/orders"
-              aria-label="My Orders and Account"
-              className="apple-btn-secondary !min-h-[34px] !px-2.5"
-            >
-              <User className="h-3.5 w-3.5" strokeWidth={1.75} />
-              <span className="hidden sm:inline">Account</span>
-            </Link>
+        <div className="flex items-center gap-3.5">
+          {/* 4-dot onboarding indicator matching the reference shot */}
+          <div className="flex items-center gap-1.5" aria-hidden="true">
+            <span className="h-2 w-2 rounded-full bg-[#953C25]" />
+            <span className="h-2 w-2 rounded-full bg-[#FF943B]" />
+            <span className="h-2 w-2 rounded-full bg-[#953C25]" />
+            <span className="h-2 w-2 rounded-full bg-[#953C25]" />
           </div>
+
+          <Link
+            href="/customer/orders"
+            aria-label="My Orders and Account"
+            className="fd-icon-btn"
+          >
+            <User className="h-4.5 w-4.5" strokeWidth={2.1} />
+          </Link>
         </div>
       </header>
-      <div className="apple-scroll-edge" aria-hidden="true" />
 
-      <main className="mx-auto max-w-[680px] space-y-6 px-4 pt-8">
-        {/* Compact Mobile-App Hero */}
-        <section className="px-1 text-center sm:text-left">
-          <h1 className="text-[30px] font-semibold leading-[1.12] tracking-[-0.025em] text-[var(--label)] sm:text-[34px]">
-            Scan, order, and enjoy.
-          </h1>
-          <p className="mt-2.5 text-[16px] leading-relaxed text-[var(--label-2)]">
-            Open any restaurant menu from your table QR code, customize dishes, pay your way, and track preparation live.
-          </p>
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5 sm:justify-start">
-            <Link
-              href="/scan"
-              className="apple-btn-primary !min-h-[46px] !rounded-[14px] !px-5 !text-[15px]"
-            >
-              <Camera className="h-4 w-4" strokeWidth={2} />
-              Scan Table QR
-            </Link>
-            <Link
-              href="/q/qr-demo-t1"
-              className="apple-btn-secondary !min-h-[46px] !rounded-[14px] !px-4 !text-[15px]"
-            >
-              Demo Table
-            </Link>
-            <Link
-              href="/login"
-              className="apple-btn-secondary !min-h-[46px] !rounded-[14px] !px-4 !text-[15px]"
-            >
-              Sign In
-            </Link>
+      <main className="mx-auto max-w-[520px] space-y-8 px-5 md:max-w-[980px]">
+        {/* Screen 1 — Poster Onboarding Hero */}
+        <section className="grid grid-cols-1 items-center gap-6 pt-4 lg:grid-cols-12 lg:gap-10 lg:pt-8">
+          <div className="space-y-6 lg:col-span-7">
+            <h1 className="font-display text-[52px] leading-[0.96] tracking-[-0.01em] text-[#FF943B] sm:text-[64px] lg:text-[72px]">
+              Don&apos;t eat light,
+              <br />
+              always eat
+              <br />
+              really tasty
+            </h1>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href="#restaurants"
+                className="fd-pill-orange min-h-[48px] px-7 text-[15px]"
+              >
+                Get Started
+              </a>
+              <Link
+                href="/scan"
+                className="fd-pill-maroon min-h-[48px] px-5 text-[14px]"
+              >
+                <Camera className="h-4 w-4" strokeWidth={2.2} />
+                Scan Table QR
+              </Link>
+            </div>
+
+            <div className="max-w-[460px] pt-1">
+              <QuickQrBar />
+            </div>
           </div>
-          <div className="mt-5">
-            <QuickQrBar />
+
+          {/* Studio cutout spaghetti visual seamlessly blended into #6D0D02 */}
+          <div className="relative -mt-6 flex items-end justify-center overflow-hidden lg:col-span-5 lg:mt-0">
+            <img
+              src="/images/hero-spaghetti.jpg"
+              alt="Delicious spaghetti twirled on a fork"
+              style={{
+                WebkitMaskImage:
+                  'radial-gradient(ellipse 74% 86% at 50% 68%, #000 56%, transparent 100%)',
+                maskImage:
+                  'radial-gradient(ellipse 74% 86% at 50% 68%, #000 56%, transparent 100%)',
+              }}
+              className="mx-auto h-[290px] w-[320px] select-none object-cover object-[50%_72%] lg:h-[430px] lg:w-[400px]"
+            />
           </div>
         </section>
 
-        {/* Restaurants Grouped List (iOS Settings-style card) */}
-        <section className="space-y-2.5">
-          <div className="flex items-center justify-between px-1">
-            <h2 className="text-[13px] font-semibold uppercase tracking-[0.02em] text-[var(--label-2)]">
+        {/* Restaurants Showcase — Alternating Mustard Gold & Cobalt Blue Cards */}
+        <section id="restaurants" className="scroll-mt-8 space-y-4">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 className="font-display text-[28px] leading-none text-[#FF943B]">
               Restaurants
             </h2>
-            <span className="text-[12px] tabular-nums text-[var(--label-2)]">
-              {restaurants.length} available
+            <span className="rounded-full bg-[#7F2A20] px-3 py-1 text-[12px] font-semibold tabular-nums text-white/90">
+              {restaurants.length} live
             </span>
           </div>
 
-          <div className="apple-card divide-y divide-[var(--separator)] overflow-hidden">
-            {restaurants.length === 0 ? (
-              <div className="px-5 py-10 text-center">
-                <UtensilsCrossed className="mx-auto h-7 w-7 text-[var(--label-3)]" strokeWidth={1.5} />
-                <p className="mt-2.5 text-[15px] font-semibold text-[var(--label)]">
-                  No Restaurants Available
-                </p>
-                <p className="mt-1 text-[13px] text-[var(--label-2)]">
-                  Scan a table QR code at a participating venue or check back shortly.
-                </p>
-              </div>
-            ) : (
-              restaurants.map((r) => (
-                <Link
-                  key={r.id}
-                  href={`/r/${r.slug}`}
-                  className="flex min-h-[68px] items-center justify-between gap-3 px-4 py-3 transition hover:bg-[var(--fill-2)]/45 active:bg-[var(--fill-2)]"
-                >
-                  <div className="flex min-w-0 items-center gap-3.5">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] bg-[var(--accent-soft)] text-[16px] font-semibold text-[var(--accent-text)]">
-                      {r.name.charAt(0).toUpperCase()}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="truncate text-[16px] font-semibold tracking-[-0.01em] text-[var(--label)]">
-                        {r.name}
-                      </p>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[13px] text-[var(--label-2)]">
-                        <span>{r.city || 'Bangladesh'}</span>
-                        <span>·</span>
-                        <StatusBadge tone={orderStatusTone(r.operational_status)} className="!px-2 !py-0 !text-[12px]">
-                          <span className="capitalize">{r.operational_status}</span>
-                        </StatusBadge>
+          {restaurants.length === 0 ? (
+            <div className="fd-card-maroon px-6 py-12 text-center">
+              <UtensilsCrossed className="mx-auto h-8 w-8 text-[#FF943B]" strokeWidth={1.8} />
+              <p className="font-display mt-3 text-[24px] text-white">No Menus Yet</p>
+              <p className="mx-auto mt-1 max-w-xs text-[14px] text-white/75">
+                Scan a table QR code at a participating venue or check back shortly.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {restaurants.map((r, idx) => {
+                const isGold = idx % 2 === 0;
+                const statusLabel = r.operational_status.replace(/_/g, ' ');
+                const isOpen = r.operational_status === 'open';
+                return (
+                  <Link
+                    key={r.id}
+                    href={`/r/${r.slug}`}
+                    className={`group flex min-h-[208px] flex-col justify-between rounded-[30px] p-5 text-black transition active:scale-[0.99] ${
+                      isGold ? 'bg-[#DE950C]' : 'bg-[#0C8FDE]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-black/14 font-display text-[24px] leading-none text-black">
+                        {r.name.charAt(0).toUpperCase()}
                       </div>
+                      <span
+                        className={`rounded-full px-3 py-1 text-[12px] font-bold capitalize ${
+                          isOpen ? 'bg-black text-white' : 'bg-white/85 text-black'
+                        }`}
+                      >
+                        {statusLabel}
+                      </span>
                     </div>
-                  </div>
-                  <ChevronRight className="h-5 w-5 shrink-0 text-[var(--label-3)]" strokeWidth={1.75} />
-                </Link>
-              ))
-            )}
-          </div>
+
+                    <div className="my-4">
+                      <h3 className="text-[22px] font-bold leading-tight tracking-[-0.015em] text-black">
+                        {r.name}
+                      </h3>
+                      <p className="mt-1 inline-flex items-center gap-1 text-[13px] font-medium text-black/75">
+                        <MapPin className="h-3.5 w-3.5" strokeWidth={2.2} />
+                        {r.city || 'Bangladesh'}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="fd-pill-white min-h-[42px] px-5 text-[14px]">
+                        View Menu
+                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" strokeWidth={2.4} />
+                      </span>
+                      {r.slug === 'demo-bistro' && (
+                        <span className="text-[12px] font-bold text-black/75">
+                          Table QR Ready
+                        </span>
+                      )}
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
         </section>
 
         {/* Minimal Footer */}
-        <footer className="flex flex-wrap items-center justify-between gap-3 px-1 pt-4 text-[12px] text-[var(--label-2)]">
-          <div className="flex flex-wrap gap-4">
-            <Link href="/customer/orders" className="hover:text-[var(--accent-text)]">
+        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-6 text-[13px] text-white/75">
+          <div className="flex flex-wrap gap-5">
+            <Link href="/customer/orders" className="font-medium transition hover:text-[#FF943B]">
               My Orders
             </Link>
-            <Link href="/register" className="hover:text-[var(--accent-text)]">
+            <Link href="/login" className="font-medium transition hover:text-[#FF943B]">
+              Sign In
+            </Link>
+            <Link href="/register" className="font-medium transition hover:text-[#FF943B]">
               Create Account
             </Link>
           </div>
-          <div className="flex flex-wrap gap-3 text-[var(--label-3)]">
-            <a href={APP_URLS.admin} className="hover:text-[var(--label)]">Admin</a>
-            <a href={APP_URLS.staff} className="hover:text-[var(--label)]">POS</a>
-            <a href={APP_URLS.kitchen} className="hover:text-[var(--label)]">KDS</a>
+          <div className="flex flex-wrap gap-4 text-white/55">
+            <a href={APP_URLS.admin} className="transition hover:text-white">Admin</a>
+            <a href={APP_URLS.staff} className="transition hover:text-white">POS</a>
+            <a href={APP_URLS.kitchen} className="transition hover:text-white">KDS</a>
           </div>
         </footer>
       </main>
-
-      {/* Floating Liquid Glass Bottom Tab Bar */}
-      <nav
-        aria-label="Customer Navigation"
-        data-refract="0.9"
-        className="apple-glass apple-glass-text fixed inset-x-0 bottom-[calc(10px+env(safe-area-inset-bottom))] z-30 mx-auto flex min-h-[58px] w-[min(92vw,390px)] items-center justify-around rounded-[28px] border px-2 shadow-lg"
-      >
-        <Link
-          href="/"
-          className="flex min-h-[44px] min-w-[60px] flex-col items-center justify-center gap-0.5 rounded-[16px] px-3 text-[11px] font-semibold text-[var(--accent-text)]"
-        >
-          <Home className="h-[19px] w-[19px]" strokeWidth={1.85} />
-          Home
-        </Link>
-        <Link
-          href="/scan"
-          className="flex min-h-[44px] min-w-[60px] flex-col items-center justify-center gap-0.5 rounded-[16px] px-3 text-[11px] font-medium text-[var(--label-2)] transition hover:text-[var(--label)]"
-        >
-          <ScanLine className="h-[19px] w-[19px]" strokeWidth={1.85} />
-          Scan QR
-        </Link>
-        <Link
-          href="/customer/orders"
-          className="flex min-h-[44px] min-w-[60px] flex-col items-center justify-center gap-0.5 rounded-[16px] px-3 text-[11px] font-medium text-[var(--label-2)] transition hover:text-[var(--label)]"
-        >
-          <Receipt className="h-[19px] w-[19px]" strokeWidth={1.85} />
-          Orders
-        </Link>
-        <Link
-          href="/customer/orders?tab=profile"
-          className="flex min-h-[44px] min-w-[60px] flex-col items-center justify-center gap-0.5 rounded-[16px] px-3 text-[11px] font-medium text-[var(--label-2)] transition hover:text-[var(--label)]"
-        >
-          <User className="h-[19px] w-[19px]" strokeWidth={1.85} />
-          Account
-        </Link>
-      </nav>
     </div>
   );
 }

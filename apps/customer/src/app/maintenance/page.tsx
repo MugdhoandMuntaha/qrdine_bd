@@ -33,37 +33,37 @@ export default async function MaintenancePage() {
   const state = await fetchMaintenanceState();
 
   return (
-    <div className="flex min-h-screen flex-col text-[var(--label)]">
+    <div className="flex min-h-screen flex-col bg-[#6D0D02] text-white">
       <CustomerTopBar backHref="/" backLabel="Home" title="Service Status" />
 
       <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col justify-center px-4 py-10">
-        <div className="apple-card p-7">
+        <div className="fd-card-maroon p-7">
           <div className="flex items-center gap-3.5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-[var(--orange)]/12 text-[var(--orange)]">
-              <Wrench className="h-6 w-6" strokeWidth={1.75} />
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#FF943B] text-black">
+              <Wrench className="h-6 w-6" strokeWidth={2.2} />
             </div>
             <div>
-              <p className="text-[12px] font-semibold uppercase tracking-[0.02em] text-[var(--orange)]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#FF943B]">
                 {state.maintenance_mode ? 'Scheduled Maintenance' : 'Platform Operational'}
               </p>
-              <h1 className="text-[20px] font-semibold tracking-[-0.015em] text-[var(--label)]">
-                QR Dine Service Notice
+              <h1 className="font-display text-[26px] leading-tight text-white">
+                Service Notice
               </h1>
             </div>
           </div>
 
-          <p className="mt-5 text-[14px] leading-relaxed text-[var(--label-2)]">
+          <p className="mt-5 text-[14px] leading-relaxed text-white/80">
             {state.maintenance_mode
               ? state.maintenance_message
               : 'Platform maintenance is not currently active. You can return to the main menu portal.'}
           </p>
 
           {state.maintenance_scheduled_end && (
-            <div className="mt-4 flex items-center gap-2.5 rounded-[12px] bg-[var(--fill-2)]/60 px-4 py-3 text-[13px] text-[var(--label-2)]">
-              <Clock className="h-4 w-4 shrink-0 text-[var(--accent-text)]" />
+            <div className="mt-4 flex items-center gap-2.5 rounded-[18px] bg-[#530901] px-4 py-3 text-[13px] text-white/80">
+              <Clock className="h-4 w-4 shrink-0 text-[#FF943B]" />
               <span>
                 Expected completion:{' '}
-                <strong className="text-[var(--label)]">
+                <strong className="text-white">
                   {new Date(state.maintenance_scheduled_end).toLocaleString()}
                 </strong>
               </span>
@@ -71,21 +71,21 @@ export default async function MaintenancePage() {
           )}
 
           {state.emergency_notice && (
-            <div className="mt-4 rounded-[12px] border border-[var(--orange)]/25 bg-[var(--orange)]/10 px-4 py-3 text-[13px] text-[var(--label)]">
+            <div className="mt-4 rounded-[18px] bg-[#DE950C] px-4 py-3 text-[13px] font-semibold text-black">
               {state.emergency_notice}
             </div>
           )}
 
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--separator)] pt-5">
-            <Link href="/" className="apple-btn-primary !min-h-[40px]">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/12 pt-5">
+            <Link href="/" className="fd-pill-white min-h-[44px] px-6 text-[14px]">
               Return Home
             </Link>
             <a
               href={APP_URLS.superAdmin}
-              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--accent-text)] hover:underline"
+              className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#FF943B] hover:underline"
             >
               <ShieldCheck className="h-4 w-4" />
-              Super Admin Access
+              Super Admin
             </a>
           </div>
         </div>

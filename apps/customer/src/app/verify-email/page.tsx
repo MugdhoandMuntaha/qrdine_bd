@@ -45,34 +45,34 @@ function VerifyEmailContent() {
   }, [token]);
 
   return (
-    <div className="text-center">
+    <div className={status === 'success' ? 'rounded-[30px] bg-[#DE950C] p-7 text-center text-black' : 'fd-card-maroon p-7 text-center'}>
       {status === 'loading' && (
         <>
-          <Loader2 className="mx-auto h-9 w-9 animate-spin text-[var(--accent-text)]" />
-          <h1 className="mt-4 text-[20px] font-semibold text-[var(--label)]">Verifying Email</h1>
-          <p className="mt-2 text-[14px] text-[var(--label-2)]">{message}</p>
+          <Loader2 className="mx-auto h-9 w-9 animate-spin text-[#FF943B]" />
+          <h1 className="font-display mt-4 text-[28px] leading-none text-[#FF943B]">Verifying Email</h1>
+          <p className="mt-2 text-[14px] text-white/75">{message}</p>
         </>
       )}
       {status === 'success' && (
         <>
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--green)]/12 text-[var(--green)]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-black text-[#FF943B]">
             <CheckCircle2 className="h-6 w-6" />
           </div>
-          <h1 className="mt-4 text-[20px] font-semibold text-[var(--label)]">Email Verified</h1>
-          <p className="mt-2 text-[14px] text-[var(--label-2)]">{message}</p>
-          <Link href="/login" className="apple-btn-primary mt-6 !min-h-[44px] w-full !rounded-[12px]">
+          <h1 className="font-display mt-4 text-[28px] leading-none text-black">Email Verified</h1>
+          <p className="mt-2 text-[14px] font-medium text-black/80">{message}</p>
+          <Link href="/login" className="fd-pill-white mt-6 min-h-[48px] w-full text-[14px]">
             Continue to Sign In
           </Link>
         </>
       )}
       {status === 'error' && (
         <>
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--red)]/12 text-[var(--red)]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#FF943B] text-black">
             <AlertTriangle className="h-6 w-6" />
           </div>
-          <h1 className="mt-4 text-[20px] font-semibold text-[var(--label)]">Verification Failed</h1>
-          <p className="mt-2 text-[14px] text-[var(--label-2)]">{message}</p>
-          <Link href="/login" className="apple-btn-secondary mt-6 !min-h-[44px] w-full !rounded-[12px]">
+          <h1 className="font-display mt-4 text-[28px] leading-none text-[#FF943B]">Verification Failed</h1>
+          <p className="mt-2 text-[14px] text-white/80">{message}</p>
+          <Link href="/login" className="fd-pill-white mt-6 min-h-[48px] w-full text-[14px]">
             Back to Sign In
           </Link>
         </>
@@ -83,20 +83,18 @@ function VerifyEmailContent() {
 
 export default function VerifyEmailPage() {
   return (
-    <div className="flex min-h-screen flex-col text-[var(--label)]">
+    <div className="flex min-h-screen flex-col bg-[#6D0D02] text-white">
       <CustomerTopBar backHref="/" backLabel="Home" title="Verify Email" />
       <main className="mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-center px-4 py-10">
-        <div className="apple-card p-6 sm:p-8">
-          <Suspense
-            fallback={
-              <div className="flex items-center justify-center py-6">
-                <Loader2 className="h-5 w-5 animate-spin text-[var(--accent-text)]" />
-              </div>
-            }
-          >
-            <VerifyEmailContent />
-          </Suspense>
-        </div>
+        <Suspense
+          fallback={
+            <div className="flex items-center justify-center py-6">
+              <Loader2 className="h-6 w-6 animate-spin text-[#FF943B]" />
+            </div>
+          }
+        >
+          <VerifyEmailContent />
+        </Suspense>
       </main>
     </div>
   );

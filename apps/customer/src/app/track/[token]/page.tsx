@@ -18,8 +18,6 @@ import {
   Send,
   ArrowLeft,
 } from 'lucide-react';
-import { StatusBadge, orderStatusTone } from '@qrdine/ui/Badge';
-import { ThemeSwitcher } from '@qrdine/ui/ThemeSwitcher';
 
 interface OrderRecord {
   id: string;
@@ -147,61 +145,74 @@ function FeedbackSheet({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true">
-      <div className="absolute inset-0 bg-black/45 backdrop-blur-[2px]" onClick={onClose} />
-      <div className="relative w-full overflow-hidden rounded-t-[26px] border border-[var(--separator)] bg-[var(--bg-cell)] p-5 shadow-2xl sm:max-w-md sm:rounded-[26px]">
-        <div className="mx-auto mb-3 h-[5px] w-9 rounded-full bg-[var(--label-4)] sm:hidden" />
-        <div className="flex items-center justify-between border-b border-[var(--separator)] pb-3">
-          <h2 className="text-[17px] font-semibold text-[var(--label)]">Feedback & Support</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--fill-2)] text-[var(--label-2)]"
-          >
-            <X className="h-4 w-4" />
+      <div className="absolute inset-0 bg-black/65 backdrop-blur-[2px]" onClick={onClose} />
+      <div className="relative w-full overflow-hidden rounded-t-[30px] bg-[#6D0D02] p-5 text-white shadow-2xl sm:max-w-md sm:rounded-[30px]">
+        <div className="mx-auto mb-3 h-[4px] w-10 rounded-full bg-white/25 sm:hidden" />
+        <div className="flex items-center justify-between pb-3">
+          <h2 className="font-display text-[24px] leading-none text-[#FF943B]">Feedback</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className="fd-icon-btn">
+            <X className="h-5 w-5" />
           </button>
         </div>
 
         {submitted ? (
-          <div className="py-6 text-center">
-            <CheckCircle2 className="mx-auto h-10 w-10 text-[var(--green)]" />
-            <p className="mt-3 text-[16px] font-semibold text-[var(--label)]">Thank You</p>
-            <p className="mt-1 text-[13px] text-[var(--label-2)]">Your message has been shared with the restaurant.</p>
-            <button type="button" onClick={onClose} className="apple-btn-primary mt-5 !min-h-[42px] w-full">
+          <div className="rounded-[24px] bg-[#DE950C] p-6 text-center text-black">
+            <CheckCircle2 className="mx-auto h-10 w-10" strokeWidth={2.2} />
+            <p className="font-display mt-3 text-[26px]">Thank You!</p>
+            <p className="mt-1 text-[13px] font-medium text-black/80">
+              Your message has been shared with the restaurant.
+            </p>
+            <button type="button" onClick={onClose} className="fd-pill-white mt-5 min-h-[46px] w-full text-[14px]">
               Done
             </button>
           </div>
         ) : (
-          <form onSubmit={submit} className="mt-4 space-y-4">
-            <div role="group" aria-label="Feedback Type" className="apple-segmented grid w-full grid-cols-2">
-              <button type="button" aria-pressed={mode === 'feedback'} onClick={() => setMode('feedback')} className="apple-segmented-btn">
+          <form onSubmit={submit} className="mt-2 space-y-4">
+            <div role="group" aria-label="Feedback Type" className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setMode('feedback')}
+                className={`min-h-[42px] rounded-full text-[13px] font-bold transition ${
+                  mode === 'feedback' ? 'bg-[#FF943B] text-black' : 'bg-[#7F2A20] text-white'
+                }`}
+              >
                 Rate Order
               </button>
-              <button type="button" aria-pressed={mode === 'complaint'} onClick={() => setMode('complaint')} className="apple-segmented-btn">
+              <button
+                type="button"
+                onClick={() => setMode('complaint')}
+                className={`min-h-[42px] rounded-full text-[13px] font-bold transition ${
+                  mode === 'complaint' ? 'bg-[#FF943B] text-black' : 'bg-[#7F2A20] text-white'
+                }`}
+              >
                 Report Issue
               </button>
             </div>
 
             {mode === 'feedback' ? (
-              <div className="flex items-center justify-center gap-2 py-1">
+              <div className="flex items-center justify-center gap-2 rounded-[22px] bg-[#7F2A20] py-3">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
                     key={star}
                     type="button"
                     aria-label={`${star} stars`}
                     onClick={() => setFoodRating(star)}
-                    className="p-1"
+                    className="p-1 transition active:scale-90"
                   >
                     <Star
                       className={`h-8 w-8 ${
-                        star <= foodRating ? 'fill-amber-400 text-amber-500' : 'text-[var(--label-4)]'
+                        star <= foodRating ? 'fill-[#FF943B] text-[#FF943B]' : 'text-white/30'
                       }`}
                     />
                   </button>
                 ))}
               </div>
             ) : (
-              <select value={category} onChange={(e) => setCategory(e.target.value)} className="apple-field !min-h-[42px]">
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="fd-input-dark"
+              >
                 <option value="late_order">Late order</option>
                 <option value="wrong_item">Wrong or missing item</option>
                 <option value="food_quality">Food quality</option>
@@ -215,12 +226,12 @@ function FeedbackSheet({
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               placeholder={mode === 'feedback' ? 'Tell us what you enjoyed…' : 'Describe the issue so staff can help…'}
-              className="apple-field !min-h-[88px] py-2.5"
+              className="fd-input-dark !min-h-[96px] py-3"
             />
 
-            {err && <p className="text-[13px] text-[var(--red)]">{err}</p>}
+            {err && <p className="text-[13px] font-medium text-[#FF943B]">{err}</p>}
 
-            <button type="submit" disabled={loading} className="apple-btn-primary !min-h-[44px] w-full">
+            <button type="submit" disabled={loading} className="fd-pill-white min-h-[48px] w-full text-[14px]">
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
               Submit
             </button>
@@ -339,20 +350,20 @@ export default function OrderTrackingPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-grouped)]">
-        <Loader2 className="h-7 w-7 animate-spin text-[var(--accent-text)]" />
+      <div className="flex min-h-screen items-center justify-center bg-[#6D0D02]">
+        <Loader2 className="h-8 w-8 animate-spin text-[#FF943B]" />
       </div>
     );
   }
 
   if (error || !order) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-grouped)] px-5">
-        <div className="apple-card w-full max-w-sm rounded-[24px] p-7 text-center">
-          <AlertCircle className="mx-auto h-10 w-10 text-[var(--red)]" />
-          <h1 className="mt-3 text-[18px] font-semibold text-[var(--label)]">Tracking Link Invalid</h1>
-          <p className="mt-1.5 text-[14px] text-[var(--label-2)]">{error || 'Order not found'}</p>
-          <Link href="/" className="apple-btn-primary mt-5 !min-h-[44px] w-full">
+      <div className="flex min-h-screen items-center justify-center bg-[#6D0D02] px-5">
+        <div className="w-full max-w-sm rounded-[30px] bg-[#DE950C] p-7 text-center text-black">
+          <AlertCircle className="mx-auto h-10 w-10" strokeWidth={2.2} />
+          <h1 className="font-display mt-3 text-[28px] leading-tight">Link Invalid</h1>
+          <p className="mt-1.5 text-[14px] font-medium text-black/80">{error || 'Order not found'}</p>
+          <Link href="/" className="fd-pill-white mt-6 min-h-[48px] w-full text-[14px]">
             Return Home
           </Link>
         </div>
@@ -366,65 +377,57 @@ export default function OrderTrackingPage() {
   const canPing = ['accepted', 'preparing', 'delayed'].includes(order.status);
 
   return (
-    <div className="min-h-screen pb-14 text-[var(--label)]">
-      {/* Liquid Glass Top Bar */}
-      <header data-refract="0.55" className="apple-glass apple-glass-text sticky top-0 z-30 border-b">
-        <div className="mx-auto flex h-[56px] max-w-[560px] items-center justify-between gap-2 px-4">
-          <Link
-            href={`/r/${order.restaurant_slug}`}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] px-2 text-[14px] font-medium text-[var(--accent-text)] hover:bg-[var(--fill-2)]"
-          >
-            <ArrowLeft className="h-4 w-4" strokeWidth={2} />
-            Menu
+    <div className="min-h-screen bg-[#6D0D02] pb-16 text-white">
+      {/* 3-Column Header matching Screen 3 */}
+      <header className="sticky top-0 z-30 bg-[#6D0D02]/95 backdrop-blur-md">
+        <div className="mx-auto flex h-[64px] max-w-[520px] items-center justify-between gap-3 px-4">
+          <Link href={`/r/${order.restaurant_slug}`} aria-label="Back to Menu" className="fd-icon-btn">
+            <ArrowLeft className="h-5 w-5" strokeWidth={2.2} />
           </Link>
-          <span className="font-mono text-[14px] font-semibold tabular-nums text-[var(--label)]">
-            #{order.token_number}
-          </span>
-          <div className="flex items-center gap-1.5">
-            <ThemeSwitcher />
-            <button
-              type="button"
-              onClick={() => void fetchOrder()}
-              aria-label="Refresh Order"
-              className="apple-btn-secondary !w-[32px] !min-h-[32px] !px-0"
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-            </button>
-          </div>
+          <span className="text-[16px] font-semibold text-white">Order #{order.token_number}</span>
+          <button
+            type="button"
+            onClick={() => void fetchOrder()}
+            aria-label="Refresh Order"
+            className="fd-icon-btn"
+          >
+            <RefreshCw className="h-4.5 w-4.5" strokeWidth={2.2} />
+          </button>
         </div>
       </header>
-      <div className="apple-scroll-edge" aria-hidden="true" />
 
-      <main className="mx-auto max-w-[560px] space-y-4 px-4 pt-5">
-        {/* Live Status Hero Card */}
-        <section className="apple-card p-5 text-center">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--fill-2)] px-3 py-1 text-[12px] font-medium text-[var(--label-2)]">
-            <span className={`h-2 w-2 rounded-full ${liveConnected ? 'bg-[var(--green)]' : 'bg-[var(--orange)]'}`} />
+      <main className="mx-auto max-w-[520px] space-y-4 px-4 pt-2">
+        {/* Framed Mustard-Gold Live Status Hero Card */}
+        <section className="rounded-[32px] bg-[#DE950C] p-6 text-center text-black">
+          <div className="inline-flex items-center gap-2 rounded-full bg-black/12 px-3.5 py-1 text-[12px] font-bold">
+            <span className={`h-2 w-2 rounded-full ${liveConnected ? 'bg-[#15803d]' : 'bg-black/60'}`} />
             {liveConnected ? 'Live Updates On' : 'Auto-Refreshing'}
           </div>
-          <p className="mt-3 text-[13px] text-[var(--label-2)]">{order.restaurant_name}</p>
-          <h1 className="mt-1 font-mono text-[38px] font-bold leading-none tracking-tight tabular-nums text-[var(--label)]">
+          <p className="mt-3 text-[13px] font-bold uppercase tracking-[0.06em] text-black/70">
+            {order.restaurant_name}
+          </p>
+          <h1 className="font-display mt-1 text-[52px] leading-none text-black">
             #{order.token_number}
           </h1>
           <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-            <StatusBadge tone={orderStatusTone(order.status)}>
-              <span className="capitalize">{order.status.replace(/_/g, ' ')}</span>
-            </StatusBadge>
-            <StatusBadge tone={orderStatusTone(order.payment_status)}>
-              <span className="capitalize">{order.payment_method.replace(/_/g, ' ')} · {order.payment_status}</span>
-            </StatusBadge>
+            <span className="rounded-full bg-black px-3.5 py-1 text-[12px] font-bold capitalize text-white">
+              {order.status.replace(/_/g, ' ')}
+            </span>
+            <span className="rounded-full bg-white px-3.5 py-1 text-[12px] font-bold capitalize text-black">
+              {order.payment_method.replace(/_/g, ' ')} · {order.payment_status}
+            </span>
           </div>
           {order.estimated_ready_at && !isTerminalFail && order.status !== 'completed' && (
-            <p className="mt-3 inline-flex items-center gap-1.5 text-[13px] text-[var(--label-2)]">
-              <Clock className="h-3.5 w-3.5" />
+            <p className="mt-3.5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-black/80">
+              <Clock className="h-4 w-4" strokeWidth={2.2} />
               Est. ready around{' '}
-              <span className="font-mono font-semibold tabular-nums text-[var(--label)]">
+              <span className="font-mono font-bold tabular-nums text-black">
                 {new Date(order.estimated_ready_at).toLocaleTimeString('en-BD', { hour: '2-digit', minute: '2-digit' })}
               </span>
             </p>
           )}
           {isTerminalFail && order.cancellation_reason && (
-            <p className="mt-3 text-[13px] text-[var(--red)]">{order.cancellation_reason}</p>
+            <p className="mt-3 text-[13px] font-semibold text-black">{order.cancellation_reason}</p>
           )}
 
           {/* 5-step progress tracker */}
@@ -436,15 +439,13 @@ export default function OrderTrackingPage() {
                 return (
                   <div key={s.key} className="flex flex-col items-center gap-1.5">
                     <div
-                      className={`flex h-9 w-9 items-center justify-center rounded-full transition ${
-                        done
-                          ? 'bg-[var(--accent-fill)] text-white'
-                          : 'bg-[var(--fill-2)] text-[var(--label-3)]'
+                      className={`flex h-10 w-10 items-center justify-center rounded-full transition ${
+                        done ? 'bg-black text-white' : 'bg-black/15 text-black/45'
                       }`}
                     >
-                      <Icon className="h-4 w-4" strokeWidth={2} />
+                      <Icon className="h-4.5 w-4.5" strokeWidth={2.2} />
                     </div>
-                    <span className={`text-[12px] font-medium ${done ? 'text-[var(--label)]' : 'text-[var(--label-3)]'}`}>
+                    <span className={`text-[11px] font-bold ${done ? 'text-black' : 'text-black/50'}`}>
                       {s.label}
                     </span>
                   </div>
@@ -456,24 +457,24 @@ export default function OrderTrackingPage() {
 
         {/* Action Feedback */}
         {actionMsg && (
-          <div role="status" className="rounded-[14px] border border-[var(--green)]/25 bg-[var(--green)]/12 px-4 py-3 text-[13px] font-medium text-[var(--green)]">
+          <div role="status" className="rounded-full bg-[#0C8FDE] px-4 py-3 text-center text-[13px] font-bold text-black">
             {actionMsg}
           </div>
         )}
         {actionErr && (
-          <div role="alert" className="rounded-[14px] border border-[var(--red)]/25 bg-[var(--red)]/10 px-4 py-3 text-[13px] font-medium text-[var(--red)]">
+          <div role="alert" className="rounded-full bg-[#7F2A20] px-4 py-3 text-center text-[13px] font-semibold text-[#FF943B]">
             {actionErr}
           </div>
         )}
 
         {/* Quick Actions */}
-        <section className="apple-card grid grid-cols-1 gap-2.5 p-4 sm:grid-cols-2">
+        <section className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {canPing && (
             <button
               type="button"
               disabled={pingLoading}
               onClick={() => void handlePing()}
-              className="apple-btn-secondary !min-h-[44px] w-full !font-semibold"
+              className="fd-pill-orange min-h-[48px] w-full text-[14px]"
             >
               {pingLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Bell className="h-4 w-4" />}
               Ask for Update
@@ -482,7 +483,7 @@ export default function OrderTrackingPage() {
           <button
             type="button"
             onClick={() => setShowFeedback(true)}
-            className="apple-btn-primary !min-h-[44px] w-full"
+            className={`fd-pill-white min-h-[48px] w-full text-[14px] ${!canPing ? 'sm:col-span-2' : ''}`}
           >
             <MessageSquare className="h-4 w-4" />
             Rate or Report Issue
@@ -491,75 +492,80 @@ export default function OrderTrackingPage() {
             <button
               type="button"
               onClick={() => setConfirmCancel(true)}
-              className="apple-btn-secondary !min-h-[44px] w-full text-[var(--red)] sm:col-span-2"
+              className="fd-pill-maroon min-h-[46px] w-full text-[14px] text-[#FF943B] sm:col-span-2"
             >
               Cancel Order
             </button>
           )}
           {confirmCancel && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[var(--red)]/25 bg-[var(--red)]/8 p-3 sm:col-span-2">
-              <span className="text-[13px] font-medium text-[var(--label)]">Cancel this order?</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[24px] bg-[#7F2A20] p-4 sm:col-span-2">
+              <span className="text-[14px] font-semibold text-white">Cancel this order?</span>
               <div className="flex gap-2">
-                <button type="button" onClick={() => setConfirmCancel(false)} className="apple-btn-secondary !min-h-[34px]">
+                <button type="button" onClick={() => setConfirmCancel(false)} className="fd-pill-white min-h-[38px] px-4 text-[13px]">
                   Keep Order
                 </button>
-                <button type="button" disabled={cancelLoading} onClick={() => void handleCancel()} className="apple-btn-destructive !min-h-[34px]">
-                  {cancelLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Confirm Cancel'}
+                <button
+                  type="button"
+                  disabled={cancelLoading}
+                  onClick={() => void handleCancel()}
+                  className="inline-flex min-h-[38px] items-center justify-center rounded-full bg-[#dc2626] px-4 text-[13px] font-bold text-white"
+                >
+                  {cancelLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Confirm'}
                 </button>
               </div>
             </div>
           )}
         </section>
 
-        {/* Receipt */}
-        <section className="apple-card overflow-hidden">
-          <div className="border-b border-[var(--separator)] px-5 py-3.5">
-            <h2 className="text-[15px] font-semibold text-[var(--label)]">Order Summary</h2>
+        {/* Order Summary */}
+        <section className="fd-card-maroon overflow-hidden">
+          <div className="border-b border-white/12 px-5 py-3.5">
+            <h2 className="font-display text-[22px] leading-none text-[#FF943B]">Order Summary</h2>
           </div>
-          <div className="divide-y divide-[var(--separator)] px-5">
+          <div className="divide-y divide-white/12 px-5">
             {items.map((it) => (
-              <div key={it.id} className="flex items-start justify-between gap-3 py-3 text-[14px]">
+              <div key={it.id} className="flex items-start justify-between gap-3 py-3.5 text-[14px]">
                 <div className="min-w-0">
-                  <p className="font-medium text-[var(--label)]">
-                    <span className="font-mono text-[var(--label-2)]">{it.quantity}×</span> {it.item_name_snapshot}
+                  <p className="font-semibold text-white">
+                    <span className="font-mono text-[#FF943B]">{it.quantity}×</span> {it.item_name_snapshot}
                   </p>
                   {it.variant_name_snapshot && (
-                    <p className="text-[12px] text-[var(--label-2)]">{it.variant_name_snapshot}</p>
+                    <p className="text-[12px] text-white/70">{it.variant_name_snapshot}</p>
                   )}
                   {it.special_instructions && (
-                    <p className="text-[12px] italic text-[var(--label-2)]">{it.special_instructions}</p>
+                    <p className="text-[12px] italic text-white/70">{it.special_instructions}</p>
                   )}
                 </div>
-                <span className="shrink-0 font-mono font-medium tabular-nums text-[var(--label)]">
+                <span className="shrink-0 font-mono font-bold tabular-nums text-white">
                   {fmt(it.line_total_poisha)}
                 </span>
               </div>
             ))}
           </div>
-          <div className="space-y-1.5 border-t border-[var(--separator)] bg-[var(--fill-2)]/40 px-5 py-3.5 text-[13px]">
-            <div className="flex justify-between text-[var(--label-2)]">
+          <div className="space-y-1.5 bg-[#530901] px-5 py-4 text-[13px]">
+            <div className="flex justify-between text-white/75">
               <span>Subtotal</span>
               <span className="font-mono tabular-nums">{fmt(order.subtotal_poisha)}</span>
             </div>
             {Number(order.discount_poisha) > 0 && (
-              <div className="flex justify-between text-[var(--green)]">
+              <div className="flex justify-between text-[#4ade80]">
                 <span>Discount</span>
                 <span className="font-mono tabular-nums">-{fmt(order.discount_poisha)}</span>
               </div>
             )}
             {Number(order.tax_poisha) > 0 && (
-              <div className="flex justify-between text-[var(--label-2)]">
+              <div className="flex justify-between text-white/75">
                 <span>VAT</span>
                 <span className="font-mono tabular-nums">{fmt(order.tax_poisha)}</span>
               </div>
             )}
             {Number(order.service_charge_poisha) > 0 && (
-              <div className="flex justify-between text-[var(--label-2)]">
+              <div className="flex justify-between text-white/75">
                 <span>Service Charge</span>
                 <span className="font-mono tabular-nums">{fmt(order.service_charge_poisha)}</span>
               </div>
             )}
-            <div className="flex justify-between border-t border-[var(--separator)] pt-2 text-[15px] font-semibold text-[var(--label)]">
+            <div className="flex justify-between border-t border-white/15 pt-2.5 text-[16px] font-bold text-[#FF943B]">
               <span>Total</span>
               <span className="font-mono tabular-nums">{fmt(order.total_poisha)}</span>
             </div>
@@ -568,20 +574,20 @@ export default function OrderTrackingPage() {
 
         {/* Live Updates Timeline */}
         {(notifications.length > 0 || pings.length > 0) && (
-          <section className="apple-card overflow-hidden">
-            <div className="border-b border-[var(--separator)] px-5 py-3.5">
-              <h2 className="text-[15px] font-semibold text-[var(--label)]">Updates</h2>
+          <section className="fd-card-maroon overflow-hidden">
+            <div className="border-b border-white/12 px-5 py-3.5">
+              <h2 className="font-display text-[22px] leading-none text-[#FF943B]">Updates</h2>
             </div>
-            <div className="divide-y divide-[var(--separator)]">
+            <div className="divide-y divide-white/12">
               {notifications.map((n) => (
-                <div key={n.id} className="px-5 py-3 text-[13px]">
+                <div key={n.id} className="px-5 py-3.5 text-[13px]">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-[var(--label)]">{n.title}</span>
-                    <span className="font-mono text-[12px] text-[var(--label-2)]">
+                    <span className="font-bold text-white">{n.title}</span>
+                    <span className="font-mono text-[12px] text-white/60">
                       {new Date(n.created_at).toLocaleTimeString('en-BD', { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-[var(--label-2)]">{n.body}</p>
+                  <p className="mt-0.5 text-white/75">{n.body}</p>
                 </div>
               ))}
             </div>

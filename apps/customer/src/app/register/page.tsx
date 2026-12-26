@@ -3,8 +3,9 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { QrCode, Store, User, ArrowRight, CheckCircle2, ShieldAlert, Loader2 } from 'lucide-react';
+import { Store, User, ArrowRight, CheckCircle2, ShieldAlert, Loader2 } from 'lucide-react';
 import { APP_URLS } from '@qrdine/ui/urls';
+import { BrandMark } from '@/components/BrandMark';
 import { CustomerTopBar } from '@/components/CustomerTopBar';
 
 export default function RegisterPage() {
@@ -61,62 +62,59 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col text-[var(--label)]">
+    <div className="flex min-h-screen flex-col bg-[#6D0D02] text-white">
       <CustomerTopBar backHref="/" backLabel="Home" title="Create Account" />
 
-      <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col justify-center px-4 py-10">
+      <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col justify-center px-4 py-8">
         <div className="mb-6 flex flex-col items-center text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-[var(--accent-fill)] text-white shadow-sm">
-            <QrCode className="h-6 w-6" strokeWidth={2} />
-          </div>
-          <h1 className="mt-4 text-[24px] font-semibold tracking-[-0.02em] text-[var(--label)]">
-            {done ? 'Restaurant Registered' : 'Join QR Dine'}
+          <BrandMark className="h-12 w-12 text-[#FF943B]" />
+          <h1 className="font-display mt-3 text-[36px] leading-none text-[#FF943B]">
+            {done ? 'Workspace Ready' : 'Join QR Dine'}
           </h1>
-          <p className="mt-1 text-[14px] text-[var(--label-2)]">
+          <p className="mt-2 text-[14px] text-white/75">
             {done
-              ? 'Your workspace is ready for setup while verification completes.'
+              ? 'Your restaurant is ready for setup while verification completes.'
               : 'Create a diner account for rewards or onboard your restaurant.'}
           </p>
         </div>
 
-        <div className="apple-card p-6">
+        <div className={done ? 'rounded-[30px] bg-[#DE950C] p-6 text-black' : 'fd-card-maroon p-6'}>
           {done ? (
             <div className="text-center">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--green)]/12 text-[var(--green)]">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-black text-[#FF943B]">
                 <CheckCircle2 className="h-6 w-6" />
               </div>
-              <p className="mt-4 text-[14px] leading-relaxed text-[var(--label-2)]">
-                Workspace <span className="font-mono font-semibold text-[var(--label)]">{done.slug}</span>{' '}
-                has been created with a 14-day trial. Once approved by a Platform Super Admin, your QR
-                menu goes live immediately.
+              <p className="mt-4 text-[14px] font-medium leading-relaxed text-black/85">
+                Workspace <span className="font-mono font-bold text-black">{done.slug}</span> has been
+                created with a 14-day trial. Once approved by a Platform Super Admin, your QR menu
+                goes live immediately.
               </p>
-              <a
-                href={APP_URLS.admin}
-                className="apple-btn-primary mt-6 !min-h-[46px] w-full !rounded-[12px] !text-[15px]"
-              >
+              <a href={APP_URLS.admin} className="fd-pill-white mt-6 min-h-[50px] w-full text-[15px]">
                 Open Restaurant Setup
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4" strokeWidth={2.4} />
               </a>
             </div>
           ) : (
             <>
-              <div role="group" aria-label="Account Type" className="apple-segmented mb-5 grid w-full grid-cols-2">
+              <div role="group" aria-label="Account Type" className="mb-5 grid grid-cols-2 gap-2">
                 <button
                   type="button"
-                  aria-pressed={mode === 'customer'}
                   onClick={() => setMode('customer')}
-                  className="apple-segmented-btn !min-h-[36px]"
+                  className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full text-[13px] font-bold transition ${
+                    mode === 'customer' ? 'bg-[#FF943B] text-black' : 'bg-[#530901] text-white/80'
+                  }`}
                 >
-                  <User className="h-3.5 w-3.5" />
+                  <User className="h-4 w-4" strokeWidth={2.2} />
                   Customer
                 </button>
                 <button
                   type="button"
-                  aria-pressed={mode === 'restaurant'}
                   onClick={() => setMode('restaurant')}
-                  className="apple-segmented-btn !min-h-[36px]"
+                  className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full text-[13px] font-bold transition ${
+                    mode === 'restaurant' ? 'bg-[#FF943B] text-black' : 'bg-[#530901] text-white/80'
+                  }`}
                 >
-                  <Store className="h-3.5 w-3.5" />
+                  <Store className="h-4 w-4" strokeWidth={2.2} />
                   Restaurant
                 </button>
               </div>
@@ -124,7 +122,7 @@ export default function RegisterPage() {
               {error && (
                 <div
                   role="alert"
-                  className="mb-4 flex items-start gap-2 rounded-[12px] border border-[var(--red)]/25 bg-[var(--red)]/10 p-3 text-[13px] text-[var(--red)]"
+                  className="mb-4 flex items-start gap-2 rounded-[16px] bg-[#530901] p-3.5 text-[13px] text-[#FF943B]"
                 >
                   <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{error}</span>
@@ -133,7 +131,7 @@ export default function RegisterPage() {
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label className="mb-1.5 block text-[13px] font-medium text-[var(--label-2)]">
+                  <label className="mb-1.5 block text-[12px] font-bold uppercase tracking-[0.04em] text-white/75">
                     Full Name
                   </label>
                   <input
@@ -142,13 +140,13 @@ export default function RegisterPage() {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Ayman Chowdhury"
-                    className="apple-field !min-h-[44px]"
+                    className="fd-input-dark"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1.5 block text-[13px] font-medium text-[var(--label-2)]">
+                    <label className="mb-1.5 block text-[12px] font-bold uppercase tracking-[0.04em] text-white/75">
                       Email
                     </label>
                     <input
@@ -157,11 +155,11 @@ export default function RegisterPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
-                      className="apple-field !min-h-[44px]"
+                      className="fd-input-dark"
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-[13px] font-medium text-[var(--label-2)]">
+                    <label className="mb-1.5 block text-[12px] font-bold uppercase tracking-[0.04em] text-white/75">
                       Phone
                     </label>
                     <input
@@ -170,13 +168,13 @@ export default function RegisterPage() {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+88017..."
-                      className="apple-field !min-h-[44px]"
+                      className="fd-input-dark"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-[13px] font-medium text-[var(--label-2)]">
+                  <label className="mb-1.5 block text-[12px] font-bold uppercase tracking-[0.04em] text-white/75">
                     Password
                   </label>
                   <input
@@ -186,14 +184,14 @@ export default function RegisterPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="At least 8 characters"
-                    className="apple-field !min-h-[44px]"
+                    className="fd-input-dark"
                   />
                 </div>
 
                 {mode === 'restaurant' && (
-                  <div className="space-y-3.5 border-t border-[var(--separator)] pt-4">
+                  <div className="space-y-3.5 border-t border-white/12 pt-4">
                     <div>
-                      <label className="mb-1.5 block text-[13px] font-medium text-[var(--label-2)]">
+                      <label className="mb-1.5 block text-[12px] font-bold uppercase tracking-[0.04em] text-white/75">
                         Restaurant Name
                       </label>
                       <input
@@ -202,12 +200,12 @@ export default function RegisterPage() {
                         value={restaurantName}
                         onChange={(e) => setRestaurantName(e.target.value)}
                         placeholder="Spice House Dhaka"
-                        className="apple-field !min-h-[44px]"
+                        className="fd-input-dark"
                       />
                     </div>
                     <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                       <div>
-                        <label className="mb-1.5 block text-[13px] font-medium text-[var(--label-2)]">
+                        <label className="mb-1.5 block text-[12px] font-bold uppercase tracking-[0.04em] text-white/75">
                           City
                         </label>
                         <input
@@ -215,17 +213,17 @@ export default function RegisterPage() {
                           value={city}
                           onChange={(e) => setCity(e.target.value)}
                           placeholder="Dhaka"
-                          className="apple-field !min-h-[44px]"
+                          className="fd-input-dark"
                         />
                       </div>
                       <div>
-                        <label className="mb-1.5 block text-[13px] font-medium text-[var(--label-2)]">
+                        <label className="mb-1.5 block text-[12px] font-bold uppercase tracking-[0.04em] text-white/75">
                           Plan
                         </label>
                         <select
                           value={planCode}
                           onChange={(e) => setPlanCode(e.target.value as 'starter' | 'growth' | 'pro')}
-                          className="apple-field !min-h-[44px]"
+                          className="fd-input-dark"
                         >
                           <option value="starter">Starter</option>
                           <option value="growth">Growth</option>
@@ -234,7 +232,7 @@ export default function RegisterPage() {
                       </div>
                     </div>
                     <div>
-                      <label className="mb-1.5 block text-[13px] font-medium text-[var(--label-2)]">
+                      <label className="mb-1.5 block text-[12px] font-bold uppercase tracking-[0.04em] text-white/75">
                         Address
                       </label>
                       <input
@@ -242,7 +240,7 @@ export default function RegisterPage() {
                         value={address}
                         onChange={(e) => setAddress(e.target.value)}
                         placeholder="House 12, Road 11, Banani"
-                        className="apple-field !min-h-[44px]"
+                        className="fd-input-dark"
                       />
                     </div>
                   </div>
@@ -251,7 +249,7 @@ export default function RegisterPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="apple-btn-primary !min-h-[46px] w-full !rounded-[12px] !text-[15px]"
+                  className="fd-pill-white min-h-[50px] w-full text-[15px]"
                 >
                   {loading ? (
                     <>
@@ -261,15 +259,15 @@ export default function RegisterPage() {
                   ) : (
                     <>
                       {mode === 'customer' ? 'Create Account' : 'Register Restaurant'}
-                      <ArrowRight className="h-4 w-4" />
+                      <ArrowRight className="h-4 w-4" strokeWidth={2.4} />
                     </>
                   )}
                 </button>
               </form>
 
-              <p className="mt-5 text-center text-[13px] text-[var(--label-2)]">
+              <p className="mt-5 text-center text-[13px] text-white/75">
                 Already have an account?{' '}
-                <Link href="/login" className="font-semibold text-[var(--accent-text)] hover:underline">
+                <Link href="/login" className="font-bold text-[#FF943B] hover:underline">
                   Sign In
                 </Link>
               </p>

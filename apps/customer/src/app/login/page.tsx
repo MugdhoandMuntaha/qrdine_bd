@@ -3,8 +3,9 @@
 import React, { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { QrCode, Lock, Mail, ArrowRight, ShieldAlert, Loader2 } from 'lucide-react';
+import { Lock, Mail, ArrowRight, ShieldAlert, Loader2 } from 'lucide-react';
 import { APP_URLS } from '@qrdine/ui/urls';
+import { BrandMark } from '@/components/BrandMark';
 import { CustomerTopBar } from '@/components/CustomerTopBar';
 
 const DEMO_ACCOUNTS = [
@@ -81,24 +82,22 @@ function LoginFormInner() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-center px-4 py-10">
+    <main className="mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-center px-4 py-8">
       <div className="mb-6 flex flex-col items-center text-center">
-        <div className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-[var(--accent-fill)] text-white shadow-sm">
-          <QrCode className="h-6 w-6" strokeWidth={2} />
-        </div>
-        <h1 className="mt-4 text-[24px] font-semibold tracking-[-0.02em] text-[var(--label)]">
-          Sign In to QR Dine
+        <BrandMark className="h-12 w-12 text-[#FF943B]" />
+        <h1 className="font-display mt-3 text-[36px] leading-none text-[#FF943B]">
+          Welcome Back
         </h1>
-        <p className="mt-1 text-[14px] text-[var(--label-2)]">
+        <p className="mt-2 text-[14px] text-white/75">
           View your orders, bookings, loyalty rewards, or workspace.
         </p>
       </div>
 
-      <div className="apple-card p-6">
+      <div className="fd-card-maroon p-6">
         {error && (
           <div
             role="alert"
-            className="mb-4 flex items-start gap-2 rounded-[12px] border border-[var(--red)]/25 bg-[var(--red)]/10 p-3 text-[13px] text-[var(--red)]"
+            className="mb-4 flex items-start gap-2 rounded-[16px] bg-[#530901] p-3.5 text-[13px] text-[#FF943B]"
           >
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
@@ -113,11 +112,11 @@ function LoginFormInner() {
           }}
         >
           <div>
-            <label htmlFor="email" className="mb-1.5 block text-[13px] font-medium text-[var(--label-2)]">
+            <label htmlFor="email" className="mb-1.5 block text-[12px] font-bold uppercase tracking-[0.04em] text-white/75">
               Email Address
             </label>
             <div className="relative">
-              <Mail className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[var(--label-2)]" strokeWidth={1.75} />
+              <Mail className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-white/60" strokeWidth={2} />
               <input
                 id="email"
                 type="email"
@@ -125,22 +124,22 @@ function LoginFormInner() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="apple-field !min-h-[44px] pl-10"
+                className="fd-input-dark pl-10"
               />
             </div>
           </div>
 
           <div>
             <div className="mb-1.5 flex items-center justify-between">
-              <label htmlFor="password" className="text-[13px] font-medium text-[var(--label-2)]">
+              <label htmlFor="password" className="text-[12px] font-bold uppercase tracking-[0.04em] text-white/75">
                 Password
               </label>
-              <Link href="/forgot-password" className="text-[12px] font-medium text-[var(--accent-text)] hover:underline">
+              <Link href="/forgot-password" className="text-[12px] font-semibold text-[#FF943B] hover:underline">
                 Forgot Password?
               </Link>
             </div>
             <div className="relative">
-              <Lock className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[var(--label-2)]" strokeWidth={1.75} />
+              <Lock className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-white/60" strokeWidth={2} />
               <input
                 id="password"
                 type="password"
@@ -148,14 +147,14 @@ function LoginFormInner() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
-                className="apple-field !min-h-[44px] pl-10"
+                className="fd-input-dark pl-10"
               />
             </div>
           </div>
 
           {needs2fa && (
             <div>
-              <label htmlFor="totp" className="mb-1.5 block text-[13px] font-medium text-[var(--label-2)]">
+              <label htmlFor="totp" className="mb-1.5 block text-[12px] font-bold uppercase tracking-[0.04em] text-white/75">
                 Two-Factor Code
               </label>
               <input
@@ -166,7 +165,7 @@ function LoginFormInner() {
                 value={totpCode}
                 onChange={(e) => setTotpCode(e.target.value)}
                 placeholder="123456"
-                className="apple-field !min-h-[44px] tracking-widest"
+                className="fd-input-dark tracking-widest"
               />
             </div>
           )}
@@ -174,7 +173,7 @@ function LoginFormInner() {
           <button
             type="submit"
             disabled={loading}
-            className="apple-btn-primary !min-h-[46px] w-full !rounded-[12px] !text-[15px]"
+            className="fd-pill-white min-h-[50px] w-full text-[15px]"
           >
             {loading ? (
               <>
@@ -184,26 +183,26 @@ function LoginFormInner() {
             ) : (
               <>
                 Sign In
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4" strokeWidth={2.4} />
               </>
             )}
           </button>
         </form>
 
-        <p className="mt-5 text-center text-[13px] text-[var(--label-2)]">
+        <p className="mt-5 text-center text-[13px] text-white/75">
           New to QR Dine?{' '}
-          <Link href="/register" className="font-semibold text-[var(--accent-text)] hover:underline">
+          <Link href="/register" className="font-bold text-[#FF943B] hover:underline">
             Create Account
           </Link>
         </p>
       </div>
 
       {process.env.NODE_ENV !== 'production' && (
-        <div className="apple-card mt-5 overflow-hidden">
-          <div className="border-b border-[var(--separator)] px-4 py-2.5 text-[12px] font-semibold uppercase tracking-[0.02em] text-[var(--label-2)]">
+        <div className="fd-card-maroon mt-5 overflow-hidden">
+          <div className="border-b border-white/12 px-5 py-3 text-[12px] font-bold uppercase tracking-[0.05em] text-[#FF943B]">
             Quick Demo Access
           </div>
-          <div className="divide-y divide-[var(--separator)]">
+          <div className="divide-y divide-white/10">
             {DEMO_ACCOUNTS.map((acc) => (
               <button
                 key={acc.email}
@@ -214,10 +213,10 @@ function LoginFormInner() {
                   setPassword(acc.pass);
                   void submitLogin(acc.email, acc.pass, acc.dest);
                 }}
-                className="flex min-h-[44px] w-full items-center justify-between gap-2 px-4 py-2 text-left text-[13px] transition hover:bg-[var(--fill-2)]/50 disabled:opacity-50"
+                className="flex min-h-[44px] w-full items-center justify-between gap-2 px-5 py-2 text-left text-[13px] transition hover:bg-white/5 disabled:opacity-50"
               >
-                <span className="font-medium text-[var(--label)]">{acc.label}</span>
-                <span className="truncate font-mono text-[12px] text-[var(--label-2)]">{acc.email}</span>
+                <span className="font-semibold text-white">{acc.label}</span>
+                <span className="truncate font-mono text-[12px] text-white/60">{acc.email}</span>
               </button>
             ))}
           </div>
@@ -229,12 +228,12 @@ function LoginFormInner() {
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-screen flex-col text-[var(--label)]">
+    <div className="flex min-h-screen flex-col bg-[#6D0D02] text-white">
       <CustomerTopBar backHref="/" backLabel="Home" title="Sign In" />
       <Suspense
         fallback={
           <div className="flex flex-1 items-center justify-center">
-            <Loader2 className="h-6 w-6 animate-spin text-[var(--accent-text)]" />
+            <Loader2 className="h-7 w-7 animate-spin text-[#FF943B]" />
           </div>
         }
       >

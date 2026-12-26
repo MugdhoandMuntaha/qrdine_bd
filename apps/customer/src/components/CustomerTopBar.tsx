@@ -2,8 +2,8 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ArrowLeft, QrCode } from 'lucide-react';
-import { ThemeSwitcher } from '@qrdine/ui/ThemeSwitcher';
+import { ArrowLeft } from 'lucide-react';
+import { BrandMark } from '@/components/BrandMark';
 
 export function CustomerTopBar({
   title,
@@ -17,43 +17,36 @@ export function CustomerTopBar({
   rightSlot?: React.ReactNode;
 }) {
   return (
-    <>
-      <header data-refract="0.55" className="apple-glass apple-glass-text sticky top-0 z-30 border-b">
-        <div className="mx-auto flex h-[56px] max-w-[680px] items-center justify-between gap-2 px-4">
-          <div className="flex min-w-0 items-center gap-2">
-            {backHref ? (
-              <Link
-                href={backHref}
-                className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-[10px] px-1.5 text-[14px] font-medium text-[var(--accent-text)] transition hover:bg-[var(--fill-2)]"
-              >
-                <ArrowLeft className="h-4 w-4" strokeWidth={2} />
-                <span>{backLabel}</span>
-              </Link>
-            ) : (
-              <Link href="/" className="flex shrink-0 items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-[var(--accent-fill)] text-white">
-                  <QrCode className="h-[18px] w-[18px]" strokeWidth={2} />
-                </div>
-                <span className="text-[16px] font-semibold tracking-[-0.015em] text-[var(--label)]">
-                  QR Dine
-                </span>
-              </Link>
-            )}
-          </div>
-
-          {title && (
-            <p className="truncate text-[15px] font-semibold tracking-[-0.01em] text-[var(--label)]">
-              {title}
-            </p>
+    <header className="sticky top-0 z-30 bg-[#6D0D02]/95 backdrop-blur-md">
+      <div className="mx-auto flex h-[64px] max-w-[520px] items-center justify-between gap-3 px-4 md:max-w-[920px]">
+        <div className="flex shrink-0 items-center">
+          {backHref ? (
+            <Link
+              href={backHref}
+              aria-label={backLabel}
+              className="fd-icon-btn"
+            >
+              <ArrowLeft className="h-5 w-5" strokeWidth={2.2} />
+            </Link>
+          ) : (
+            <Link href="/" className="flex items-center gap-2" aria-label="QR Dine Home">
+              <BrandMark className="h-9 w-9 text-[#FF943B]" />
+            </Link>
           )}
-
-          <div className="flex shrink-0 items-center gap-1.5">
-            <ThemeSwitcher />
-            {rightSlot}
-          </div>
         </div>
-      </header>
-      <div className="apple-scroll-edge" aria-hidden="true" />
-    </>
+
+        {title ? (
+          <p className="min-w-0 flex-1 truncate text-center text-[16px] font-semibold tracking-[-0.01em] text-white">
+            {title}
+          </p>
+        ) : (
+          <div className="flex-1" />
+        )}
+
+        <div className="flex min-w-[42px] shrink-0 items-center justify-end gap-2">
+          {rightSlot ?? <span className="h-[42px] w-[42px]" aria-hidden="true" />}
+        </div>
+      </div>
+    </header>
   );
 }

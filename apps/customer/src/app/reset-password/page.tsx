@@ -51,15 +51,15 @@ function ResetPasswordForm() {
 
   if (done) {
     return (
-      <div className="text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--green)]/12 text-[var(--green)]">
+      <div className="rounded-[30px] bg-[#DE950C] p-7 text-center text-black">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-black text-[#FF943B]">
           <CheckCircle2 className="h-6 w-6" />
         </div>
-        <h1 className="mt-4 text-[20px] font-semibold text-[var(--label)]">Password Updated</h1>
-        <p className="mt-2 text-[14px] text-[var(--label-2)]">
+        <h1 className="font-display mt-4 text-[28px] leading-none text-black">Password Updated</h1>
+        <p className="mt-2 text-[14px] font-medium text-black/80">
           Your password has been reset. Redirecting to sign in…
         </p>
-        <Link href="/login" className="apple-btn-primary mt-5 !min-h-[44px] w-full">
+        <Link href="/login" className="fd-pill-white mt-6 min-h-[48px] w-full text-[14px]">
           Sign In Now
         </Link>
       </div>
@@ -67,18 +67,18 @@ function ResetPasswordForm() {
   }
 
   return (
-    <>
-      <h1 className="text-[20px] font-semibold tracking-[-0.015em] text-[var(--label)]">
+    <div className="fd-card-maroon p-6 sm:p-7">
+      <h1 className="font-display text-[30px] leading-none text-[#FF943B]">
         Set New Password
       </h1>
-      <p className="mt-1 text-[14px] text-[var(--label-2)]">
+      <p className="mt-2 text-[14px] text-white/75">
         Choose a strong password with at least 8 characters.
       </p>
 
       {error && (
         <div
           role="alert"
-          className="mt-4 flex items-start gap-2 rounded-[12px] border border-[var(--red)]/25 bg-[var(--red)]/10 p-3 text-[13px] text-[var(--red)]"
+          className="mt-4 flex items-start gap-2 rounded-[16px] bg-[#530901] p-3.5 text-[13px] text-[#FF943B]"
         >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
@@ -87,11 +87,11 @@ function ResetPasswordForm() {
 
       <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
         <div>
-          <label htmlFor="password" className="mb-1.5 block text-[13px] font-medium text-[var(--label-2)]">
+          <label htmlFor="password" className="mb-1.5 block text-[12px] font-bold uppercase tracking-[0.04em] text-white/75">
             New Password
           </label>
           <div className="relative">
-            <Lock className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[var(--label-2)]" strokeWidth={1.75} />
+            <Lock className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-white/60" strokeWidth={2} />
             <input
               id="password"
               type={showPassword ? 'text' : 'password'}
@@ -100,13 +100,13 @@ function ResetPasswordForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Min. 8 characters"
-              className="apple-field !min-h-[44px] pl-10 pr-10"
+              className="fd-input-dark pl-10 pr-10"
             />
             <button
               type="button"
               onClick={() => setShowPassword((s) => !s)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-3 top-3 text-[var(--label-2)] hover:text-[var(--label)]"
+              className="absolute right-3.5 top-3.5 text-white/60 hover:text-white"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
@@ -114,7 +114,7 @@ function ResetPasswordForm() {
         </div>
 
         <div>
-          <label htmlFor="confirmPassword" className="mb-1.5 block text-[13px] font-medium text-[var(--label-2)]">
+          <label htmlFor="confirmPassword" className="mb-1.5 block text-[12px] font-bold uppercase tracking-[0.04em] text-white/75">
             Confirm Password
           </label>
           <input
@@ -125,14 +125,14 @@ function ResetPasswordForm() {
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             placeholder="Re-enter new password"
-            className="apple-field !min-h-[44px]"
+            className="fd-input-dark"
           />
         </div>
 
         <button
           type="submit"
           disabled={loading || !token}
-          className="apple-btn-primary !min-h-[46px] w-full !rounded-[12px] !text-[15px]"
+          className="fd-pill-white min-h-[50px] w-full text-[15px]"
         >
           {loading ? (
             <>
@@ -144,26 +144,24 @@ function ResetPasswordForm() {
           )}
         </button>
       </form>
-    </>
+    </div>
   );
 }
 
 export default function ResetPasswordPage() {
   return (
-    <div className="flex min-h-screen flex-col text-[var(--label)]">
+    <div className="flex min-h-screen flex-col bg-[#6D0D02] text-white">
       <CustomerTopBar backHref="/login" backLabel="Sign In" title="New Password" />
       <main className="mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-center px-4 py-10">
-        <div className="apple-card p-6 sm:p-7">
-          <Suspense
-            fallback={
-              <div className="flex items-center justify-center py-6">
-                <Loader2 className="h-5 w-5 animate-spin text-[var(--accent-text)]" />
-              </div>
-            }
-          >
-            <ResetPasswordForm />
-          </Suspense>
-        </div>
+        <Suspense
+          fallback={
+            <div className="flex items-center justify-center py-6">
+              <Loader2 className="h-6 w-6 animate-spin text-[#FF943B]" />
+            </div>
+          }
+        >
+          <ResetPasswordForm />
+        </Suspense>
       </main>
     </div>
   );
