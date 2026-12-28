@@ -1566,7 +1566,7 @@ export function FreshMarketMenuView({
                   {recentTokens.map((tok, i) => (
                     <Link
                       key={tok}
-                      href={`/track/${encodeURIComponent(tok)}`}
+                      href={`/track/${encodeURIComponent(tok)}?theme=fresh_market_green`}
                       className="flex items-center justify-between py-2.5 text-[13.5px] font-medium text-[#1C1C1C] hover:text-[#03A601]"
                     >
                       <span>Order #{i + 1}</span>

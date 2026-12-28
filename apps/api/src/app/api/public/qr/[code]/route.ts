@@ -6,12 +6,21 @@ import { generateOpaqueToken, hmacSha256 } from '@/lib/utils';
 import { env } from '@/lib/env';
 import { handleApiError, DomainError } from '@/lib/api-helpers';
 
+interface ThemeSettingsRow {
+  theme_preset: string;
+  accent_color: string;
+  background_color: string;
+  text_color: string;
+}
+
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   context: { params: Promise<{ code: string }> }
 ) {
   try {
     const { code } = await context.params;
+    const isPreview = req.nextUrl.searchParams.get('preview') === '1';
+
     if (!code || code.length < 4) {
       throw new DomainError('Invalid QR code', 400, 'INVALID_QR');
     }
@@ -38,11 +47,28 @@ export async function GET(
         {
           valid: false,
           code: 'QR_DEACTIVATED',
-          message: 'This QR code has been deactivated or replaced. Please ask staff or scan the current table QR.',
+          message:
+            'This QR code has been deactivated or replaced. Please ask staff or scan the current table QR.',
         },
         { status: 404 }
       );
     }
+
+    const themeSettings = await withTenantContext(qrCtx.restaurant_id, async (db) => {
+      const { rows } = await db.query<ThemeSettingsRow>(
+        `SELECT theme_preset, accent_color, background_color, text_color
+         FROM restaurant_settings WHERE restaurant_id = $1 LIMIT 1`,
+        [qrCtx.restaurant_id]
+      );
+      return rows[0] ?? null;
+    });
+
+    const themePayload = {
+      themePreset: themeSettings?.theme_preset ?? 'food_pop_maroon',
+      accentColor: themeSettings?.accent_color ?? '#FF943B',
+      backgroundColor: themeSettings?.background_color ?? '#6D0D02',
+      textColor: themeSettings?.text_color ?? '#FFFFFF',
+    };
 
     if (qrCtx.onboarding_status !== 'approved') {
       return NextResponse.json(
@@ -51,9 +77,25 @@ export async function GET(
           code: 'RESTAURANT_UNAVAILABLE',
           restaurantName: qrCtx.restaurant_name,
           message: 'This restaurant is currently unavailable.',
+          ...themePayload,
         },
         { status: 403 }
       );
+    }
+
+    if (isPreview) {
+      return NextResponse.json({
+        valid: true,
+        restaurantId: qrCtx.restaurant_id,
+        restaurantSlug: qrCtx.restaurant_slug,
+        restaurantName: qrCtx.restaurant_name,
+        operationalStatus: qrCtx.operational_status,
+        qrType: qrCtx.qr_type,
+        tableId: qrCtx.table_id,
+        tableNumber: qrCtx.table_number,
+        tableDisplayName: qrCtx.table_display_name,
+        ...themePayload,
+      });
     }
 
     const cookieStore = await cookies();
@@ -83,16 +125,18 @@ export async function GET(
     }
 
     await withTenantContext(qrCtx.restaurant_id, async (db) => {
-      await db.query(`UPDATE qr_tokens SET last_scanned_at = NOW() WHERE restaurant_id = $1 AND id = $2`, [
-        qrCtx.restaurant_id,
-        qrCtx.qr_id,
-      ]);
+      await db.query(
+        `UPDATE qr_tokens SET last_scanned_at = NOW() WHERE restaurant_id = $1 AND id = $2`,
+        [qrCtx.restaurant_id, qrCtx.qr_id]
+      );
 
       if (!guestSessionId) {
         rawGuestToken = generateOpaqueToken(24);
         const tokenHash = hmacSha256(env.qrSigningSecret, rawGuestToken);
         const channel = qrCtx.qr_type === 'counter' ? 'counter_qr' : 'table_qr';
-        const { rows: [gs] } = await db.query<{ id: string }>(
+        const {
+          rows: [gs],
+        } = await db.query<{ id: string }>(
           `INSERT INTO guest_sessions (restaurant_id, table_id, session_token_hash, channel, display_label)
            VALUES ($1, $2, $3, $4, $5) RETURNING id`,
           [
@@ -123,6 +167,7 @@ export async function GET(
       tableNumber: qrCtx.table_number,
       tableDisplayName: qrCtx.table_display_name,
       guestSessionId,
+      ...themePayload,
     });
 
     if (rawGuestToken) {

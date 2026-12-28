@@ -41,10 +41,12 @@ export async function GET(
                 o.service_charge_poisha, o.total_poisha, o.estimated_prep_minutes,
                 o.estimated_ready_at, o.created_at, o.accepted_at, o.preparing_at,
                 o.ready_at, o.collected_at, o.cancelled_at, o.cancellation_reason,
-                t.table_number, t.display_name AS table_name
+                t.table_number, t.display_name AS table_name,
+                rs.theme_preset
          FROM orders o
          JOIN restaurants r ON r.id = o.restaurant_id
          LEFT JOIN restaurant_tables t ON t.id = o.table_id
+         LEFT JOIN restaurant_settings rs ON rs.restaurant_id = o.restaurant_id
          WHERE o.restaurant_id = $1 AND o.id = $2 LIMIT 1`,
         [auth.restaurant_id, auth.order_id]
       );
