@@ -10,6 +10,7 @@
     "./Badge": "./src/Badge.tsx",
     "./Modal": "./src/Modal.tsx",
     "./urls": "./src/urls.ts",
+    "./printHtml": "./src/printHtml.ts",
     "./PortalLoginForm": "./src/PortalLoginForm.tsx",
     "./SupabaseAuthCallback": "./src/SupabaseAuthCallback.tsx",
     "./restaurant/PosMenuTab": "./src/restaurant/PosMenuTab.tsx",

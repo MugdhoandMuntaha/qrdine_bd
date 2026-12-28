@@ -38,7 +38,7 @@ export function QuickQrBar() {
       const raw = localStorage.getItem('qrdine_last_restaurant');
       if (raw) {
         const parsed = JSON.parse(raw) as LastRestaurant;
-        if (parsed?.slug && parsed?.name) {
+        if (parsed?.slug && parsed?.name && (parsed.tableId || parsed.tableNumber)) {
           setLastRest(parsed);
         }
       }

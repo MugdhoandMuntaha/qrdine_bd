@@ -7,6 +7,7 @@ import { QrCode, RefreshCw, Bell, CheckCircle2, Lock, Loader2, ExternalLink, Pri
 import { StatusBadge, orderStatusTone } from '../Badge';
 import { Modal } from '../Modal';
 import { APP_URLS } from '../urls';
+import { printHtmlDocument } from '../printHtml';
 import {
   FloorPlanEditor,
   type FloorZone,
@@ -75,9 +76,13 @@ export function TablesQrPanel() {
   useEffect(() => {
     try {
       const saved = localStorage.getItem('qrdine_qr_base_url');
-      if (saved && saved.trim()) {
-        setQrBaseUrl(saved.trim());
+      const trimmed = saved?.trim() || '';
+      const isStalePortalOrigin =
+        /qrdine-(admin|staff|kitchen|super-admin)\.vercel\.app/i.test(trimmed);
+      if (trimmed && !isStalePortalOrigin) {
+        setQrBaseUrl(trimmed);
       } else {
+        if (isStalePortalOrigin) localStorage.removeItem('qrdine_qr_base_url');
         setQrBaseUrl(APP_URLS.customerQrOrigin);
       }
     } catch {
@@ -325,36 +330,58 @@ export function TablesQrPanel() {
     load();
   }
 
-  function printAllQrs() {
-    const cards: Array<{ title: string; subtitle: string; code: string; img: string }> = [];
+  async function printAllQrs() {
+    setErr('');
+    const targets: Array<{ title: string; subtitle: string; code: string }> = [];
     for (const t of tables) {
-      if (t.opaque_code && qrPreviews[t.opaque_code]) {
-        cards.push({
+      if (t.opaque_code) {
+        targets.push({
           title: `Table ${t.table_number}`,
           subtitle: `${t.display_name} · ${t.seats_count} seats`,
           code: t.opaque_code,
-          img: qrPreviews[t.opaque_code],
         });
       }
     }
     for (const cq of counterQrs) {
-      if (cq.opaque_code && qrPreviews[cq.opaque_code]) {
-        cards.push({
+      if (cq.opaque_code) {
+        targets.push({
           title: cq.label,
           subtitle: `${cq.qr_type.toUpperCase()} QR`,
           code: cq.opaque_code,
-          img: qrPreviews[cq.opaque_code],
         });
       }
     }
-    if (cards.length === 0) return;
+    if (targets.length === 0) {
+      setErr('No active table or counter QR codes found. Add a table or counter QR first.');
+      return;
+    }
+
+    const generated: Record<string, string> = {};
+    const cards: Array<{ title: string; subtitle: string; code: string; img: string }> = [];
+    try {
+      for (const item of targets) {
+        let img = qrPreviews[item.code];
+        if (!img) {
+          img = await QRCode.toDataURL(`${normalizedQrBase}/q/${item.code}`, {
+            width: 240,
+            margin: 1,
+          });
+          generated[item.code] = img;
+        }
+        cards.push({ ...item, img });
+      }
+      if (Object.keys(generated).length > 0) {
+        setQrPreviews((prev) => ({ ...prev, ...generated }));
+      }
+    } catch {
+      setErr('Failed to generate QR codes for printing. Please try again.');
+      return;
+    }
 
     const escapeHtml = (s: string) =>
       s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-    const w = window.open('', '_blank', 'width=900,height=700');
-    if (!w) return;
-    w.document.write(`<!DOCTYPE html>
+    const html = `<!DOCTYPE html>
 <html><head><title>QR Dine — Printable Table QR Cards</title>
 <style>
   body { font-family: system-ui, sans-serif; margin: 24px; color: #18181b; }
@@ -365,7 +392,7 @@ export function TablesQrPanel() {
   .sub { font-size: 12px; color: #52525b; margin-bottom: 12px; }
   img { width: 170px; height: 170px; display: block; margin: 0 auto 10px; }
   .cta { font-size: 12px; font-weight: 600; color: #18181b; }
-  .code { font-family: monospace; font-size: 10px; color: #71717a; margin-top: 4px; }
+  .code { font-family: monospace; font-size: 10px; color: #71717a; margin-top: 4px; word-break: break-all; }
   @media print { body { margin: 10px; } }
 </style></head>
 <body>
@@ -377,15 +404,15 @@ export function TablesQrPanel() {
           <h2>${escapeHtml(c.title)}</h2>
           <div class="sub">${escapeHtml(c.subtitle)}</div>
           <img src="${c.img}" alt="${escapeHtml(c.title)}" />
-          <div class="cta">Scan with phone camera to view menu & order</div>
+          <div class="cta">Scan with phone camera to view menu &amp; order</div>
           <div class="code">${escapeHtml(`${normalizedQrBase}/q/${c.code}`)}</div>
         </div>`
       )
       .join('')}
   </div>
-  <script>window.onload = function() { window.print(); };</script>
-</body></html>`);
-    w.document.close();
+</body></html>`;
+
+    await printHtmlDocument(html);
   }
 
   if (loading) return <Loader2 className="h-6 w-6 animate-spin text-[var(--accent-text)]" />;
@@ -1054,9 +1081,7 @@ export function PaymentsClosingPanel() {
   function printReceipt(p: PaymentRow) {
     const esc = (s: string) =>
       s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const w = window.open('', '_blank', 'width=420,height=600');
-    if (!w) return;
-    w.document.write(`<!DOCTYPE html>
+    const html = `<!DOCTYPE html>
 <html><head><title>Receipt #${esc(p.token_number)}</title>
 <style>
   body { font-family: ui-monospace, monospace; max-width: 300px; margin: 20px auto; color: #111; font-size: 13px; }
@@ -1079,9 +1104,8 @@ export function PaymentsClosingPanel() {
   ${Number(p.refunded_amount_poisha) > 0 ? `<div class="row"><span>Refunded</span><span>-${esc(fmt(p.refunded_amount_poisha))}</span></div>` : ''}
   <div class="line"></div>
   <div class="center">Thank you for dining with us!</div>
-  <script>window.onload = function() { window.print(); };</script>
-</body></html>`);
-    w.document.close();
+</body></html>`;
+    void printHtmlDocument(html);
   }
 
   async function submitClosing(e: React.FormEvent) {

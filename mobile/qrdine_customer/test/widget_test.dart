@@ -1,27 +1,12 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qrdine_customer/data/api_client.dart';
-import 'package:qrdine_customer/data/models.dart';
 import 'package:qrdine_customer/main.dart';
 import 'package:qrdine_customer/theme/apple_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeApiClient extends QrDineApiClient {
   _FakeApiClient() : super(baseUrl: 'http://localhost:3000');
-
-  @override
-  Future<List<RestaurantSummary>> fetchRestaurants() async {
-    return const [
-      RestaurantSummary(
-        id: 'r1',
-        slug: 'demo-bistro',
-        name: 'Khagan Live Bakery',
-        city: 'Dhaka',
-        operationalStatus: 'open',
-        onboardingStatus: 'approved',
-      ),
-    ];
-  }
 }
 
 void main() {
@@ -31,7 +16,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('QR Dine Flutter app renders Apple Cupertino home in light and dark modes',
+  testWidgets('QR Dine Flutter app renders QR-only home in light and dark modes',
       (WidgetTester tester) async {
     final theme = ThemeController();
     await tester.pumpWidget(
@@ -44,7 +29,9 @@ void main() {
 
     expect(find.text('QR Dine'), findsOneWidget);
     expect(find.text('Scan QR Code'), findsOneWidget);
-    expect(find.text('Khagan Live Bakery'), findsOneWidget);
+    expect(find.text('HOW IT WORKS'), findsOneWidget);
+    expect(find.text('RESTAURANTS'), findsNothing);
+    expect(find.text('Khagan Live Bakery'), findsNothing);
 
     await theme.setMode(AppThemeMode.dark);
     await tester.pumpAndSettle();

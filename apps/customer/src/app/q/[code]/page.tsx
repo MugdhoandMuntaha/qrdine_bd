@@ -60,8 +60,8 @@ export default function QrResolverPage() {
             <p className="mt-2 text-[14px] font-medium leading-relaxed text-black/80">
               {error.message}
             </p>
-            <Link href="/" className="fd-pill-white mt-6 min-h-[48px] w-full text-[14px]">
-              Browse Restaurants
+            <Link href="/scan" className="fd-pill-white mt-6 min-h-[48px] w-full text-[14px]">
+              Scan Another QR
             </Link>
           </>
         ) : (

@@ -494,10 +494,10 @@ export default function CustomerOrdersPage() {
                 <Receipt className="mx-auto h-8 w-8 text-[#FF943B]" strokeWidth={1.8} />
                 <p className="font-display mt-3 text-[24px] text-white">No Orders Yet</p>
                 <p className="mx-auto mt-1 max-w-xs text-[13px] text-white/75">
-                  Scan a table QR code or browse a restaurant to place your first order.
+                  Scan the QR code on your restaurant table to place your first order.
                 </p>
-                <Link href="/" className="fd-pill-white mt-5 min-h-[46px] px-6 text-[14px]">
-                  Browse Restaurants
+                <Link href="/scan" className="fd-pill-white mt-5 min-h-[46px] px-6 text-[14px]">
+                  Scan Table QR
                 </Link>
               </div>
             ) : (

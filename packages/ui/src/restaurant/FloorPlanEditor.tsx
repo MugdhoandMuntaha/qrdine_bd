@@ -26,8 +26,10 @@ import {
   Minus,
   Pencil,
 } from 'lucide-react';
+import QRCode from 'qrcode';
 import { StatusBadge, orderStatusTone } from '../Badge';
 import { APP_URLS } from '../urls';
+import { printHtmlDocument } from '../printHtml';
 
 export interface FloorZone {
   id: string;
@@ -333,7 +335,7 @@ export function FloorPlanEditor({
   setFixtures: React.Dispatch<React.SetStateAction<FloorFixture[]>>;
   onEnsureQrPreview: (opaqueCode: string) => void;
   onReload: () => Promise<void>;
-  onPrintAll: () => void;
+  onPrintAll: () => void | Promise<void>;
 }) {
   const [mode, setMode] = useState<'live' | 'edit'>('edit');
   const [leftTab, setLeftTab] = useState<'build' | 'staff'>('build');
@@ -1339,28 +1341,40 @@ export function FloorPlanEditor({
     }
   }
 
-  function printSingleQr(t: FloorTable) {
-    if (!t.opaque_code || !qrPreviews[t.opaque_code]) return;
-    const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const w = window.open('', '_blank', 'width=480,height=600');
-    if (!w) return;
-    w.document.write(`<!DOCTYPE html><html><head><title>Table ${esc(t.table_number)} QR</title>
+  async function printSingleQr(t: FloorTable) {
+    if (!t.opaque_code) return;
+    const baseUrl = resolveQrBaseUrl();
+    const scanUrl = `${baseUrl}/q/${t.opaque_code}`;
+    let img = qrPreviews[t.opaque_code];
+    if (!img) {
+      try {
+        img = await QRCode.toDataURL(scanUrl, { width: 240, margin: 1 });
+      } catch {
+        return;
+      }
+    }
+    const esc = (s: string) =>
+      s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const html = `<!DOCTYPE html><html><head><title>Table ${esc(t.table_number)} QR</title>
 <style>body{font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:90vh;margin:0}
 .card{border:1.5px solid #e4e4e7;border-radius:16px;padding:32px;text-align:center;width:300px}
 .brand{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#c2410c}
 h1{margin:8px 0 4px;font-size:28px}.sub{font-size:13px;color:#52525b;margin-bottom:16px}
-img{width:200px;height:200px}.code{font-family:monospace;font-size:11px;color:#71717a;margin-top:8px}</style></head>
+img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monospace;font-size:10px;color:#71717a;margin-top:8px;word-break:break-all}</style></head>
 <body><div class="card"><div class="brand">QR Dine · Scan to Order</div>
 <h1>Table ${esc(t.table_number)}</h1><div class="sub">${esc(t.display_name)} · ${t.seats_count} seats</div>
-<img src="${qrPreviews[t.opaque_code]}" alt="QR" /><div class="code">${esc(t.opaque_code)}</div></div>
-<script>window.onload=function(){window.print();};</script></body></html>`);
-    w.document.close();
+<img src="${img}" alt="QR" /><div class="code">${esc(scanUrl)}</div></div></body></html>`;
+    await printHtmlDocument(html);
   }
 
   function resolveQrBaseUrl(): string {
     try {
       const saved = localStorage.getItem('qrdine_qr_base_url');
-      if (saved && saved.trim()) return saved.trim().replace(/\/+$/, '');
+      const trimmed = saved?.trim() || '';
+      const isStalePortalOrigin =
+        /qrdine-(admin|staff|kitchen|super-admin)\.vercel\.app/i.test(trimmed);
+      if (trimmed && !isStalePortalOrigin) return trimmed.replace(/\/+$/, '');
+      if (isStalePortalOrigin) localStorage.removeItem('qrdine_qr_base_url');
     } catch {
       // ignore storage errors
     }

@@ -1083,8 +1083,8 @@ function RestaurantMenuPageInner() {
           <p className="mt-1.5 text-[14px] font-medium text-black/80">
             {error || 'This restaurant menu could not be loaded.'}
           </p>
-          <Link href="/" className="fd-pill-white mt-6 min-h-[48px] w-full text-[14px]">
-            Browse Restaurants
+          <Link href="/scan" className="fd-pill-white mt-6 min-h-[48px] w-full text-[14px]">
+            Scan Table QR
           </Link>
         </div>
       </div>
@@ -1448,7 +1448,7 @@ function RestaurantMenuPageInner() {
 
               <nav className="space-y-2">
                 {[
-                  { href: '/', label: 'Home & Restaurants', icon: Home },
+                  { href: '/', label: 'QR Dine Home', icon: Home },
                   { href: '/scan', label: 'Scan Table QR', icon: ScanLine },
                   { href: '/customer/orders', label: 'My Orders & Loyalty', icon: User },
                 ].map((link) => {

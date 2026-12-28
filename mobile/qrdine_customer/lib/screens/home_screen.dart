@@ -22,17 +22,21 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  List<RestaurantSummary> _restaurants = const [];
+  final TextEditingController _codeController = TextEditingController();
   AuthUser? _currentUser;
-  bool _loading = true;
-  bool _demoLoading = false;
+  bool _openingCode = false;
   String? _error;
 
   @override
   void initState() {
     super.initState();
-    _loadRestaurants();
     _loadCurrentUser();
+  }
+
+  @override
+  void dispose() {
+    _codeController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadCurrentUser() async {
@@ -53,42 +57,27 @@ class _HomeScreenState extends State<HomeScreen> {
     await _loadCurrentUser();
   }
 
-  Future<void> _loadRestaurants() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final list = await widget.api.fetchRestaurants();
-      if (!mounted) return;
-      setState(() {
-        _restaurants = list;
-        _loading = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = 'Could not load restaurants. Make sure the API is running at ${widget.api.baseUrl}.';
-        _loading = false;
-      });
+  Future<void> _openByCode() async {
+    final raw = _codeController.text.trim();
+    if (raw.isEmpty) {
+      setState(() => _error = 'Enter a table QR code or link first.');
+      return;
     }
-  }
-
-  Future<void> _openDemoQr() async {
     setState(() {
-      _demoLoading = true;
+      _openingCode = true;
       _error = null;
     });
     try {
-      final resolved = await widget.api.resolveQr('qr-demo-t1');
+      final resolved = await widget.api.resolveQr(raw);
       if (!mounted) return;
       if (!resolved.valid || resolved.restaurantSlug == null) {
         setState(() {
-          _error = resolved.message ?? 'Demo QR code is unavailable.';
-          _demoLoading = false;
+          _error = resolved.message ?? 'This QR code is unavailable or expired.';
+          _openingCode = false;
         });
         return;
       }
+      _codeController.clear();
       await Navigator.of(context).push(
         CupertinoPageRoute<void>(
           builder: (_) => MenuScreen(
@@ -107,7 +96,7 @@ class _HomeScreenState extends State<HomeScreen> {
       });
     } finally {
       if (mounted) {
-        setState(() => _demoLoading = false);
+        setState(() => _openingCode = false);
       }
     }
   }
@@ -159,10 +148,9 @@ class _HomeScreenState extends State<HomeScreen> {
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            CupertinoSliverRefreshControl(onRefresh: _loadRestaurants),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
+                padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -192,7 +180,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Scan your table QR code to browse the menu, customize dishes, and track preparation live.',
+                      'Scan the QR code on your restaurant table to open that venue’s menu, customize dishes, and track preparation live.',
                       style: TextStyle(
                         fontSize: 15,
                         height: 1.4,
@@ -219,25 +207,37 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    SizedBox(
-                      width: double.infinity,
-                      child: CupertinoButton(
-                        color: CupertinoColors.tertiarySystemFill.resolveFrom(context),
-                        borderRadius: BorderRadius.circular(14),
-                        padding: const EdgeInsets.symmetric(vertical: 13),
-                        onPressed: _demoLoading ? null : _openDemoQr,
-                        child: _demoLoading
-                            ? const CupertinoActivityIndicator()
-                            : Text(
-                                'Try Demo Table T1',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                  color: label,
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: CupertinoTextField(
+                            controller: _codeController,
+                            placeholder: 'Enter table QR code or link…',
+                            autocorrect: false,
+                            clearButtonMode: OverlayVisibilityMode.editing,
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                            onSubmitted: (_) => _openByCode(),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        CupertinoButton(
+                          color: CupertinoColors.tertiarySystemFill.resolveFrom(context),
+                          borderRadius: BorderRadius.circular(12),
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          onPressed: _openingCode ? null : _openByCode,
+                          child: _openingCode
+                              ? const CupertinoActivityIndicator()
+                              : Text(
+                                  'Open',
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600,
+                                    color: label,
+                                  ),
                                 ),
-                              ),
-                      ),
+                        ),
+                      ],
                     ),
                     if (_error != null) ...[
                       const SizedBox(height: 14),
@@ -266,73 +266,26 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             SliverToBoxAdapter(
               child: CupertinoListSection.insetGrouped(
-                header: const Text('RESTAURANTS'),
+                header: const Text('HOW IT WORKS'),
                 children: [
-                  if (_loading)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 28),
-                      child: Center(child: CupertinoActivityIndicator()),
-                    )
-                  else if (_restaurants.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Text(
-                        'No restaurants available right now. Pull down to refresh.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 14, color: secondaryLabel),
-                      ),
-                    )
-                  else
-                    for (final r in _restaurants)
-                      CupertinoListTile.notched(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                        leading: Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: primary.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(11),
-                          ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            r.name.isNotEmpty ? r.name[0].toUpperCase() : 'R',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              color: primary,
-                            ),
-                          ),
-                        ),
-                        title: Text(
-                          r.name,
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                        subtitle: Padding(
-                          padding: const EdgeInsets.only(top: 3),
-                          child: Row(
-                            children: [
-                              Text(r.city ?? 'Bangladesh'),
-                              const SizedBox(width: 8),
-                              StatusPill(
-                                label: r.operationalStatus,
-                                color: statusColor(r.operationalStatus, context),
-                              ),
-                            ],
-                          ),
-                        ),
-                        trailing: const CupertinoListTileChevron(),
-                        onTap: () {
-                          Navigator.of(context).push(
-                            CupertinoPageRoute<void>(
-                              builder: (_) => MenuScreen(
-                                api: widget.api,
-                                themeController: widget.themeController,
-                                slug: r.slug,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
+                  _GuideTile(
+                    icon: CupertinoIcons.qrcode_viewfinder,
+                    color: primary,
+                    title: 'Scan table QR',
+                    subtitle: 'Point your camera at the QR code placed on your table.',
+                  ),
+                  const _GuideTile(
+                    icon: CupertinoIcons.square_list,
+                    color: CupertinoColors.systemOrange,
+                    title: 'Open restaurant menu',
+                    subtitle: 'Only that venue’s dishes, prices, and theme load.',
+                  ),
+                  const _GuideTile(
+                    icon: CupertinoIcons.bell_fill,
+                    color: CupertinoColors.systemGreen,
+                    title: 'Track order live',
+                    subtitle: 'Place orders, call a waiter, and follow prep updates.',
+                  ),
                 ],
               ),
             ),
@@ -354,6 +307,41 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _GuideTile extends StatelessWidget {
+  const _GuideTile({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.subtitle,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return CupertinoListTile.notched(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      leading: Container(
+        width: 38,
+        height: 38,
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Icon(icon, size: 20, color: color),
+      ),
+      title: Text(
+        title,
+        style: const TextStyle(fontWeight: FontWeight.w600),
+      ),
+      subtitle: Text(subtitle),
     );
   }
 }
