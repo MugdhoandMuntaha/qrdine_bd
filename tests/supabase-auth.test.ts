@@ -1,7 +1,23 @@
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 import { ensureBootstrapped, rawQuery, withTenantContext } from '@/lib/db';
+import * as supabaseAuth from '@/lib/auth/supabase';
 import { isSupabaseAuthConfigured, resolveCallbackOrigin } from '@/lib/auth/supabase';
+
+const cookieSetMock = vi.fn();
+vi.mock('next/headers', () => ({
+  cookies: async () => ({
+    set: cookieSetMock,
+    get: () => undefined,
+    delete: () => undefined,
+  }),
+  headers: async () =>
+    new Headers({
+      'x-forwarded-for': '127.0.0.1',
+      'x-forwarded-proto': 'https',
+      'user-agent': 'vitest',
+    }),
+}));
 
 describe('Supabase Auth integration foundation', () => {
   let demoRestaurantId = '';
@@ -83,5 +99,41 @@ describe('Supabase Auth integration foundation', () => {
       await db.query(`DELETE FROM restaurant_memberships WHERE id = $1`, [membershipId]);
     });
     await rawQuery(`DELETE FROM users WHERE id = $1`, [user.id]);
+  });
+
+  it('allows seeded super admin login when Supabase returns email_not_confirmed and rejects wrong password', async () => {
+    const { POST: loginPost } = await import('../apps/api/src/app/api/auth/login/route');
+    const cfgSpy = vi.spyOn(supabaseAuth, 'isSupabaseAuthConfigured').mockReturnValue(true);
+    const signInSpy = vi
+      .spyOn(supabaseAuth, 'supabaseSignInWithPassword')
+      .mockResolvedValue({ status: 'email_not_confirmed' });
+
+    try {
+      cookieSetMock.mockClear();
+
+      const badReq = new NextRequest('http://localhost:3000/api/auth/login', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-forwarded-for': '127.0.0.10' },
+        body: JSON.stringify({ email: 'admin@qrdine.app', password: 'WrongPassword@1' }),
+      });
+      const badRes = await loginPost(badReq);
+      expect(badRes.status).toBe(401);
+
+      const okReq = new NextRequest('http://localhost:3000/api/auth/login', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-forwarded-for': '127.0.0.11' },
+        body: JSON.stringify({ email: 'admin@qrdine.app', password: 'Admin@123456' }),
+      });
+      const okRes = await loginPost(okReq);
+      expect(okRes.status).toBe(200);
+      const data = await okRes.json();
+      expect(data.ok).toBe(true);
+      expect(data.user?.isSuperAdmin).toBe(true);
+      expect(cookieSetMock).toHaveBeenCalledTimes(1);
+      expect(cookieSetMock.mock.calls[0][0]).toBe('qrdine_session');
+    } finally {
+      cfgSpy.mockRestore();
+      signInSpy.mockRestore();
+    }
   });
 });

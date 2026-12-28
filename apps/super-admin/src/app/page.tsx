@@ -124,6 +124,7 @@ export default function SuperAdminPage() {
   const [monitoring, setMonitoring] = useState<MonitoringData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [accessDenied, setAccessDenied] = useState('');
   const [actionMsg, setActionMsg] = useState('');
   const [showCreate, setShowCreate] = useState(false);
   const [selectedTenantId, setSelectedTenantId] = useState<string | null>(null);
@@ -144,18 +145,33 @@ export default function SuperAdminPage() {
       const qs = new URLSearchParams();
       if (tenantSearch.trim()) qs.set('search', tenantSearch.trim());
       if (tenantStatusFilter) qs.set('status', tenantStatusFilter);
-      const ovRes = await fetch(`/api/super-admin/overview${qs.toString() ? `?${qs.toString()}` : ''}`);
-      if (ovRes.status === 401 || ovRes.status === 403) {
+      const ovRes = await fetch(`/api/super-admin/overview${qs.toString() ? `?${qs.toString()}` : ''}`, {
+        credentials: 'include',
+        cache: 'no-store',
+      });
+      if (ovRes.status === 401) {
         router.replace('/login');
+        return;
+      }
+      if (ovRes.status === 403) {
+        const ovErr = await ovRes.json().catch(() => ({}));
+        setAccessDenied(ovErr.error || 'Super Admin permission required.');
+        setError('');
+        return;
+      }
+      if (!ovRes.ok) {
+        const ovErr = await ovRes.json().catch(() => ({}));
+        setError(ovErr.error || 'Failed to load platform console');
         return;
       }
       const ov = await ovRes.json();
       setMetrics(ov.metrics);
       setTenants(ov.tenants || []);
+      setAccessDenied('');
 
       const [auRes, monRes] = await Promise.all([
-        fetch('/api/super-admin/audit'),
-        fetch('/api/super-admin/monitoring'),
+        fetch('/api/super-admin/audit', { credentials: 'include', cache: 'no-store' }),
+        fetch('/api/super-admin/monitoring', { credentials: 'include', cache: 'no-store' }),
       ]);
       if (auRes.ok) {
         const ad = await auRes.json();
@@ -239,7 +255,7 @@ export default function SuperAdminPage() {
   }
 
   async function logout() {
-    await fetch('/api/auth/logout', { method: 'POST' });
+    await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
     router.push('/login');
   }
 
@@ -247,6 +263,33 @@ export default function SuperAdminPage() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[var(--bg-grouped)]">
         <Loader2 className="h-8 w-8 animate-spin text-[var(--accent-text)]" />
+      </div>
+    );
+  }
+
+  if (accessDenied) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-grouped)] px-4">
+        <div className="apple-card max-w-md p-6 text-center shadow-sm">
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[var(--red)]/12 text-[var(--red)]">
+            <AlertCircle className="h-6 w-6" />
+          </div>
+          <h1 className="mt-4 text-[18px] font-semibold tracking-[-0.01em] text-[var(--label)]">
+            Super Admin Access Required
+          </h1>
+          <p className="mt-2 text-[14px] text-[var(--red)]">{accessDenied}</p>
+          <p className="mt-2 text-[13px] text-[var(--label-2)]">
+            You are signed in with an account that does not have platform Super Admin access (or requires 2FA verification). Sign out and switch to a Super Admin account.
+          </p>
+          <button
+            type="button"
+            onClick={() => void logout()}
+            className="apple-btn-primary mt-5 inline-flex items-center justify-center gap-2"
+          >
+            <LogOut className="h-4 w-4" />
+            Sign Out &amp; Switch Account
+          </button>
+        </div>
       </div>
     );
   }

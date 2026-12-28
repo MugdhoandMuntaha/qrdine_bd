@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -24,6 +24,10 @@ import {
   LogOut,
   Loader2,
   PanelLeft,
+  Search,
+  Sparkles,
+  Menu as MenuIcon,
+  X,
 } from 'lucide-react';
 import { StatusBadge, orderStatusTone } from '@qrdine/ui/Badge';
 import { TablesQrPanel } from '@qrdine/ui/restaurant/TablesPaymentsTab';
@@ -40,6 +44,8 @@ import { FeedbackBillingTab } from '@/components/admin/FeedbackBillingTab';
 import { EmployeeManagementTab } from '@/components/admin/EmployeeManagementTab';
 import { APP_URLS } from '@qrdine/ui/urls';
 import { ThemeSwitcher } from '@qrdine/ui/ThemeSwitcher';
+
+export type AdminPanelTheme = 'apple_glass' | 'emerald_bento';
 
 type AdminTab =
   | 'overview'
@@ -67,7 +73,7 @@ interface TabMeta {
 
 const TABS: TabMeta[] = [
   { id: 'overview', group: 'Operations', label: 'Overview', shortDesc: 'Today’s metrics, active orders, and platform announcements', icon: LayoutDashboard },
-  { id: 'setup', group: 'Operations', label: 'Setup', shortDesc: 'Profile, branding, tax, checkout rules, and branches', icon: Settings },
+  { id: 'setup', group: 'Operations', label: 'Setup', shortDesc: 'Profile, branding, themes, tax, checkout rules, and branches', icon: Settings },
   { id: 'layout', group: 'Operations', label: 'Floor Plan', shortDesc: 'Zones, tables, chairs, QR codes, and waiter assignments', icon: LayoutGrid },
   { id: 'menu', group: 'Operations', label: 'Menu Card', shortDesc: 'Categories, dishes, variants, add-ons, and live preview', icon: UtensilsCrossed },
   { id: 'reservations', group: 'Operations', label: 'Reservations', shortDesc: 'Table bookings, overlap checks, and walk-in waitlist', icon: CalendarClock },
@@ -86,10 +92,31 @@ export default function RestaurantAdminPage() {
   const router = useRouter();
   const [tab, setTab] = useState<AdminTab>('overview');
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [data, setData] = useState<OverviewSummary | null>(null);
+  const [adminTheme, setAdminTheme] = useState<AdminPanelTheme>('apple_glass');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [statusBusy, setStatusBusy] = useState(false);
+  const [navSearch, setNavSearch] = useState('');
+
+  const applyAdminThemeAttr = useCallback((theme: AdminPanelTheme) => {
+    if (typeof document === 'undefined') return;
+    if (theme === 'emerald_bento') {
+      document.documentElement.dataset.adminTheme = 'emerald_bento';
+    } else {
+      delete document.documentElement.dataset.adminTheme;
+    }
+  }, []);
+
+  useEffect(() => {
+    applyAdminThemeAttr(adminTheme);
+    return () => {
+      if (typeof document !== 'undefined') {
+        delete document.documentElement.dataset.adminTheme;
+      }
+    };
+  }, [adminTheme, applyAdminThemeAttr]);
 
   const loadOverview = useCallback(async () => {
     try {
@@ -103,7 +130,11 @@ export default function RestaurantAdminPage() {
         setError(d.error || 'Could not load restaurant workspace');
         return;
       }
-      setData(d as OverviewSummary);
+      const summary = d as OverviewSummary;
+      setData(summary);
+      if (summary.adminThemePreset === 'emerald_bento' || summary.adminThemePreset === 'apple_glass') {
+        setAdminTheme(summary.adminThemePreset);
+      }
       setError('');
     } catch {
       setError('Could not reach the server. Check your connection and try again.');
@@ -118,6 +149,21 @@ export default function RestaurantAdminPage() {
     }, 0);
     return () => clearTimeout(id);
   }, [loadOverview]);
+
+  async function switchAdminTheme(next: AdminPanelTheme) {
+    setAdminTheme(next);
+    applyAdminThemeAttr(next);
+    setData((prev) => (prev ? { ...prev, adminThemePreset: next } : prev));
+    try {
+      await fetch('/api/restaurant/settings', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: 'admin_theme', adminThemePreset: next }),
+      });
+    } catch {
+      // keep optimistic UI state
+    }
+  }
 
   async function setOperationalStatus(operationalStatus: 'open' | 'busy' | 'paused') {
     setStatusBusy(true);
@@ -143,6 +189,14 @@ export default function RestaurantAdminPage() {
     await fetch('/api/auth/logout', { method: 'POST' });
     router.push('/login');
   }
+
+  const matchingTabs = useMemo(() => {
+    const q = navSearch.trim().toLowerCase();
+    if (!q) return [];
+    return TABS.filter(
+      (t) => t.label.toLowerCase().includes(q) || t.shortDesc.toLowerCase().includes(q)
+    );
+  }, [navSearch]);
 
   if (loading) {
     return (
@@ -171,6 +225,366 @@ export default function RestaurantAdminPage() {
   const rest = data.restaurant;
   const activeMeta = TABS.find((t) => t.id === tab)!;
 
+  const renderTabContent = () => (
+    <>
+      {tab === 'overview' && (
+        <OverviewTab
+          overview={data}
+          adminTheme={adminTheme}
+          onRefresh={loadOverview}
+          onNavigate={(nextTab) => setTab(nextTab)}
+          onSetOperationalStatus={(s) => void setOperationalStatus(s)}
+        />
+      )}
+      {tab === 'setup' && (
+        <RestaurantSetupTab
+          onSaved={loadOverview}
+          onAdminThemeChange={(next) => {
+            setAdminTheme(next);
+            applyAdminThemeAttr(next);
+          }}
+        />
+      )}
+      {tab === 'layout' && <TablesQrPanel />}
+      {tab === 'menu' && <MenuCatalogStudio />}
+      {tab === 'reservations' && <ReservationsTab />}
+      {tab === 'inventory' && <InventoryExpensesTab />}
+      {tab === 'sales' && <SalesReportTab />}
+      {tab === 'marketing' && <MarketingTab />}
+      {tab === 'crm' && <CrmLoyaltyTab />}
+      {tab === 'email' && <EmailServicesTab />}
+      {tab === 'feedback_billing' && <FeedbackBillingTab />}
+      {tab === 'employees' && <EmployeeManagementTab />}
+    </>
+  );
+
+  /* -------------------------------------------------------------------------
+   * EMERALD BENTO (Donezo) Tri-Panel Shell (Pinterest Pin #645492559129937278)
+   * ------------------------------------------------------------------------- */
+  if (adminTheme === 'emerald_bento') {
+    const activeOrdersCount = data.kpi.activeOrders;
+    return (
+      <div className="min-h-screen bg-white p-2.5 text-[#111814] sm:p-3.5">
+        <div className="flex min-h-[calc(100vh-28px)] gap-3">
+          {/* Desktop Left Recessed #F7F7F7 Sidebar Panel */}
+          <aside
+            aria-label="Workspace Sections"
+            className="eb-panel hidden w-[238px] shrink-0 flex-col justify-between py-5 lg:flex print:hidden"
+          >
+            <div className="flex flex-col">
+              {/* Brand Emblem */}
+              <div className="mb-6 flex items-center gap-2.5 px-5">
+                <div
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white"
+                  style={{ background: 'linear-gradient(155deg, #13452E 0%, #217D52 100%)' }}
+                >
+                  <Store className="h-4.5 w-4.5" strokeWidth={2.1} />
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate text-[16px] font-bold tracking-[-0.02em] text-[#111814]">
+                    {rest.name}
+                  </p>
+                  <p className="text-[11px] font-medium capitalize text-[#7C8480]">
+                    {rest.operational_status} · {data.roleCode}
+                  </p>
+                </div>
+              </div>
+
+              {/* Navigation Groups */}
+              <nav className="space-y-5">
+                {GROUPS.map((group) => (
+                  <div key={group} className="space-y-0.5">
+                    <p className="mb-1.5 px-5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#9AA09E]">
+                      {group}
+                    </p>
+                    {TABS.filter((item) => item.group === group).map((item) => {
+                      const Icon = item.icon;
+                      const active = tab === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          aria-current={active ? 'page' : undefined}
+                          onClick={() => setTab(item.id)}
+                          className="relative flex min-h-[38px] w-full items-center justify-between px-5 text-left text-[13.5px] transition hover:text-[#111814]"
+                        >
+                          {/* Signature Flush Left-Edge Emerald Pill Indicator */}
+                          {active && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute left-0 top-1/2 h-[28px] w-[5px] -translate-y-1/2 rounded-r-[6px] bg-[#226649]"
+                            />
+                          )}
+                          <span className="flex min-w-0 items-center gap-3">
+                            <Icon
+                              className={`h-[17px] w-[17px] shrink-0 ${
+                                active ? 'text-[#1D6F48]' : 'text-[#8E9592]'
+                              }`}
+                              strokeWidth={active ? 2.2 : 1.75}
+                            />
+                            <span
+                              className={`truncate ${
+                                active ? 'font-semibold text-[#050505]' : 'font-medium text-[#7C8480]'
+                              }`}
+                            >
+                              {item.label}
+                            </span>
+                          </span>
+                          {item.id === 'overview' && activeOrdersCount > 0 && (
+                            <span className="rounded-[6px] bg-[#184230] px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums text-white">
+                              {activeOrdersCount > 99 ? '99+' : activeOrdersCount}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
+              </nav>
+            </div>
+
+            {/* Pinned Obsidian-Emerald Organic Card */}
+            <div className="mt-6 px-4">
+              <div className="eb-dark-organic rounded-[16px] p-4">
+                <p className="text-[13px] font-semibold leading-snug text-white">
+                  Live Storefront
+                </p>
+                <p className="mt-0.5 text-[11px] text-white/70">
+                  Preview what guests see on QR scan.
+                </p>
+                <a
+                  href={`${APP_URLS.customer}/r/${rest.slug}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-3 inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-full text-[12px] font-semibold text-white transition hover:brightness-110"
+                  style={{ background: 'linear-gradient(180deg, #1E7A50 0%, #155135 100%)' }}
+                >
+                  Open Live Menu
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
+            </div>
+          </aside>
+
+          {/* Right Column: Top Header Panel + Main Canvas Panel */}
+          <div className="flex min-w-0 flex-1 flex-col gap-3">
+            {/* Top Recessed #F7F7F7 Toolbar Bar */}
+            <header className="eb-panel px-4 py-3 print:hidden">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                {/* Left: Mobile drawer button + Pure-white Search Pill */}
+                <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                  <button
+                    type="button"
+                    aria-label="Open navigation"
+                    onClick={() => setMobileDrawerOpen(true)}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#142820] shadow-xs lg:hidden"
+                  >
+                    <MenuIcon className="h-4.5 w-4.5" />
+                  </button>
+
+                  <div className="relative w-full max-w-[300px]">
+                    <Search
+                      className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#484B5C]"
+                      strokeWidth={1.9}
+                    />
+                    <input
+                      id="eb-admin-search"
+                      name="adminSearch"
+                      type="search"
+                      value={navSearch}
+                      onChange={(e) => setNavSearch(e.target.value)}
+                      placeholder="Jump to section…"
+                      className="h-[40px] w-full rounded-full bg-white pl-10 pr-14 text-[13px] text-[#111814] placeholder:text-[#939896] focus:outline-none focus:ring-2 focus:ring-[#1D6F48]/30"
+                    />
+                    <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded-[7px] border border-[#E6E6E6] bg-[#F1F1F3] px-1.5 py-0.5 text-[11px] font-medium text-[#5E5E6A]">
+                      ⌘K
+                    </span>
+
+                    {matchingTabs.length > 0 && (
+                      <div className="eb-card absolute left-0 right-0 top-[46px] z-40 overflow-hidden py-1.5 shadow-lg">
+                        {matchingTabs.map((item) => {
+                          const Icon = item.icon;
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => {
+                                setTab(item.id);
+                                setNavSearch('');
+                              }}
+                              className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-[13px] font-medium text-[#111814] hover:bg-[#EAF4EC]"
+                            >
+                              <Icon className="h-4 w-4 text-[#1D6F48]" />
+                              <span>{item.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Right: Operational Status, Refresh, Quick Theme Toggle, Profile & Logout */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <div
+                    role="group"
+                    aria-label="Operational Status"
+                    className="inline-flex items-center rounded-full bg-white p-1"
+                  >
+                    {(['open', 'busy', 'paused'] as const).map((status) => {
+                      const active = rest.operational_status === status;
+                      return (
+                        <button
+                          key={status}
+                          type="button"
+                          disabled={statusBusy}
+                          aria-pressed={active}
+                          onClick={() => void setOperationalStatus(status)}
+                          className={`h-[30px] rounded-full px-3 text-[12px] font-semibold capitalize transition ${
+                            active
+                              ? 'bg-[#164F36] text-white'
+                              : 'text-[#6D7571] hover:text-[#111814]'
+                          }`}
+                        >
+                          {status === 'paused' ? 'Pause' : status}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => void switchAdminTheme('apple_glass')}
+                    title="Switch to Apple Liquid Glass theme"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3 text-[12px] font-semibold text-[#142820] transition hover:bg-[#EAF4EC]"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 text-[#1D6F48]" />
+                    <span className="hidden sm:inline">Glass UI</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => void loadOverview()}
+                    aria-label="Refresh Dashboard"
+                    className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#1A1A1A] transition hover:bg-[#EAF4EC]"
+                  >
+                    <RefreshCw className="h-4 w-4" strokeWidth={1.8} />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={logout}
+                    aria-label="Sign Out"
+                    className="flex h-9 items-center gap-1.5 rounded-full bg-white px-3 text-[12px] font-semibold text-[#1A1A1A] transition hover:bg-[#FBE8E8] hover:text-[#9E4248]"
+                  >
+                    <LogOut className="h-3.5 w-3.5" strokeWidth={1.9} />
+                    <span className="hidden sm:inline">Sign Out</span>
+                  </button>
+                </div>
+              </div>
+            </header>
+
+            {/* Main Recessed #F7F7F7 Content Canvas */}
+            <main className="eb-panel min-w-0 flex-1 px-4 py-5 sm:px-6 sm:py-6">
+              <div className="mx-auto max-w-[1360px]">
+                {/* Page Header Row */}
+                <header className="mb-5 flex flex-wrap items-end justify-between gap-4">
+                  <div>
+                    <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.025em] text-[#050505] sm:text-[31px]">
+                      {activeMeta.label === 'Overview' ? 'Dashboard' : activeMeta.label}
+                    </h1>
+                    <p className="mt-0.5 text-[13.5px] text-[#7C8480]">{activeMeta.shortDesc}</p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2.5 print:hidden">
+                    <a
+                      href={APP_URLS.staff}
+                      className="eb-primary-pill h-[38px] px-4 text-[13px]"
+                    >
+                      <ShoppingBag className="h-3.5 w-3.5" strokeWidth={2} />
+                      Open POS
+                    </a>
+                    <a
+                      href={APP_URLS.kitchen}
+                      className="eb-outline-pill h-[38px] px-4 text-[13px]"
+                    >
+                      <ChefHat className="h-3.5 w-3.5" strokeWidth={2} />
+                      Open KDS
+                    </a>
+                  </div>
+                </header>
+
+                {renderTabContent()}
+              </div>
+            </main>
+          </div>
+        </div>
+
+        {/* Mobile Drawer for Emerald Bento */}
+        {mobileDrawerOpen && (
+          <div className="fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true">
+            <div
+              className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
+              onClick={() => setMobileDrawerOpen(false)}
+            />
+            <aside className="relative flex h-full w-[min(84vw,270px)] flex-col bg-[#F7F7F7] py-5 shadow-2xl">
+              <div className="mb-4 flex items-center justify-between px-5">
+                <span className="truncate text-[16px] font-bold text-[#111814]">{rest.name}</span>
+                <button
+                  type="button"
+                  onClick={() => setMobileDrawerOpen(false)}
+                  aria-label="Close navigation"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <nav className="flex-1 space-y-5 overflow-y-auto">
+                {GROUPS.map((group) => (
+                  <div key={group} className="space-y-0.5">
+                    <p className="mb-1 px-5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#9AA09E]">
+                      {group}
+                    </p>
+                    {TABS.filter((item) => item.group === group).map((item) => {
+                      const Icon = item.icon;
+                      const active = tab === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => {
+                            setTab(item.id);
+                            setMobileDrawerOpen(false);
+                          }}
+                          className="relative flex min-h-[44px] w-full items-center gap-3 px-5 text-left text-[14px]"
+                        >
+                          {active && (
+                            <span className="absolute left-0 top-1/2 h-[28px] w-[5px] -translate-y-1/2 rounded-r-[6px] bg-[#226649]" />
+                          )}
+                          <Icon
+                            className={`h-[18px] w-[18px] ${
+                              active ? 'text-[#1D6F48]' : 'text-[#8E9592]'
+                            }`}
+                          />
+                          <span className={active ? 'font-semibold text-[#050505]' : 'text-[#7C8480]'}>
+                            {item.label}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
+              </nav>
+            </aside>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  /* -------------------------------------------------------------------------
+   * Default: APPLE LIQUID GLASS Shell (100% intact)
+   * ------------------------------------------------------------------------- */
   return (
     <div className="min-h-screen text-[var(--label)]">
       {/* Liquid Glass Top Toolbar (floating functional chrome only) */}
@@ -208,8 +622,17 @@ export default function RestaurantAdminPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* Appearance: Light / Dark / System */}
             <ThemeSwitcher />
+
+            <button
+              type="button"
+              onClick={() => void switchAdminTheme('emerald_bento')}
+              title="Switch to Emerald Bento (Donezo) theme"
+              className="apple-btn-secondary"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-emerald-600" strokeWidth={1.9} />
+              <span className="hidden sm:inline">Bento</span>
+            </button>
 
             {/* Apple Segmented Control: Open | Busy | Pause */}
             <div role="group" aria-label="Operational Status" className="apple-segmented">
@@ -287,7 +710,6 @@ export default function RestaurantAdminPage() {
       </header>
 
       <div className="flex min-h-[calc(100vh-56px)]">
-        {/* Collapsible macOS Split View Sidebar (Liquid Glass chrome, max 2 groups) */}
         {sidebarOpen && (
           <aside
             aria-label="Workspace Sections"
@@ -328,7 +750,6 @@ export default function RestaurantAdminPage() {
           </aside>
         )}
 
-        {/* Solid Grouped Main Content Area */}
         <main className="min-w-0 flex-1 px-4 py-6 sm:px-7">
           <div className="mx-auto max-w-[1360px]">
             <header className="mb-6">
@@ -338,24 +759,7 @@ export default function RestaurantAdminPage() {
               <p className="mt-1 text-[14px] text-[var(--label-2)]">{activeMeta.shortDesc}</p>
             </header>
 
-            {tab === 'overview' && (
-              <OverviewTab
-                overview={data}
-                onRefresh={loadOverview}
-                onNavigate={(nextTab) => setTab(nextTab)}
-              />
-            )}
-            {tab === 'setup' && <RestaurantSetupTab onSaved={loadOverview} />}
-            {tab === 'layout' && <TablesQrPanel />}
-            {tab === 'menu' && <MenuCatalogStudio />}
-            {tab === 'reservations' && <ReservationsTab />}
-            {tab === 'inventory' && <InventoryExpensesTab />}
-            {tab === 'sales' && <SalesReportTab />}
-            {tab === 'marketing' && <MarketingTab />}
-            {tab === 'crm' && <CrmLoyaltyTab />}
-            {tab === 'email' && <EmailServicesTab />}
-            {tab === 'feedback_billing' && <FeedbackBillingTab />}
-            {tab === 'employees' && <EmployeeManagementTab />}
+            {renderTabContent()}
           </div>
         </main>
       </div>

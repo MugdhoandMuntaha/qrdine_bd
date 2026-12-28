@@ -37,7 +37,13 @@ const INPUT_CLASS =
   'mt-1 h-10 w-full rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-3 text-sm text-[var(--label)] placeholder:text-[var(--label-3)] focus:border-[var(--accent)] focus:outline-none';
 const LABEL_CLASS = 'block text-xs font-medium text-[var(--label-2)]';
 
-export function RestaurantSetupTab({ onSaved }: { onSaved?: () => void }) {
+export function RestaurantSetupTab({
+  onSaved,
+  onAdminThemeChange,
+}: {
+  onSaved?: () => void;
+  onAdminThemeChange?: (next: 'apple_glass' | 'emerald_bento') => void;
+}) {
   const [loading, setLoading] = useState(true);
   const [loadErr, setLoadErr] = useState('');
 
@@ -58,6 +64,8 @@ export function RestaurantSetupTab({ onSaved }: { onSaved?: () => void }) {
   const [themePreset, setThemePreset] = useState<
     'minimal_editorial' | 'vibrant_fastfood' | 'cafe_modern' | 'food_pop_maroon' | 'fresh_market_green'
   >('food_pop_maroon');
+  const [adminThemePreset, setAdminThemePreset] = useState<'apple_glass' | 'emerald_bento'>('apple_glass');
+  const [adminThemeFb, setAdminThemeFb] = useState<SectionFeedback>({});
   const [menuLayout, setMenuLayout] = useState<'grid' | 'list' | 'compact'>('grid');
   const [accentColor, setAccentColor] = useState('#C2410C');
   const [backgroundColor, setBackgroundColor] = useState('#FAF8F5');
@@ -126,6 +134,9 @@ export function RestaurantSetupTab({ onSaved }: { onSaved?: () => void }) {
       setPauseReason(rest.pause_reason || '');
 
       if (st.theme_preset) setThemePreset(st.theme_preset);
+      if (st.admin_theme_preset === 'emerald_bento' || st.admin_theme_preset === 'apple_glass') {
+        setAdminThemePreset(st.admin_theme_preset);
+      }
       if (st.menu_layout) setMenuLayout(st.menu_layout);
       if (st.accent_color) setAccentColor(st.accent_color);
       if (st.background_color) setBackgroundColor(st.background_color);
@@ -378,6 +389,178 @@ export function RestaurantSetupTab({ onSaved }: { onSaved?: () => void }) {
             className="inline-flex h-9 items-center gap-2 rounded-lg bg-zinc-900 px-4 text-xs font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-60"
           >
             {profileFb.busy ? 'Saving...' : 'Save Profile'}
+          </button>
+        </div>
+      </form>
+
+      {/* Section B0: Admin Panel Theme (Per-Restaurant Dashboard UI) */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void patchSettings(
+            { mode: 'admin_theme', adminThemePreset },
+            setAdminThemeFb,
+            adminThemePreset === 'emerald_bento'
+              ? 'Emerald Bento (Donezo) admin theme applied.'
+              : 'Apple Liquid Glass admin theme applied.'
+          );
+          onAdminThemeChange?.(adminThemePreset);
+        }}
+        className="rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] p-6"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--separator)] pb-4">
+          <div className="flex items-center gap-2.5">
+            <Palette className="h-4 w-4 text-[var(--accent-text)]" />
+            <div>
+              <h2 className="text-sm font-semibold text-[var(--label)]">Admin Panel Theme</h2>
+              <p className="text-xs text-[var(--label-2)]">
+                Choose how your restaurant&apos;s own Admin Dashboard looks. Stored per restaurant.
+              </p>
+            </div>
+          </div>
+          <FeedbackBar fb={adminThemeFb} />
+        </div>
+
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          {/* Card 1: Apple Liquid Glass */}
+          {(() => {
+            const isSelected = adminThemePreset !== 'emerald_bento';
+            return (
+              <button
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => setAdminThemePreset('apple_glass')}
+                className={`group flex flex-col overflow-hidden rounded-xl border-2 text-left transition ${
+                  isSelected
+                    ? 'border-[#0071EC] ring-2 ring-[#0071EC]/20'
+                    : 'border-[var(--separator)] hover:border-[var(--label-3)]'
+                }`}
+              >
+                <div className="w-full bg-[#F2F2F7] p-3">
+                  <div className="flex items-center justify-between rounded-lg bg-white/80 px-2.5 py-1.5 backdrop-blur-md">
+                    <span className="flex items-center gap-1.5">
+                      <span className="h-3.5 w-3.5 rounded-md bg-[#0071EC]" />
+                      <span className="h-2 w-14 rounded-full bg-zinc-400" />
+                    </span>
+                    <span className="h-3.5 w-10 rounded-md bg-zinc-200" />
+                  </div>
+                  <div className="mt-2.5 grid grid-cols-4 gap-2">
+                    <div className="col-span-1 space-y-1.5 rounded-lg bg-white/75 p-2">
+                      <span className="block h-2 w-full rounded-full bg-[#0071EC]/30" />
+                      <span className="block h-2 w-3/4 rounded-full bg-zinc-200" />
+                      <span className="block h-2 w-4/5 rounded-full bg-zinc-200" />
+                    </div>
+                    <div className="col-span-3 space-y-2">
+                      <div className="grid grid-cols-3 gap-1.5">
+                        <div className="h-9 rounded-lg bg-white shadow-xs" />
+                        <div className="h-9 rounded-lg bg-white shadow-xs" />
+                        <div className="h-9 rounded-lg bg-white shadow-xs" />
+                      </div>
+                      <div className="h-12 rounded-lg bg-white shadow-xs" />
+                    </div>
+                  </div>
+                </div>
+                <div className="flex flex-1 items-start justify-between gap-2 bg-[var(--bg-cell)] p-3.5">
+                  <div>
+                    <p className="text-sm font-semibold text-[var(--label)]">Apple Liquid Glass</p>
+                    <p className="mt-0.5 text-xs text-[var(--label-2)]">
+                      Translucent macOS toolbar &amp; sidebar with Light, Dark &amp; System modes.
+                    </p>
+                  </div>
+                  {isSelected && (
+                    <span className="shrink-0 rounded-full bg-[#0071EC]/15 px-2 py-0.5 text-[11px] font-semibold text-[#0071EC]">
+                      Selected
+                    </span>
+                  )}
+                </div>
+              </button>
+            );
+          })()}
+
+          {/* Card 2: Emerald Bento (Donezo) */}
+          {(() => {
+            const isSelected = adminThemePreset === 'emerald_bento';
+            return (
+              <button
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => setAdminThemePreset('emerald_bento')}
+                className={`group flex flex-col overflow-hidden rounded-xl border-2 text-left transition ${
+                  isSelected
+                    ? 'border-[#1C6340] ring-2 ring-[#1C6340]/20'
+                    : 'border-[var(--separator)] hover:border-[var(--label-3)]'
+                }`}
+              >
+                <div className="w-full bg-white p-2.5">
+                  <div className="flex gap-2">
+                    {/* Sidebar mini panel */}
+                    <div className="flex w-14 flex-col justify-between rounded-lg bg-[#F7F7F7] p-1.5">
+                      <div className="space-y-1.5">
+                        <span className="block h-2.5 w-2.5 rounded-full bg-[#1C6340]" />
+                        <span className="flex items-center gap-1">
+                          <span className="h-3 w-1 rounded-r bg-[#226649]" />
+                          <span className="h-1.5 flex-1 rounded-full bg-[#111814]" />
+                        </span>
+                        <span className="block h-1.5 w-4/5 rounded-full bg-zinc-300" />
+                        <span className="block h-1.5 w-3/4 rounded-full bg-zinc-300" />
+                      </div>
+                      <span className="block h-5 w-full rounded-md bg-[#06180C]" />
+                    </div>
+                    {/* Right column */}
+                    <div className="flex-1 space-y-2">
+                      <div className="flex items-center justify-between rounded-lg bg-[#F7F7F7] px-2 py-1.5">
+                        <span className="h-3 w-16 rounded-full bg-white" />
+                        <span className="h-3 w-8 rounded-full bg-[#164F36]" />
+                      </div>
+                      <div className="rounded-lg bg-[#F7F7F7] p-2">
+                        <div className="grid grid-cols-3 gap-1.5">
+                          <div
+                            className="h-8 rounded-md"
+                            style={{ background: 'linear-gradient(155deg, #13452E 0%, #217D52 100%)' }}
+                          />
+                          <div className="h-8 rounded-md bg-white" />
+                          <div className="h-8 rounded-md bg-white" />
+                        </div>
+                        <div className="mt-1.5 grid grid-cols-3 gap-1.5">
+                          <div className="col-span-2 flex h-9 items-end gap-1 rounded-md bg-white p-1.5">
+                            <span className="h-3 w-2 rounded-full bg-[#76827E]/40" />
+                            <span className="h-5 w-2 rounded-full bg-[#227D52]" />
+                            <span className="h-6 w-2 rounded-full bg-[#60BD91]" />
+                            <span className="h-4 w-2 rounded-full bg-[#14442E]" />
+                          </div>
+                          <div className="h-9 rounded-md bg-[#06180C]" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex flex-1 items-start justify-between gap-2 bg-[var(--bg-cell)] p-3.5">
+                  <div>
+                    <p className="text-sm font-semibold text-[var(--label)]">
+                      Emerald Bento (Donezo)
+                    </p>
+                    <p className="mt-0.5 text-xs text-[var(--label-2)]">
+                      Crisp light bento panels, deep emerald hero KPI, hatched charts &amp; dark live widget.
+                    </p>
+                  </div>
+                  {isSelected && (
+                    <span className="shrink-0 rounded-full bg-[#EAF4EC] px-2 py-0.5 text-[11px] font-semibold text-[#1C6340]">
+                      Selected
+                    </span>
+                  )}
+                </div>
+              </button>
+            );
+          })()}
+        </div>
+
+        <div className="mt-5 flex justify-end">
+          <button
+            type="submit"
+            disabled={adminThemeFb.busy}
+            className="inline-flex h-9 items-center gap-2 rounded-lg bg-zinc-900 px-4 text-xs font-semibold text-white transition hover:bg-zinc-800 disabled:opacity-60"
+          >
+            {adminThemeFb.busy ? 'Saving...' : 'Save Admin Theme'}
           </button>
         </div>
       </form>

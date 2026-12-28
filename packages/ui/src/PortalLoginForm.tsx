@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import {
   QrCode,
   Lock,
@@ -51,7 +50,6 @@ export function PortalLoginForm({
   portalMode?: PortalMode;
   initialTab?: 'login' | 'signup';
 }) {
-  const router = useRouter();
   const [activeTab, setActiveTab] = useState<'login' | 'signup'>(initialTab);
 
   // Sign In state
@@ -119,6 +117,7 @@ export function PortalLoginForm({
     try {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email: loginEmail,
@@ -141,8 +140,14 @@ export function PortalLoginForm({
         return;
       }
 
-      router.push(redirectTo);
-      router.refresh();
+      if (portalMode === 'super_admin' && !data.user?.isSuperAdmin) {
+        await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
+        setError('This account does not have Super Admin privileges. Sign in with a Super Admin account.');
+        setLoading(false);
+        return;
+      }
+
+      window.location.assign(redirectTo);
     } catch {
       setError('Could not reach the server. Check your connection and retry.');
       setLoading(false);
@@ -267,8 +272,7 @@ export function PortalLoginForm({
         return;
       }
 
-      router.push(redirectTo);
-      router.refresh();
+      window.location.assign(redirectTo);
     } catch {
       setError('Could not reach the server. Check your connection and retry.');
       setLoading(false);

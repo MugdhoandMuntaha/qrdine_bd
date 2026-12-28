@@ -25,7 +25,7 @@ export async function GET() {
 }
 
 const PatchSettingsSchema = z.object({
-  mode: z.enum(['operational_status', 'profile', 'theme', 'theme_rollback', 'checkout_rules']),
+  mode: z.enum(['operational_status', 'profile', 'theme', 'admin_theme', 'theme_rollback', 'checkout_rules']),
   operationalStatus: z.enum(['open', 'busy', 'paused', 'closed']).optional(),
   pauseReason: z.string().max(240).nullable().optional(),
   busyExtraPrepMinutes: z.number().int().min(0).max(120).optional(),
@@ -47,6 +47,7 @@ const PatchSettingsSchema = z.object({
       'fresh_market_green',
     ])
     .optional(),
+  adminThemePreset: z.enum(['apple_glass', 'emerald_bento']).optional(),
   accentColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
   backgroundColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
   textColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
@@ -141,6 +142,14 @@ export async function PATCH(req: NextRequest) {
             ctx.restaurantId,
           ]
         );
+      } else if (body.mode === 'admin_theme' && body.adminThemePreset) {
+        await db.query(
+          `UPDATE restaurant_settings SET
+             admin_theme_preset = $1,
+             updated_at = NOW()
+           WHERE restaurant_id = $2`,
+          [body.adminThemePreset, ctx.restaurantId]
+        );
       } else if (body.mode === 'theme') {
         const { rows: [cur] } = await db.query<{
           theme_preset: string;
@@ -169,6 +178,7 @@ export async function PATCH(req: NextRequest) {
              background_color = COALESCE($3, background_color),
              text_color = COALESCE($4, text_color),
              menu_layout = COALESCE($5, menu_layout),
+             admin_theme_preset = COALESCE($8, admin_theme_preset),
              theme_published_version = theme_published_version + 1,
              theme_history = $6::jsonb,
              updated_at = NOW()
@@ -181,6 +191,7 @@ export async function PATCH(req: NextRequest) {
             body.menuLayout ?? null,
             JSON.stringify(nextHistory),
             ctx.restaurantId,
+            body.adminThemePreset ?? null,
           ]
         );
       } else if (body.mode === 'theme_rollback') {

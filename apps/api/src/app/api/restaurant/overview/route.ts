@@ -48,10 +48,14 @@ export async function GET() {
         busy_extra_prep_minutes: number;
         busy_max_active_orders: number | null;
         manual_approval_mode: boolean;
+        admin_theme_preset: string | null;
       }>(
-        `SELECT id, slug, name, timezone, onboarding_status, operational_status,
-                pause_reason, busy_extra_prep_minutes, busy_max_active_orders, manual_approval_mode
-         FROM restaurants WHERE id = $1`,
+        `SELECT r.id, r.slug, r.name, r.timezone, r.onboarding_status, r.operational_status,
+                r.pause_reason, r.busy_extra_prep_minutes, r.busy_max_active_orders, r.manual_approval_mode,
+                COALESCE(rs.admin_theme_preset, 'apple_glass') AS admin_theme_preset
+         FROM restaurants r
+         LEFT JOIN restaurant_settings rs ON rs.restaurant_id = r.id
+         WHERE r.id = $1`,
         [ctx.restaurantId]
       );
 
@@ -132,6 +136,7 @@ export async function GET() {
 
       return {
         restaurant: rest,
+        adminThemePreset: rest.admin_theme_preset === 'emerald_bento' ? 'emerald_bento' : 'apple_glass',
         businessDate: bDate,
         entitlements,
         userId: ctx.userId,

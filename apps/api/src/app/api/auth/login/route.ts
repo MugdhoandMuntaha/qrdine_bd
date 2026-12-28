@@ -4,9 +4,7 @@ import { ensureBootstrapped, rawQuery, withPublicContext } from '@/lib/db';
 import { createSession, verifyPassword, verifyTotpCode } from '@/lib/auth/session';
 import {
   isSupabaseAuthConfigured,
-  resolveCallbackOrigin,
   supabaseSignInWithPassword,
-  supabaseSignUp,
 } from '@/lib/auth/supabase';
 import { handleApiError, DomainError } from '@/lib/api-helpers';
 import { logAuditStandalone } from '@/lib/audit';
@@ -24,6 +22,7 @@ interface LocalUserRow {
   email: string;
   password_hash: string | null;
   supabase_user_id: string | null;
+  email_verified_at: string | null;
   is_super_admin: boolean;
   is_active: boolean;
   totp_enabled: boolean;
@@ -34,10 +33,16 @@ interface LocalUserRow {
 }
 
 const USER_SELECT_COLS = `
-  u.id, u.email, u.password_hash, u.supabase_user_id, u.is_super_admin, u.is_active,
+  u.id, u.email, u.password_hash, u.supabase_user_id, u.email_verified_at, u.is_super_admin, u.is_active,
   u.totp_enabled, u.totp_secret, u.failed_login_attempts, u.locked_until,
   up.full_name
 `;
+
+const SEEDED_LOCAL_DOMAINS = ['@qrdine.app', '@dhakaspice.app', '@cafearoma.app', '@sylhetkitchen.app'];
+
+function isSeededLocalEmail(addr: string): boolean {
+  return SEEDED_LOCAL_DOMAINS.some((domain) => addr.endsWith(domain));
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -52,16 +57,13 @@ export async function POST(req: NextRequest) {
     checkRateLimit(`login:email:${email}`, 8, 300_000, 'Too many login attempts for this account. Try again in 5 minutes.');
 
     let sbAuthenticated = false;
+    let sbEmailNotConfirmed = false;
     let user: LocalUserRow | null = null;
 
     if (isSupabaseAuthConfigured()) {
       const sbRes = await supabaseSignInWithPassword(email, body.password);
       if (sbRes.status === 'email_not_confirmed') {
-        throw new DomainError(
-          'Please confirm your email via the Supabase verification link before signing in.',
-          403,
-          'EMAIL_NOT_CONFIRMED'
-        );
+        sbEmailNotConfirmed = true;
       }
 
       if (sbRes.status === 'ok') {
@@ -106,6 +108,7 @@ export async function POST(req: NextRequest) {
             email: sbRes.email,
             password_hash: null,
             supabase_user_id: sbRes.supabaseUserId,
+            email_verified_at: sbRes.emailConfirmedAt,
             is_super_admin: false,
             is_active: true,
             totp_enabled: false,
@@ -127,9 +130,32 @@ export async function POST(req: NextRequest) {
         [email]
       );
       if (rows.length === 0) {
+        if (sbEmailNotConfirmed) {
+          throw new DomainError(
+            'Please confirm your email via the Supabase verification link before signing in.',
+            403,
+            'EMAIL_NOT_CONFIRMED'
+          );
+        }
         throw new DomainError('Invalid email or password', 401, 'INVALID_CREDENTIALS');
       }
       user = rows[0];
+    }
+
+    if (sbEmailNotConfirmed && !sbAuthenticated) {
+      const canUseLocalAuth =
+        Boolean(user.password_hash) &&
+        (user.is_super_admin ||
+          Boolean(user.email_verified_at) ||
+          !user.supabase_user_id ||
+          isSeededLocalEmail(email));
+      if (!canUseLocalAuth) {
+        throw new DomainError(
+          'Please confirm your email via the Supabase verification link before signing in.',
+          403,
+          'EMAIL_NOT_CONFIRMED'
+        );
+      }
     }
 
     if (!user.is_active) {
@@ -161,28 +187,6 @@ export async function POST(req: NextRequest) {
           metadata: { attempts: nextAttempts, locked: Boolean(lockUntil) },
         }).catch(() => {});
         throw new DomainError('Invalid email or password', 401, 'INVALID_CREDENTIALS');
-      }
-
-      // Best-effort non-blocking migration of legacy local account into Supabase Auth
-      if (isSupabaseAuthConfigured() && !user.supabase_user_id) {
-        const localUser = user;
-        const callbackUrl = `${resolveCallbackOrigin(req)}/auth/callback`;
-        void supabaseSignUp({
-          email,
-          password: body.password,
-          fullName: localUser.full_name ?? email.split('@')[0] ?? 'User',
-          roleIntent: localUser.is_super_admin ? 'super_admin' : 'migrated_local',
-          emailRedirectTo: callbackUrl,
-        })
-          .then(async (res) => {
-            if (res.status === 'ok') {
-              await rawQuery(
-                `UPDATE users SET supabase_user_id = $1 WHERE id = $2 AND supabase_user_id IS NULL`,
-                [res.supabaseUserId, localUser.id]
-              );
-            }
-          })
-          .catch(() => {});
       }
     }
 

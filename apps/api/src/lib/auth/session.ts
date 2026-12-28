@@ -130,11 +130,13 @@ export async function createSession(params: {
     .setExpirationTime(expiresAt)
     .sign(jwtSecretKey());
 
+  const forwardedProto = hdrs.get('x-forwarded-proto')?.split(',')[0]?.trim();
+  const isHttps = forwardedProto ? forwardedProto === 'https' : env.appUrl.startsWith('https://');
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE_NAME, jwt, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: env.nodeEnv === 'production' && env.appUrl.startsWith('https://'),
+    secure: env.nodeEnv === 'production' && isHttps,
     path: '/',
     expires: expiresAt,
   });

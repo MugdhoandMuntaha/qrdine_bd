@@ -318,7 +318,7 @@ export async function ensureSeeded(): Promise<void> {
 
   async function createUser(email: string, phone: string, name: string, passwordHash: string, isSuperAdmin = false): Promise<string> {
     const { rows: [u] } = await rawQuery<{ id: string }>(
-      `INSERT INTO users (email, phone, password_hash, is_super_admin, is_active) VALUES ($1, $2, $3, $4, TRUE) RETURNING id`,
+      `INSERT INTO users (email, phone, password_hash, is_super_admin, is_active, email_verified_at) VALUES ($1, $2, $3, $4, TRUE, NOW()) RETURNING id`,
       [email, phone, passwordHash, isSuperAdmin]
     );
     await rawQuery(`INSERT INTO user_profiles (user_id, full_name) VALUES ($1, $2)`, [u.id, name]);
