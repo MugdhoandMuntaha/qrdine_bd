@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { QrCode, AlertTriangle, Loader2 } from 'lucide-react';
 
-export type CustomerThemeKey = 'fresh_market_green' | 'food_pop_maroon';
+export type CustomerThemeKey = 'fresh_market_green' | 'crispy_flame_cream' | 'food_pop_maroon';
 
 export function QrResolverClient({
   code,
@@ -30,7 +30,11 @@ export function QrResolverClient({
         if (!active) return;
 
         const resolvedTheme: CustomerThemeKey =
-          data.themePreset === 'fresh_market_green' ? 'fresh_market_green' : 'food_pop_maroon';
+          data.themePreset === 'fresh_market_green'
+            ? 'fresh_market_green'
+            : data.themePreset === 'crispy_flame_cream'
+              ? 'crispy_flame_cream'
+              : 'food_pop_maroon';
         if (data.themePreset) {
           setTheme(resolvedTheme);
         }
@@ -52,7 +56,9 @@ export function QrResolverClient({
         if (data.tableId) qs.set('tableId', data.tableId);
         if (data.tableNumber) qs.set('tableNumber', data.tableNumber);
         if (data.qrType) qs.set('qrType', data.qrType);
-        if (resolvedTheme === 'fresh_market_green') qs.set('theme', 'fresh_market_green');
+        if (resolvedTheme === 'fresh_market_green' || resolvedTheme === 'crispy_flame_cream') {
+          qs.set('theme', resolvedTheme);
+        }
         router.replace(`/r/${data.restaurantSlug}?${qs.toString()}`);
       } catch {
         if (active) {
@@ -69,6 +75,45 @@ export function QrResolverClient({
       active = false;
     };
   }, [code, router]);
+
+  if (theme === 'crispy_flame_cream') {
+    return (
+      <div className="cf-shell flex min-h-screen items-center justify-center px-5 text-[#140905]">
+        <div className="cf-card w-full max-w-sm rounded-[26px] p-8 text-center">
+          {error ? (
+            <>
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#A41305]/12 text-[#A41305]">
+                <AlertTriangle className="h-7 w-7" strokeWidth={2.2} />
+              </div>
+              <h1 className="mt-4 text-[22px] font-extrabold tracking-[-0.02em] text-[#140905]">
+                {error.title}
+              </h1>
+              <p className="mt-2 text-[14px] leading-relaxed text-[#7B716A]">{error.message}</p>
+              <Link
+                href="/scan"
+                className="cf-flame-btn mt-6 inline-flex min-h-[48px] w-full items-center justify-center rounded-full px-5 text-[14px] font-bold"
+              >
+                Scan Another QR
+              </Link>
+            </>
+          ) : (
+            <>
+              <div className="cf-flame-btn mx-auto flex h-14 w-14 items-center justify-center rounded-full">
+                <QrCode className="h-7 w-7" strokeWidth={2.2} />
+              </div>
+              <h1 className="mt-4 text-[22px] font-extrabold tracking-[-0.02em] text-[#140905]">
+                {restaurantName ? `Opening ${restaurantName}…` : 'Opening Menu…'}
+              </h1>
+              <p className="mt-2 inline-flex items-center gap-2 text-[14px] font-medium text-[#7B716A]">
+                <Loader2 className="h-4 w-4 animate-spin text-[#E3430C]" />
+                Verifying your table session
+              </p>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   if (theme === 'fresh_market_green') {
     return (

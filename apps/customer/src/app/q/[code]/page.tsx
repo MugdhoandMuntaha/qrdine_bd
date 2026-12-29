@@ -19,13 +19,22 @@ async function fetchQrThemePreview(code: string): Promise<{
       const data = await res.json().catch(() => null);
       return {
         theme:
-          data?.themePreset === 'fresh_market_green' ? 'fresh_market_green' : 'food_pop_maroon',
+          data?.themePreset === 'fresh_market_green'
+            ? 'fresh_market_green'
+            : data?.themePreset === 'crispy_flame_cream'
+              ? 'crispy_flame_cream'
+              : 'food_pop_maroon',
         restaurantName: data?.restaurantName || undefined,
       };
     }
     const data = await res.json();
     return {
-      theme: data?.themePreset === 'fresh_market_green' ? 'fresh_market_green' : 'food_pop_maroon',
+      theme:
+        data?.themePreset === 'fresh_market_green'
+          ? 'fresh_market_green'
+          : data?.themePreset === 'crispy_flame_cream'
+            ? 'crispy_flame_cream'
+            : 'food_pop_maroon',
       restaurantName: data?.restaurantName || undefined,
     };
   } catch {

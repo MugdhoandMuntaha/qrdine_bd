@@ -62,7 +62,12 @@ export function RestaurantSetupTab({
 
   // Section B: Theme & Layout
   const [themePreset, setThemePreset] = useState<
-    'minimal_editorial' | 'vibrant_fastfood' | 'cafe_modern' | 'food_pop_maroon' | 'fresh_market_green'
+    | 'minimal_editorial'
+    | 'vibrant_fastfood'
+    | 'cafe_modern'
+    | 'food_pop_maroon'
+    | 'fresh_market_green'
+    | 'crispy_flame_cream'
   >('food_pop_maroon');
   const [adminThemePreset, setAdminThemePreset] = useState<'helmora' | 'apple_glass' | 'emerald_bento'>('helmora');
   const [adminThemeFb, setAdminThemeFb] = useState<SectionFeedback>({});
@@ -676,10 +681,11 @@ export function RestaurantSetupTab({
             Choose the storefront look guests see when they scan your table QR code.
           </p>
 
-          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+          <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {/* Theme 1: Bold Food-Pop (Chili Maroon) */}
             {(() => {
-              const isSelected = themePreset !== 'fresh_market_green';
+              const isSelected =
+                themePreset !== 'fresh_market_green' && themePreset !== 'crispy_flame_cream';
               return (
                 <button
                   type="button"
@@ -838,6 +844,97 @@ export function RestaurantSetupTab({
                     </div>
                     {isSelected && (
                       <span className="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                        Selected
+                      </span>
+                    )}
+                  </div>
+                </button>
+              );
+            })()}
+
+            {/* Theme 3: Crispy Flame (Warm Cream & Flame Red) */}
+            {(() => {
+              const isSelected = themePreset === 'crispy_flame_cream';
+              return (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setThemePreset('crispy_flame_cream');
+                    setAccentColor('#E3430C');
+                    setBackgroundColor('#FDEFE2');
+                    setTextColor('#140905');
+                  }}
+                  aria-pressed={isSelected}
+                  className={`group flex flex-col overflow-hidden rounded-xl border-2 text-left transition ${
+                    isSelected
+                      ? 'border-[#E3430C] ring-2 ring-[#E3430C]/25'
+                      : 'border-[var(--separator)] hover:border-[var(--label-3)]'
+                  }`}
+                >
+                  {/* Mini Visual Mockup */}
+                  <div className="relative w-full bg-[#FDEFE2] p-3.5 text-[#140905]">
+                    <div className="flex items-center justify-between">
+                      <span className="h-5 w-5 rounded-md bg-[#FDF9F6] shadow-xs" />
+                      <span className="h-2.5 w-16 rounded-full bg-[#140905]/75" />
+                      <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#FDF9F6] shadow-xs">
+                        {isSelected ? <Check className="h-3 w-3 text-[#E3430C]" strokeWidth={3} /> : null}
+                      </span>
+                    </div>
+                    <div
+                      className="mt-2.5 flex items-center justify-between rounded-xl px-2.5 py-2.5 text-white"
+                      style={{ background: 'linear-gradient(110deg, #360202 0%, #6F0705 58%, #830A03 100%)' }}
+                    >
+                      <div className="space-y-1">
+                        <span className="block h-1.5 w-8 rounded-full bg-white/40" />
+                        <span className="block h-2 w-16 rounded-full bg-white" />
+                        <span className="inline-flex h-3 w-10 rounded-full bg-[#E3430C]" />
+                      </div>
+                      <span className="h-8 w-8 rounded-full bg-[#F6AE39]/35" />
+                    </div>
+                    <div className="mt-2.5 flex items-center gap-2">
+                      <span className="h-5 w-5 rounded-full bg-[#FEC28E]" />
+                      <span className="h-5 w-5 rounded-full bg-[#FDF9F5] shadow-xs" />
+                      <span className="h-5 w-5 rounded-full bg-[#FDF9F5] shadow-xs" />
+                      <span className="h-5 w-5 rounded-full bg-[#FDF9F5] shadow-xs" />
+                    </div>
+                    <div className="mt-2.5 grid grid-cols-2 gap-2">
+                      <div className="rounded-xl bg-[#FDF9F5] p-1.5 shadow-xs">
+                        <div className="relative h-6 rounded-lg bg-[#FAE6D2]">
+                          <span className="absolute left-1 top-1 h-2 w-6 rounded-full bg-[#A41305]" />
+                        </div>
+                        <div className="mt-1.5 flex items-center justify-between">
+                          <span className="h-2 w-8 rounded-full bg-[#140905]/80" />
+                          <span className="h-3.5 w-3.5 rounded-full bg-[#E3430C]" />
+                        </div>
+                      </div>
+                      <div className="rounded-xl bg-[#FDF9F5] p-1.5 shadow-xs">
+                        <div className="relative h-6 rounded-lg bg-[#FAE6D2]">
+                          <span className="absolute left-1 top-1 h-2 w-6 rounded-full bg-[#F6AE39]" />
+                        </div>
+                        <div className="mt-1.5 flex items-center justify-between">
+                          <span className="h-2 w-8 rounded-full bg-[#140905]/80" />
+                          <span className="h-3.5 w-3.5 rounded-full bg-[#E3430C]" />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="mt-2.5 flex items-center justify-between rounded-xl bg-[#FAE6D2] px-2.5 py-1.5">
+                      <span className="h-2 w-14 rounded-full bg-[#733F32]/75" />
+                      <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#BB1D03] text-[7px] font-bold text-white">
+                        %
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex flex-1 items-start justify-between gap-2 bg-[var(--bg-cell)] p-3.5">
+                    <div>
+                      <p className="text-sm font-semibold text-[var(--label)]">
+                        Crispy Flame (Warm Cream)
+                      </p>
+                      <p className="mt-0.5 text-xs text-[var(--label-2)]">
+                        Warm peach-cream canvas, crimson hero banner, apricot category chips &amp; flame-red CTAs.
+                      </p>
+                    </div>
+                    {isSelected && (
+                      <span className="shrink-0 rounded-full bg-[#E3430C]/15 px-2 py-0.5 text-[11px] font-semibold text-[#E3430C]">
                         Selected
                       </span>
                     )}

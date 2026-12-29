@@ -7,7 +7,11 @@ async function resolveMenuTheme(
   themeOverride?: string | string[]
 ): Promise<CustomerThemeKey> {
   const overrideVal = Array.isArray(themeOverride) ? themeOverride[0] : themeOverride;
-  if (overrideVal === 'fresh_market_green' || overrideVal === 'food_pop_maroon') {
+  if (
+    overrideVal === 'fresh_market_green' ||
+    overrideVal === 'crispy_flame_cream' ||
+    overrideVal === 'food_pop_maroon'
+  ) {
     return overrideVal;
   }
 
@@ -24,7 +28,9 @@ async function resolveMenuTheme(
     const data = await res.json();
     return data?.settings?.theme_preset === 'fresh_market_green'
       ? 'fresh_market_green'
-      : 'food_pop_maroon';
+      : data?.settings?.theme_preset === 'crispy_flame_cream'
+        ? 'crispy_flame_cream'
+        : 'food_pop_maroon';
   } catch {
     return 'food_pop_maroon';
   }

@@ -45,6 +45,7 @@ const PatchSettingsSchema = z.object({
       'cafe_modern',
       'food_pop_maroon',
       'fresh_market_green',
+      'crispy_flame_cream',
     ])
     .optional(),
   adminThemePreset: z.enum(['helmora', 'apple_glass', 'emerald_bento']).optional(),

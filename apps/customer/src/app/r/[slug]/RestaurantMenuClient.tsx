@@ -36,6 +36,7 @@ import {
 } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
 import { FreshMarketMenuView } from '@/components/FreshMarketMenuView';
+import { CrispyFlameMenuView } from '@/components/CrispyFlameMenuView';
 
 interface Variant {
   id: string;
@@ -856,7 +857,7 @@ function CheckoutSheet({
   );
 }
 
-export type CustomerThemeKey = 'fresh_market_green' | 'food_pop_maroon';
+export type CustomerThemeKey = 'fresh_market_green' | 'crispy_flame_cream' | 'food_pop_maroon';
 
 function RestaurantMenuPageInner({ initialTheme }: { initialTheme: CustomerThemeKey }) {
   const params = useParams<{ slug: string }>();
@@ -867,7 +868,9 @@ function RestaurantMenuPageInner({ initialTheme }: { initialTheme: CustomerTheme
   const tableNumber = searchParams.get('tableNumber');
   const themeOverride = searchParams.get('theme');
   const provisionalTheme: CustomerThemeKey =
-    themeOverride === 'fresh_market_green' || themeOverride === 'food_pop_maroon'
+    themeOverride === 'fresh_market_green' ||
+    themeOverride === 'crispy_flame_cream' ||
+    themeOverride === 'food_pop_maroon'
       ? themeOverride
       : initialTheme;
 
@@ -1010,17 +1013,24 @@ function RestaurantMenuPageInner({ initialTheme }: { initialTheme: CustomerTheme
       // ignore
     }
     const resolvedTheme =
-      themeOverride === 'fresh_market_green' || themeOverride === 'food_pop_maroon'
+      themeOverride === 'fresh_market_green' ||
+      themeOverride === 'crispy_flame_cream' ||
+      themeOverride === 'food_pop_maroon'
         ? themeOverride
         : settings?.theme_preset === 'fresh_market_green'
           ? 'fresh_market_green'
-          : initialTheme;
+          : settings?.theme_preset === 'crispy_flame_cream'
+            ? 'crispy_flame_cream'
+            : initialTheme;
     setCart([]);
     setCheckoutOpen(false);
     if (gatewayUrl) {
       window.location.href = gatewayUrl;
     } else {
-      const themeQs = resolvedTheme === 'fresh_market_green' ? '?theme=fresh_market_green' : '';
+      const themeQs =
+        resolvedTheme === 'fresh_market_green' || resolvedTheme === 'crispy_flame_cream'
+          ? `?theme=${resolvedTheme}`
+          : '';
       router.push(`/track/${encodeURIComponent(orderAccessToken)}${themeQs}`);
     }
   }
@@ -1078,6 +1088,13 @@ function RestaurantMenuPageInner({ initialTheme }: { initialTheme: CustomerTheme
   }, [items, activeCategory, searchQuery]);
 
   if (loading) {
+    if (provisionalTheme === 'crispy_flame_cream') {
+      return (
+        <div className="cf-shell flex min-h-screen items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-[#E3430C]" />
+        </div>
+      );
+    }
     if (provisionalTheme === 'fresh_market_green') {
       return (
         <div className="fm-shell flex min-h-screen items-center justify-center">
@@ -1093,6 +1110,29 @@ function RestaurantMenuPageInner({ initialTheme }: { initialTheme: CustomerTheme
   }
 
   if (error || !restaurant || !settings) {
+    if (provisionalTheme === 'crispy_flame_cream') {
+      return (
+        <div className="cf-shell flex min-h-screen items-center justify-center px-5 text-[#140905]">
+          <div className="cf-card w-full max-w-sm rounded-[26px] p-7 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#A41305]/12 text-[#A41305]">
+              <AlertCircle className="h-6 w-6" />
+            </div>
+            <h1 className="mt-3 text-[22px] font-extrabold tracking-[-0.02em] text-[#140905]">
+              Menu Unavailable
+            </h1>
+            <p className="mt-1.5 text-[14px] text-[#7B716A]">
+              {error || 'This restaurant menu could not be loaded.'}
+            </p>
+            <Link
+              href="/scan"
+              className="cf-flame-btn mt-6 inline-flex min-h-[48px] w-full items-center justify-center rounded-full px-5 text-[14px] font-bold"
+            >
+              Scan Table QR
+            </Link>
+          </div>
+        </div>
+      );
+    }
     if (provisionalTheme === 'fresh_market_green') {
       return (
         <div className="fm-shell flex min-h-screen items-center justify-center px-5 text-[#1C1C1C]">
@@ -1136,11 +1176,40 @@ function RestaurantMenuPageInner({ initialTheme }: { initialTheme: CustomerTheme
 
   const orderingEnabled = restaurant.orderingEnabled;
   const activeTheme =
-    themeOverride === 'fresh_market_green' || themeOverride === 'food_pop_maroon'
+    themeOverride === 'fresh_market_green' ||
+    themeOverride === 'crispy_flame_cream' ||
+    themeOverride === 'food_pop_maroon'
       ? themeOverride
       : settings.theme_preset === 'fresh_market_green'
         ? 'fresh_market_green'
-        : 'food_pop_maroon';
+        : settings.theme_preset === 'crispy_flame_cream'
+          ? 'crispy_flame_cream'
+          : 'food_pop_maroon';
+
+  if (activeTheme === 'crispy_flame_cream') {
+    return (
+      <CrispyFlameMenuView
+        restaurant={restaurant}
+        settings={settings}
+        categories={categories}
+        items={items}
+        activeCoupons={activeCoupons}
+        tableId={tableId}
+        tableNumber={tableNumber}
+        cart={cart}
+        favorites={favorites}
+        recentTokens={recentTokens}
+        signedInUser={signedInUser}
+        serviceFeedback={serviceFeedback}
+        serviceBusy={serviceBusy}
+        onToggleFavorite={toggleFavorite}
+        onAddToCart={addToCart}
+        onUpdateQty={updateQty}
+        onOrderPlaced={handleOrderPlaced}
+        onSendServiceRequest={(reqType) => void sendServiceRequest(reqType)}
+      />
+    );
+  }
 
   if (activeTheme === 'fresh_market_green') {
     return (

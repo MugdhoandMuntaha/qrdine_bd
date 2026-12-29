@@ -314,6 +314,69 @@ body {
   .fm-tile-periwinkle {
     background: linear-gradient(180deg, #ebefff 0%, #c0cafd 100%);
   }
+
+  /* --------------------------------------------------------------------------
+   * Crispy Flame Cream Theme (Pinterest #232850243248012074 — The Considered Tap)
+   * Warm Peach-Cream (#FDEFE2) · Cream Cards (#FDF9F5) · Flame Red (#E3430C)
+   * Deep Crimson Hero (#360202 -> #830A03) · Golden Amber (#F6AE39)
+   * -------------------------------------------------------------------------- */
+  .cf-shell {
+    color-scheme: light;
+    background-color: #fdefe2;
+    color: #140905;
+  }
+
+  .cf-card {
+    background-color: #fdf9f5;
+    border-radius: 18px;
+    box-shadow: 0 6px 20px rgba(140, 75, 30, 0.08);
+  }
+
+  .cf-icon-btn {
+    background-color: #fdf9f6;
+    border-radius: 14px;
+    color: #140905;
+    box-shadow: 0 4px 14px rgba(140, 75, 30, 0.08);
+    transition: transform 0.12s ease, background-color 0.15s ease;
+  }
+
+  .cf-icon-btn:active {
+    transform: scale(0.95);
+  }
+
+  .cf-hero {
+    background: linear-gradient(110deg, #360202 0%, #6f0705 55%, #830a03 100%);
+    border-radius: 20px;
+    box-shadow: 0 12px 28px rgba(54, 2, 2, 0.22);
+  }
+
+  .cf-promo {
+    background: linear-gradient(135deg, #fae6d2 0%, #fde6d1 100%);
+    border-radius: 20px;
+    box-shadow: 0 8px 22px rgba(140, 75, 30, 0.09);
+  }
+
+  .cf-flame-btn {
+    background-color: #e3430c;
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(227, 67, 12, 0.28);
+    transition: transform 0.12s ease, filter 0.15s ease;
+  }
+
+  .cf-flame-btn:hover:not(:disabled) {
+    filter: brightness(0.95);
+  }
+
+  .cf-flame-btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .cf-bottom-nav {
+    background-color: #fdfcfa;
+    border-top-left-radius: 24px;
+    border-top-right-radius: 24px;
+    box-shadow: 0 -8px 26px rgba(140, 75, 30, 0.1);
+  }
 }
 
 :focus-visible {
