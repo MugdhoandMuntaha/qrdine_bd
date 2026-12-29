@@ -4,9 +4,11 @@ import React, { useEffect, useState, useCallback } from 'react';
 import {
   Building2, UserCheck, CreditCard, GitBranch, Sliders,
   Loader2, CheckCircle2, Ban, Unlock, Plus, AlertCircle,
+  ExternalLink, MapPin, Mail, Phone, Globe, Clock, Palette,
 } from 'lucide-react';
 import { Modal } from '@qrdine/ui/Modal';
 import { StatusBadge, orderStatusTone } from '@qrdine/ui/Badge';
+import { APP_URLS } from '@qrdine/ui/urls';
 
 function fmt(poisha: number | string) {
   return '৳' + (Number(poisha) / 100).toLocaleString('en-BD', { minimumFractionDigits: 0 });
@@ -22,18 +24,32 @@ interface TenantDetailResponse {
     phone: string | null;
     address: string | null;
     city: string | null;
+    country?: string | null;
+    currency?: string | null;
     timezone: string;
     onboarding_status: string;
     operational_status: string;
+    pause_reason?: string | null;
+    busy_extra_prep_minutes?: number | null;
+    manual_approval_mode?: boolean;
     suspended_menu_visible: boolean;
+    logo_url?: string | null;
+    banner_url?: string | null;
     created_at: string;
+    updated_at?: string | null;
   };
   settings: {
+    theme_preset?: string | null;
+    admin_theme_preset?: string | null;
+    default_serving_mode?: string | null;
     tax_rate_bps: number;
+    tax_inclusive?: boolean;
     service_charge_bps: number;
     allow_cash_payment: boolean;
     allow_online_payment: boolean;
     allow_pay_after_meal: boolean;
+    cash_auto_accept?: boolean;
+    default_prep_minutes?: number | null;
   } | null;
   owner: {
     id: string;
@@ -117,6 +133,22 @@ interface TenantDetailResponse {
   }>;
 }
 
+function fmtPreset(value: string | null | undefined) {
+  if (!value) return 'Default';
+  return value.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+function getInitials(name: string) {
+  return (
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase() ?? '')
+      .join('') || 'QR'
+  );
+}
+
 function UsageBar({ label, used, max }: { label: string; used: number; max: number }) {
   const pct = max > 0 ? Math.min(100, Math.round((used / max) * 100)) : 0;
   return (
@@ -183,7 +215,10 @@ export function TenantDetailModal({
     setLoading(true);
     setErr('');
     try {
-      const res = await fetch(`/api/super-admin/restaurants/${restaurantId}`);
+      const res = await fetch(`/api/super-admin/restaurants/${restaurantId}`, {
+        credentials: 'include',
+        cache: 'no-store',
+      });
       const d = await res.json();
       if (!res.ok) {
         setErr(d.error || 'Failed to load tenant details');
@@ -240,6 +275,7 @@ export function TenantDetailModal({
     try {
       const res = await fetch('/api/super-admin/restaurants', {
         method: 'PATCH',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           restaurantId,
@@ -268,6 +304,7 @@ export function TenantDetailModal({
     try {
       const res = await fetch(`/api/super-admin/restaurants/${restaurantId}`, {
         method: 'PATCH',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
@@ -312,7 +349,7 @@ export function TenantDetailModal({
           {/* Sub-navigation */}
           <div className="flex flex-wrap gap-1.5 border-b border-[var(--separator)] pb-3">
             {[
-              { id: 'overview', label: 'Overview & Owner', icon: Building2 },
+              { id: 'overview', label: 'Overview & Description', icon: Building2 },
               { id: 'usage', label: 'Plan & Usage', icon: CreditCard },
               { id: 'team', label: `Staff (${data.staff.length}) & Branches (${data.branches.length})`, icon: GitBranch },
               { id: 'settings', label: 'Profile & Settings', icon: Sliders },
@@ -336,61 +373,238 @@ export function TenantDetailModal({
 
           {subTab === 'overview' && (
             <div className="space-y-5">
-              {/* Status + Quick Actions */}
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--separator)] bg-[var(--fill-2)]/55 p-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <StatusBadge tone={orderStatusTone(data.restaurant.onboarding_status)}>
-                    {data.restaurant.onboarding_status.replace('_', ' ')}
-                  </StatusBadge>
-                  <StatusBadge tone={orderStatusTone(data.restaurant.operational_status)}>
-                    {data.restaurant.operational_status}
-                  </StatusBadge>
-                  {data.subscription && (
-                    <StatusBadge tone={data.subscription.is_comp ? 'accent' : 'info'}>
-                      {data.subscription.plan_name} · {data.subscription.status}
-                    </StatusBadge>
-                  )}
+              {/* Restaurant Profile & Description Card */}
+              <div className="overflow-hidden rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)]">
+                {data.restaurant.banner_url ? (
+                  <div className="relative h-28 w-full overflow-hidden border-b border-[var(--separator)] bg-[var(--fill-2)]">
+                    <img
+                      src={data.restaurant.banner_url}
+                      alt={`${data.restaurant.name} banner`}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                ) : null}
+
+                <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+                  <div className="flex min-w-0 items-center gap-3">
+                    {data.restaurant.logo_url ? (
+                      <img
+                        src={data.restaurant.logo_url}
+                        alt={data.restaurant.name}
+                        className="h-12 w-12 shrink-0 rounded-xl border border-[var(--separator)] object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#ecfabd] text-[15px] font-bold text-[#485616]">
+                        {getInitials(data.restaurant.name)}
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <h3 className="truncate text-[16px] font-semibold text-[var(--label)]">
+                        {data.restaurant.name}
+                      </h3>
+                      <p className="truncate text-xs text-[var(--label-2)]">
+                        /{data.restaurant.slug}
+                        {data.restaurant.legal_name ? ` · ${data.restaurant.legal_name}` : ''}
+                      </p>
+                    </div>
+                  </div>
+                  <a
+                    href={`${APP_URLS.customer}/r/${data.restaurant.slug}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[var(--separator)] bg-[var(--fill-2)]/60 px-3 text-xs font-semibold text-[var(--label)] transition hover:bg-[var(--fill)]"
+                  >
+                    Live Customer Menu
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  {data.restaurant.onboarding_status === 'pending_verification' && (
-                    <>
+
+                {/* Status + Quick Actions */}
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--separator)] bg-[var(--fill-2)]/40 px-4 py-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatusBadge tone={orderStatusTone(data.restaurant.onboarding_status)}>
+                      {data.restaurant.onboarding_status.replace('_', ' ')}
+                    </StatusBadge>
+                    <StatusBadge tone={orderStatusTone(data.restaurant.operational_status)}>
+                      {data.restaurant.operational_status}
+                    </StatusBadge>
+                    {data.subscription && (
+                      <StatusBadge tone={data.subscription.is_comp ? 'accent' : 'info'}>
+                        {data.subscription.plan_name} · {data.subscription.status}
+                      </StatusBadge>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {data.restaurant.onboarding_status === 'pending_verification' && (
+                      <>
+                        <button
+                          disabled={busy}
+                          onClick={() => runRestaurantAction('approve', { reason: 'Approved after verification' })}
+                          className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-emerald-700 px-3 text-xs font-semibold text-white hover:bg-emerald-800"
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          Approve
+                        </button>
+                        <button
+                          disabled={busy}
+                          onClick={() => runRestaurantAction('reject', { reason: 'Rejected during onboarding review' })}
+                          className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-rose-200 bg-[var(--bg-cell)] px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50"
+                        >
+                          Reject
+                        </button>
+                      </>
+                    )}
+                    {data.restaurant.onboarding_status === 'approved' && (
                       <button
                         disabled={busy}
-                        onClick={() => runRestaurantAction('approve', { reason: 'Approved after verification' })}
-                        className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-emerald-700 px-3 text-xs font-semibold text-white hover:bg-emerald-800"
-                      >
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        Approve
-                      </button>
-                      <button
-                        disabled={busy}
-                        onClick={() => runRestaurantAction('reject', { reason: 'Rejected during onboarding review' })}
+                        onClick={() => runRestaurantAction('suspend', { reason: 'Suspended by Super Admin' })}
                         className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-rose-200 bg-[var(--bg-cell)] px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50"
                       >
-                        Reject
+                        <Ban className="h-3.5 w-3.5" />
+                        Suspend
                       </button>
-                    </>
-                  )}
-                  {data.restaurant.onboarding_status === 'approved' && (
-                    <button
-                      disabled={busy}
-                      onClick={() => runRestaurantAction('suspend', { reason: 'Suspended by Super Admin' })}
-                      className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-rose-200 bg-[var(--bg-cell)] px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50"
-                    >
-                      <Ban className="h-3.5 w-3.5" />
-                      Suspend
-                    </button>
-                  )}
-                  {(data.restaurant.onboarding_status === 'suspended' ||
-                    data.restaurant.onboarding_status === 'rejected') && (
-                    <button
-                      disabled={busy}
-                      onClick={() => runRestaurantAction('unsuspend', { reason: 'Reactivated by Super Admin' })}
-                      className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-zinc-900 px-3 text-xs font-semibold text-white"
-                    >
-                      Reactivate
-                    </button>
-                  )}
+                    )}
+                    {(data.restaurant.onboarding_status === 'suspended' ||
+                      data.restaurant.onboarding_status === 'rejected') && (
+                      <button
+                        disabled={busy}
+                        onClick={() => runRestaurantAction('unsuspend', { reason: 'Reactivated by Super Admin' })}
+                        className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-zinc-900 px-3 text-xs font-semibold text-white"
+                      >
+                        Reactivate
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Restaurant Profile — Two-Column Descriptions */}
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="rounded-xl border border-[var(--separator)] p-4">
+                  <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--label-2)]">
+                    <MapPin className="h-3.5 w-3.5" />
+                    Restaurant Profile &amp; Contact
+                  </p>
+                  <dl className="mt-3 space-y-2 text-xs">
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-[var(--label-2)]">Legal Name</dt>
+                      <dd className="text-right font-medium text-[var(--label)]">{data.restaurant.legal_name || '—'}</dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt className="flex items-center gap-1 text-[var(--label-2)]"><Mail className="h-3 w-3" /> Email</dt>
+                      <dd className="truncate font-mono text-[var(--label)]">{data.restaurant.email || '—'}</dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt className="flex items-center gap-1 text-[var(--label-2)]"><Phone className="h-3 w-3" /> Phone</dt>
+                      <dd className="font-mono text-[var(--label)]">{data.restaurant.phone || '—'}</dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-[var(--label-2)]">Address</dt>
+                      <dd className="text-right text-[var(--label)]">{data.restaurant.address || '—'}</dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-[var(--label-2)]">City &amp; Country</dt>
+                      <dd className="text-right text-[var(--label)]">
+                        {[data.restaurant.city, data.restaurant.country || 'BD'].filter(Boolean).join(', ')}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt className="flex items-center gap-1 text-[var(--label-2)]"><Globe className="h-3 w-3" /> Timezone / Currency</dt>
+                      <dd className="font-mono text-[var(--label)]">
+                        {data.restaurant.timezone} · {data.restaurant.currency || 'BDT'}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt className="flex items-center gap-1 text-[var(--label-2)]"><Clock className="h-3 w-3" /> Registered</dt>
+                      <dd className="text-right text-[var(--label-2)]">
+                        {new Date(data.restaurant.created_at).toLocaleString()}
+                      </dd>
+                    </div>
+                    {data.restaurant.updated_at && (
+                      <div className="flex justify-between gap-3">
+                        <dt className="text-[var(--label-2)]">Last Updated</dt>
+                        <dd className="text-right text-[var(--label-2)]">
+                          {new Date(data.restaurant.updated_at).toLocaleString()}
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
+                </div>
+
+                <div className="rounded-xl border border-[var(--separator)] p-4">
+                  <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--label-2)]">
+                    <Palette className="h-3.5 w-3.5" />
+                    Operations &amp; Storefront
+                  </p>
+                  <dl className="mt-3 space-y-2 text-xs">
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-[var(--label-2)]">Onboarding / Status</dt>
+                      <dd className="text-right capitalize font-medium text-[var(--label)]">
+                        {data.restaurant.onboarding_status.replace('_', ' ')} · {data.restaurant.operational_status}
+                      </dd>
+                    </div>
+                    {data.restaurant.pause_reason && (
+                      <div className="flex justify-between gap-3">
+                        <dt className="text-[var(--label-2)]">Pause Reason</dt>
+                        <dd className="text-right text-amber-700">{data.restaurant.pause_reason}</dd>
+                      </div>
+                    )}
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-[var(--label-2)]">Serving Mode</dt>
+                      <dd className="capitalize text-[var(--label)]">
+                        {fmtPreset(data.settings?.default_serving_mode || 'self_pickup')}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-[var(--label-2)]">Manual KDS Approval</dt>
+                      <dd className="text-[var(--label)]">
+                        {data.restaurant.manual_approval_mode ? 'Enabled (Manager approves)' : 'Off (Auto-queue)'}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-[var(--label-2)]">Customer Theme</dt>
+                      <dd className="text-right text-[var(--label)]">{fmtPreset(data.settings?.theme_preset)}</dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-[var(--label-2)]">Admin Theme</dt>
+                      <dd className="text-right text-[var(--label)]">{fmtPreset(data.settings?.admin_theme_preset)}</dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-[var(--label-2)]">Accepted Payments</dt>
+                      <dd className="text-right text-[var(--label)]">
+                        {[
+                          data.settings?.allow_cash_payment && 'Cash',
+                          data.settings?.allow_online_payment && 'Online',
+                          data.settings?.allow_pay_after_meal && 'Pay After Meal',
+                        ]
+                          .filter(Boolean)
+                          .join(', ') || 'None'}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-[var(--label-2)]">Tax / Service Charge</dt>
+                      <dd className="font-mono text-[var(--label)]">
+                        {((data.settings?.tax_rate_bps ?? 0) / 100).toFixed(2)}%
+                        {data.settings?.tax_inclusive ? ' (incl.)' : ''} ·{' '}
+                        {((data.settings?.service_charge_bps ?? 0) / 100).toFixed(2)}%
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-[var(--label-2)]">Default Prep Time</dt>
+                      <dd className="font-mono text-[var(--label)]">
+                        {data.settings?.default_prep_minutes ?? 15} min
+                        {data.restaurant.busy_extra_prep_minutes
+                          ? ` (+${data.restaurant.busy_extra_prep_minutes}m busy)`
+                          : ''}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-[var(--label-2)]">Suspended Menu Visible</dt>
+                      <dd className="text-[var(--label)]">
+                        {data.restaurant.suspended_menu_visible ? 'Yes (Read-only)' : 'No (Hidden)'}
+                      </dd>
+                    </div>
+                  </dl>
                 </div>
               </div>
 
@@ -448,7 +662,7 @@ export function TenantDetailModal({
 
                 <div className="rounded-xl border border-[var(--separator)] p-4">
                   <p className="text-xs font-bold uppercase tracking-wider text-[var(--label-2)]">Restaurant Data Overview</p>
-                  <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
+                  <div className="mt-3 grid grid-cols-2 gap-2.5 text-xs sm:grid-cols-3">
                     <div className="rounded-lg bg-[var(--fill-2)]/55 p-2.5">
                       <p className="text-[var(--label-2)]">Total Orders</p>
                       <p className="font-mono text-base font-bold text-[var(--label)]">{data.overviewStats.totalOrders}</p>
@@ -462,6 +676,26 @@ export function TenantDetailModal({
                       <p className="font-mono text-base font-bold text-[var(--label)]">
                         {fmt(data.overviewStats.grossRevenuePoisha)}
                       </p>
+                    </div>
+                    <div className="rounded-lg bg-[var(--fill-2)]/55 p-2.5">
+                      <p className="text-[var(--label-2)]">Paid Revenue</p>
+                      <p className="font-mono text-base font-bold text-emerald-700">
+                        {fmt(data.overviewStats.paidRevenuePoisha)}
+                      </p>
+                    </div>
+                    <div className="rounded-lg bg-[var(--fill-2)]/55 p-2.5">
+                      <p className="text-[var(--label-2)]">Menu Items</p>
+                      <p className="font-mono text-base font-bold text-[var(--label)]">{data.usage.itemsUsed}</p>
+                    </div>
+                    <div className="rounded-lg bg-[var(--fill-2)]/55 p-2.5">
+                      <p className="text-[var(--label-2)]">Tables / Branches</p>
+                      <p className="font-mono text-base font-bold text-[var(--label)]">
+                        {data.usage.tablesUsed}t · {data.usage.branchesUsed}b
+                      </p>
+                    </div>
+                    <div className="rounded-lg bg-[var(--fill-2)]/55 p-2.5">
+                      <p className="text-[var(--label-2)]">Active Staff</p>
+                      <p className="font-mono text-base font-bold text-[var(--label)]">{data.usage.staffUsed}</p>
                     </div>
                     <div className="rounded-lg bg-[var(--fill-2)]/55 p-2.5">
                       <p className="text-[var(--label-2)]">Open Complaints</p>

@@ -29,6 +29,89 @@ const ActionTenantSchema = z.object({
   suspendedMenuVisible: z.boolean().optional(),
 });
 
+export async function GET(req: NextRequest) {
+  try {
+    await requireSuperAdmin();
+    const statusFilter = (req.nextUrl.searchParams.get('status') ?? '').trim();
+    const search = (req.nextUrl.searchParams.get('search') ?? '').trim().toLowerCase();
+
+    const data = await withPlatformContext(async (db) => {
+      const { rows: [countsRow] } = await db.query<{
+        total: string;
+        approved: string;
+        pending_verification: string;
+        suspended: string;
+        rejected: string;
+      }>(`
+        SELECT
+          COUNT(*)::text AS total,
+          COUNT(*) FILTER (WHERE onboarding_status = 'approved')::text AS approved,
+          COUNT(*) FILTER (WHERE onboarding_status = 'pending_verification')::text AS pending_verification,
+          COUNT(*) FILTER (WHERE onboarding_status = 'suspended')::text AS suspended,
+          COUNT(*) FILTER (WHERE onboarding_status = 'rejected')::text AS rejected
+        FROM restaurants
+      `);
+
+      const { rows: restaurants } = await db.query(
+        `SELECT
+           r.id, r.slug, r.name, r.legal_name, r.email, r.phone, r.address, r.city,
+           r.country, r.currency, r.timezone, r.onboarding_status, r.operational_status,
+           r.manual_approval_mode, r.logo_url, r.banner_url, r.created_at, r.updated_at,
+           rs.theme_preset, rs.admin_theme_preset, rs.default_serving_mode,
+           rs.allow_cash_payment, rs.allow_online_payment, rs.allow_pay_after_meal,
+           sp.code AS plan_code, sp.name AS plan_name,
+           s.status AS subscription_status, s.billing_cycle, s.is_comp, s.current_period_end,
+           up.full_name AS owner_name, u.email AS owner_email, u.phone AS owner_phone,
+           (SELECT COUNT(*)::int FROM orders o WHERE o.restaurant_id = r.id) AS order_count,
+           (SELECT COALESCE(SUM(o.total_poisha), 0)::bigint FROM orders o WHERE o.restaurant_id = r.id AND o.status NOT IN ('cancelled','rejected')) AS gross_revenue_poisha,
+           (SELECT COUNT(*)::int FROM restaurant_tables t WHERE t.restaurant_id = r.id) AS table_count,
+           (SELECT COUNT(*)::int FROM menu_items mi WHERE mi.restaurant_id = r.id AND mi.deleted_at IS NULL) AS menu_item_count,
+           (SELECT COUNT(*)::int FROM restaurant_branches b WHERE b.restaurant_id = r.id AND b.is_active = TRUE) AS branch_count,
+           (SELECT COUNT(*)::int FROM restaurant_memberships m WHERE m.restaurant_id = r.id AND m.status != 'disabled') AS staff_count
+         FROM restaurants r
+         LEFT JOIN restaurant_settings rs ON rs.restaurant_id = r.id
+         LEFT JOIN users u ON u.id = r.owner_user_id
+         LEFT JOIN user_profiles up ON up.user_id = u.id
+         LEFT JOIN LATERAL (
+           SELECT * FROM subscriptions sub WHERE sub.restaurant_id = r.id ORDER BY sub.created_at DESC LIMIT 1
+         ) s ON TRUE
+         LEFT JOIN plan_versions pv ON pv.id = s.plan_version_id
+         LEFT JOIN subscription_plans sp ON sp.id = pv.plan_id
+         WHERE ($1 = '' OR r.onboarding_status = $1)
+           AND ($2 = '' OR
+                LOWER(r.name) LIKE '%' || $2 || '%' OR
+                LOWER(COALESCE(r.legal_name, '')) LIKE '%' || $2 || '%' OR
+                LOWER(r.slug) LIKE '%' || $2 || '%' OR
+                LOWER(COALESCE(r.city, '')) LIKE '%' || $2 || '%' OR
+                LOWER(COALESCE(r.address, '')) LIKE '%' || $2 || '%' OR
+                LOWER(COALESCE(r.email, '')) LIKE '%' || $2 || '%' OR
+                LOWER(COALESCE(r.phone, '')) LIKE '%' || $2 || '%' OR
+                LOWER(COALESCE(up.full_name, '')) LIKE '%' || $2 || '%' OR
+                LOWER(COALESCE(u.email, '')) LIKE '%' || $2 || '%')
+         ORDER BY
+           CASE r.onboarding_status WHEN 'pending_verification' THEN 0 WHEN 'approved' THEN 1 WHEN 'suspended' THEN 2 ELSE 3 END,
+           r.created_at DESC`,
+        [statusFilter, search]
+      );
+
+      return {
+        restaurants,
+        counts: {
+          total: Number(countsRow?.total ?? 0),
+          approved: Number(countsRow?.approved ?? 0),
+          pending_verification: Number(countsRow?.pending_verification ?? 0),
+          suspended: Number(countsRow?.suspended ?? 0),
+          rejected: Number(countsRow?.rejected ?? 0),
+        },
+      };
+    });
+
+    return NextResponse.json(data);
+  } catch (err) {
+    return handleApiError(err);
+  }
+}
+
 export async function POST(req: NextRequest) {
   try {
     const ctx = await requireSuperAdmin();

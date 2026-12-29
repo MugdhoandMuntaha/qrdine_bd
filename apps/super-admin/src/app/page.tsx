@@ -35,6 +35,7 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import { TenantDetailModal } from '@/components/super-admin/TenantDetailModal';
+import { AllRestaurantsTab } from '@/components/super-admin/AllRestaurantsTab';
 import { PlansCouponsPanel, SubscriptionsInvoicesPanel } from '@/components/super-admin/PlansSubscriptionsTab';
 import { FinanceBillingPanel } from '@/components/super-admin/FinanceBillingTab';
 import { SupportCustomersPanel } from '@/components/super-admin/SupportCustomersTab';
@@ -139,6 +140,7 @@ interface MonitoringData {
 
 type SuperTab =
   | 'tenants'
+  | 'all_restaurants'
   | 'plans'
   | 'subscriptions'
   | 'analytics'
@@ -162,7 +164,8 @@ interface NavMeta {
 }
 
 const NAV_ITEMS: NavMeta[] = [
-  { id: 'tenants', group: 'Core', label: 'Restaurants', shortDesc: 'Multi-tenant approvals, live restaurant status, and provisioning', icon: Building2 },
+  { id: 'tenants', group: 'Core', label: 'Overview', shortDesc: 'Multi-tenant approvals, platform KPIs, and provisioning', icon: Building2 },
+  { id: 'all_restaurants', group: 'Core', label: 'All Restaurants', shortDesc: 'Grid and list directory of every registered restaurant with full profiles', icon: Store },
   { id: 'plans', group: 'Core', label: 'Plans & Coupons', shortDesc: 'Subscription tiers, entitlements, pricing, and promo codes', icon: CreditCard },
   { id: 'subscriptions', group: 'Core', label: 'Subscriptions', shortDesc: 'Active plans, renewals, trials, and platform invoices', icon: RefreshCw },
   { id: 'analytics', group: 'Core', label: 'Analytics', shortDesc: 'Growth, orders, revenue trends, and top-performing tenants', icon: BarChart3 },
@@ -239,6 +242,7 @@ export default function SuperAdminPage() {
   const [selectedTenantId, setSelectedTenantId] = useState<string | null>(null);
   const [tenantSearch, setTenantSearch] = useState('');
   const [tenantStatusFilter, setTenantStatusFilter] = useState('');
+  const [refreshNonce, setRefreshNonce] = useState(0);
   const searchRef = useRef<HTMLInputElement | null>(null);
 
   // Create restaurant form
@@ -303,6 +307,7 @@ export default function SuperAdminPage() {
         setMonitoring(md);
       }
       setError('');
+      setRefreshNonce((n) => n + 1);
     } catch {
       setError('Failed to load platform console');
     } finally {
@@ -527,6 +532,7 @@ export default function SuperAdminPage() {
                 const Icon = item.icon;
                 const active = tab === item.id;
                 const showPendingBadge = item.id === 'tenants' && (metrics?.pendingTenants ?? 0) > 0;
+                const showTotalBadge = item.id === 'all_restaurants' && (metrics?.totalTenants ?? 0) > 0;
                 return (
                   <button
                     key={item.id}
@@ -555,6 +561,10 @@ export default function SuperAdminPage() {
                       (showPendingBadge ? (
                         <span className="rounded-full bg-[#c8f03c] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-[#16181d]">
                           {metrics?.pendingTenants}
+                        </span>
+                      ) : showTotalBadge ? (
+                        <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-[#c2c3c4]">
+                          {metrics?.totalTenants}
                         </span>
                       ) : active ? (
                         <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#c8f03c]" />
@@ -716,7 +726,9 @@ export default function SuperAdminPage() {
             <button
               type="button"
               onClick={() => {
-                setTab('tenants');
+                if (tab !== 'tenants' && tab !== 'all_restaurants') {
+                  setTab('all_restaurants');
+                }
                 setShowCreate((v) => !v);
               }}
               className="hm-btn-brand"
@@ -1204,7 +1216,12 @@ export default function SuperAdminPage() {
                             const ob = statusPill(t.onboarding_status);
                             const op = statusPill(t.operational_status);
                             return (
-                              <tr key={t.id}>
+                              <tr
+                                key={t.id}
+                                onClick={() => setSelectedTenantId(t.id)}
+                                title="Click to view full restaurant description and details"
+                                className="cursor-pointer transition hover:bg-[var(--hm-surface-2)]/70"
+                              >
                                 <td>
                                   <div className="flex items-center gap-2.5">
                                     <span
@@ -1244,7 +1261,10 @@ export default function SuperAdminPage() {
                                   {t.table_count}t · {t.order_count}o · {t.branch_count ?? 1}b
                                 </td>
                                 <td>
-                                  <div className="flex flex-wrap justify-end gap-1.5">
+                                  <div
+                                    className="flex flex-wrap justify-end gap-1.5"
+                                    onClick={(e) => e.stopPropagation()}
+                                  >
                                     <button
                                       type="button"
                                       onClick={() => setSelectedTenantId(t.id)}
@@ -1299,15 +1319,24 @@ export default function SuperAdminPage() {
                       </table>
                     </div>
 
-                    <div className="flex items-center justify-between border-t border-[var(--hm-line-soft)] px-5 py-3 text-[12.5px] text-[var(--hm-muted)]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--hm-line-soft)] px-5 py-3 text-[12.5px] text-[var(--hm-muted)]">
                       <span>Showing {tenants.length} of {metrics.totalTenants} restaurants</span>
-                      <button
-                        type="button"
-                        onClick={() => setTab('analytics')}
-                        className="font-semibold text-[var(--hm-brand-text)] hover:underline"
-                      >
-                        Full analytics →
-                      </button>
+                      <div className="flex items-center gap-4">
+                        <button
+                          type="button"
+                          onClick={() => setTab('all_restaurants')}
+                          className="font-semibold text-[var(--hm-brand-text)] hover:underline"
+                        >
+                          View all restaurants →
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setTab('analytics')}
+                          className="font-semibold text-[var(--hm-muted)] hover:text-[var(--hm-ink)] hover:underline"
+                        >
+                          Analytics
+                        </button>
+                      </div>
                     </div>
                   </section>
 
@@ -1382,6 +1411,18 @@ export default function SuperAdminPage() {
                   </div>
                 </div>
               </div>
+            )}
+
+            {/* ALL RESTAURANTS DIRECTORY (Grid & List Views) */}
+            {tab === 'all_restaurants' && (
+              <AllRestaurantsTab
+                onSelectRestaurant={(id) => setSelectedTenantId(id)}
+                onOpenCreate={() => setShowCreate(true)}
+                onTenantAction={async (id, action) => {
+                  await tenantAction(id, action);
+                }}
+                refreshNonce={refreshNonce}
+              />
             )}
 
             {/* MORE TOOLS HUB */}
