@@ -31,7 +31,9 @@ import {
   ChevronsUpDown,
   Bell,
   ArrowUpRight,
+  ArrowLeft,
   Plus,
+  MoreHorizontal,
 } from 'lucide-react';
 import { StatusBadge, orderStatusTone } from '@qrdine/ui/Badge';
 import { TablesQrPanel } from '@qrdine/ui/restaurant/TablesPaymentsTab';
@@ -65,12 +67,13 @@ type AdminTab =
   | 'crm'
   | 'email'
   | 'feedback_billing'
-  | 'employees';
+  | 'employees'
+  | 'more';
 
-type TabGroup = 'Operations' | 'Business';
+type TabGroup = 'Core' | 'More';
 
 interface TabMeta {
-  id: AdminTab;
+  id: Exclude<AdminTab, 'more'>;
   group: TabGroup;
   label: string;
   shortDesc: string;
@@ -78,22 +81,31 @@ interface TabMeta {
 }
 
 const TABS: TabMeta[] = [
-  { id: 'overview', group: 'Operations', label: 'Overview', shortDesc: 'Today’s metrics, active orders, and platform announcements', icon: LayoutDashboard },
-  { id: 'orders', group: 'Operations', label: 'Orders & Approval', shortDesc: 'Approve incoming paid or cash orders and pass them directly to KDS', icon: ShoppingBag },
-  { id: 'setup', group: 'Operations', label: 'Setup', shortDesc: 'Profile, branding, themes, tax, checkout rules, and branches', icon: Settings },
-  { id: 'layout', group: 'Operations', label: 'Floor Plan', shortDesc: 'Zones, tables, chairs, QR codes, and waiter assignments', icon: LayoutGrid },
-  { id: 'menu', group: 'Operations', label: 'Menu Card', shortDesc: 'Categories, dishes, variants, add-ons, and live preview', icon: UtensilsCrossed },
-  { id: 'reservations', group: 'Operations', label: 'Reservations', shortDesc: 'Table bookings, overlap checks, and walk-in waitlist', icon: CalendarClock },
-  { id: 'inventory', group: 'Operations', label: 'Inventory', shortDesc: 'Stock alerts, movements, and operating expenses', icon: Package },
-  { id: 'sales', group: 'Business', label: 'Sales Report', shortDesc: 'Revenue trends, peak hours, mixes, and CSV export', icon: BarChart3 },
-  { id: 'marketing', group: 'Business', label: 'Coupons', shortDesc: 'Promo codes, discount caps, and redemption limits', icon: Tag },
-  { id: 'crm', group: 'Business', label: 'CRM & Loyalty', shortDesc: 'Customer profiles, points rules, tiers, and rewards', icon: Gift },
-  { id: 'email', group: 'Business', label: 'Email Center', shortDesc: 'Sender identity, campaigns, providers, and quota', icon: Mail },
-  { id: 'feedback_billing', group: 'Business', label: 'Feedback & Plan', shortDesc: 'Guest ratings, complaints, plan usage, and invoices', icon: MessageSquare },
-  { id: 'employees', group: 'Business', label: 'Employees', shortDesc: 'Team accounts, roles, shifts, and attendance', icon: Users },
+  { id: 'overview', group: 'Core', label: 'Overview', shortDesc: 'Today’s metrics, active orders, and quick approvals', icon: LayoutDashboard },
+  { id: 'orders', group: 'Core', label: 'Orders & Approval', shortDesc: 'Approve incoming paid or cash orders and pass them directly to KDS', icon: ShoppingBag },
+  { id: 'menu', group: 'Core', label: 'Menu Card', shortDesc: 'Categories, dishes, variants, add-ons, and live preview', icon: UtensilsCrossed },
+  { id: 'layout', group: 'Core', label: 'Floor Plan', shortDesc: 'Zones, tables, chairs, QR codes, and waiter assignments', icon: LayoutGrid },
+  { id: 'employees', group: 'Core', label: 'Employees', shortDesc: 'Approve kitchen & staff accounts, roles, shifts, and attendance', icon: Users },
+  { id: 'setup', group: 'More', label: 'Setup & Themes', shortDesc: 'Profile, branding, admin & customer themes, tax, checkout rules, and branches', icon: Settings },
+  { id: 'sales', group: 'More', label: 'Sales Report', shortDesc: 'Revenue trends, peak hours, mixes, and CSV export', icon: BarChart3 },
+  { id: 'reservations', group: 'More', label: 'Reservations', shortDesc: 'Table bookings, overlap checks, and walk-in waitlist', icon: CalendarClock },
+  { id: 'inventory', group: 'More', label: 'Inventory', shortDesc: 'Stock alerts, movements, and operating expenses', icon: Package },
+  { id: 'marketing', group: 'More', label: 'Coupons', shortDesc: 'Promo codes, discount caps, and redemption limits', icon: Tag },
+  { id: 'crm', group: 'More', label: 'CRM & Loyalty', shortDesc: 'Customer profiles, points rules, tiers, and rewards', icon: Gift },
+  { id: 'email', group: 'More', label: 'Email Center', shortDesc: 'Sender identity, campaigns, providers, and quota', icon: Mail },
+  { id: 'feedback_billing', group: 'More', label: 'Feedback & Plan', shortDesc: 'Guest ratings, complaints, plan usage, and invoices', icon: MessageSquare },
 ];
 
-const GROUPS: TabGroup[] = ['Operations', 'Business'];
+const CORE_TABS = TABS.filter((t) => t.group === 'Core');
+const MORE_TABS = TABS.filter((t) => t.group === 'More');
+const MORE_TAB_IDS = new Set<AdminTab>(MORE_TABS.map((t) => t.id));
+const MORE_META = {
+  id: 'more' as const,
+  group: 'More' as const,
+  label: 'More Tools',
+  shortDesc: 'Setup, themes, analytics, reservations, inventory, coupons, loyalty, email, and billing',
+  icon: MoreHorizontal,
+};
 
 export default function RestaurantAdminPage() {
   const router = useRouter();
@@ -247,10 +259,41 @@ export default function RestaurantAdminPage() {
   }
 
   const rest = data.restaurant;
-  const activeMeta = TABS.find((t) => t.id === tab)!;
+  const activeMeta = tab === 'more' ? MORE_META : TABS.find((t) => t.id === tab) ?? TABS[0];
+  const isMoreSection = tab === 'more' || MORE_TAB_IDS.has(tab);
+
+  const renderMoreHub = () => (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {MORE_TABS.map((item) => {
+        const Icon = item.icon;
+        return (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setTab(item.id)}
+            className="apple-card group flex flex-col justify-between p-5 text-left transition hover:border-[var(--accent)]"
+          >
+            <div>
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[var(--accent-soft)] text-[var(--accent-text)]">
+                  <Icon className="h-5 w-5" strokeWidth={1.85} />
+                </div>
+                <ArrowUpRight className="h-4 w-4 text-[var(--label-3)] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--label)]" />
+              </div>
+              <h3 className="mt-4 text-[15px] font-semibold text-[var(--label)]">{item.label}</h3>
+              <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--label-2)]">
+                {item.shortDesc}
+              </p>
+            </div>
+          </button>
+        );
+      })}
+    </div>
+  );
 
   const renderTabContent = () => (
     <>
+      {tab === 'more' && renderMoreHub()}
       {tab === 'overview' && (
         <OverviewTab
           overview={data}
@@ -352,60 +395,90 @@ export default function RestaurantAdminPage() {
               </div>
             )}
 
-            {/* Navigation Groups */}
+            {/* Minimal Core Navigation + More Tools */}
             <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-4">
-              {GROUPS.map((group) => (
-                <div key={group} className="space-y-0.5">
+              <div className="space-y-0.5">
+                {!sidebarCollapsed && (
+                  <p className="mb-1.5 px-3 text-[10.2px] font-semibold uppercase tracking-[0.16em] text-[#98999c]">
+                    Core
+                  </p>
+                )}
+                {CORE_TABS.map((item) => {
+                  const Icon = item.icon;
+                  const active = tab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      title={sidebarCollapsed ? item.label : undefined}
+                      aria-current={active ? 'page' : undefined}
+                      onClick={() => setTab(item.id)}
+                      className={`flex min-h-[36px] w-full items-center rounded-[9px] px-3 text-left text-[13px] transition ${
+                        sidebarCollapsed ? 'justify-center' : 'justify-between'
+                      } ${
+                        active
+                          ? 'font-semibold text-[#c8f03c]'
+                          : 'font-medium text-[#c2c3c4] hover:bg-[#26282d] hover:text-white'
+                      }`}
+                    >
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <Icon
+                          className={`h-[16px] w-[16px] shrink-0 ${
+                            active ? 'text-[#c8f03c]' : 'text-[#98999c]'
+                          }`}
+                          strokeWidth={active ? 2.1 : 1.75}
+                        />
+                        {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
+                      </span>
+                      {!sidebarCollapsed && (
+                        item.id === 'orders' && (data.kpi.pendingApprovalCount ?? 0) > 0 ? (
+                          <span className="rounded-full bg-[#c8f03c] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-[#16181d]">
+                            {(data.kpi.pendingApprovalCount ?? 0) > 99 ? '99+' : data.kpi.pendingApprovalCount}
+                          </span>
+                        ) : active ? (
+                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#c8f03c]" />
+                        ) : null
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="space-y-0.5">
+                {!sidebarCollapsed && (
+                  <p className="mb-1.5 px-3 text-[10.2px] font-semibold uppercase tracking-[0.16em] text-[#98999c]">
+                    More
+                  </p>
+                )}
+                <button
+                  type="button"
+                  title={sidebarCollapsed ? 'More Tools' : undefined}
+                  aria-current={isMoreSection ? 'page' : undefined}
+                  onClick={() => setTab('more')}
+                  className={`flex min-h-[36px] w-full items-center rounded-[9px] px-3 text-left text-[13px] transition ${
+                    sidebarCollapsed ? 'justify-center' : 'justify-between'
+                  } ${
+                    isMoreSection
+                      ? 'font-semibold text-[#c8f03c]'
+                      : 'font-medium text-[#c2c3c4] hover:bg-[#26282d] hover:text-white'
+                  }`}
+                >
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <MoreHorizontal
+                      className={`h-[16px] w-[16px] shrink-0 ${
+                        isMoreSection ? 'text-[#c8f03c]' : 'text-[#98999c]'
+                      }`}
+                      strokeWidth={isMoreSection ? 2.1 : 1.75}
+                    />
+                    {!sidebarCollapsed && <span className="truncate">More Tools</span>}
+                  </span>
                   {!sidebarCollapsed && (
-                    <p className="mb-1.5 px-3 text-[10.2px] font-semibold uppercase tracking-[0.16em] text-[#98999c]">
-                      {group}
-                    </p>
+                    <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-[#c2c3c4]">
+                      {MORE_TABS.length}
+                    </span>
                   )}
-                  {TABS.filter((item) => item.group === group).map((item) => {
-                    const Icon = item.icon;
-                    const active = tab === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        title={sidebarCollapsed ? item.label : undefined}
-                        aria-current={active ? 'page' : undefined}
-                        onClick={() => setTab(item.id)}
-                        className={`flex min-h-[36px] w-full items-center rounded-[9px] px-3 text-left text-[13px] transition ${
-                          sidebarCollapsed ? 'justify-center' : 'justify-between'
-                        } ${
-                          active
-                            ? 'font-semibold text-[#c8f03c]'
-                            : 'font-medium text-[#c2c3c4] hover:bg-[#26282d] hover:text-white'
-                        }`}
-                      >
-                        <span className="flex min-w-0 items-center gap-2.5">
-                          <Icon
-                            className={`h-[16px] w-[16px] shrink-0 ${
-                              active ? 'text-[#c8f03c]' : 'text-[#98999c]'
-                            }`}
-                            strokeWidth={active ? 2.1 : 1.75}
-                          />
-                          {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
-                        </span>
-                        {!sidebarCollapsed && (
-                          item.id === 'orders' && (data.kpi.pendingApprovalCount ?? 0) > 0 ? (
-                            <span className="rounded-full bg-[#c8f03c] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-[#16181d]">
-                              {(data.kpi.pendingApprovalCount ?? 0) > 99 ? '99+' : data.kpi.pendingApprovalCount}
-                            </span>
-                          ) : item.id === 'overview' && activeOrdersCount > 0 ? (
-                            <span className="rounded-full bg-white/15 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-white">
-                              {activeOrdersCount > 99 ? '99+' : activeOrdersCount}
-                            </span>
-                          ) : active ? (
-                            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#c8f03c]" />
-                          ) : null
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              ))}
+                </button>
+              </div>
             </nav>
           </div>
 
@@ -607,15 +680,16 @@ export default function RestaurantAdminPage() {
                     ))}
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => void switchAdminTheme('emerald_bento')}
-                    className="hm-btn-ghost"
-                    title="Switch Admin Theme"
-                  >
-                    <Sparkles className="h-3.5 w-3.5 text-[var(--hm-brand)]" />
-                    <span className="hidden sm:inline">Bento</span>
-                  </button>
+                  {MORE_TAB_IDS.has(tab) && (
+                    <button
+                      type="button"
+                      onClick={() => setTab('more')}
+                      className="hm-btn-ghost"
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" />
+                      More Tools
+                    </button>
+                  )}
 
                   <a href={APP_URLS.kitchen} className="hm-btn-lime-soft">
                     <ChefHat className="h-4 w-4" strokeWidth={1.9} />
@@ -654,36 +728,57 @@ export default function RestaurantAdminPage() {
                 </button>
               </div>
               <nav className="flex-1 space-y-5 overflow-y-auto px-3">
-                {GROUPS.map((group) => (
-                  <div key={group} className="space-y-0.5">
-                    <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#98999c]">
-                      {group}
-                    </p>
-                    {TABS.filter((item) => item.group === group).map((item) => {
-                      const Icon = item.icon;
-                      const active = tab === item.id;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => {
-                            setTab(item.id);
-                            setMobileDrawerOpen(false);
-                          }}
-                          className={`flex min-h-[42px] w-full items-center justify-between rounded-[10px] px-3 text-left text-[13.5px] ${
-                            active ? 'font-semibold text-[#c8f03c]' : 'text-[#c2c3c4]'
-                          }`}
-                        >
-                          <span className="flex items-center gap-2.5">
-                            <Icon className={`h-4 w-4 ${active ? 'text-[#c8f03c]' : 'text-[#98999c]'}`} />
-                            <span>{item.label}</span>
-                          </span>
-                          {active && <span className="h-1.5 w-1.5 rounded-full bg-[#c8f03c]" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-                ))}
+                <div className="space-y-0.5">
+                  <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#98999c]">
+                    Core
+                  </p>
+                  {CORE_TABS.map((item) => {
+                    const Icon = item.icon;
+                    const active = tab === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          setTab(item.id);
+                          setMobileDrawerOpen(false);
+                        }}
+                        className={`flex min-h-[42px] w-full items-center justify-between rounded-[10px] px-3 text-left text-[13.5px] ${
+                          active ? 'font-semibold text-[#c8f03c]' : 'text-[#c2c3c4]'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <Icon className={`h-4 w-4 ${active ? 'text-[#c8f03c]' : 'text-[#98999c]'}`} />
+                          <span>{item.label}</span>
+                        </span>
+                        {active && <span className="h-1.5 w-1.5 rounded-full bg-[#c8f03c]" />}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="space-y-0.5">
+                  <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#98999c]">
+                    More
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTab('more');
+                      setMobileDrawerOpen(false);
+                    }}
+                    className={`flex min-h-[42px] w-full items-center justify-between rounded-[10px] px-3 text-left text-[13.5px] ${
+                      isMoreSection ? 'font-semibold text-[#c8f03c]' : 'text-[#c2c3c4]'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <MoreHorizontal className={`h-4 w-4 ${isMoreSection ? 'text-[#c8f03c]' : 'text-[#98999c]'}`} />
+                      <span>More Tools</span>
+                    </span>
+                    <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] text-[#c2c3c4]">
+                      {MORE_TABS.length}
+                    </span>
+                  </button>
+                </div>
               </nav>
             </aside>
           </div>
@@ -724,56 +819,84 @@ export default function RestaurantAdminPage() {
                 </div>
               </div>
 
-              {/* Navigation Groups */}
+              {/* Minimal Core + More Navigation */}
               <nav className="space-y-5">
-                {GROUPS.map((group) => (
-                  <div key={group} className="space-y-0.5">
-                    <p className="mb-1.5 px-5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#9AA09E]">
-                      {group}
-                    </p>
-                    {TABS.filter((item) => item.group === group).map((item) => {
-                      const Icon = item.icon;
-                      const active = tab === item.id;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          aria-current={active ? 'page' : undefined}
-                          onClick={() => setTab(item.id)}
-                          className="relative flex min-h-[38px] w-full items-center justify-between px-5 text-left text-[13.5px] transition hover:text-[#111814]"
-                        >
-                          {/* Signature Flush Left-Edge Emerald Pill Indicator */}
-                          {active && (
-                            <span
-                              aria-hidden="true"
-                              className="absolute left-0 top-1/2 h-[28px] w-[5px] -translate-y-1/2 rounded-r-[6px] bg-[#226649]"
-                            />
-                          )}
-                          <span className="flex min-w-0 items-center gap-3">
-                            <Icon
-                              className={`h-[17px] w-[17px] shrink-0 ${
-                                active ? 'text-[#1D6F48]' : 'text-[#8E9592]'
-                              }`}
-                              strokeWidth={active ? 2.2 : 1.75}
-                            />
-                            <span
-                              className={`truncate ${
-                                active ? 'font-semibold text-[#050505]' : 'font-medium text-[#7C8480]'
-                              }`}
-                            >
-                              {item.label}
-                            </span>
+                <div className="space-y-0.5">
+                  <p className="mb-1.5 px-5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#9AA09E]">
+                    Core
+                  </p>
+                  {CORE_TABS.map((item) => {
+                    const Icon = item.icon;
+                    const active = tab === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        aria-current={active ? 'page' : undefined}
+                        onClick={() => setTab(item.id)}
+                        className="relative flex min-h-[38px] w-full items-center justify-between px-5 text-left text-[13.5px] transition hover:text-[#111814]"
+                      >
+                        {active && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute left-0 top-1/2 h-[28px] w-[5px] -translate-y-1/2 rounded-r-[6px] bg-[#226649]"
+                          />
+                        )}
+                        <span className="flex min-w-0 items-center gap-3">
+                          <Icon
+                            className={`h-[17px] w-[17px] shrink-0 ${
+                              active ? 'text-[#1D6F48]' : 'text-[#8E9592]'
+                            }`}
+                            strokeWidth={active ? 2.2 : 1.75}
+                          />
+                          <span
+                            className={`truncate ${
+                              active ? 'font-semibold text-[#050505]' : 'font-medium text-[#7C8480]'
+                            }`}
+                          >
+                            {item.label}
                           </span>
-                          {item.id === 'overview' && activeOrdersCount > 0 && (
-                            <span className="rounded-[6px] bg-[#184230] px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums text-white">
-                              {activeOrdersCount > 99 ? '99+' : activeOrdersCount}
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                ))}
+                        </span>
+                        {item.id === 'orders' && (data.kpi.pendingApprovalCount ?? 0) > 0 && (
+                          <span className="rounded-[6px] bg-[#184230] px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums text-white">
+                            {data.kpi.pendingApprovalCount}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="space-y-0.5">
+                  <p className="mb-1.5 px-5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#9AA09E]">
+                    More
+                  </p>
+                  <button
+                    type="button"
+                    aria-current={isMoreSection ? 'page' : undefined}
+                    onClick={() => setTab('more')}
+                    className="relative flex min-h-[38px] w-full items-center justify-between px-5 text-left text-[13.5px] transition hover:text-[#111814]"
+                  >
+                    {isMoreSection && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute left-0 top-1/2 h-[28px] w-[5px] -translate-y-1/2 rounded-r-[6px] bg-[#226649]"
+                      />
+                    )}
+                    <span className="flex min-w-0 items-center gap-3">
+                      <MoreHorizontal
+                        className={`h-[17px] w-[17px] shrink-0 ${
+                          isMoreSection ? 'text-[#1D6F48]' : 'text-[#8E9592]'
+                        }`}
+                      />
+                      <span className={isMoreSection ? 'font-semibold text-[#050505]' : 'font-medium text-[#7C8480]'}>
+                        More Tools
+                      </span>
+                    </span>
+                    <span className="rounded-[6px] bg-[#EAECEB] px-1.5 py-0.5 text-[10.5px] font-semibold text-[#515D59]">
+                      {MORE_TABS.length}
+                    </span>
+                  </button>
+                </div>
               </nav>
             </div>
 
@@ -974,40 +1097,55 @@ export default function RestaurantAdminPage() {
                 </button>
               </div>
               <nav className="flex-1 space-y-5 overflow-y-auto">
-                {GROUPS.map((group) => (
-                  <div key={group} className="space-y-0.5">
-                    <p className="mb-1 px-5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#9AA09E]">
-                      {group}
-                    </p>
-                    {TABS.filter((item) => item.group === group).map((item) => {
-                      const Icon = item.icon;
-                      const active = tab === item.id;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => {
-                            setTab(item.id);
-                            setMobileDrawerOpen(false);
-                          }}
-                          className="relative flex min-h-[44px] w-full items-center gap-3 px-5 text-left text-[14px]"
-                        >
-                          {active && (
-                            <span className="absolute left-0 top-1/2 h-[28px] w-[5px] -translate-y-1/2 rounded-r-[6px] bg-[#226649]" />
-                          )}
-                          <Icon
-                            className={`h-[18px] w-[18px] ${
-                              active ? 'text-[#1D6F48]' : 'text-[#8E9592]'
-                            }`}
-                          />
-                          <span className={active ? 'font-semibold text-[#050505]' : 'text-[#7C8480]'}>
-                            {item.label}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                ))}
+                <div className="space-y-0.5">
+                  <p className="mb-1 px-5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#9AA09E]">
+                    Core
+                  </p>
+                  {CORE_TABS.map((item) => {
+                    const Icon = item.icon;
+                    const active = tab === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          setTab(item.id);
+                          setMobileDrawerOpen(false);
+                        }}
+                        className="relative flex min-h-[44px] w-full items-center gap-3 px-5 text-left text-[14px]"
+                      >
+                        {active && (
+                          <span className="absolute left-0 top-1/2 h-[28px] w-[5px] -translate-y-1/2 rounded-r-[6px] bg-[#226649]" />
+                        )}
+                        <Icon className={`h-[18px] w-[18px] ${active ? 'text-[#1D6F48]' : 'text-[#8E9592]'}`} />
+                        <span className={active ? 'font-semibold text-[#050505]' : 'text-[#7C8480]'}>
+                          {item.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="space-y-0.5">
+                  <p className="mb-1 px-5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#9AA09E]">
+                    More
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTab('more');
+                      setMobileDrawerOpen(false);
+                    }}
+                    className="relative flex min-h-[44px] w-full items-center gap-3 px-5 text-left text-[14px]"
+                  >
+                    {isMoreSection && (
+                      <span className="absolute left-0 top-1/2 h-[28px] w-[5px] -translate-y-1/2 rounded-r-[6px] bg-[#226649]" />
+                    )}
+                    <MoreHorizontal className={`h-[18px] w-[18px] ${isMoreSection ? 'text-[#1D6F48]' : 'text-[#8E9592]'}`} />
+                    <span className={isMoreSection ? 'font-semibold text-[#050505]' : 'text-[#7C8480]'}>
+                      More Tools ({MORE_TABS.length})
+                    </span>
+                  </button>
+                </div>
               </nav>
             </aside>
           </div>
@@ -1119,7 +1257,7 @@ export default function RestaurantAdminPage() {
         {/* Mobile scrollable nav bar (>=44px touch targets) */}
         <nav aria-label="Primary Navigation" className="border-t border-[var(--separator)] lg:hidden">
           <div className="flex gap-1 overflow-x-auto px-3 py-1.5">
-            {TABS.map((t) => {
+            {CORE_TABS.map((t) => {
               const Icon = t.icon;
               const active = tab === t.id;
               return (
@@ -1139,6 +1277,18 @@ export default function RestaurantAdminPage() {
                 </button>
               );
             })}
+            <button
+              type="button"
+              onClick={() => setTab('more')}
+              className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-medium transition ${
+                isMoreSection
+                  ? 'bg-[var(--accent-soft)] font-semibold text-[var(--accent-text)]'
+                  : 'text-[var(--label-2)] hover:bg-[var(--fill-2)] hover:text-[var(--label)]'
+              }`}
+            >
+              <MoreHorizontal className="h-4 w-4" strokeWidth={1.75} />
+              More Tools
+            </button>
           </div>
         </nav>
       </header>
@@ -1150,47 +1300,81 @@ export default function RestaurantAdminPage() {
             className="apple-glass apple-glass-text hidden w-[260px] shrink-0 border-r lg:block print:hidden"
           >
             <nav className="sticky top-[56px] max-h-[calc(100vh-56px)] space-y-6 overflow-y-auto p-3.5">
-              {GROUPS.map((group) => (
-                <div key={group} className="space-y-0.5">
-                  <p className="mb-1.5 px-3 text-[12px] font-semibold uppercase tracking-[0.02em] text-[var(--label-2)]">
-                    {group}
-                  </p>
-                  {TABS.filter((item) => item.group === group).map((item) => {
-                    const Icon = item.icon;
-                    const active = tab === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        aria-current={active ? 'page' : undefined}
-                        onClick={() => setTab(item.id)}
-                        className={`flex min-h-[38px] w-full items-center gap-2.5 rounded-[10px] px-3 text-left text-[14px] transition ${
-                          active
-                            ? 'bg-[var(--fill-2)] font-semibold text-[var(--accent-text)]'
-                            : 'font-normal text-[var(--label)] hover:bg-[var(--fill-2)]/60'
-                        }`}
-                      >
-                        <Icon
-                          className={`h-[17px] w-[17px] shrink-0 ${active ? 'text-[var(--accent-text)]' : 'text-[var(--label-2)]'}`}
-                          strokeWidth={active ? 2 : 1.75}
-                        />
-                        <span className="truncate">{item.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              ))}
+              <div className="space-y-0.5">
+                <p className="mb-1.5 px-3 text-[12px] font-semibold uppercase tracking-[0.02em] text-[var(--label-2)]">
+                  Core
+                </p>
+                {CORE_TABS.map((item) => {
+                  const Icon = item.icon;
+                  const active = tab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      aria-current={active ? 'page' : undefined}
+                      onClick={() => setTab(item.id)}
+                      className={`flex min-h-[38px] w-full items-center gap-2.5 rounded-[10px] px-3 text-left text-[14px] transition ${
+                        active
+                          ? 'bg-[var(--fill-2)] font-semibold text-[var(--accent-text)]'
+                          : 'font-normal text-[var(--label)] hover:bg-[var(--fill-2)]/60'
+                      }`}
+                    >
+                      <Icon
+                        className={`h-[17px] w-[17px] shrink-0 ${active ? 'text-[var(--accent-text)]' : 'text-[var(--label-2)]'}`}
+                        strokeWidth={active ? 2 : 1.75}
+                      />
+                      <span className="truncate">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="space-y-0.5">
+                <p className="mb-1.5 px-3 text-[12px] font-semibold uppercase tracking-[0.02em] text-[var(--label-2)]">
+                  More
+                </p>
+                <button
+                  type="button"
+                  aria-current={isMoreSection ? 'page' : undefined}
+                  onClick={() => setTab('more')}
+                  className={`flex min-h-[38px] w-full items-center justify-between gap-2.5 rounded-[10px] px-3 text-left text-[14px] transition ${
+                    isMoreSection
+                      ? 'bg-[var(--fill-2)] font-semibold text-[var(--accent-text)]'
+                      : 'font-normal text-[var(--label)] hover:bg-[var(--fill-2)]/60'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <MoreHorizontal
+                      className={`h-[17px] w-[17px] shrink-0 ${isMoreSection ? 'text-[var(--accent-text)]' : 'text-[var(--label-2)]'}`}
+                      strokeWidth={isMoreSection ? 2 : 1.75}
+                    />
+                    <span className="truncate">More Tools</span>
+                  </span>
+                  <span className="text-[12px] text-[var(--label-2)]">{MORE_TABS.length}</span>
+                </button>
+              </div>
             </nav>
           </aside>
         )}
 
         <main className="min-w-0 flex-1 px-4 py-6 sm:px-7">
           <div className="mx-auto max-w-[1360px]">
-            <header className="mb-6">
-              <h2 className="text-[26px] font-semibold leading-tight tracking-[-0.02em] text-[var(--label)]">
-                {activeMeta.label}
-              </h2>
-              <p className="mt-1 text-[14px] text-[var(--label-2)]">{activeMeta.shortDesc}</p>
+            <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 className="text-[26px] font-semibold leading-tight tracking-[-0.02em] text-[var(--label)]">
+                  {activeMeta.label}
+                </h2>
+                <p className="mt-1 text-[14px] text-[var(--label-2)]">{activeMeta.shortDesc}</p>
+              </div>
+              {MORE_TAB_IDS.has(tab) && (
+                <button
+                  type="button"
+                  onClick={() => setTab('more')}
+                  className="apple-btn-secondary"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  More Tools
+                </button>
+              )}
             </header>
 
             {renderTabContent()}

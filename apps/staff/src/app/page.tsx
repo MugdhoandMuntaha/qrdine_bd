@@ -33,6 +33,8 @@ import {
   TrendingUp,
   Send,
   XCircle,
+  MoreHorizontal,
+  ArrowLeft,
 } from 'lucide-react';
 import { PosOrderPanel } from '@qrdine/ui/restaurant/PosMenuTab';
 import { TablesQrPanel, PaymentsClosingPanel } from '@qrdine/ui/restaurant/TablesPaymentsTab';
@@ -128,7 +130,7 @@ const AVATAR_TONES = [
   'bg-[#e4f2f7] text-[#1b6582]',
 ];
 
-type StaffTab = 'orders' | 'pos' | 'tables' | 'payments';
+type StaffTab = 'orders' | 'pos' | 'tables' | 'payments' | 'more';
 type ScopeFilter = 'all' | 'mine';
 type StatusFilter = 'all' | 'ready' | 'new' | 'preparing' | 'unpaid_served';
 
@@ -209,6 +211,7 @@ const TAB_DESCRIPTIONS: Record<StaffTab, string> = {
   pos: 'Take manual dine-in or takeaway orders directly from the floor',
   tables: 'Table assignments, live status, and printable QR tent codes',
   payments: 'Verify pending counter cash payments and close out the shift',
+  more: 'Tables & QR, cash closing, floor overview metrics, and quick portals',
 };
 
 function requestIcon(type: string) {
@@ -494,21 +497,14 @@ export default function StaffPortalPage() {
   const currentUserId = data?.userId ?? '';
 
   const visibleTabs = useMemo(() => {
-    const base: Array<{
-      id: StaffTab;
-      label: string;
-      shortLabel: string;
-      icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
-    }> = [
-      { id: 'orders', label: 'Live Service', shortLabel: 'Live', icon: Bell },
-      { id: 'pos', label: 'Staff POS', shortLabel: 'POS', icon: ShoppingBag },
-      { id: 'tables', label: 'Tables & QR', shortLabel: 'Tables', icon: QrCode },
+    return [
+      { id: 'orders' as StaffTab, label: 'Live Service', shortLabel: 'Live', icon: Bell },
+      { id: 'pos' as StaffTab, label: 'Staff POS', shortLabel: 'POS', icon: ShoppingBag },
+      { id: 'more' as StaffTab, label: 'More Tools', shortLabel: 'More', icon: MoreHorizontal },
     ];
-    if (canCash) {
-      base.push({ id: 'payments', label: 'Cash & Closing', shortLabel: 'Cash', icon: CreditCard });
-    }
-    return base;
-  }, [canCash]);
+  }, []);
+
+  const isMoreSection = tab === 'more' || tab === 'tables' || tab === 'payments';
 
   const allOrders = data?.activeOrders ?? [];
   const allRequests = data?.openServiceRequestsList ?? [];
@@ -638,7 +634,12 @@ export default function StaffPortalPage() {
 
   const rest = data.restaurant;
   const isWaiter = roleCode === 'waiter';
-  const activeTabMeta = visibleTabs.find((t) => t.id === tab) ?? visibleTabs[0];
+  const activeTabMeta =
+    tab === 'tables'
+      ? { id: 'tables' as StaffTab, label: 'Tables & QR', shortLabel: 'Tables', icon: QrCode }
+      : tab === 'payments'
+        ? { id: 'payments' as StaffTab, label: 'Cash & Closing', shortLabel: 'Cash', icon: CreditCard }
+        : visibleTabs.find((t) => t.id === tab) ?? visibleTabs[0];
   const restInitials = getInitials(rest.name);
   const roleInitials = (roleCode || 'ST').slice(0, 2).toUpperCase();
   const totalReady = allOrders.filter((o) => o.status === 'ready').length;
@@ -717,17 +718,17 @@ export default function StaffPortalPage() {
             </div>
           )}
 
-          {/* Nav Groups */}
+          {/* Minimal Floor Navigation (Live Service, Staff POS, More Tools) */}
           <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-4">
             <div className="space-y-0.5">
               {!sidebarCollapsed && (
                 <p className="mb-1.5 px-3 text-[10.2px] font-semibold uppercase tracking-[0.16em] text-[#98999c]">
-                  Floor Service
+                  Floor
                 </p>
               )}
               {visibleTabs.map((item) => {
                 const Icon = item.icon;
-                const active = tab === item.id;
+                const active = item.id === 'more' ? isMoreSection : tab === item.id;
                 const showUrgent = item.id === 'orders' && urgentBadgeCount > 0;
                 return (
                   <button
@@ -764,50 +765,6 @@ export default function StaffPortalPage() {
                   </button>
                 );
               })}
-            </div>
-
-            <div className="space-y-0.5">
-              {!sidebarCollapsed && (
-                <p className="mb-1.5 px-3 text-[10.2px] font-semibold uppercase tracking-[0.16em] text-[#98999c]">
-                  Portals
-                </p>
-              )}
-              {canKds && (
-                <a
-                  href={APP_URLS.kitchen}
-                  title={sidebarCollapsed ? 'Kitchen KDS' : undefined}
-                  className={`flex min-h-[36px] w-full items-center gap-2.5 rounded-[9px] px-3 text-[13px] font-medium text-[#c2c3c4] transition hover:bg-[#26282d] hover:text-white ${
-                    sidebarCollapsed ? 'justify-center' : ''
-                  }`}
-                >
-                  <ChefHat className="h-[16px] w-[16px] shrink-0 text-[#98999c]" strokeWidth={1.75} />
-                  {!sidebarCollapsed && <span className="truncate">Kitchen KDS</span>}
-                </a>
-              )}
-              {canAdmin && (
-                <a
-                  href={APP_URLS.admin}
-                  title={sidebarCollapsed ? 'Restaurant Admin' : undefined}
-                  className={`flex min-h-[36px] w-full items-center gap-2.5 rounded-[9px] px-3 text-[13px] font-medium text-[#c2c3c4] transition hover:bg-[#26282d] hover:text-white ${
-                    sidebarCollapsed ? 'justify-center' : ''
-                  }`}
-                >
-                  <Store className="h-[16px] w-[16px] shrink-0 text-[#98999c]" strokeWidth={1.75} />
-                  {!sidebarCollapsed && <span className="truncate">Restaurant Admin</span>}
-                </a>
-              )}
-              <a
-                href={`${APP_URLS.customer}/r/${rest.slug}`}
-                target="_blank"
-                rel="noreferrer"
-                title={sidebarCollapsed ? 'Live Menu' : undefined}
-                className={`flex min-h-[36px] w-full items-center gap-2.5 rounded-[9px] px-3 text-[13px] font-medium text-[#c2c3c4] transition hover:bg-[#26282d] hover:text-white ${
-                  sidebarCollapsed ? 'justify-center' : ''
-                }`}
-              >
-                <ExternalLink className="h-[16px] w-[16px] shrink-0 text-[#98999c]" strokeWidth={1.75} />
-                {!sidebarCollapsed && <span className="truncate">Live Menu</span>}
-              </a>
             </div>
           </nav>
         </div>
@@ -1015,6 +972,17 @@ export default function StaffPortalPage() {
                   </div>
                 )}
 
+                {(tab === 'tables' || tab === 'payments') && (
+                  <button
+                    type="button"
+                    onClick={() => setTab('more')}
+                    className="hm-btn-ghost"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    More Tools
+                  </button>
+                )}
+
                 <button
                   type="button"
                   onClick={() => void loadOverview()}
@@ -1049,220 +1017,58 @@ export default function StaffPortalPage() {
               </div>
             )}
 
-            {/* LIVE SERVICE TAB (Helmora Floor Bento) */}
+            {/* LIVE SERVICE TAB (Minimal Summary Strip + Guest Calls + Orders) */}
             {tab === 'orders' && (
-              <div className="space-y-5">
-                {/* Row 1 — Dark Hero Floor Card (5/12) + 4 Crisp KPI Cards (7/12) */}
-                <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-                  {/* Dark Hero Floor Card */}
-                  <div className="hm-hero-rev flex min-h-[290px] flex-col justify-between p-6 xl:col-span-5">
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="text-[13px] font-medium text-[#c2c3c4]">
-                          Active floor queue · <span className="text-[#98999c]">Day {data.businessDate}</span>
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => setTab('tables')}
-                          aria-label="Open Tables & QR"
-                          className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
-                        >
-                          <ArrowUpRight className="h-4 w-4" />
-                        </button>
-                      </div>
-
-                      <div className="mt-3 flex flex-wrap items-center gap-3">
-                        <p className="text-[40px] font-semibold leading-none tracking-[-0.05em] tabular-nums text-white sm:text-[44px]">
-                          {data.kpi.activeOrders}
-                        </p>
-                        <span className="hm-pill hm-pill-lime">
-                          {totalReady} ready to serve
-                        </span>
-                      </div>
-                      <p className="mt-2 text-[12.5px] text-[#98999c]">
-                        {allRequests.length} guest calls · {data.kpi.todayOrders} orders placed today
-                      </p>
-
-                      {/* Service readiness bar */}
-                      <div className="mt-5">
-                        <div className="flex items-center justify-between text-[12px]">
-                          <span className="text-[#c2c3c4]">Ready vs active</span>
-                          <span className="font-semibold tabular-nums text-white">{readinessPct}% ready</span>
-                        </div>
-                        <div className="relative mt-2 h-2.5 w-full overflow-hidden rounded-full bg-white/12">
-                          <div
-                            className="h-full rounded-full bg-[#c8f03c] transition-all"
-                            style={{ width: `${Math.max(8, readinessPct)}%` }}
-                          />
-                          <span
-                            aria-hidden="true"
-                            className="absolute bottom-0 top-0 w-[2px] bg-white/80"
-                            style={{ left: '67%' }}
-                          />
-                        </div>
-                      </div>
+              <div className="space-y-4">
+                {/* Unified 4-Column Helmora Summary Strip */}
+                <section className="hm-card grid grid-cols-2 divide-y divide-[var(--hm-line-soft)] overflow-hidden lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+                  <div className="flex items-center gap-3.5 p-4">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-[#c8f03c] text-[#16181d]">
+                      <CheckCircle2 className="h-5 w-5" strokeWidth={2.1} />
                     </div>
-
-                    {/* 5-Column Vertical Bar Strip */}
-                    <div className="mt-6 grid grid-cols-5 items-end gap-2.5">
-                      {floorBars.map((bar) => {
-                        const heightPct =
-                          bar.count === 0
-                            ? 16
-                            : Math.max(22, Math.round((bar.count / maxFloorBar) * 100));
-                        return (
-                          <div key={bar.label} className="flex flex-col items-start gap-1.5">
-                            <div className="flex h-[72px] w-full items-end">
-                              <div
-                                className={`w-full rounded-[8px] transition-all ${
-                                  bar.current ? 'hm-hatched-lime' : 'bg-white/15'
-                                }`}
-                                style={{ height: `${heightPct}%` }}
-                              />
-                            </div>
-                            <div className="leading-tight">
-                              <p
-                                className={`text-[12px] font-semibold tabular-nums ${
-                                  bar.current ? 'text-[#c8f03c]' : 'text-white'
-                                }`}
-                              >
-                                {bar.count}
-                              </p>
-                              <p className="text-[10.5px] text-[#98999c]">{bar.label}</p>
-                            </div>
-                          </div>
-                        );
-                      })}
+                    <div className="min-w-0">
+                      <p className="text-[12px] font-medium text-[var(--hm-muted)]">Ready to serve</p>
+                      <p className="text-[22px] font-semibold leading-tight tracking-[-0.03em] tabular-nums text-[var(--hm-ink)]">
+                        {totalReady}
+                      </p>
                     </div>
                   </div>
-
-                  {/* Right 2×2 Crisp KPI Cards */}
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:col-span-7">
-                    <div className="hm-card flex flex-col justify-between p-5">
-                      <div>
-                        <div className="flex items-start justify-between gap-2">
-                          <p className="text-[13px] font-medium text-[var(--hm-muted)]">Ready to serve</p>
-                          <div className="hm-icon-lime shrink-0">
-                            <CheckCircle2 className="h-4 w-4" strokeWidth={1.9} />
-                          </div>
-                        </div>
-                        <p className="mt-2 text-[32px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
-                          {totalReady}
-                        </p>
-                        <div className="mt-2 flex items-center gap-2">
-                          <span className={totalReady > 0 ? 'hm-pill hm-pill-ok' : 'hm-pill'}>
-                            {totalReady > 0 ? '● Pickup pass' : '● None waiting'}
-                          </span>
-                        </div>
-                      </div>
-                      <svg viewBox="0 0 120 30" className="mt-3 h-8 w-full" aria-hidden="true">
-                        {[34, 48, 42, 62, 56, 74, 68, 86, 78, 96, 84, 100].map((v, i) => (
-                          <rect
-                            key={i}
-                            x={i * 10 + 1}
-                            y={30 - Math.round((v / 100) * 26)}
-                            width="6"
-                            height={Math.round((v / 100) * 26)}
-                            rx="2"
-                            fill="var(--hm-brand)"
-                            opacity={0.45 + (i / 12) * 0.55}
-                          />
-                        ))}
-                      </svg>
+                  <div className="flex items-center gap-3.5 p-4">
+                    <div className="hm-icon-amber !h-10 !w-10 !rounded-[11px] shrink-0">
+                      <Bell className="h-5 w-5" strokeWidth={1.9} />
                     </div>
-
-                    <div className="hm-card flex flex-col justify-between p-5">
-                      <div>
-                        <div className="flex items-start justify-between gap-2">
-                          <p className="text-[13px] font-medium text-[var(--hm-muted)]">Guest calls</p>
-                          <div className="hm-icon-amber shrink-0">
-                            <Bell className="h-4 w-4" strokeWidth={1.9} />
-                          </div>
-                        </div>
-                        <p className="mt-2 text-[32px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
-                          {allRequests.length}
-                        </p>
-                        <div className="mt-2 flex items-center gap-2">
-                          <span className={allRequests.length > 0 ? 'hm-pill hm-pill-warn' : 'hm-pill hm-pill-ok'}>
-                            {allRequests.length > 0 ? '● Needs response' : '● All answered'}
-                          </span>
-                        </div>
-                      </div>
-                      <svg viewBox="0 0 120 30" className="mt-3 h-8 w-full" aria-hidden="true">
-                        <path
-                          d="M0 24 L18 20 L36 22 L54 14 L72 16 L90 10 L108 12 L120 5"
-                          fill="none"
-                          stroke="#f2a33a"
-                          strokeWidth="2.2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          d="M0 24 L18 20 L36 22 L54 14 L72 16 L90 10 L108 12 L120 5 L120 30 L0 30 Z"
-                          fill="#f2a33a"
-                          opacity="0.14"
-                        />
-                      </svg>
+                    <div className="min-w-0">
+                      <p className="text-[12px] font-medium text-[var(--hm-muted)]">Guest calls</p>
+                      <p className="text-[22px] font-semibold leading-tight tracking-[-0.03em] tabular-nums text-[var(--hm-ink)]">
+                        {allRequests.length}
+                      </p>
                     </div>
-
-                    <div className="hm-card flex flex-col justify-between p-5">
-                      <div>
-                        <div className="flex items-start justify-between gap-2">
-                          <p className="text-[13px] font-medium text-[var(--hm-muted)]">Today&apos;s orders</p>
-                          <div className="hm-icon-olive shrink-0">
-                            <TrendingUp className="h-4 w-4" strokeWidth={1.9} />
-                          </div>
-                        </div>
-                        <p className="mt-2 text-[32px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
-                          {data.kpi.todayOrders}
-                        </p>
-                        <div className="mt-2 flex items-center gap-2">
-                          <span className="hm-pill hm-pill-info">{myOrdersCount} on my tables</span>
-                        </div>
-                      </div>
-                      <svg viewBox="0 0 120 30" className="mt-3 h-8 w-full" aria-hidden="true">
-                        <path
-                          d="M0 22 L18 25 L36 15 L54 19 L72 11 L90 15 L108 7 L120 11"
-                          fill="none"
-                          stroke="var(--hm-brand)"
-                          strokeWidth="2.2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
+                  </div>
+                  <div className="flex items-center gap-3.5 p-4">
+                    <div className="hm-icon-olive !h-10 !w-10 !rounded-[11px] shrink-0">
+                      <Clock className="h-5 w-5" strokeWidth={1.9} />
                     </div>
-
-                    <div className="hm-card flex flex-col justify-between p-5">
-                      <div className="flex items-start justify-between gap-2">
-                        <p className="text-[13px] font-medium text-[var(--hm-muted)]">
-                          {canCash ? "Today's paid" : 'Pending cash'}
-                        </p>
-                        <div className="hm-icon-lime shrink-0">
-                          <CreditCard className="h-4 w-4" strokeWidth={1.9} />
-                        </div>
-                      </div>
-                      <p className="mt-2 text-[30px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
+                    <div className="min-w-0">
+                      <p className="text-[12px] font-medium text-[var(--hm-muted)]">Active orders</p>
+                      <p className="text-[22px] font-semibold leading-tight tracking-[-0.03em] tabular-nums text-[var(--hm-ink)]">
+                        {data.kpi.activeOrders}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3.5 p-4">
+                    <div className="hm-icon-lime !h-10 !w-10 !rounded-[11px] shrink-0">
+                      <CreditCard className="h-5 w-5" strokeWidth={1.9} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[12px] font-medium text-[var(--hm-muted)]">
+                        {canCash ? "Today's paid" : 'Pending cash'}
+                      </p>
+                      <p className="truncate text-[20px] font-semibold leading-tight tracking-[-0.03em] tabular-nums text-[var(--hm-ink)]">
                         {canCash ? fmt(data.kpi.todayPaidPoisha) : data.kpi.pendingCashCount}
                       </p>
-                      <div className="mt-2 flex items-center justify-between gap-2">
-                        <span className={data.kpi.pendingCashCount > 0 ? 'hm-pill hm-pill-warn' : 'hm-pill hm-pill-ok'}>
-                          {data.kpi.pendingCashCount > 0
-                            ? `${data.kpi.pendingCashCount} awaiting cash`
-                            : 'All settled'}
-                        </span>
-                        {canCash && (
-                          <button
-                            type="button"
-                            onClick={() => setTab('payments')}
-                            className="text-[12px] font-semibold text-[var(--hm-brand-text)] hover:underline"
-                          >
-                            Verify →
-                          </button>
-                        )}
-                      </div>
                     </div>
                   </div>
-                </div>
+                </section>
 
                 {/* Incoming Guest Service Requests */}
                 {scopedRequests.length > 0 && (
@@ -1634,6 +1440,154 @@ export default function StaffPortalPage() {
               </div>
             )}
 
+            {tab === 'more' && (
+              <div className="space-y-5">
+                {/* Tools Grid */}
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <button
+                    type="button"
+                    onClick={() => setTab('tables')}
+                    className="hm-card group flex flex-col justify-between p-5 text-left transition hover:border-[var(--hm-brand)]"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="hm-icon-lime !h-10 !w-10">
+                        <QrCode className="h-5 w-5" />
+                      </div>
+                      <ArrowUpRight className="h-4 w-4 text-[var(--hm-muted)]" />
+                    </div>
+                    <h3 className="mt-4 text-[15px] font-semibold text-[var(--hm-ink)]">Tables &amp; QR</h3>
+                    <p className="mt-1 text-[12.5px] text-[var(--hm-muted)]">
+                      Table assignments, live status, and printable QR tent codes.
+                    </p>
+                  </button>
+
+                  {canCash && (
+                    <button
+                      type="button"
+                      onClick={() => setTab('payments')}
+                      className="hm-card group flex flex-col justify-between p-5 text-left transition hover:border-[var(--hm-brand)]"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="hm-icon-amber !h-10 !w-10">
+                          <CreditCard className="h-5 w-5" />
+                        </div>
+                        {data.kpi.pendingCashCount > 0 ? (
+                          <span className="hm-pill hm-pill-warn">{data.kpi.pendingCashCount} cash due</span>
+                        ) : (
+                          <ArrowUpRight className="h-4 w-4 text-[var(--hm-muted)]" />
+                        )}
+                      </div>
+                      <h3 className="mt-4 text-[15px] font-semibold text-[var(--hm-ink)]">Cash &amp; Closing</h3>
+                      <p className="mt-1 text-[12.5px] text-[var(--hm-muted)]">
+                        Verify counter cash payments and complete daily shift closing.
+                      </p>
+                    </button>
+                  )}
+
+                  {canKds && (
+                    <a
+                      href={APP_URLS.kitchen}
+                      className="hm-card group flex flex-col justify-between p-5 text-left transition hover:border-[var(--hm-brand)]"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="hm-icon-olive !h-10 !w-10">
+                          <ChefHat className="h-5 w-5" />
+                        </div>
+                        <ArrowUpRight className="h-4 w-4 text-[var(--hm-muted)]" />
+                      </div>
+                      <h3 className="mt-4 text-[15px] font-semibold text-[var(--hm-ink)]">Kitchen KDS</h3>
+                      <p className="mt-1 text-[12.5px] text-[var(--hm-muted)]">
+                        Open live station ticket display for the kitchen team.
+                      </p>
+                    </a>
+                  )}
+
+                  {canAdmin && (
+                    <a
+                      href={APP_URLS.admin}
+                      className="hm-card group flex flex-col justify-between p-5 text-left transition hover:border-[var(--hm-brand)]"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="hm-icon-lime !h-10 !w-10">
+                          <Store className="h-5 w-5" />
+                        </div>
+                        <ArrowUpRight className="h-4 w-4 text-[var(--hm-muted)]" />
+                      </div>
+                      <h3 className="mt-4 text-[15px] font-semibold text-[var(--hm-ink)]">Restaurant Admin</h3>
+                      <p className="mt-1 text-[12.5px] text-[var(--hm-muted)]">
+                        Manage menu, staff, approvals, reports, and venue settings.
+                      </p>
+                    </a>
+                  )}
+
+                  <a
+                    href={`${APP_URLS.customer}/r/${rest.slug}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hm-card group flex flex-col justify-between p-5 text-left transition hover:border-[var(--hm-brand)]"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="hm-icon-olive !h-10 !w-10">
+                        <ExternalLink className="h-5 w-5" />
+                      </div>
+                      <ArrowUpRight className="h-4 w-4 text-[var(--hm-muted)]" />
+                    </div>
+                    <h3 className="mt-4 text-[15px] font-semibold text-[var(--hm-ink)]">Live Guest Menu</h3>
+                    <p className="mt-1 text-[12.5px] text-[var(--hm-muted)]">
+                      Preview what diners see when scanning a table QR code.
+                    </p>
+                  </a>
+                </div>
+
+                {/* Floor Analytics Hero Card (moved out of Live Service to keep it fast & minimal) */}
+                <div className="hm-hero-rev flex flex-col justify-between p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="text-[13px] font-medium text-[#c2c3c4]">
+                        Floor overview · <span className="text-[#98999c]">Day {data.businessDate}</span>
+                      </p>
+                      <div className="mt-2 flex flex-wrap items-center gap-3">
+                        <p className="text-[36px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-white">
+                          {data.kpi.todayOrders} orders today
+                        </p>
+                        <span className="hm-pill hm-pill-lime">{readinessPct}% ready</span>
+                      </div>
+                    </div>
+                    <span className="text-[13px] text-[#c2c3c4] tabular-nums">
+                      Gross: {fmt(data.kpi.todayGrossPoisha)}
+                    </span>
+                  </div>
+
+                  <div className="mt-6 grid grid-cols-5 items-end gap-3">
+                    {floorBars.map((bar) => {
+                      const heightPct =
+                        bar.count === 0
+                          ? 16
+                          : Math.max(22, Math.round((bar.count / maxFloorBar) * 100));
+                      return (
+                        <div key={bar.label} className="flex flex-col items-start gap-1.5">
+                          <div className="flex h-[72px] w-full items-end">
+                            <div
+                              className={`w-full rounded-[8px] transition-all ${
+                                bar.current ? 'hm-hatched-lime' : 'bg-white/15'
+                              }`}
+                              style={{ height: `${heightPct}%` }}
+                            />
+                          </div>
+                          <div className="leading-tight">
+                            <p className={`text-[12px] font-semibold tabular-nums ${bar.current ? 'text-[#c8f03c]' : 'text-white'}`}>
+                              {bar.count}
+                            </p>
+                            <p className="text-[10.5px] text-[#98999c]">{bar.label}</p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
+
             {tab === 'pos' && <PosOrderPanel onCreated={loadOverview} />}
             {tab === 'tables' && <TablesQrPanel />}
             {tab === 'payments' && canCash && <PaymentsClosingPanel />}
@@ -1742,7 +1696,7 @@ export default function StaffPortalPage() {
       >
         {visibleTabs.map((t) => {
           const Icon = t.icon;
-          const active = tab === t.id;
+          const active = t.id === 'more' ? isMoreSection : tab === t.id;
           return (
             <button
               key={t.id}

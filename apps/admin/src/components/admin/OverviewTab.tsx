@@ -108,7 +108,7 @@ export function OverviewTab({
   overview: OverviewSummary;
   adminTheme?: 'helmora' | 'apple_glass' | 'emerald_bento';
   onRefresh: () => void | Promise<void>;
-  onNavigate: (tab: 'orders' | 'layout' | 'reservations' | 'menu' | 'inventory' | 'sales' | 'feedback_billing') => void;
+  onNavigate: (tab: 'orders' | 'layout' | 'reservations' | 'menu' | 'inventory' | 'sales' | 'feedback_billing' | 'more') => void;
   onSetOperationalStatus?: (status: 'open' | 'busy' | 'paused') => void;
 }) {
   const [announcements, setAnnouncements] = useState<AnnouncementRow[]>([]);
@@ -416,8 +416,8 @@ export function OverviewTab({
             </div>
           </div>
 
-          {/* Right 6 KPI Cards (3x2 grid) */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:col-span-7">
+          {/* Right 4 Focused KPI Cards (2x2 grid) */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:col-span-7">
             {/* KPI 1: Orders with olive bar sparkline */}
             <div className="hm-card flex flex-col justify-between p-5">
               <div>
@@ -427,7 +427,7 @@ export function OverviewTab({
                     <ShoppingBag className="h-4 w-4" strokeWidth={1.85} />
                   </div>
                 </div>
-                <p className="mt-2 text-[30px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
+                <p className="mt-2 text-[32px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
                   {kpi.todayOrders.toLocaleString('en-BD')}
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -451,23 +451,26 @@ export function OverviewTab({
               </svg>
             </div>
 
-            {/* KPI 2: Active Kitchen with amber line sparkline */}
-            <div className="hm-card flex flex-col justify-between p-5">
+            {/* KPI 2: Pending Approval */}
+            <button
+              type="button"
+              onClick={() => onNavigate('orders')}
+              className="hm-card flex flex-col justify-between p-5 text-left transition hover:border-[#f2a33a]"
+            >
               <div>
                 <div className="flex items-start justify-between gap-2">
-                  <p className="text-[13px] font-medium text-[var(--hm-muted)]">Active kitchen</p>
+                  <p className="text-[13px] font-medium text-[var(--hm-muted)]">Pending approval</p>
                   <div className="hm-icon-amber shrink-0">
-                    <Clock className="h-4 w-4" strokeWidth={1.85} />
+                    <Send className="h-4 w-4" strokeWidth={1.85} />
                   </div>
                 </div>
-                <p className="mt-2 text-[30px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
-                  {kpi.activeOrders.toLocaleString('en-BD')}
+                <p className="mt-2 text-[32px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
+                  {pendingApprovalOrdersCount.toLocaleString('en-BD')}
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <span className={kpi.activeOrders > 0 ? 'hm-pill hm-pill-warn' : 'hm-pill hm-pill-ok'}>
-                    {kpi.activeOrders > 0 ? '● in prep' : '● clear'}
+                  <span className={pendingApprovalOrdersCount > 0 ? 'hm-pill hm-pill-warn' : 'hm-pill hm-pill-ok'}>
+                    {pendingApprovalOrdersCount > 0 ? '● Send to KDS' : '● All approved'}
                   </span>
-                  <span className="text-[12px] text-[var(--hm-muted)]">open tickets</span>
                 </div>
               </div>
               <svg viewBox="0 0 120 34" className="mt-3 h-9 w-full" aria-hidden="true">
@@ -485,23 +488,23 @@ export function OverviewTab({
                   opacity="0.14"
                 />
               </svg>
-            </div>
+            </button>
 
-            {/* KPI 3: Collection Rate with olive line sparkline */}
+            {/* KPI 3: Active Kitchen */}
             <div className="hm-card flex flex-col justify-between p-5">
               <div>
                 <div className="flex items-start justify-between gap-2">
-                  <p className="text-[13px] font-medium text-[var(--hm-muted)]">Collection rate</p>
+                  <p className="text-[13px] font-medium text-[var(--hm-muted)]">Active kitchen</p>
                   <div className="hm-icon-olive shrink-0">
-                    <TrendingUp className="h-4 w-4" strokeWidth={1.85} />
+                    <Clock className="h-4 w-4" strokeWidth={1.85} />
                   </div>
                 </div>
-                <p className="mt-2 text-[30px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
-                  {collectionPct}<span className="ml-0.5 text-[16px] font-medium text-[var(--hm-muted)]">%</span>
+                <p className="mt-2 text-[32px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
+                  {kpi.activeOrders.toLocaleString('en-BD')}
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <span className={collectionPct >= 70 ? 'hm-pill hm-pill-ok' : 'hm-pill hm-pill-info'}>
-                    {collectionPct >= 70 ? '↑ healthy' : '● tracking'}
+                  <span className={kpi.activeOrders > 0 ? 'hm-pill hm-pill-info' : 'hm-pill hm-pill-ok'}>
+                    {kpi.activeOrders > 0 ? '● in prep' : '● clear'}
                   </span>
                 </div>
               </div>
@@ -517,220 +520,32 @@ export function OverviewTab({
               </svg>
             </div>
 
-            {/* KPI 4: Paid Revenue */}
+            {/* KPI 4: Pending Cash & Table Alerts */}
             <button
               type="button"
-              onClick={() => onNavigate('sales')}
+              onClick={() => onNavigate('orders')}
               className="hm-card flex flex-col justify-between p-5 text-left transition hover:border-[var(--hm-brand)]"
             >
               <div className="flex items-start justify-between gap-2">
-                <p className="text-[13px] font-medium text-[var(--hm-muted)]">Paid revenue</p>
+                <p className="text-[13px] font-medium text-[var(--hm-muted)]">Unpaid &amp; alerts</p>
                 <div className="hm-icon-lime shrink-0">
-                  <CheckCircle2 className="h-4 w-4" strokeWidth={1.85} />
-                </div>
-              </div>
-              <p className="mt-3 text-[28px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
-                {fmtBdt(paid)}
-              </p>
-              <div className="mt-2.5 flex items-center gap-2">
-                <span className="hm-pill hm-pill-ok">Ledger verified</span>
-              </div>
-            </button>
-
-            {/* KPI 5: Pending Cash */}
-            <button
-              type="button"
-              onClick={() => onNavigate('sales')}
-              className="hm-card flex flex-col justify-between p-5 text-left transition hover:border-[#f2a33a]"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <p className="text-[13px] font-medium text-[var(--hm-muted)]">Pending cash</p>
-                <div className="hm-icon-amber shrink-0">
                   <Banknote className="h-4 w-4" strokeWidth={1.85} />
                 </div>
               </div>
-              <p className="mt-3 text-[28px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
-                {kpi.pendingCashCount.toLocaleString('en-BD')}
+              <p className="mt-3 text-[32px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
+                {(kpi.pendingCashCount + kpi.openServiceRequests).toLocaleString('en-BD')}
               </p>
-              <div className="mt-2.5 flex items-center gap-2">
+              <div className="mt-2.5 flex flex-wrap items-center gap-2">
                 <span className={kpi.pendingCashCount > 0 ? 'hm-pill hm-pill-warn' : 'hm-pill hm-pill-ok'}>
-                  {kpi.pendingCashCount > 0 ? 'Needs verify' : 'All settled'}
+                  {kpi.pendingCashCount} cash
                 </span>
-              </div>
-            </button>
-
-            {/* KPI 6: Service Alerts */}
-            <button
-              type="button"
-              onClick={() => onNavigate('layout')}
-              className="hm-card flex flex-col justify-between p-5 text-left transition hover:border-[var(--hm-brand)]"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <p className="text-[13px] font-medium text-[var(--hm-muted)]">Table alerts</p>
-                <div className="hm-icon-olive shrink-0">
-                  <Bell className="h-4 w-4" strokeWidth={1.85} />
-                </div>
-              </div>
-              <p className="mt-3 text-[28px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
-                {kpi.openServiceRequests.toLocaleString('en-BD')}
-              </p>
-              <div className="mt-2.5 flex items-center gap-2">
-                <span className={kpi.openServiceRequests > 0 ? 'hm-pill hm-pill-danger' : 'hm-pill hm-pill-ok'}>
-                  {kpi.openServiceRequests > 0 ? '● Open call' : '● SLA 100%'}
-                </span>
+                <span className="text-[12px] text-[var(--hm-muted)]">{kpi.openServiceRequests} alerts</span>
               </div>
             </button>
           </div>
         </div>
 
-        {/* Row 2 — Revenue Flow Combo Chart (8/12) + Order Mix Donut (4/12) */}
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-          <div className="hm-card p-5 sm:p-6 xl:col-span-8">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h2 className="text-[16px] font-semibold tracking-[-0.015em] text-[var(--hm-ink)]">
-                  Revenue and collections
-                </h2>
-                <p className="text-[12.5px] text-[var(--hm-muted)]">
-                  Live daily snapshot · {overview.businessDate}
-                </p>
-              </div>
-              <div className="flex items-center gap-4 text-[12px] text-[var(--hm-muted)]">
-                <span className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: 'var(--hm-chart-ink)' }} />
-                  Gross
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-[3px] bg-[#c8f03c]" />
-                  Paid
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#f2a33a]" />
-                  Trend
-                </span>
-              </div>
-            </div>
-
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="hm-subtile p-3.5">
-                <p className="text-[11.5px] text-[var(--hm-muted)]">Gross</p>
-                <p className="mt-1 text-[18px] font-semibold tabular-nums text-[var(--hm-ink)]">{fmtBdt(gross)}</p>
-              </div>
-              <div className="hm-subtile p-3.5">
-                <p className="text-[11.5px] text-[var(--hm-muted)]">Paid</p>
-                <p className="mt-1 text-[18px] font-semibold tabular-nums text-[var(--hm-ink)]">{fmtBdt(paid)}</p>
-              </div>
-              <div className="hm-subtile p-3.5">
-                <p className="text-[11.5px] text-[var(--hm-muted)]">Avg ticket</p>
-                <p className="mt-1 text-[18px] font-semibold tabular-nums text-[var(--hm-ink)]">{fmtBdt(avgOrderPoisha)}</p>
-              </div>
-              <div className="hm-subtile p-3.5">
-                <p className="text-[11.5px] text-[var(--hm-muted)]">Active queue</p>
-                <p className="mt-1 text-[18px] font-semibold tabular-nums text-[var(--hm-ink)]">{kpi.activeOrders} orders</p>
-              </div>
-            </div>
-
-            {/* Clean paired bar + amber curve SVG */}
-            <svg viewBox="0 0 640 165" className="mt-5 h-[165px] w-full" aria-hidden="true">
-              {[30, 70, 110, 145].map((y) => (
-                <line key={y} x1="0" x2="640" y1={y} y2={y} stroke="var(--hm-line-soft)" strokeDasharray="3 4" />
-              ))}
-              {[
-                { g: 58, p: 42 }, { g: 76, p: 58 }, { g: 64, p: 50 }, { g: 92, p: 72 },
-                { g: 82, p: 66 }, { g: 112, p: 88 }, { g: 102, p: 78 }, { g: 126, p: 104 },
-                { g: 94, p: 76 }, { g: Math.max(46, Math.min(130, 48 + collectionPct * 0.8)), p: Math.max(28, Math.min(118, 28 + collectionPct * 0.82)) },
-              ].map((d, i) => {
-                const x = 18 + i * 62;
-                return (
-                  <g key={i}>
-                    <rect x={x} y={145 - d.g} width="14" height={d.g} rx="4" fill="var(--hm-chart-ink)" opacity="0.88" />
-                    <rect x={x + 17} y={145 - d.p} width="14" height={d.p} rx="4" fill="#c8f03c" />
-                  </g>
-                );
-              })}
-              <path
-                d="M 33 108 C 95 92, 155 104, 219 78 S 343 60, 405 56 S 529 36, 591 48"
-                fill="none"
-                stroke="#f2a33a"
-                strokeWidth="2.8"
-                strokeLinecap="round"
-              />
-            </svg>
-          </div>
-
-          <div className="hm-card flex flex-col justify-between p-5 sm:p-6 xl:col-span-4">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <h2 className="text-[16px] font-semibold tracking-[-0.015em] text-[var(--hm-ink)]">
-                  Order mix
-                </h2>
-                <p className="text-[12.5px] text-[var(--hm-muted)]">Today&apos;s distribution</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => onNavigate('sales')}
-                className="text-[12.5px] font-semibold text-[var(--hm-brand-text)] hover:underline"
-              >
-                Report →
-              </button>
-            </div>
-
-            <div className="my-4 flex items-center justify-center">
-              <div className="relative h-[156px] w-[156px]">
-                <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
-                  <circle cx="60" cy="60" r={r} fill="none" stroke="var(--hm-surface-2)" strokeWidth="18" />
-                  {donutSegs.map((seg) => {
-                    const len = (seg.count / donutSum) * circ;
-                    const gap = seg.count > 0 ? Math.min(3, len) : 0;
-                    const dash = Math.max(0, len - gap);
-                    const offset = -accum;
-                    accum += len;
-                    if (seg.count === 0) return null;
-                    return (
-                      <circle
-                        key={seg.label}
-                        cx="60"
-                        cy="60"
-                        r={r}
-                        fill="none"
-                        stroke={seg.color}
-                        strokeWidth="18"
-                        strokeDasharray={`${dash} ${circ}`}
-                        strokeDashoffset={offset}
-                      />
-                    );
-                  })}
-                </svg>
-                <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <p className="text-[24px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-[var(--hm-ink)]">
-                    {kpi.todayOrders}
-                  </p>
-                  <p className="mt-1 text-[11px] text-[var(--hm-muted)]">Orders</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-2.5 text-[12.5px]">
-              {donutSegs.map((seg) => {
-                const pct = Math.round((seg.count / mixTotal) * 100);
-                return (
-                  <div key={seg.label} className="flex items-center justify-between gap-2">
-                    <span className="flex items-center gap-2 text-[var(--hm-text)]">
-                      <span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: seg.color }} />
-                      {seg.label}
-                    </span>
-                    <span className="flex items-center gap-2.5 tabular-nums">
-                      <span className="font-semibold text-[var(--hm-ink)]">{seg.count}</span>
-                      <span className="w-9 text-right text-[11.5px] text-[var(--hm-muted)]">{pct}%</span>
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        {/* Row 3 — Active Orders Table (8/12) + Needs Attention (4/12) */}
+        {/* Row 2 — Active Orders Table (8/12) + Needs Attention (4/12) */}
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
           <section className="hm-card overflow-hidden xl:col-span-8">
             <div className="flex flex-wrap items-center justify-between gap-3 p-5">
@@ -1009,16 +824,16 @@ export function OverviewTab({
                     <CalendarClock className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
-                    <p className="truncate text-[13px] font-semibold text-[var(--hm-ink)]">Reservations</p>
-                    <p className="truncate text-[11.5px] text-[var(--hm-muted)]">Bookings &amp; waitlist</p>
+                    <p className="truncate text-[13px] font-semibold text-[var(--hm-ink)]">More tools</p>
+                    <p className="truncate text-[11.5px] text-[var(--hm-muted)]">Reports, themes, inventory &amp; CRM</p>
                   </div>
                 </div>
                 <button
                   type="button"
-                  onClick={() => onNavigate('reservations')}
+                  onClick={() => onNavigate('more')}
                   className="hm-btn-ghost !h-8 shrink-0 !px-3 !text-[12px]"
                 >
-                  View
+                  Open
                 </button>
               </div>
             </div>

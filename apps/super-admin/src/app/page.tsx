@@ -31,6 +31,8 @@ import {
   TrendingUp,
   Clock,
   ShoppingBag,
+  MoreHorizontal,
+  ArrowLeft,
 } from 'lucide-react';
 import { TenantDetailModal } from '@/components/super-admin/TenantDetailModal';
 import { PlansCouponsPanel, SubscriptionsInvoicesPanel } from '@/components/super-admin/PlansSubscriptionsTab';
@@ -137,21 +139,22 @@ interface MonitoringData {
 
 type SuperTab =
   | 'tenants'
-  | 'analytics'
   | 'plans'
   | 'subscriptions'
+  | 'analytics'
   | 'finance'
   | 'support'
   | 'email'
   | 'config'
   | 'security'
   | 'audit'
-  | 'monitoring';
+  | 'monitoring'
+  | 'more';
 
-type NavGroup = 'Overview' | 'Billing & Plans' | 'Operations' | 'Security & System';
+type NavGroup = 'Core' | 'More';
 
 interface NavMeta {
-  id: SuperTab;
+  id: Exclude<SuperTab, 'more'>;
   group: NavGroup;
   label: string;
   shortDesc: string;
@@ -159,20 +162,29 @@ interface NavMeta {
 }
 
 const NAV_ITEMS: NavMeta[] = [
-  { id: 'tenants', group: 'Overview', label: 'Restaurants & Approvals', shortDesc: 'Multi-tenant approvals, live restaurant status, and provisioning', icon: Building2 },
-  { id: 'analytics', group: 'Overview', label: 'Platform Analytics', shortDesc: 'Growth, orders, revenue trends, and top-performing tenants', icon: BarChart3 },
-  { id: 'plans', group: 'Billing & Plans', label: 'Plans & Coupons', shortDesc: 'Subscription tiers, entitlements, pricing, and promo codes', icon: CreditCard },
-  { id: 'subscriptions', group: 'Billing & Plans', label: 'Subscriptions', shortDesc: 'Active plans, renewals, trials, and platform invoices', icon: RefreshCw },
-  { id: 'finance', group: 'Billing & Plans', label: 'Finance & Payments', shortDesc: 'Transaction ledger, reconciliation, and gateway settlements', icon: Store },
-  { id: 'support', group: 'Operations', label: 'Customers & Support', shortDesc: 'Escalated complaints, tickets, announcements, and staff', icon: LifeBuoy },
-  { id: 'email', group: 'Operations', label: 'Email Center', shortDesc: 'Platform email delivery, templates, quotas, and providers', icon: Mail },
-  { id: 'config', group: 'Operations', label: 'Platform Config', shortDesc: 'Global settings, feature flags, integrations, and maintenance', icon: Settings },
-  { id: 'security', group: 'Security & System', label: 'Security Center', shortDesc: 'Access grants, locked accounts, alerts, and security health', icon: ShieldCheck },
-  { id: 'audit', group: 'Security & System', label: 'Audit Log', shortDesc: 'Immutable platform-wide administrative activity trail', icon: FileText },
-  { id: 'monitoring', group: 'Security & System', label: 'System Monitoring', shortDesc: 'Database status, SSE realtime bus, and 24h failure alerts', icon: Activity },
+  { id: 'tenants', group: 'Core', label: 'Restaurants', shortDesc: 'Multi-tenant approvals, live restaurant status, and provisioning', icon: Building2 },
+  { id: 'plans', group: 'Core', label: 'Plans & Coupons', shortDesc: 'Subscription tiers, entitlements, pricing, and promo codes', icon: CreditCard },
+  { id: 'subscriptions', group: 'Core', label: 'Subscriptions', shortDesc: 'Active plans, renewals, trials, and platform invoices', icon: RefreshCw },
+  { id: 'analytics', group: 'Core', label: 'Analytics', shortDesc: 'Growth, orders, revenue trends, and top-performing tenants', icon: BarChart3 },
+  { id: 'finance', group: 'More', label: 'Finance & Payments', shortDesc: 'Transaction ledger, reconciliation, and gateway settlements', icon: Store },
+  { id: 'support', group: 'More', label: 'Customers & Support', shortDesc: 'Escalated complaints, tickets, announcements, and staff', icon: LifeBuoy },
+  { id: 'email', group: 'More', label: 'Email Center', shortDesc: 'Platform email delivery, templates, quotas, and providers', icon: Mail },
+  { id: 'config', group: 'More', label: 'Platform Config', shortDesc: 'Global settings, feature flags, integrations, and maintenance', icon: Settings },
+  { id: 'security', group: 'More', label: 'Security Center', shortDesc: 'Access grants, locked accounts, alerts, and security health', icon: ShieldCheck },
+  { id: 'audit', group: 'More', label: 'Audit Log', shortDesc: 'Immutable platform-wide administrative activity trail', icon: FileText },
+  { id: 'monitoring', group: 'More', label: 'System Monitoring', shortDesc: 'Database status, SSE realtime bus, and 24h failure alerts', icon: Activity },
 ];
 
-const NAV_GROUPS: NavGroup[] = ['Overview', 'Billing & Plans', 'Operations', 'Security & System'];
+const CORE_NAV = NAV_ITEMS.filter((n) => n.group === 'Core');
+const MORE_NAV = NAV_ITEMS.filter((n) => n.group === 'More');
+const MORE_NAV_IDS = new Set<SuperTab>(MORE_NAV.map((n) => n.id));
+const MORE_NAV_META = {
+  id: 'more' as const,
+  group: 'More' as const,
+  label: 'More Tools',
+  shortDesc: 'Finance, support, email, config, security, audit logs, and system monitoring',
+  icon: MoreHorizontal,
+};
 
 const AVATAR_TONES = [
   'bg-[#ecfabd] text-[#485616]',
@@ -411,7 +423,8 @@ export default function SuperAdminPage() {
     );
   }
 
-  const activeMeta = NAV_ITEMS.find((n) => n.id === tab) ?? NAV_ITEMS[0];
+  const activeMeta = tab === 'more' ? MORE_NAV_META : NAV_ITEMS.find((n) => n.id === tab) ?? NAV_ITEMS[0];
+  const isMoreSection = tab === 'more' || MORE_NAV_IDS.has(tab);
   const approvalPct =
     metrics && metrics.totalTenants > 0
       ? Math.round((metrics.approvedTenants / metrics.totalTenants) * 100)
@@ -502,62 +515,95 @@ export default function SuperAdminPage() {
             </div>
           )}
 
-          {/* Grouped Dark Nav */}
+          {/* Minimal Core Navigation + More Tools */}
           <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-4">
-            {NAV_GROUPS.map((group) => (
-              <div key={group} className="space-y-0.5">
-                {!sidebarCollapsed && (
-                  <p className="mb-1.5 px-3 text-[10.2px] font-semibold uppercase tracking-[0.16em] text-[#98999c]">
-                    {group}
-                  </p>
-                )}
-                {NAV_ITEMS.filter((item) => item.group === group).map((item) => {
-                  const Icon = item.icon;
-                  const active = tab === item.id;
-                  const showPendingBadge = item.id === 'tenants' && (metrics?.pendingTenants ?? 0) > 0;
-                  const showAlertBadge = item.id === 'monitoring' && alertsTotal > 0;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      title={sidebarCollapsed ? item.label : undefined}
-                      aria-current={active ? 'page' : undefined}
-                      onClick={() => setTab(item.id)}
-                      className={`flex min-h-[36px] w-full items-center rounded-[9px] px-3 text-left text-[13px] transition ${
-                        sidebarCollapsed ? 'justify-center' : 'justify-between'
-                      } ${
-                        active
-                          ? 'font-semibold text-[#c8f03c]'
-                          : 'font-medium text-[#c2c3c4] hover:bg-[#26282d] hover:text-white'
-                      }`}
-                    >
-                      <span className="flex min-w-0 items-center gap-2.5">
-                        <Icon
-                          className={`h-[16px] w-[16px] shrink-0 ${
-                            active ? 'text-[#c8f03c]' : 'text-[#98999c]'
-                          }`}
-                          strokeWidth={active ? 2.1 : 1.75}
-                        />
-                        {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
-                      </span>
-                      {!sidebarCollapsed && (
-                        showPendingBadge ? (
-                          <span className="rounded-full bg-[#c8f03c] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-[#16181d]">
-                            {metrics?.pendingTenants}
-                          </span>
-                        ) : showAlertBadge ? (
-                          <span className="rounded-full bg-[#f2a33a] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-[#16181d]">
-                            {alertsTotal}
-                          </span>
-                        ) : active ? (
-                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#c8f03c]" />
-                        ) : null
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            ))}
+            <div className="space-y-0.5">
+              {!sidebarCollapsed && (
+                <p className="mb-1.5 px-3 text-[10.2px] font-semibold uppercase tracking-[0.16em] text-[#98999c]">
+                  Core
+                </p>
+              )}
+              {CORE_NAV.map((item) => {
+                const Icon = item.icon;
+                const active = tab === item.id;
+                const showPendingBadge = item.id === 'tenants' && (metrics?.pendingTenants ?? 0) > 0;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    title={sidebarCollapsed ? item.label : undefined}
+                    aria-current={active ? 'page' : undefined}
+                    onClick={() => setTab(item.id)}
+                    className={`flex min-h-[36px] w-full items-center rounded-[9px] px-3 text-left text-[13px] transition ${
+                      sidebarCollapsed ? 'justify-center' : 'justify-between'
+                    } ${
+                      active
+                        ? 'font-semibold text-[#c8f03c]'
+                        : 'font-medium text-[#c2c3c4] hover:bg-[#26282d] hover:text-white'
+                    }`}
+                  >
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <Icon
+                        className={`h-[16px] w-[16px] shrink-0 ${
+                          active ? 'text-[#c8f03c]' : 'text-[#98999c]'
+                        }`}
+                        strokeWidth={active ? 2.1 : 1.75}
+                      />
+                      {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
+                    </span>
+                    {!sidebarCollapsed &&
+                      (showPendingBadge ? (
+                        <span className="rounded-full bg-[#c8f03c] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-[#16181d]">
+                          {metrics?.pendingTenants}
+                        </span>
+                      ) : active ? (
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#c8f03c]" />
+                      ) : null)}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="space-y-0.5">
+              {!sidebarCollapsed && (
+                <p className="mb-1.5 px-3 text-[10.2px] font-semibold uppercase tracking-[0.16em] text-[#98999c]">
+                  More
+                </p>
+              )}
+              <button
+                type="button"
+                title={sidebarCollapsed ? 'More Tools' : undefined}
+                aria-current={isMoreSection ? 'page' : undefined}
+                onClick={() => setTab('more')}
+                className={`flex min-h-[36px] w-full items-center rounded-[9px] px-3 text-left text-[13px] transition ${
+                  sidebarCollapsed ? 'justify-center' : 'justify-between'
+                } ${
+                  isMoreSection
+                    ? 'font-semibold text-[#c8f03c]'
+                    : 'font-medium text-[#c2c3c4] hover:bg-[#26282d] hover:text-white'
+                }`}
+              >
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <MoreHorizontal
+                    className={`h-[16px] w-[16px] shrink-0 ${
+                      isMoreSection ? 'text-[#c8f03c]' : 'text-[#98999c]'
+                    }`}
+                    strokeWidth={isMoreSection ? 2.1 : 1.75}
+                  />
+                  {!sidebarCollapsed && <span className="truncate">More Tools</span>}
+                </span>
+                {!sidebarCollapsed &&
+                  (alertsTotal > 0 ? (
+                    <span className="rounded-full bg-[#f2a33a] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-[#16181d]">
+                      {alertsTotal}
+                    </span>
+                  ) : (
+                    <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#c2c3c4]">
+                      {MORE_NAV.length}
+                    </span>
+                  ))}
+              </button>
+            </div>
           </nav>
         </div>
 
@@ -775,6 +821,17 @@ export default function SuperAdminPage() {
                   </div>
                 )}
 
+                {MORE_NAV_IDS.has(tab) && (
+                  <button
+                    type="button"
+                    onClick={() => setTab('more')}
+                    className="hm-btn-ghost"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    More Tools
+                  </button>
+                )}
+
                 <button
                   type="button"
                   onClick={() => void loadAll()}
@@ -966,8 +1023,8 @@ export default function SuperAdminPage() {
                     </div>
                   </div>
 
-                  {/* Right 6 Crisp KPI Cards (3×2) */}
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:col-span-7">
+                  {/* Right 4 Focused KPI Cards (2×2) */}
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:col-span-7">
                     <div className="hm-card flex flex-col justify-between p-5">
                       <div>
                         <div className="flex items-start justify-between gap-2">
@@ -976,7 +1033,7 @@ export default function SuperAdminPage() {
                             <Building2 className="h-4 w-4" strokeWidth={1.85} />
                           </div>
                         </div>
-                        <p className="mt-2 text-[30px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
+                        <p className="mt-2 text-[32px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
                           {metrics.totalTenants}
                         </p>
                         <div className="mt-2 flex items-center gap-2">
@@ -1007,7 +1064,7 @@ export default function SuperAdminPage() {
                             <ShoppingBag className="h-4 w-4" strokeWidth={1.85} />
                           </div>
                         </div>
-                        <p className="mt-2 text-[30px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
+                        <p className="mt-2 text-[32px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
                           {metrics.totalOrders}
                         </p>
                         <div className="mt-2 flex items-center gap-2">
@@ -1028,7 +1085,7 @@ export default function SuperAdminPage() {
                             <TrendingUp className="h-4 w-4" strokeWidth={1.85} />
                           </div>
                         </div>
-                        <p className="mt-2 text-[30px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
+                        <p className="mt-2 text-[32px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
                           {approvalPct}<span className="ml-0.5 text-[16px] font-medium text-[var(--hm-muted)]">%</span>
                         </p>
                         <div className="mt-2 flex items-center gap-2">
@@ -1042,60 +1099,25 @@ export default function SuperAdminPage() {
                       </svg>
                     </div>
 
-                    <div className="hm-card flex flex-col justify-between p-5">
-                      <div className="flex items-start justify-between gap-2">
-                        <p className="text-[13px] font-medium text-[var(--hm-muted)]">Active kitchens</p>
-                        <div className="hm-icon-lime shrink-0">
-                          <Clock className="h-4 w-4" strokeWidth={1.85} />
-                        </div>
-                      </div>
-                      <p className="mt-3 text-[28px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
-                        {metrics.activeOrders}
-                      </p>
-                      <div className="mt-2.5 flex items-center gap-2">
-                        <span className="hm-pill hm-pill-ok">Live queue</span>
-                      </div>
-                    </div>
-
                     <button
                       type="button"
-                      onClick={() => setTab('support')}
-                      className="hm-card flex flex-col justify-between p-5 text-left transition hover:border-[#f2a33a]"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <p className="text-[13px] font-medium text-[var(--hm-muted)]">Open complaints</p>
-                        <div className="hm-icon-amber shrink-0">
-                          <LifeBuoy className="h-4 w-4" strokeWidth={1.85} />
-                        </div>
-                      </div>
-                      <p className="mt-3 text-[28px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
-                        {metrics.openComplaints}
-                      </p>
-                      <div className="mt-2.5 flex items-center gap-2">
-                        <span className={metrics.openComplaints > 0 ? 'hm-pill hm-pill-warn' : 'hm-pill hm-pill-ok'}>
-                          {metrics.openComplaints > 0 ? 'Needs review' : 'SLA 100%'}
-                        </span>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setTab('monitoring')}
+                      onClick={() => setTab(alertsTotal > 0 ? 'monitoring' : 'support')}
                       className="hm-card flex flex-col justify-between p-5 text-left transition hover:border-[var(--hm-brand)]"
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <p className="text-[13px] font-medium text-[var(--hm-muted)]">System alerts</p>
-                        <div className="hm-icon-olive shrink-0">
+                        <p className="text-[13px] font-medium text-[var(--hm-muted)]">Alerts &amp; complaints</p>
+                        <div className="hm-icon-lime shrink-0">
                           <Activity className="h-4 w-4" strokeWidth={1.85} />
                         </div>
                       </div>
-                      <p className="mt-3 text-[28px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
-                        {alertsTotal}
+                      <p className="mt-3 text-[32px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
+                        {alertsTotal + metrics.openComplaints}
                       </p>
-                      <div className="mt-2.5 flex items-center gap-2">
+                      <div className="mt-2.5 flex flex-wrap items-center gap-2">
                         <span className={alertsTotal > 0 ? 'hm-pill hm-pill-danger' : 'hm-pill hm-pill-ok'}>
-                          {monitoring?.health.productionDbReady ? '● Postgres Ready' : '● Local DB'}
+                          {alertsTotal} sys alerts
                         </span>
+                        <span className="text-[12px] text-[var(--hm-muted)]">{metrics.openComplaints} complaints</span>
                       </div>
                     </button>
                   </div>
@@ -1336,20 +1358,20 @@ export default function SuperAdminPage() {
                         <div className="flex items-center justify-between gap-3 py-3 last:pb-0">
                           <div className="flex min-w-0 items-center gap-3">
                             <div className="hm-icon-olive shrink-0">
-                              <ShieldCheck className="h-4 w-4" />
+                              <MoreHorizontal className="h-4 w-4" />
                             </div>
                             <div className="min-w-0">
                               <p className="truncate text-[13px] font-semibold text-[var(--hm-ink)]">
-                                Security &amp; Audit
+                                More platform tools
                               </p>
                               <p className="truncate text-[11.5px] text-[var(--hm-muted)]">
-                                {alertsTotal} alerts in last 24h
+                                Finance, config, security &amp; monitoring
                               </p>
                             </div>
                           </div>
                           <button
                             type="button"
-                            onClick={() => setTab('security')}
+                            onClick={() => setTab('more')}
                             className="hm-btn-ghost !h-8 shrink-0 !px-3 !text-[12px]"
                           >
                             Open
@@ -1357,74 +1379,48 @@ export default function SuperAdminPage() {
                         </div>
                       </div>
                     </section>
-
-                    {/* Tenants by Plan Donut */}
-                    <section className="hm-card p-5">
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <h2 className="text-[16px] font-semibold tracking-[-0.015em] text-[var(--hm-ink)]">
-                            Tenants by plan
-                          </h2>
-                          <p className="text-[12.5px] text-[var(--hm-muted)]">Subscription tier mix</p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setTab('plans')}
-                          className="text-[12.5px] font-semibold text-[var(--hm-brand-text)] hover:underline"
-                        >
-                          Plans →
-                        </button>
-                      </div>
-
-                      <div className="my-4 flex items-center justify-center">
-                        <div className="relative h-[148px] w-[148px]">
-                          <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
-                            <circle cx="60" cy="60" r={donutR} fill="none" stroke="var(--hm-surface-2)" strokeWidth="18" />
-                            {planSegments.map((seg) => {
-                              const len = (seg.count / planSum) * donutCirc;
-                              const gap = seg.count > 0 ? Math.min(3, len) : 0;
-                              const dash = Math.max(0, len - gap);
-                              const offset = -donutAccum;
-                              donutAccum += len;
-                              if (seg.count === 0) return null;
-                              return (
-                                <circle
-                                  key={seg.label}
-                                  cx="60"
-                                  cy="60"
-                                  r={donutR}
-                                  fill="none"
-                                  stroke={seg.color}
-                                  strokeWidth="18"
-                                  strokeDasharray={`${dash} ${donutCirc}`}
-                                  strokeDashoffset={offset}
-                                />
-                              );
-                            })}
-                          </svg>
-                          <div className="absolute inset-0 flex flex-col items-center justify-center">
-                            <p className="text-[24px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-[var(--hm-ink)]">
-                              {tenants.length}
-                            </p>
-                            <p className="mt-1 text-[11px] text-[var(--hm-muted)]">Tenants</p>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="space-y-2 text-[12.5px]">
-                        {planSegments.map((seg) => (
-                          <div key={seg.label} className="flex items-center justify-between gap-2">
-                            <span className="flex items-center gap-2 text-[var(--hm-text)]">
-                              <span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: seg.color }} />
-                              {seg.label}
-                            </span>
-                            <span className="font-semibold tabular-nums text-[var(--hm-ink)]">{seg.count}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </section>
                   </div>
                 </div>
+              </div>
+            )}
+
+            {/* MORE TOOLS HUB */}
+            {tab === 'more' && (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {MORE_NAV.map((item) => {
+                  const Icon = item.icon;
+                  const badgeText =
+                    item.id === 'monitoring' && alertsTotal > 0
+                      ? `${alertsTotal} alerts`
+                      : item.id === 'support' && (metrics?.openComplaints ?? 0) > 0
+                        ? `${metrics?.openComplaints} open`
+                        : '';
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setTab(item.id)}
+                      className="hm-card group flex flex-col justify-between p-5 text-left transition hover:border-[var(--hm-brand)]"
+                    >
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="hm-icon-lime !h-10 !w-10">
+                            <Icon className="h-5 w-5" strokeWidth={1.85} />
+                          </div>
+                          {badgeText ? (
+                            <span className="hm-pill hm-pill-warn">{badgeText}</span>
+                          ) : (
+                            <ArrowUpRight className="h-4 w-4 text-[var(--hm-muted)] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--hm-ink)]" />
+                          )}
+                        </div>
+                        <h3 className="mt-4 text-[15px] font-semibold text-[var(--hm-ink)]">{item.label}</h3>
+                        <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--hm-muted)]">
+                          {item.shortDesc}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             )}
 
@@ -1600,36 +1596,57 @@ export default function SuperAdminPage() {
               </button>
             </div>
             <nav className="flex-1 space-y-5 overflow-y-auto px-3">
-              {NAV_GROUPS.map((group) => (
-                <div key={group} className="space-y-0.5">
-                  <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#98999c]">
-                    {group}
-                  </p>
-                  {NAV_ITEMS.filter((item) => item.group === group).map((item) => {
-                    const Icon = item.icon;
-                    const active = tab === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => {
-                          setTab(item.id);
-                          setMobileDrawerOpen(false);
-                        }}
-                        className={`flex min-h-[42px] w-full items-center justify-between rounded-[10px] px-3 text-left text-[13.5px] ${
-                          active ? 'font-semibold text-[#c8f03c]' : 'text-[#c2c3c4]'
-                        }`}
-                      >
-                        <span className="flex items-center gap-2.5">
-                          <Icon className={`h-4 w-4 ${active ? 'text-[#c8f03c]' : 'text-[#98999c]'}`} />
-                          <span>{item.label}</span>
-                        </span>
-                        {active && <span className="h-1.5 w-1.5 rounded-full bg-[#c8f03c]" />}
-                      </button>
-                    );
-                  })}
-                </div>
-              ))}
+              <div className="space-y-0.5">
+                <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#98999c]">
+                  Core
+                </p>
+                {CORE_NAV.map((item) => {
+                  const Icon = item.icon;
+                  const active = tab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setTab(item.id);
+                        setMobileDrawerOpen(false);
+                      }}
+                      className={`flex min-h-[42px] w-full items-center justify-between rounded-[10px] px-3 text-left text-[13.5px] ${
+                        active ? 'font-semibold text-[#c8f03c]' : 'text-[#c2c3c4]'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <Icon className={`h-4 w-4 ${active ? 'text-[#c8f03c]' : 'text-[#98999c]'}`} />
+                        <span>{item.label}</span>
+                      </span>
+                      {active && <span className="h-1.5 w-1.5 rounded-full bg-[#c8f03c]" />}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="space-y-0.5">
+                <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#98999c]">
+                  More
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTab('more');
+                    setMobileDrawerOpen(false);
+                  }}
+                  className={`flex min-h-[42px] w-full items-center justify-between rounded-[10px] px-3 text-left text-[13.5px] ${
+                    isMoreSection ? 'font-semibold text-[#c8f03c]' : 'text-[#c2c3c4]'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <MoreHorizontal className={`h-4 w-4 ${isMoreSection ? 'text-[#c8f03c]' : 'text-[#98999c]'}`} />
+                    <span>More Tools</span>
+                  </span>
+                  <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] text-[#c2c3c4]">
+                    {MORE_NAV.length}
+                  </span>
+                </button>
+              </div>
             </nav>
           </aside>
         </div>
