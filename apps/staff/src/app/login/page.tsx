@@ -10,7 +10,7 @@ export default function StaffLoginPage() {
   return (
     <PortalLoginForm
       title="Staff POS Sign In"
-      subtitle="Access live front-of-house orders, cashier POS, tables, and cash closing."
+      subtitle="Sign in with the account and temporary password configured by your restaurant admin."
       accentLabel="Staff"
       portalMode="staff"
       initialTab="login"

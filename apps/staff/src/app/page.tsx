@@ -35,11 +35,13 @@ import {
   XCircle,
   MoreHorizontal,
   ArrowLeft,
+  KeyRound,
 } from 'lucide-react';
 import { PosOrderPanel } from '@qrdine/ui/restaurant/PosMenuTab';
 import { TablesQrPanel, PaymentsClosingPanel } from '@qrdine/ui/restaurant/TablesPaymentsTab';
 import { APP_URLS } from '@qrdine/ui/urls';
 import { HelmoraThemeToggle } from '@qrdine/ui/ThemeSwitcher';
+import { ChangePasswordModal } from '@qrdine/ui/ChangePasswordModal';
 
 function fmt(poisha: number | string) {
   return '৳' + (Number(poisha) / 100).toLocaleString('en-BD', { minimumFractionDigits: 0 });
@@ -242,8 +244,12 @@ export default function StaffPortalPage() {
   const [liveConnected, setLiveConnected] = useState(false);
   const [soundOn, setSoundOn] = useState(true);
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [mustChangePassword, setMustChangePassword] = useState(false);
+  const [pwdModalOpen, setPwdModalOpen] = useState(false);
+  const [pwdBannerMsg, setPwdBannerMsg] = useState('');
 
   const tabInitializedRef = useRef(false);
+  const pwdPromptedRef = useRef(false);
   const soundOnRef = useRef(true);
   soundOnRef.current = soundOn;
   const searchRef = useRef<HTMLInputElement | null>(null);
@@ -301,6 +307,20 @@ export default function StaffPortalPage() {
       if (!tabInitializedRef.current) {
         tabInitializedRef.current = true;
         setTab(d.roleCode === 'waiter' ? 'orders' : 'pos');
+      }
+      if (!pwdPromptedRef.current) {
+        fetch('/api/auth/me', { credentials: 'include', cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((me) => {
+            if (!me?.user) return;
+            const mustChange = Boolean(me.user.mustChangePassword);
+            setMustChangePassword(mustChange);
+            if (mustChange && !pwdPromptedRef.current) {
+              pwdPromptedRef.current = true;
+              setPwdModalOpen(true);
+            }
+          })
+          .catch(() => {});
       }
     } catch {
       setError('Network error loading staff portal');
@@ -906,10 +926,22 @@ export default function StaffPortalPage() {
               </div>
               <button
                 type="button"
+                onClick={() => {
+                  setPwdBannerMsg('');
+                  setPwdModalOpen(true);
+                }}
+                title="Change Password"
+                aria-label="Change Password"
+                className="ml-0.5 flex h-7 w-7 items-center justify-center rounded-[8px] text-[var(--hm-muted)] transition hover:bg-[var(--hm-surface-2)] hover:text-[var(--hm-ink)]"
+              >
+                <KeyRound className="h-3.5 w-3.5" strokeWidth={1.9} />
+              </button>
+              <button
+                type="button"
                 onClick={logout}
                 title="Sign Out"
                 aria-label="Sign Out"
-                className="ml-0.5 flex h-7 w-7 items-center justify-center rounded-[8px] text-[var(--hm-muted)] transition hover:bg-[var(--hm-danger-soft)] hover:text-[var(--hm-danger-text)]"
+                className="flex h-7 w-7 items-center justify-center rounded-[8px] text-[var(--hm-muted)] transition hover:bg-[var(--hm-danger-soft)] hover:text-[var(--hm-danger-text)]"
               >
                 <LogOut className="h-3.5 w-3.5" strokeWidth={1.9} />
               </button>
@@ -1009,6 +1041,32 @@ export default function StaffPortalPage() {
                 )}
               </div>
             </header>
+
+            {mustChangePassword && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-amber-500/35 bg-amber-500/12 px-4 py-3 text-[13px] text-amber-800 dark:text-amber-200">
+                <div className="flex items-center gap-2">
+                  <KeyRound className="h-4 w-4 shrink-0" />
+                  <span>You&apos;re signed in with a temporary password set by your restaurant admin.</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPwdBannerMsg('');
+                    setPwdModalOpen(true);
+                  }}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-[9px] bg-amber-600 px-3 text-[12px] font-semibold text-white transition hover:bg-amber-700"
+                >
+                  Change Password
+                </button>
+              </div>
+            )}
+
+            {pwdBannerMsg && (
+              <div className="flex items-center gap-2 rounded-[14px] border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-[13px] font-medium text-emerald-700 dark:text-emerald-300">
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                <span>{pwdBannerMsg}</span>
+              </div>
+            )}
 
             {error && (
               <div className="flex items-center gap-2 rounded-[14px] border border-[var(--hm-danger-text)]/25 bg-[var(--hm-danger-soft)] px-4 py-3 text-[13px] font-medium text-[var(--hm-danger-text)]">
@@ -1537,6 +1595,30 @@ export default function StaffPortalPage() {
                       Preview what diners see when scanning a table QR code.
                     </p>
                   </a>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPwdBannerMsg('');
+                      setPwdModalOpen(true);
+                    }}
+                    className="hm-card group flex flex-col justify-between p-5 text-left transition hover:border-[var(--hm-brand)]"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="hm-icon-amber !h-10 !w-10">
+                        <KeyRound className="h-5 w-5" />
+                      </div>
+                      {mustChangePassword ? (
+                        <span className="hm-pill hm-pill-warn">Action needed</span>
+                      ) : (
+                        <ArrowUpRight className="h-4 w-4 text-[var(--hm-muted)]" />
+                      )}
+                    </div>
+                    <h3 className="mt-4 text-[15px] font-semibold text-[var(--hm-ink)]">Change Password</h3>
+                    <p className="mt-1 text-[12.5px] text-[var(--hm-muted)]">
+                      Replace the temporary password issued by your restaurant admin.
+                    </p>
+                  </button>
                 </div>
 
                 {/* Floor Analytics Hero Card (moved out of Live Service to keep it fast & minimal) */}
@@ -1717,6 +1799,16 @@ export default function StaffPortalPage() {
           );
         })}
       </nav>
+
+      <ChangePasswordModal
+        open={pwdModalOpen}
+        forced={mustChangePassword}
+        onClose={() => setPwdModalOpen(false)}
+        onChanged={() => {
+          setMustChangePassword(false);
+          setPwdBannerMsg('Password updated successfully.');
+        }}
+      />
     </div>
   );
 }

@@ -9,20 +9,26 @@ export async function GET() {
     const ctx = await getAuthContext();
     if (!ctx) return NextResponse.json({ authenticated: false, user: null });
 
-    const { rows: sessions } = await rawQuery<{
-      id: string;
-      ip_address: string | null;
-      user_agent: string | null;
-      created_at: string;
-      expires_at: string;
-      token_jti: string;
-    }>(
-      `SELECT id, ip_address, user_agent, created_at, expires_at, token_jti
-       FROM user_sessions
-       WHERE user_id = $1 AND revoked_at IS NULL AND expires_at > NOW()
-       ORDER BY created_at DESC`,
-      [ctx.userId]
-    );
+    const [{ rows: sessions }, { rows: userMetaRows }] = await Promise.all([
+      rawQuery<{
+        id: string;
+        ip_address: string | null;
+        user_agent: string | null;
+        created_at: string;
+        expires_at: string;
+        token_jti: string;
+      }>(
+        `SELECT id, ip_address, user_agent, created_at, expires_at, token_jti
+         FROM user_sessions
+         WHERE user_id = $1 AND revoked_at IS NULL AND expires_at > NOW()
+         ORDER BY created_at DESC`,
+        [ctx.userId]
+      ),
+      rawQuery<{ must_change_password: boolean }>(
+        `SELECT must_change_password FROM users WHERE id = $1 LIMIT 1`,
+        [ctx.userId]
+      ),
+    ]);
 
     return NextResponse.json({
       authenticated: true,
@@ -31,6 +37,7 @@ export async function GET() {
         email: ctx.email,
         fullName: ctx.fullName,
         isSuperAdmin: ctx.isSuperAdmin,
+        mustChangePassword: Boolean(userMetaRows[0]?.must_change_password),
         totpEnabled: ctx.totpEnabled,
         twoFaVerified: ctx.twoFaVerified,
         activeRestaurantId: ctx.activeRestaurantId,

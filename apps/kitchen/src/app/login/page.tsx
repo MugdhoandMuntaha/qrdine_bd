@@ -9,7 +9,7 @@ export default function KitchenLoginPage() {
   return (
     <PortalLoginForm
       title="Kitchen Display Sign In"
-      subtitle="Access the live station queue, prep timers, and order readiness controls."
+      subtitle="Sign in with the KDS credentials configured by your restaurant admin."
       accentLabel="Kitchen"
       portalMode="kitchen"
       initialTab="login"

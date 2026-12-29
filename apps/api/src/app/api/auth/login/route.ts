@@ -23,6 +23,7 @@ interface LocalUserRow {
   password_hash: string | null;
   supabase_user_id: string | null;
   email_verified_at: string | null;
+  must_change_password?: boolean;
   is_super_admin: boolean;
   is_active: boolean;
   totp_enabled: boolean;
@@ -33,7 +34,7 @@ interface LocalUserRow {
 }
 
 const USER_SELECT_COLS = `
-  u.id, u.email, u.password_hash, u.supabase_user_id, u.email_verified_at, u.is_super_admin, u.is_active,
+  u.id, u.email, u.password_hash, u.supabase_user_id, u.email_verified_at, u.must_change_password, u.is_super_admin, u.is_active,
   u.totp_enabled, u.totp_secret, u.failed_login_attempts, u.locked_until,
   up.full_name
 `;
@@ -109,6 +110,7 @@ export async function POST(req: NextRequest) {
             password_hash: null,
             supabase_user_id: sbRes.supabaseUserId,
             email_verified_at: sbRes.emailConfirmedAt,
+            must_change_password: false,
             is_super_admin: false,
             is_active: true,
             totp_enabled: false,
@@ -266,6 +268,7 @@ export async function POST(req: NextRequest) {
         email: user.email,
         fullName: user.full_name ?? user.email,
         isSuperAdmin: user.is_super_admin,
+        mustChangePassword: Boolean(user.must_change_password),
         memberships,
       },
     });

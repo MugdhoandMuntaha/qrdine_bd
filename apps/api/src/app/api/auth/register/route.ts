@@ -45,6 +45,13 @@ export async function POST(req: NextRequest) {
     checkRateLimit(`register:ip:${ip}`, 10, 3_600_000, 'Too many registration attempts. Try again in 1 hour.');
 
     const body = RegisterSchema.parse(await req.json());
+    if (body.mode === 'staff' || body.mode === 'kitchen') {
+      throw new DomainError(
+        'Staff and Kitchen accounts cannot self-register. Ask your restaurant admin to configure your account and temporary password.',
+        403,
+        'STAFF_SELF_SIGNUP_DISABLED'
+      );
+    }
     const email = body.email.trim().toLowerCase();
     const phone = body.phone.trim();
     const fullName = body.fullName.trim();
@@ -53,24 +60,8 @@ export async function POST(req: NextRequest) {
     validatePasswordStrength(body.password);
 
     // Pre-validate mode-specific requirements BEFORE creating any Supabase user
-    let targetRestaurant: { id: string; slug: string; name: string } | null = null;
     if (body.mode === 'restaurant' && !body.restaurantName?.trim()) {
       throw new DomainError('Restaurant name is required for restaurant onboarding', 400, 'RESTAURANT_NAME_REQUIRED');
-    }
-
-    if (body.mode === 'staff' || body.mode === 'kitchen') {
-      const restSlug = body.restaurantSlug?.trim().toLowerCase();
-      if (!restSlug) {
-        throw new DomainError('Please select or enter a restaurant.', 400, 'RESTAURANT_REQUIRED');
-      }
-      const { rows: restRows } = await rawQuery<{ id: string; slug: string; name: string }>(
-        `SELECT id, slug, name FROM restaurants WHERE LOWER(slug) = $1 LIMIT 1`,
-        [restSlug]
-      );
-      if (restRows.length === 0) {
-        throw new DomainError('Restaurant not found. Check the restaurant selection or slug.', 404, 'RESTAURANT_NOT_FOUND');
-      }
-      targetRestaurant = restRows[0];
     }
 
     let existingSuperAdminCount = 0;
@@ -101,33 +92,8 @@ export async function POST(req: NextRequest) {
       [email, phone]
     );
 
-    let invitedLocalUser: { id: string; membershipId: string; roleCode: string } | null = null;
     if (existingUsers.length > 0) {
-      const existing = existingUsers[0];
-      const emailMatches = (existing.email ?? '').toLowerCase() === email;
-      if (
-        (body.mode === 'staff' || body.mode === 'kitchen') &&
-        targetRestaurant &&
-        emailMatches &&
-        !existing.supabase_user_id
-      ) {
-        const { rows: invitedRows } = await rawQuery<{ id: string; role_code: string }>(
-          `SELECT id, role_code FROM restaurant_memberships
-           WHERE restaurant_id = $1 AND user_id = $2 AND status = 'invited'
-           LIMIT 1`,
-          [targetRestaurant.id, existing.id]
-        );
-        if (invitedRows.length > 0) {
-          invitedLocalUser = {
-            id: existing.id,
-            membershipId: invitedRows[0].id,
-            roleCode: invitedRows[0].role_code,
-          };
-        }
-      }
-      if (!invitedLocalUser) {
-        throw new DomainError('An account with this email or phone already exists', 409, 'ACCOUNT_EXISTS');
-      }
+      throw new DomainError('An account with this email or phone already exists', 409, 'ACCOUNT_EXISTS');
     }
 
     // Register in Supabase Auth when configured
@@ -164,54 +130,6 @@ export async function POST(req: NextRequest) {
     const authProvider = sbEnabled ? 'supabase' : 'local';
     const canIssueSession = !sbEnabled || supabaseHasSession;
     const passwordHash = await hashPassword(body.password);
-
-    // Activate existing invited staff/kitchen membership when claiming invite
-    if (invitedLocalUser && targetRestaurant) {
-      await rawQuery(
-        `UPDATE users
-         SET password_hash = $1,
-             phone = COALESCE(NULLIF(phone, ''), $2),
-             supabase_user_id = COALESCE($3, supabase_user_id),
-             email_verified_at = COALESCE(email_verified_at, $4::timestamptz),
-             is_active = TRUE,
-             updated_at = NOW()
-         WHERE id = $5`,
-        [passwordHash, phone, supabaseUserId, supabaseEmailConfirmedAt, invitedLocalUser.id]
-      );
-      await rawQuery(
-        `INSERT INTO user_profiles (user_id, full_name)
-         VALUES ($1, $2)
-         ON CONFLICT (user_id) DO UPDATE SET full_name = EXCLUDED.full_name, updated_at = NOW()`,
-        [invitedLocalUser.id, fullName]
-      );
-      await withTenantContext(targetRestaurant.id, async (db) => {
-        await db.query(
-          `UPDATE restaurant_memberships SET status = 'active', updated_at = NOW() WHERE id = $1`,
-          [invitedLocalUser!.membershipId]
-        );
-      });
-      if (canIssueSession) {
-        await createSession({
-          userId: invitedLocalUser.id,
-          activeRestaurantId: targetRestaurant.id,
-          twoFaVerified: true,
-        });
-      }
-      return NextResponse.json(
-        {
-          ok: true,
-          mode: body.mode,
-          userId: invitedLocalUser.id,
-          restaurantId: targetRestaurant.id,
-          restaurantName: targetRestaurant.name,
-          roleCode: invitedLocalUser.roleCode,
-          authProvider,
-          requiresEmailConfirmation: !canIssueSession,
-          pendingApproval: false,
-        },
-        { status: 201 }
-      );
-    }
 
     // Create new local public.users row linked to Supabase Auth
     const grantSuperAdmin =
@@ -256,42 +174,6 @@ export async function POST(req: NextRequest) {
           userId: user.id,
           authProvider,
           requiresEmailConfirmation: !canIssueSession,
-        },
-        { status: 201 }
-      );
-    }
-
-    if (body.mode === 'staff' || body.mode === 'kitchen') {
-      const targetRole = body.mode === 'kitchen' ? 'kitchen' : body.staffRole ?? 'waiter';
-      await withTenantContext(targetRestaurant!.id, async (db) => {
-        await db.query(
-          `INSERT INTO restaurant_memberships (restaurant_id, user_id, role_code, status)
-           VALUES ($1, $2, $3, 'invited')
-           ON CONFLICT (restaurant_id, user_id) DO NOTHING`,
-          [targetRestaurant!.id, user.id, targetRole]
-        );
-        await writeAuditLog(db, {
-          restaurantId: targetRestaurant!.id,
-          actorUserId: user.id,
-          actorRole: targetRole,
-          action: 'staff.signup_requested',
-          entityType: 'user',
-          entityId: user.id,
-          afterData: { email, roleCode: targetRole, authProvider },
-        });
-      });
-
-      return NextResponse.json(
-        {
-          ok: true,
-          mode: body.mode,
-          userId: user.id,
-          pendingApproval: true,
-          restaurantName: targetRestaurant!.name,
-          roleCode: targetRole,
-          authProvider,
-          requiresEmailConfirmation: !canIssueSession,
-          message: `Account created for ${targetRestaurant!.name}. A Restaurant Admin must approve your ${targetRole} access before you can sign in to the workspace.`,
         },
         { status: 201 }
       );

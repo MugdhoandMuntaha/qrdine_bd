@@ -5,6 +5,7 @@ import { rawQuery, withTenantContext } from '@/lib/db';
 import { handleApiError, DomainError } from '@/lib/api-helpers';
 import { assertStaffLimit } from '@/lib/entitlements';
 import { writeAuditLog } from '@/lib/audit';
+import { validatePasswordStrength } from '@/lib/security';
 
 const AssignableRoleSchema = z.enum([
   'manager',
@@ -26,7 +27,7 @@ const ShiftStatusSchema = z.enum([
 
 const STAFF_SELECT = `
   SELECT m.id AS membership_id, m.user_id, m.role_code, m.status, m.permission_overrides, m.created_at,
-         u.email, u.phone, up.full_name
+         u.email, u.phone, u.must_change_password, up.full_name
   FROM restaurant_memberships m
   JOIN users u ON u.id = m.user_id
   LEFT JOIN user_profiles up ON up.user_id = u.id
@@ -113,9 +114,11 @@ export async function POST(req: NextRequest) {
           if (existingPhone.length > 0) {
             throw new DomainError('Phone number is already registered to another account', 409, 'PHONE_IN_USE');
           }
+          validatePasswordStrength(body.password);
           const passHash = await hashPassword(body.password);
           const { rows: [nu] } = await rawQuery<{ id: string }>(
-            `INSERT INTO users (email, phone, password_hash, is_active) VALUES ($1, $2, $3, TRUE) RETURNING id`,
+            `INSERT INTO users (email, phone, password_hash, email_verified_at, must_change_password, is_active)
+             VALUES ($1, $2, $3, NOW(), TRUE, TRUE) RETURNING id`,
             [email, phone, passHash]
           );
           await rawQuery(
@@ -482,6 +485,9 @@ export async function PATCH(req: NextRequest) {
         }
       }
 
+      if (body.newPassword) {
+        validatePasswordStrength(body.newPassword);
+      }
       const passHash = body.newPassword ? await hashPassword(body.newPassword) : null;
       if (body.email !== undefined || body.phone !== undefined || passHash) {
         await rawQuery(
@@ -489,6 +495,7 @@ export async function PATCH(req: NextRequest) {
              email = COALESCE($1, email),
              phone = COALESCE($2, phone),
              password_hash = COALESCE($3, password_hash),
+             must_change_password = CASE WHEN $3 IS NOT NULL THEN TRUE ELSE must_change_password END,
              updated_at = NOW()
            WHERE id = $4`,
           [

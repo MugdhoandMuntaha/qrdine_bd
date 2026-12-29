@@ -5,11 +5,12 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   ChefHat, Clock, Bell, CheckCircle2, AlertTriangle, Loader2,
-  RefreshCw, LogOut, Store, Flame, ArrowRight,
+  RefreshCw, LogOut, Store, Flame, ArrowRight, KeyRound,
 } from 'lucide-react';
 import { StatusBadge, orderStatusTone } from '@qrdine/ui/Badge';
 import { APP_URLS } from '@qrdine/ui/urls';
 import { ThemeSwitcher } from '@qrdine/ui/ThemeSwitcher';
+import { ChangePasswordModal } from '@qrdine/ui/ChangePasswordModal';
 
 interface KdsItem {
   id: string;
@@ -64,6 +65,10 @@ export default function KdsPage() {
   const [error, setError] = useState('');
   const [connected, setConnected] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [mustChangePassword, setMustChangePassword] = useState(false);
+  const [pwdModalOpen, setPwdModalOpen] = useState(false);
+  const [pwdBannerMsg, setPwdBannerMsg] = useState('');
+  const pwdPromptedRef = React.useRef(false);
 
   const fetchQueue = useCallback(async () => {
     try {
@@ -94,6 +99,18 @@ export default function KdsPage() {
   useEffect(() => {
     const initId = setTimeout(() => {
       void fetchQueue();
+      fetch('/api/auth/me', { credentials: 'include', cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((me) => {
+          if (!me?.user) return;
+          const mustChange = Boolean(me.user.mustChangePassword);
+          setMustChangePassword(mustChange);
+          if (mustChange && !pwdPromptedRef.current) {
+            pwdPromptedRef.current = true;
+            setPwdModalOpen(true);
+          }
+        })
+        .catch(() => {});
     }, 0);
     const es = new EventSource('/api/realtime/kds');
     es.addEventListener('connected', () => setConnected(true));
@@ -245,6 +262,17 @@ export default function KdsPage() {
               Admin
             </a>
             <button
+              type="button"
+              onClick={() => {
+                setPwdBannerMsg('');
+                setPwdModalOpen(true);
+              }}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-[var(--separator)] bg-[var(--fill-2)] px-3 text-xs font-medium text-[var(--label)] hover:bg-[var(--fill)]"
+            >
+              <KeyRound className="h-3.5 w-3.5" />
+              Password
+            </button>
+            <button
               onClick={logout}
               className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-[var(--separator)] bg-[var(--fill-2)] px-3 text-xs font-medium text-[var(--label-2)] hover:bg-[var(--fill)]"
             >
@@ -256,6 +284,32 @@ export default function KdsPage() {
       </header>
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+        {mustChangePassword && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/40 bg-amber-500/12 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">
+            <div className="flex items-center gap-2">
+              <KeyRound className="h-4 w-4 shrink-0" />
+              <span>You&apos;re signed in with a temporary password set by your restaurant admin.</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setPwdBannerMsg('');
+                setPwdModalOpen(true);
+              }}
+              className="rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700"
+            >
+              Change Password
+            </button>
+          </div>
+        )}
+
+        {pwdBannerMsg && (
+          <div className="mb-4 flex items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <span>{pwdBannerMsg}</span>
+          </div>
+        )}
+
         {error && (
           <div className="mb-4 rounded-xl border border-rose-800 bg-rose-950/60 px-4 py-3 text-sm text-rose-200">
             {error}
@@ -470,6 +524,16 @@ export default function KdsPage() {
           </div>
         )}
       </main>
+
+      <ChangePasswordModal
+        open={pwdModalOpen}
+        forced={mustChangePassword}
+        onClose={() => setPwdModalOpen(false)}
+        onChanged={() => {
+          setMustChangePassword(false);
+          setPwdBannerMsg('Password updated successfully.');
+        }}
+      />
     </div>
   );
 }

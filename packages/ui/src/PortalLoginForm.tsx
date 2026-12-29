@@ -50,7 +50,8 @@ export function PortalLoginForm({
   portalMode?: PortalMode;
   initialTab?: 'login' | 'signup';
 }) {
-  const [activeTab, setActiveTab] = useState<'login' | 'signup'>(initialTab);
+  const allowSignup = portalMode !== 'staff' && portalMode !== 'kitchen';
+  const [activeTab, setActiveTab] = useState<'login' | 'signup'>(allowSignup ? initialTab : 'login');
 
   // Sign In state
   const [email, setEmail] = useState('');
@@ -90,8 +91,7 @@ export function PortalLoginForm({
   } | null>(null);
 
   useEffect(() => {
-    if (activeTab !== 'signup') return;
-    if (portalMode !== 'staff' && portalMode !== 'kitchen') return;
+    if (!allowSignup || activeTab !== 'signup') return;
     let cancelled = false;
     fetch('/api/public/restaurants')
       .then((res) => (res.ok ? res.json() : { restaurants: [] }))
@@ -107,7 +107,7 @@ export function PortalLoginForm({
     return () => {
       cancelled = true;
     };
-  }, [activeTab, portalMode, restaurantSlug]);
+  }, [allowSignup, activeTab, restaurantSlug]);
 
   async function submitLogin(loginEmail: string, loginPass: string) {
     setError('');
@@ -143,6 +143,17 @@ export function PortalLoginForm({
       if (portalMode === 'super_admin' && !data.user?.isSuperAdmin) {
         await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
         setError('This account does not have Super Admin privileges. Sign in with a Super Admin account.');
+        setLoading(false);
+        return;
+      }
+
+      if (
+        !allowSignup &&
+        !data.user?.isSuperAdmin &&
+        (!Array.isArray(data.user?.memberships) || data.user.memberships.length === 0)
+      ) {
+        await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
+        setError('This account is not assigned to any restaurant. Ask your Restaurant Admin to configure your access.');
         setLoading(false);
         return;
       }
@@ -320,54 +331,63 @@ export function PortalLoginForm({
 
         <div className="apple-card p-6 shadow-sm sm:p-8">
           <div className="mb-4 flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              Supabase Auth
-            </span>
+            {allowSignup ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                Supabase Auth
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+                <Lock className="h-3 w-3" />
+                Admin Managed
+              </span>
+            )}
           </div>
 
-          {/* Segmented Sign In / Sign Up Switcher */}
-          <div
-            role="tablist"
-            aria-label="Authentication mode"
-            className="mb-5 grid grid-cols-2 rounded-[12px] bg-[var(--fill-2)] p-1"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'login'}
-              onClick={() => {
-                setActiveTab('login');
-                setError('');
-                setSignupResult(null);
-              }}
-              className={`min-h-[36px] rounded-[9px] text-[13px] font-semibold transition ${
-                activeTab === 'login'
-                  ? 'bg-[var(--bg-cell)] text-[var(--label)] shadow-sm'
-                  : 'text-[var(--label-2)] hover:text-[var(--label)]'
-              }`}
+          {/* Segmented Sign In / Sign Up Switcher (hidden for Admin-managed Staff & KDS portals) */}
+          {allowSignup && (
+            <div
+              role="tablist"
+              aria-label="Authentication mode"
+              className="mb-5 grid grid-cols-2 rounded-[12px] bg-[var(--fill-2)] p-1"
             >
-              Sign In
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'signup'}
-              onClick={() => {
-                setActiveTab('signup');
-                setError('');
-                setNeedsConfirmationEmail('');
-                setResendNotice('');
-              }}
-              className={`min-h-[36px] rounded-[9px] text-[13px] font-semibold transition ${
-                activeTab === 'signup'
-                  ? 'bg-[var(--bg-cell)] text-[var(--label)] shadow-sm'
-                  : 'text-[var(--label-2)] hover:text-[var(--label)]'
-              }`}
-            >
-              Sign Up
-            </button>
-          </div>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'login'}
+                onClick={() => {
+                  setActiveTab('login');
+                  setError('');
+                  setSignupResult(null);
+                }}
+                className={`min-h-[36px] rounded-[9px] text-[13px] font-semibold transition ${
+                  activeTab === 'login'
+                    ? 'bg-[var(--bg-cell)] text-[var(--label)] shadow-sm'
+                    : 'text-[var(--label-2)] hover:text-[var(--label)]'
+                }`}
+              >
+                Sign In
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'signup'}
+                onClick={() => {
+                  setActiveTab('signup');
+                  setError('');
+                  setNeedsConfirmationEmail('');
+                  setResendNotice('');
+                }}
+                className={`min-h-[36px] rounded-[9px] text-[13px] font-semibold transition ${
+                  activeTab === 'signup'
+                    ? 'bg-[var(--bg-cell)] text-[var(--label)] shadow-sm'
+                    : 'text-[var(--label-2)] hover:text-[var(--label)]'
+                }`}
+              >
+                Sign Up
+              </button>
+            </div>
+          )}
 
           <h1 className="text-[22px] font-semibold tracking-[-0.02em] text-[var(--label)]">
             {activeTab === 'login' ? title : signupHeading}
@@ -479,56 +499,62 @@ export function PortalLoginForm({
                 </button>
               </form>
 
-              {/* Toggleable Supabase Email Magic Link */}
-              <div className="mt-4">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowMagicLink((prev) => !prev);
-                    setMagicSent('');
-                    setError('');
-                    if (!magicEmail && email) setMagicEmail(email);
-                  }}
-                  className="flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-[10px] border border-[var(--separator)] bg-[var(--fill-2)]/40 px-3 text-[13px] font-medium text-[var(--label-2)] transition hover:border-[var(--accent)]/40 hover:text-[var(--label)]"
-                >
-                  <Sparkles className="h-3.5 w-3.5 text-[var(--accent-text)]" />
-                  {showMagicLink ? 'Hide Email Link Sign In' : 'Sign in with Supabase Email Link'}
-                </button>
-
-                {showMagicLink && (
-                  <form
-                    onSubmit={handleSendMagicLink}
-                    className="mt-3 space-y-2.5 rounded-[12px] border border-[var(--separator)] bg-[var(--fill-2)]/30 p-3.5"
+              {allowSignup ? (
+                /* Toggleable Supabase Email Magic Link */
+                <div className="mt-4">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowMagicLink((prev) => !prev);
+                      setMagicSent('');
+                      setError('');
+                      if (!magicEmail && email) setMagicEmail(email);
+                    }}
+                    className="flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-[10px] border border-[var(--separator)] bg-[var(--fill-2)]/40 px-3 text-[13px] font-medium text-[var(--label-2)] transition hover:border-[var(--accent)]/40 hover:text-[var(--label)]"
                   >
-                    <label htmlFor="portal-magic-email" className="block text-[12px] font-medium text-[var(--label-2)]">
-                      Passwordless sign-in link via Supabase
-                    </label>
-                    <div className="flex gap-2">
-                      <input
-                        id="portal-magic-email"
-                        type="email"
-                        required
-                        value={magicEmail}
-                        onChange={(e) => setMagicEmail(e.target.value)}
-                        placeholder="you@example.com"
-                        className="apple-field !min-h-[38px] flex-1 !text-[13px]"
-                      />
-                      <button
-                        type="submit"
-                        disabled={magicBusy}
-                        className="apple-btn-primary !min-h-[38px] shrink-0 !px-3.5 !text-[13px]"
-                      >
-                        {magicBusy ? 'Sending…' : 'Send'}
-                      </button>
-                    </div>
-                    {magicSent && (
-                      <p className="text-[12px] font-medium text-emerald-600 dark:text-emerald-400">
-                        {magicSent}
-                      </p>
-                    )}
-                  </form>
-                )}
-              </div>
+                    <Sparkles className="h-3.5 w-3.5 text-[var(--accent-text)]" />
+                    {showMagicLink ? 'Hide Email Link Sign In' : 'Sign in with Supabase Email Link'}
+                  </button>
+
+                  {showMagicLink && (
+                    <form
+                      onSubmit={handleSendMagicLink}
+                      className="mt-3 space-y-2.5 rounded-[12px] border border-[var(--separator)] bg-[var(--fill-2)]/30 p-3.5"
+                    >
+                      <label htmlFor="portal-magic-email" className="block text-[12px] font-medium text-[var(--label-2)]">
+                        Passwordless sign-in link via Supabase
+                      </label>
+                      <div className="flex gap-2">
+                        <input
+                          id="portal-magic-email"
+                          type="email"
+                          required
+                          value={magicEmail}
+                          onChange={(e) => setMagicEmail(e.target.value)}
+                          placeholder="you@example.com"
+                          className="apple-field !min-h-[38px] flex-1 !text-[13px]"
+                        />
+                        <button
+                          type="submit"
+                          disabled={magicBusy}
+                          className="apple-btn-primary !min-h-[38px] shrink-0 !px-3.5 !text-[13px]"
+                        >
+                          {magicBusy ? 'Sending…' : 'Send'}
+                        </button>
+                      </div>
+                      {magicSent && (
+                        <p className="text-[12px] font-medium text-emerald-600 dark:text-emerald-400">
+                          {magicSent}
+                        </p>
+                      )}
+                    </form>
+                  )}
+                </div>
+              ) : (
+                <div className="mt-4 rounded-[12px] border border-[var(--separator)] bg-[var(--fill-2)]/45 px-3.5 py-3 text-[12.5px] leading-relaxed text-[var(--label-2)]">
+                  Accounts and temporary passwords are configured by your Restaurant Admin. You can change your temporary password right after signing in.
+                </div>
+              )}
 
               {demoAccounts.length > 0 && (
                 <div className="mt-6 border-t border-[var(--separator)] pt-5">

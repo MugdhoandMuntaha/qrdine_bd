@@ -26,6 +26,7 @@ interface StaffRow {
   full_name: string | null;
   email: string;
   phone: string | null;
+  must_change_password?: boolean;
   created_at: string;
 }
 
@@ -758,17 +759,22 @@ export function EmployeeManagementTab() {
                       )}
                     </td>
                     <td className="px-4 py-3">
-                      <StatusBadge
-                        tone={
-                          m.status === 'active'
-                            ? 'success'
-                            : m.status === 'invited'
-                              ? 'warning'
-                              : 'neutral'
-                        }
-                      >
-                        {m.status === 'invited' ? 'Pending' : m.status}
-                      </StatusBadge>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <StatusBadge
+                          tone={
+                            m.status === 'active'
+                              ? 'success'
+                              : m.status === 'invited'
+                                ? 'warning'
+                                : 'neutral'
+                          }
+                        >
+                          {m.status === 'invited' ? 'Pending' : m.status}
+                        </StatusBadge>
+                        {m.must_change_password && (
+                          <StatusBadge tone="warning">Temp password</StatusBadge>
+                        )}
+                      </div>
                     </td>
                     <td className="px-4 py-3">
                       {openAtt ? (
@@ -1105,7 +1111,7 @@ export function EmployeeManagementTab() {
         open={addOpen}
         onClose={() => setAddOpen(false)}
         title="Add Employee"
-        subtitle="Creates login credentials and assigns their restaurant role."
+        subtitle="Staff & KDS accounts are managed only here. Share the temporary password so the employee can sign in and change it."
       >
         <form onSubmit={addEmployee} className="space-y-3.5">
           <div>
@@ -1258,7 +1264,7 @@ export function EmployeeManagementTab() {
           )}
           <div>
             <label className="block text-xs font-medium text-[var(--label-2)]">
-              Reset Password (optional, 8+ chars)
+              Reset Temp Password (optional — employee will be prompted to change it)
             </label>
             <input
               type="password"
