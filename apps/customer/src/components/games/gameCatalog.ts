@@ -4,7 +4,7 @@ import type { CustomerThemeKey } from '@/lib/theme';
 export type GameCategory = 'card_board' | 'arcade';
 
 export interface GameAppMeta {
-  id: 'uno' | 'tic-tac-toe' | 'burger-stack';
+  id: 'penalty-shootout' | 'uno' | 'tic-tac-toe' | 'burger-stack';
   href: string;
   title: string;
   shortTitle: string;
@@ -23,6 +23,25 @@ export interface GameAppMeta {
 }
 
 export const GAME_CATALOG: GameAppMeta[] = [
+  {
+    id: 'penalty-shootout',
+    href: '/games/penalty-shootout',
+    title: 'Penalty Shootout 3D',
+    shortTitle: 'Penalties 3D',
+    tagline: 'Night stadium 3D shootout with real 2025/26 jerseys',
+    description:
+      'Step up to the spot in a floodlit Three.js stadium wearing authentic 2025/26 kits for Argentina, Brazil, Bangladesh, Real Madrid, Barcelona, France, Portugal & Germany.',
+    category: 'arcade',
+    categoryLabel: 'Sports 3D',
+    playersLabel: '8 Real Teams',
+    modeBadge: 'FIFA Best-of-5',
+    engineBadge: '3D WebGL',
+    emoji: '⚽',
+    accentGradient: 'from-[#0284C7] via-[#0F766E] to-[#071226]',
+    chipColor: '#38BDF8',
+    features: ['Real 25/26 Kits', 'Ripple Net FX', 'Curve Shots', 'Sudden Death'],
+    multiplayer: false,
+  },
   {
     id: 'uno',
     href: '/games/uno',

@@ -131,7 +131,7 @@ export default function GamesArcadePage() {
         </div>
 
         {/* Game App List */}
-        <section className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <section className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {filtered.map((game) => (
             <article
               key={game.id}
