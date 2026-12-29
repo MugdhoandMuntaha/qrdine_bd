@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { StatusBadge, orderStatusTone } from '@qrdine/ui/Badge';
 import { APP_URLS } from '@qrdine/ui/urls';
+import { OrderDetailModal } from './OrderDetailModal';
 
 function fmtBdt(poisha: number | string) {
   return '৳' + (Number(poisha) / 100).toLocaleString('en-BD', { minimumFractionDigits: 0 });
@@ -118,6 +119,7 @@ export function OverviewTab({
   const [payBusyId, setPayBusyId] = useState<string | null>(null);
   const [orderFilter, setOrderFilter] = useState<'all' | 'pending_approval' | 'preparing' | 'ready' | 'pending_cash'>('all');
   const [orderSearch, setOrderSearch] = useState('');
+  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [clockText, setClockText] = useState(() =>
     new Date().toLocaleTimeString('en-GB', { hour12: false })
   );
@@ -220,6 +222,13 @@ export function OverviewTab({
 
   const unreadAnnouncements = announcements.filter((a) => !a.acknowledged_at);
   const kpi = overview.kpi;
+  const orderDetailModal = (
+    <OrderDetailModal
+      orderId={selectedOrderId}
+      onClose={() => setSelectedOrderId(null)}
+      onUpdated={onRefresh}
+    />
+  );
 
   /* -------------------------------------------------------------------------
    * HELMORA EDITORIAL (Default) — Dark Hero Revenue + 6 KPIs + Combo & Donut + Active Orders
@@ -554,7 +563,7 @@ export function OverviewTab({
                   Active orders
                 </h2>
                 <p className="text-[12.5px] text-[var(--hm-muted)]">
-                  Newest first · Table QR &amp; Staff POS
+                  Click any order to view full details · Table QR &amp; Staff POS
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -638,7 +647,12 @@ export function OverviewTab({
                       const needsKdsApproval =
                         o.status === 'submitted' || o.status === 'awaiting_verification';
                       return (
-                        <tr key={o.id}>
+                        <tr
+                          key={o.id}
+                          onClick={() => setSelectedOrderId(o.id)}
+                          title="Click to view order details"
+                          className="cursor-pointer transition hover:bg-[var(--hm-surface-2)]/70"
+                        >
                           <td className="font-mono font-semibold text-[var(--hm-ink)]">
                             #{o.token_number}
                           </td>
@@ -671,7 +685,10 @@ export function OverviewTab({
                                 <button
                                   type="button"
                                   disabled={payBusyId === o.id}
-                                  onClick={() => void togglePaymentStatus(o.id, 'pending')}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    void togglePaymentStatus(o.id, 'pending');
+                                  }}
                                   className="rounded-md border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-700 hover:bg-amber-500/20 disabled:opacity-50 dark:text-amber-300"
                                 >
                                   {payBusyId === o.id ? '…' : 'Set Unpaid'}
@@ -680,7 +697,10 @@ export function OverviewTab({
                                 <button
                                   type="button"
                                   disabled={payBusyId === o.id}
-                                  onClick={() => void togglePaymentStatus(o.id, 'paid')}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    void togglePaymentStatus(o.id, 'paid');
+                                  }}
                                   className="rounded-md border border-emerald-500/35 bg-emerald-500/12 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-500/20 disabled:opacity-50 dark:text-emerald-300"
                                 >
                                   {payBusyId === o.id ? '…' : 'Mark Paid'}
@@ -702,7 +722,10 @@ export function OverviewTab({
                               <button
                                 type="button"
                                 disabled={dispatchBusyId === o.id}
-                                onClick={() => void quickApproveToKds(o.id)}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  void quickApproveToKds(o.id);
+                                }}
                                 className="inline-flex h-8 items-center gap-1 rounded-[10px] bg-[#c8f03c] px-2.5 text-[11.5px] font-semibold text-[#16181d] transition hover:brightness-95 disabled:opacity-50"
                               >
                                 <Send className="h-3 w-3" />
@@ -839,6 +862,7 @@ export function OverviewTab({
             </div>
           </section>
         </div>
+        {orderDetailModal}
       </div>
     );
   }
@@ -1248,7 +1272,12 @@ export function OverviewTab({
                     const needsKdsApproval =
                       o.status === 'submitted' || o.status === 'awaiting_verification';
                     return (
-                    <tr key={o.id} className="transition hover:bg-[#F4F8F6]">
+                    <tr
+                      key={o.id}
+                      onClick={() => setSelectedOrderId(o.id)}
+                      title="Click to view order details"
+                      className="cursor-pointer transition hover:bg-[#F4F8F6]"
+                    >
                       <td className="px-5 py-3 font-mono font-semibold text-[#14442E]">
                         #{o.token_number}
                       </td>
@@ -1269,7 +1298,10 @@ export function OverviewTab({
                             <button
                               type="button"
                               disabled={payBusyId === o.id}
-                              onClick={() => void togglePaymentStatus(o.id, 'pending')}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                void togglePaymentStatus(o.id, 'pending');
+                              }}
                               className="rounded-full border border-[#ECD79E] bg-[#FDF3D8] px-2 py-0.5 text-[11px] font-semibold text-[#9B7019] disabled:opacity-50"
                             >
                               {payBusyId === o.id ? '…' : 'Mark Unpaid'}
@@ -1278,7 +1310,10 @@ export function OverviewTab({
                             <button
                               type="button"
                               disabled={payBusyId === o.id}
-                              onClick={() => void togglePaymentStatus(o.id, 'paid')}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                void togglePaymentStatus(o.id, 'paid');
+                              }}
                               className="rounded-full border border-[#C6DEC9] bg-[#EAF4EC] px-2 py-0.5 text-[11px] font-semibold text-[#226649] disabled:opacity-50"
                             >
                               {payBusyId === o.id ? '…' : 'Mark Paid'}
@@ -1294,7 +1329,10 @@ export function OverviewTab({
                           <button
                             type="button"
                             disabled={dispatchBusyId === o.id}
-                            onClick={() => void quickApproveToKds(o.id)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              void quickApproveToKds(o.id);
+                            }}
                             className="eb-primary-pill h-7 px-3 text-[11.5px]"
                           >
                             <Send className="h-3 w-3" />
@@ -1312,6 +1350,7 @@ export function OverviewTab({
             </div>
           )}
         </section>
+        {orderDetailModal}
       </div>
     );
   }
@@ -1539,7 +1578,12 @@ export function OverviewTab({
                   const needsKdsApproval =
                     o.status === 'submitted' || o.status === 'awaiting_verification';
                   return (
-                  <tr key={o.id} className="transition hover:bg-[var(--fill-2)]/35">
+                  <tr
+                    key={o.id}
+                    onClick={() => setSelectedOrderId(o.id)}
+                    title="Click to view order details"
+                    className="cursor-pointer transition hover:bg-[var(--fill-2)]/35"
+                  >
                     <td className="px-5 py-3.5 font-mono font-semibold tabular-nums text-[var(--label)]">
                       #{o.token_number}
                     </td>
@@ -1564,7 +1608,10 @@ export function OverviewTab({
                           <button
                             type="button"
                             disabled={payBusyId === o.id}
-                            onClick={() => void togglePaymentStatus(o.id, 'pending')}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              void togglePaymentStatus(o.id, 'pending');
+                            }}
                             className="rounded-lg border border-amber-500/35 bg-amber-500/12 px-2 py-0.5 text-[11px] font-semibold text-amber-400 transition hover:bg-amber-500/20 disabled:opacity-50"
                           >
                             {payBusyId === o.id ? '…' : 'Mark Unpaid'}
@@ -1573,7 +1620,10 @@ export function OverviewTab({
                           <button
                             type="button"
                             disabled={payBusyId === o.id}
-                            onClick={() => void togglePaymentStatus(o.id, 'paid')}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              void togglePaymentStatus(o.id, 'paid');
+                            }}
                             className="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-400 transition hover:bg-emerald-500/25 disabled:opacity-50"
                           >
                             {payBusyId === o.id ? '…' : 'Mark Paid'}
@@ -1589,7 +1639,10 @@ export function OverviewTab({
                         <button
                           type="button"
                           disabled={dispatchBusyId === o.id}
-                          onClick={() => void quickApproveToKds(o.id)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void quickApproveToKds(o.id);
+                          }}
                           className="apple-btn-primary !h-8 !px-3 !text-[12px]"
                         >
                           <Send className="h-3 w-3" />
@@ -1609,6 +1662,7 @@ export function OverviewTab({
           </table>
         </div>
       </section>
+      {orderDetailModal}
     </div>
   );
 }

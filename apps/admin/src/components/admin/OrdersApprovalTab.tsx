@@ -16,6 +16,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { APP_URLS } from '@qrdine/ui/urls';
+import { OrderDetailModal } from './OrderDetailModal';
 
 function fmtBdt(poisha: number | string) {
   return '৳' + (Number(poisha) / 100).toLocaleString('en-BD', { minimumFractionDigits: 0 });
@@ -94,6 +95,7 @@ export function OrdersApprovalTab({ onUpdated }: { onUpdated?: () => void | Prom
   const [filterTab, setFilterTab] = useState<FilterTab>('pending');
   const [paymentFilter, setPaymentFilter] = useState<PaymentFilter>('all');
   const [search, setSearch] = useState('');
+  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [liveConnected, setLiveConnected] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
@@ -465,7 +467,9 @@ export function OrdersApprovalTab({ onUpdated }: { onUpdated?: () => void | Prom
                 return (
                   <article
                     key={ord.id}
-                    className={`flex flex-col justify-between rounded-[16px] border p-4 transition ${
+                    onClick={() => setSelectedOrderId(ord.id)}
+                    title="Click to view full order details"
+                    className={`flex cursor-pointer flex-col justify-between rounded-[16px] border p-4 transition hover:border-[var(--label-3)] ${
                       isPendingApproval
                         ? 'border-[#f2a33a] bg-[var(--bg-cell)] ring-2 ring-[#f2a33a]/20'
                         : 'border-[var(--separator)] bg-[var(--bg-cell)]'
@@ -547,9 +551,18 @@ export function OrdersApprovalTab({ onUpdated }: { onUpdated?: () => void | Prom
                       )}
                     </div>
 
-                    <div className="mt-3.5 space-y-2.5 border-t border-[var(--separator)] pt-3">
+                    <div
+                      className="mt-3.5 space-y-2.5 border-t border-[var(--separator)] pt-3"
+                      onClick={(e) => e.stopPropagation()}
+                    >
                       <div className="flex items-center justify-between">
-                        <span className="text-[12px] text-[var(--label-2)]">Total</span>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedOrderId(ord.id)}
+                          className="text-[12px] font-medium text-[var(--accent-text)] hover:underline"
+                        >
+                          View details →
+                        </button>
                         <span className="font-mono text-[15px] font-semibold tabular-nums text-[var(--label)]">
                           {fmtBdt(ord.total_poisha)}
                         </span>
@@ -677,6 +690,14 @@ export function OrdersApprovalTab({ onUpdated }: { onUpdated?: () => void | Prom
           )}
         </div>
       </div>
+
+      <OrderDetailModal
+        orderId={selectedOrderId}
+        onClose={() => setSelectedOrderId(null)}
+        onUpdated={async () => {
+          await Promise.all([loadOrders(false), Promise.resolve(onUpdated?.())]);
+        }}
+      />
     </div>
   );
 }

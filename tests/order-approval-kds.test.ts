@@ -258,4 +258,97 @@ describe('Manager/Admin order approval and unpaid cash KDS dispatch', () => {
       });
     }
   });
+
+  it('loads full order detail joins (items, modifiers, payment, cash verification, status history)', async () => {
+    let createdOrderId = '';
+    try {
+      const placed = await placeOrderInTenant(
+        {
+          restaurantId,
+          orderSource: 'table_qr',
+          paymentMethod: 'cash',
+          customerName: 'Order Detail Test Guest',
+          notes: 'Extra spicy',
+          idempotencyKey: `detail-test-${crypto.randomUUID()}`,
+          items: [{ menuItemId, quantity: 2, specialInstructions: 'No onions' }],
+        },
+        { actorRole: 'customer' }
+      );
+      createdOrderId = placed.orderId;
+
+      await withTenantContext(restaurantId, async (db) => {
+        const { rows: orderRows } = await db.query(
+          `SELECT o.*, t.table_number, t.display_name AS table_name
+           FROM orders o
+           LEFT JOIN restaurant_tables t ON t.id = o.table_id
+           WHERE o.restaurant_id = $1 AND o.id = $2
+           LIMIT 1`,
+          [restaurantId, createdOrderId]
+        );
+        expect(orderRows.length).toBe(1);
+        expect(orderRows[0].notes).toBe('Extra spicy');
+
+        const [itemsRes, paymentRes, cashRes, historyRes] = await Promise.all([
+          db.query(
+            `SELECT oi.*, COALESCE(
+               (SELECT json_agg(json_build_object(
+                 'name', m.modifier_name_snapshot,
+                 'price', m.unit_price_poisha,
+                 'quantity', m.quantity
+               ))
+               FROM order_item_modifiers m WHERE m.order_item_id = oi.id), '[]'::json
+             ) AS modifiers
+             FROM order_items oi
+             WHERE oi.restaurant_id = $1 AND oi.order_id = $2
+             ORDER BY oi.created_at ASC`,
+            [restaurantId, createdOrderId]
+          ),
+          db.query(
+            `SELECT id, amount_poisha, currency, method, provider, status, refunded_amount_poisha, paid_at, created_at
+             FROM payments
+             WHERE restaurant_id = $1 AND order_id = $2
+             ORDER BY created_at DESC
+             LIMIT 1`,
+            [restaurantId, createdOrderId]
+          ),
+          db.query(
+            `SELECT cv.id, cv.received_amount_poisha, cv.change_given_poisha, cv.notes, cv.verified_at,
+                    u.email AS verified_by_email, up.full_name AS verified_by_name
+             FROM cash_verifications cv
+             LEFT JOIN users u ON u.id = cv.verified_by_user_id
+             LEFT JOIN user_profiles up ON up.user_id = cv.verified_by_user_id
+             WHERE cv.restaurant_id = $1 AND cv.order_id = $2
+             ORDER BY cv.verified_at DESC
+             LIMIT 1`,
+            [restaurantId, createdOrderId]
+          ),
+          db.query(
+            `SELECT h.id, h.previous_status, h.new_status, h.changed_by_role, h.reason,
+                    h.eta_before, h.eta_after, h.created_at,
+                    u.email AS changed_by_email, up.full_name AS changed_by_name
+             FROM order_status_history h
+             LEFT JOIN users u ON u.id = h.changed_by_user_id
+             LEFT JOIN user_profiles up ON up.user_id = h.changed_by_user_id
+             WHERE h.restaurant_id = $1 AND h.order_id = $2
+             ORDER BY h.created_at ASC`,
+            [restaurantId, createdOrderId]
+          ),
+        ]);
+
+        expect(itemsRes.rows.length).toBe(1);
+        expect(itemsRes.rows[0].quantity).toBe(2);
+        expect(itemsRes.rows[0].special_instructions).toBe('No onions');
+        expect(paymentRes.rows.length).toBe(1);
+        expect(cashRes.rows.length).toBe(0);
+        expect(historyRes.rows.length).toBeGreaterThanOrEqual(1);
+      });
+    } finally {
+      if (createdOrderId) {
+        await withTenantContext(restaurantId, async (db) => {
+          await db.query(`DELETE FROM payment_ledger_entries WHERE restaurant_id = $1 AND order_id = $2`, [restaurantId, createdOrderId]);
+          await db.query(`DELETE FROM orders WHERE restaurant_id = $1 AND id = $2`, [restaurantId, createdOrderId]);
+        });
+      }
+    }
+  });
 });
