@@ -23,15 +23,33 @@ import {
   Droplets,
   Receipt,
   Sparkles,
+  PanelLeft,
+  ChevronsUpDown,
+  Search,
+  Plus,
+  ArrowUpRight,
+  Menu as MenuIcon,
+  X,
+  TrendingUp,
 } from 'lucide-react';
-import { StatusBadge, orderStatusTone } from '@qrdine/ui/Badge';
 import { PosOrderPanel } from '@qrdine/ui/restaurant/PosMenuTab';
 import { TablesQrPanel, PaymentsClosingPanel } from '@qrdine/ui/restaurant/TablesPaymentsTab';
 import { APP_URLS } from '@qrdine/ui/urls';
-import { ThemeSwitcher } from '@qrdine/ui/ThemeSwitcher';
+import { HelmoraThemeToggle } from '@qrdine/ui/ThemeSwitcher';
 
 function fmt(poisha: number | string) {
   return '৳' + (Number(poisha) / 100).toLocaleString('en-BD', { minimumFractionDigits: 0 });
+}
+
+function getInitials(name: string) {
+  return (
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase() ?? '')
+      .join('') || 'QR'
+  );
 }
 
 function formatElapsed(iso: string, nowMs: number): string {
@@ -83,6 +101,30 @@ function playAlertChime() {
     // Ignore autoplay/audio restriction failures
   }
 }
+
+function pillClasses(status: string): { cls: string; dot: string } {
+  const s = status.toLowerCase();
+  if (['ready', 'paid', 'completed', 'collected', 'open', 'approved'].includes(s)) {
+    return { cls: 'hm-pill hm-pill-ok', dot: 'var(--hm-ok-dot)' };
+  }
+  if (['preparing', 'accepted', 'submitted'].includes(s)) {
+    return { cls: 'hm-pill hm-pill-info', dot: 'var(--hm-info-dot)' };
+  }
+  if (['pending', 'awaiting_verification', 'busy', 'delayed'].includes(s)) {
+    return { cls: 'hm-pill hm-pill-warn', dot: 'var(--hm-warn-dot)' };
+  }
+  if (['cancelled', 'rejected', 'failed', 'paused'].includes(s)) {
+    return { cls: 'hm-pill hm-pill-danger', dot: 'var(--hm-danger-dot)' };
+  }
+  return { cls: 'hm-pill', dot: 'var(--hm-muted)' };
+}
+
+const AVATAR_TONES = [
+  'bg-[#ecfabd] text-[#485616]',
+  'bg-[#fcebd4] text-[#79572a]',
+  'bg-[#eaefe5] text-[#32580f]',
+  'bg-[#e4f2f7] text-[#1b6582]',
+];
 
 type StaffTab = 'orders' | 'pos' | 'tables' | 'payments';
 type ScopeFilter = 'all' | 'mine';
@@ -160,6 +202,13 @@ const REQUEST_LABELS: Record<string, string> = {
   other: 'Assistance',
 };
 
+const TAB_DESCRIPTIONS: Record<StaffTab, string> = {
+  orders: 'Real-time guest calls, kitchen-ready dishes, and table checklists',
+  pos: 'Take manual dine-in or takeaway orders directly from the floor',
+  tables: 'Table assignments, live status, and printable QR tent codes',
+  payments: 'Verify pending counter cash payments and close out the shift',
+};
+
 function requestIcon(type: string) {
   switch (type) {
     case 'water':
@@ -176,8 +225,11 @@ function requestIcon(type: string) {
 export default function StaffPortalPage() {
   const router = useRouter();
   const [tab, setTab] = useState<StaffTab>('orders');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [scope, setScope] = useState<ScopeFilter>('all');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [orderSearch, setOrderSearch] = useState('');
   const [data, setData] = useState<OverviewData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -189,6 +241,7 @@ export default function StaffPortalPage() {
   const tabInitializedRef = useRef(false);
   const soundOnRef = useRef(true);
   soundOnRef.current = soundOn;
+  const searchRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     try {
@@ -197,6 +250,17 @@ export default function StaffPortalPage() {
     } catch {
       // ignore storage errors
     }
+  }, []);
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchRef.current?.focus();
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
   const toggleSound = () => {
@@ -214,7 +278,10 @@ export default function StaffPortalPage() {
 
   const loadOverview = useCallback(async () => {
     try {
-      const res = await fetch('/api/restaurant/overview');
+      const res = await fetch('/api/restaurant/overview', {
+        credentials: 'include',
+        cache: 'no-store',
+      });
       if (res.status === 401) {
         router.replace('/login');
         return;
@@ -286,6 +353,7 @@ export default function StaffPortalPage() {
     try {
       const res = await fetch(`/api/restaurant/orders/${orderId}`, {
         method: 'PATCH',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'transition', nextStatus }),
       });
@@ -304,6 +372,7 @@ export default function StaffPortalPage() {
     try {
       const res = await fetch(`/api/restaurant/orders/${orderId}`, {
         method: 'PATCH',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'ack_ping' }),
       });
@@ -322,6 +391,7 @@ export default function StaffPortalPage() {
     try {
       const res = await fetch('/api/restaurant/tables', {
         method: 'PATCH',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'resolve_service_request', serviceRequestId }),
       });
@@ -336,7 +406,7 @@ export default function StaffPortalPage() {
   }
 
   async function logout() {
-    await fetch('/api/auth/logout', { method: 'POST' });
+    await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
     router.push('/login');
   }
 
@@ -407,44 +477,68 @@ export default function StaffPortalPage() {
   );
 
   const filteredOrders = useMemo(() => {
-    switch (statusFilter) {
-      case 'ready':
-        return scopedOrders.filter((o) => o.status === 'ready');
-      case 'new':
-        return scopedOrders.filter(
-          (o) => o.status === 'submitted' || o.status === 'awaiting_verification'
-        );
-      case 'preparing':
-        return scopedOrders.filter(
-          (o) => o.status === 'accepted' || o.status === 'preparing' || o.status === 'delayed'
-        );
-      default:
-        return scopedOrders;
-    }
-  }, [scopedOrders, statusFilter]);
+    const base = (() => {
+      switch (statusFilter) {
+        case 'ready':
+          return scopedOrders.filter((o) => o.status === 'ready');
+        case 'new':
+          return scopedOrders.filter(
+            (o) => o.status === 'submitted' || o.status === 'awaiting_verification'
+          );
+        case 'preparing':
+          return scopedOrders.filter(
+            (o) => o.status === 'accepted' || o.status === 'preparing' || o.status === 'delayed'
+          );
+        default:
+          return scopedOrders;
+      }
+    })();
+
+    const q = orderSearch.trim().toLowerCase();
+    if (!q) return base;
+    return base.filter((o) => {
+      const dishMatch = (o.items ?? []).some((it) =>
+        it.item_name_snapshot.toLowerCase().includes(q)
+      );
+      return (
+        o.token_number.toLowerCase().includes(q) ||
+        (o.table_number ?? '').toLowerCase().includes(q) ||
+        (o.table_name ?? '').toLowerCase().includes(q) ||
+        o.payment_method.toLowerCase().includes(q) ||
+        o.status.toLowerCase().includes(q) ||
+        dishMatch
+      );
+    });
+  }, [scopedOrders, statusFilter, orderSearch]);
 
   const urgentBadgeCount =
     allOrders.filter((o) => o.status === 'ready').length + allRequests.length;
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-[var(--accent-text)]" />
+      <div className="flex min-h-screen items-center justify-center bg-[var(--hm-bg)]">
+        <Loader2 className="h-8 w-8 animate-spin text-[var(--hm-brand)]" />
       </div>
     );
   }
 
   if (!data) {
     return (
-      <div className="flex min-h-screen items-center justify-center px-4">
-        <div className="apple-card w-full max-w-md p-6 text-center">
-          <h1 className="text-[18px] font-semibold text-[var(--label)]">Staff Portal Unavailable</h1>
-          <p className="mt-2 text-[14px] text-[var(--label-2)]">
-            {error || 'Please sign in with a staff account.'}
+      <div className="flex min-h-screen items-center justify-center bg-[var(--hm-bg)] px-4">
+        <div className="hm-card w-full max-w-md p-7 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--hm-danger-soft)] text-[var(--hm-danger-text)]">
+            <Bell className="h-6 w-6" />
+          </div>
+          <h1 className="mt-4 text-[19px] font-semibold tracking-[-0.02em] text-[var(--hm-ink)]">
+            Staff Portal Unavailable
+          </h1>
+          <p className="mt-2 text-[13.5px] text-[var(--hm-muted)]">
+            {error || 'Please sign in with an active waiter or staff account.'}
           </p>
           <button
+            type="button"
             onClick={() => router.push('/login')}
-            className="apple-btn-primary mt-5 !min-h-[42px] w-full"
+            className="hm-btn-brand mt-5 w-full"
           >
             Go to Staff Login
           </button>
@@ -455,476 +549,1063 @@ export default function StaffPortalPage() {
 
   const rest = data.restaurant;
   const isWaiter = roleCode === 'waiter';
+  const activeTabMeta = visibleTabs.find((t) => t.id === tab) ?? visibleTabs[0];
+  const restInitials = getInitials(rest.name);
+  const roleInitials = (roleCode || 'ST').slice(0, 2).toUpperCase();
+  const totalReady = allOrders.filter((o) => o.status === 'ready').length;
+  const readinessPct =
+    data.kpi.activeOrders > 0
+      ? Math.min(100, Math.round((totalReady / data.kpi.activeOrders) * 100))
+      : 100;
+  const formattedDate = new Date().toLocaleDateString('en-US', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
+  const opPill = pillClasses(rest.operational_status);
+
+  // Hero 5-bar floor strip
+  const floorBars = [
+    { label: 'New', count: newCount, current: false },
+    { label: 'Prep', count: preparingCount, current: false },
+    { label: 'Ready', count: readyCount, current: false },
+    { label: 'Calls', count: scopedRequests.length, current: false },
+    { label: 'Today', count: data.kpi.todayOrders, current: true },
+  ];
+  const maxFloorBar = Math.max(...floorBars.map((b) => b.count), 1);
 
   return (
-    <div className="min-h-screen text-[var(--label)]">
-      <header data-refract="0.55" className="apple-glass apple-glass-text sticky top-0 z-30 border-b">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--accent-fill)] text-white">
+    <div className="min-h-screen bg-[var(--hm-bg)] text-[var(--hm-text)]">
+      {/* Desktop Floating Rounded Dark Obsidian Sidebar */}
+      <aside
+        aria-label="Staff Workspace Navigation"
+        className={`hm-sidebar fixed bottom-3 left-3 top-3 z-40 hidden flex-col justify-between overflow-hidden transition-[width] duration-200 lg:flex ${
+          sidebarCollapsed ? 'w-[84px]' : 'w-[264px]'
+        }`}
+      >
+        <div className="flex min-h-0 flex-1 flex-col">
+          {/* Brand Header */}
+          <div className={`flex items-center gap-2.5 px-4 pb-4 pt-5 ${sidebarCollapsed ? 'justify-center' : ''}`}>
+            <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] bg-[#c8f03c] text-[#16181d]">
               {isWaiter ? (
-                <Bell className="h-5 w-5" strokeWidth={1.85} />
+                <Bell className="h-[18px] w-[18px]" strokeWidth={2.4} />
               ) : (
-                <ShoppingBag className="h-5 w-5" strokeWidth={1.85} />
+                <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={2.4} />
               )}
             </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-[var(--label)]">
-                  {rest.name}
-                </h1>
-                <StatusBadge tone="accent">
-                  {isWaiter ? 'Waiter Mode' : 'Staff POS'}
-                </StatusBadge>
-                <StatusBadge tone={orderStatusTone(rest.operational_status)}>
-                  <span className="capitalize">{rest.operational_status}</span>
-                </StatusBadge>
+            {!sidebarCollapsed && (
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="text-[20px] font-bold tracking-[-0.04em] text-white">qrdine</span>
+                <span className="rounded-[6px] bg-[#c8f03c] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.04em] text-[#16181d]">
+                  {isWaiter ? 'Waiter' : 'Staff'}
+                </span>
               </div>
-              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[12px] text-[var(--label-2)]">
-                <span
-                  className={`inline-block h-2 w-2 rounded-full ${
-                    liveConnected ? 'bg-[var(--green)]' : 'bg-[var(--orange)]'
+            )}
+          </div>
+
+          {/* Restaurant Workspace Card */}
+          {!sidebarCollapsed && (
+            <div className="px-3.5 pb-4">
+              <div className="hm-ws flex w-full items-center gap-2.5 px-2.5 py-2">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-[#f2a33a] text-[12px] font-bold text-[#16181d]">
+                  {restInitials}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[13px] font-semibold text-white">{rest.name}</p>
+                  <p className="flex items-center gap-1.5 truncate text-[11px] capitalize text-[#98999c]">
+                    <span
+                      className={`inline-block h-1.5 w-1.5 rounded-full ${
+                        liveConnected ? 'bg-[#22c55e]' : 'bg-[#f2a33a]'
+                      }`}
+                    />
+                    <span>
+                      {roleCode} · {liveConnected ? 'Live' : 'Polling'}
+                    </span>
+                  </p>
+                </div>
+                <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-[#98999c]" />
+              </div>
+            </div>
+          )}
+
+          {/* Nav Groups */}
+          <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-4">
+            <div className="space-y-0.5">
+              {!sidebarCollapsed && (
+                <p className="mb-1.5 px-3 text-[10.2px] font-semibold uppercase tracking-[0.16em] text-[#98999c]">
+                  Floor Service
+                </p>
+              )}
+              {visibleTabs.map((item) => {
+                const Icon = item.icon;
+                const active = tab === item.id;
+                const showUrgent = item.id === 'orders' && urgentBadgeCount > 0;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    title={sidebarCollapsed ? item.label : undefined}
+                    aria-current={active ? 'page' : undefined}
+                    onClick={() => setTab(item.id)}
+                    className={`flex min-h-[36px] w-full items-center rounded-[9px] px-3 text-left text-[13px] transition ${
+                      sidebarCollapsed ? 'justify-center' : 'justify-between'
+                    } ${
+                      active
+                        ? 'font-semibold text-[#c8f03c]'
+                        : 'font-medium text-[#c2c3c4] hover:bg-[#26282d] hover:text-white'
+                    }`}
+                  >
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <Icon
+                        className={`h-[16px] w-[16px] shrink-0 ${
+                          active ? 'text-[#c8f03c]' : 'text-[#98999c]'
+                        }`}
+                        strokeWidth={active ? 2.1 : 1.75}
+                      />
+                      {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
+                    </span>
+                    {!sidebarCollapsed &&
+                      (showUrgent ? (
+                        <span className="rounded-full bg-[#c8f03c] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-[#16181d]">
+                          {urgentBadgeCount > 99 ? '99+' : urgentBadgeCount}
+                        </span>
+                      ) : active ? (
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#c8f03c]" />
+                      ) : null)}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="space-y-0.5">
+              {!sidebarCollapsed && (
+                <p className="mb-1.5 px-3 text-[10.2px] font-semibold uppercase tracking-[0.16em] text-[#98999c]">
+                  Portals
+                </p>
+              )}
+              {canKds && (
+                <a
+                  href={APP_URLS.kitchen}
+                  title={sidebarCollapsed ? 'Kitchen KDS' : undefined}
+                  className={`flex min-h-[36px] w-full items-center gap-2.5 rounded-[9px] px-3 text-[13px] font-medium text-[#c2c3c4] transition hover:bg-[#26282d] hover:text-white ${
+                    sidebarCollapsed ? 'justify-center' : ''
                   }`}
-                />
-                <span>{liveConnected ? 'Live' : 'Polling'}</span>
-                <span>·</span>
-                <span className="font-semibold capitalize">{roleCode}</span>
-                <span className="hidden sm:inline">· Day {data.businessDate}</span>
+                >
+                  <ChefHat className="h-[16px] w-[16px] shrink-0 text-[#98999c]" strokeWidth={1.75} />
+                  {!sidebarCollapsed && <span className="truncate">Kitchen KDS</span>}
+                </a>
+              )}
+              {canAdmin && (
+                <a
+                  href={APP_URLS.admin}
+                  title={sidebarCollapsed ? 'Restaurant Admin' : undefined}
+                  className={`flex min-h-[36px] w-full items-center gap-2.5 rounded-[9px] px-3 text-[13px] font-medium text-[#c2c3c4] transition hover:bg-[#26282d] hover:text-white ${
+                    sidebarCollapsed ? 'justify-center' : ''
+                  }`}
+                >
+                  <Store className="h-[16px] w-[16px] shrink-0 text-[#98999c]" strokeWidth={1.75} />
+                  {!sidebarCollapsed && <span className="truncate">Restaurant Admin</span>}
+                </a>
+              )}
+              <a
+                href={`${APP_URLS.customer}/r/${rest.slug}`}
+                target="_blank"
+                rel="noreferrer"
+                title={sidebarCollapsed ? 'Live Menu' : undefined}
+                className={`flex min-h-[36px] w-full items-center gap-2.5 rounded-[9px] px-3 text-[13px] font-medium text-[#c2c3c4] transition hover:bg-[#26282d] hover:text-white ${
+                  sidebarCollapsed ? 'justify-center' : ''
+                }`}
+              >
+                <ExternalLink className="h-[16px] w-[16px] shrink-0 text-[#98999c]" strokeWidth={1.75} />
+                {!sidebarCollapsed && <span className="truncate">Live Menu</span>}
+              </a>
+            </div>
+          </nav>
+        </div>
+
+        {/* Pinned Dark Footer Readiness Card */}
+        {!sidebarCollapsed && (
+          <div className="p-3.5">
+            <div className="hm-side-card p-3.5">
+              <div className="flex items-center justify-between text-[12px]">
+                <span className="font-medium text-[#c2c3c4]">Ready queue</span>
+                <span className="font-semibold tabular-nums text-white">
+                  {totalReady} of {data.kpi.activeOrders}
+                </span>
               </div>
+              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                <div
+                  className="h-full rounded-full bg-[#c8f03c] transition-all"
+                  style={{ width: `${Math.max(8, readinessPct)}%` }}
+                />
+              </div>
+              <p className="mt-2 text-[11px] leading-snug text-[#98999c]">
+                {allRequests.length > 0
+                  ? `${allRequests.length} guest call${allRequests.length === 1 ? '' : 's'} waiting on the floor.`
+                  : 'All table service calls are cleared.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => setTab('pos')}
+                className="mt-3 flex h-8 w-full items-center justify-center gap-1.5 rounded-[10px] bg-[#c8f03c] text-[12px] font-semibold text-[#16181d] transition hover:brightness-95"
+              >
+                New POS Order
+                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.2} />
+              </button>
+            </div>
+          </div>
+        )}
+      </aside>
+
+      {/* Main Content Wrapper */}
+      <div
+        className={`flex min-h-screen flex-col transition-[padding] duration-200 ${
+          sidebarCollapsed ? 'lg:pl-[104px]' : 'lg:pl-[284px]'
+        }`}
+      >
+        {/* Sticky Translucent 68px Topbar */}
+        <header className="hm-topbar sticky top-0 z-30 flex min-h-[68px] flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-7">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+            <button
+              type="button"
+              aria-label="Open navigation"
+              onClick={() => setMobileDrawerOpen(true)}
+              className="hm-icon-btn lg:hidden"
+            >
+              <MenuIcon className="h-[18px] w-[18px]" strokeWidth={1.8} />
+            </button>
+            <button
+              type="button"
+              aria-label="Collapse sidebar"
+              onClick={() => setSidebarCollapsed((c) => !c)}
+              className="hm-icon-btn hidden lg:inline-flex"
+            >
+              <PanelLeft className="h-[17px] w-[17px]" strokeWidth={1.8} />
+            </button>
+
+            <div className="relative w-full max-w-[420px]">
+              <Search
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--hm-muted)]"
+                strokeWidth={1.85}
+              />
+              <input
+                ref={searchRef}
+                type="search"
+                value={orderSearch}
+                onChange={(e) => {
+                  setOrderSearch(e.target.value);
+                  if (tab !== 'orders' && e.target.value.trim()) setTab('orders');
+                }}
+                placeholder="Search token #, table, dish…"
+                className="h-[42px] w-full rounded-[12px] border border-[var(--hm-field-line)] bg-[var(--hm-surface)] pl-10 pr-16 text-[13px] text-[var(--hm-ink)] placeholder:text-[var(--hm-muted)] focus:border-[var(--hm-brand)] focus:outline-none focus:ring-2 focus:ring-[var(--hm-accent-soft)]"
+              />
+              <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded-[6px] border border-[var(--hm-line)] bg-[var(--hm-surface-2)] px-1.5 py-0.5 font-mono text-[10.5px] font-medium text-[var(--hm-muted)] sm:inline-block">
+                Ctrl K
+              </kbd>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setTab('pos')}
+              className="hm-btn-brand"
+            >
+              <Plus className="h-4 w-4" strokeWidth={2.2} />
+              <span className="hidden sm:inline">New Order</span>
+            </button>
+
             <button
               type="button"
               onClick={toggleSound}
               aria-label={soundOn ? 'Mute alert chimes' : 'Enable alert chimes'}
               title={soundOn ? 'Alert chimes on' : 'Alert chimes muted'}
-              className="apple-btn-secondary !w-[34px] !px-0"
+              className="hm-icon-btn"
             >
               {soundOn ? (
-                <Volume2 className="h-3.5 w-3.5 text-[var(--accent-text)]" strokeWidth={1.85} />
+                <Volume2 className="h-[16px] w-[16px] text-[var(--hm-brand)]" strokeWidth={1.85} />
               ) : (
-                <VolumeX className="h-3.5 w-3.5 text-[var(--label-3)]" strokeWidth={1.85} />
+                <VolumeX className="h-[16px] w-[16px] text-[var(--hm-muted)]" strokeWidth={1.85} />
               )}
             </button>
-            <ThemeSwitcher />
-            {canKds && (
-              <a href={APP_URLS.kitchen} className="apple-btn-primary hidden sm:inline-flex">
-                <ChefHat className="h-3.5 w-3.5" strokeWidth={1.75} />
-                Kitchen KDS
-              </a>
-            )}
-            {canAdmin && (
-              <a href={APP_URLS.admin} className="apple-btn-secondary hidden sm:inline-flex">
-                <Store className="h-3.5 w-3.5" strokeWidth={1.75} />
-                Admin
-              </a>
-            )}
-            <a
-              href={`${APP_URLS.customer}/r/${rest.slug}`}
-              target="_blank"
-              rel="noreferrer"
-              className="apple-btn-secondary hidden sm:inline-flex"
-            >
-              Menu
-              <ExternalLink className="h-3 w-3 text-[var(--label-2)]" strokeWidth={1.75} />
-            </a>
+
+            <HelmoraThemeToggle />
+
             <button
+              type="button"
               onClick={() => void loadOverview()}
               aria-label="Refresh"
-              className="apple-btn-secondary !w-[34px] !px-0"
+              title="Refresh floor queue"
+              className="hm-icon-btn"
             >
-              <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.75} />
+              <RefreshCw className="h-[16px] w-[16px]" strokeWidth={1.8} />
             </button>
-            <button onClick={logout} aria-label="Sign Out" className="apple-btn-secondary">
-              <LogOut className="h-3.5 w-3.5" strokeWidth={1.75} />
-              <span className="hidden sm:inline">Sign Out</span>
-            </button>
-          </div>
-        </div>
 
-        {/* Desktop Tab Bar (mobile uses floating Liquid Glass bottom nav) */}
-        <div className="hidden border-t border-[var(--separator)] bg-[var(--fill-2)]/45 md:block">
-          <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 py-2 sm:px-6">
-            {visibleTabs.map((t) => {
-              const Icon = t.icon;
-              const active = tab === t.id;
-              return (
-                <button
-                  key={t.id}
-                  onClick={() => setTab(t.id)}
-                  className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-[10px] px-3.5 text-[13px] font-semibold transition ${
-                    active
-                      ? 'bg-[var(--accent-fill)] text-white shadow-sm'
-                      : 'text-[var(--label-2)] hover:bg-[var(--bg-cell)] hover:text-[var(--label)]'
+            <div className="flex h-[42px] items-center gap-2.5 rounded-[12px] border border-[var(--hm-line)] bg-[var(--hm-surface)] pl-2 pr-2">
+              <div className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--hm-accent-soft)] text-[11px] font-bold text-[var(--hm-accent-text)]">
+                {roleInitials}
+                <span
+                  className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-[var(--hm-surface)] ${
+                    liveConnected ? 'bg-[#16a34a]' : 'bg-[#f2a33a]'
                   }`}
-                >
-                  <Icon className="h-3.5 w-3.5" strokeWidth={1.85} />
-                  {t.label}
-                  {t.id === 'orders' && urgentBadgeCount > 0 && (
-                    <span
-                      className={`ml-0.5 inline-flex min-w-[20px] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums ${
-                        active ? 'bg-white/25 text-white' : 'bg-[var(--red)] text-white'
-                      }`}
-                    >
-                      {urgentBadgeCount}
-                    </span>
+                />
+              </div>
+              <div className="hidden min-w-0 leading-tight sm:block">
+                <p className="truncate text-[12.5px] font-semibold text-[var(--hm-ink)]">
+                  {isWaiter ? 'Waiter Mode' : 'Staff POS'}
+                </p>
+                <p className="truncate text-[11px] capitalize text-[var(--hm-muted)]">
+                  {roleCode} · {liveConnected ? 'Live' : 'Polling'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={logout}
+                title="Sign Out"
+                aria-label="Sign Out"
+                className="ml-0.5 flex h-7 w-7 items-center justify-center rounded-[8px] text-[var(--hm-muted)] transition hover:bg-[var(--hm-danger-soft)] hover:text-[var(--hm-danger-text)]"
+              >
+                <LogOut className="h-3.5 w-3.5" strokeWidth={1.9} />
+              </button>
+            </div>
+          </div>
+        </header>
+
+        {/* Main Content Canvas */}
+        <main className="min-w-0 flex-1 px-4 pb-28 pt-3 sm:px-7 lg:pb-10">
+          <div className="mx-auto max-w-[1400px] space-y-5">
+            {/* Editorial Page Header */}
+            <header className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="text-[12.5px] text-[var(--hm-muted)]">
+                  Home <span className="mx-1 opacity-60">›</span> Floor Service{' '}
+                  <span className="mx-1 opacity-60">›</span>{' '}
+                  <span className="text-[var(--hm-text)]">{activeTabMeta.label}</span>
+                </p>
+                <h1 className="mt-1 text-[28px] font-semibold leading-[1.2] tracking-[-0.04em] text-[var(--hm-ink)] sm:text-[32px]">
+                  {tab === 'orders' ? (
+                    <>
+                      Live floor, <mark className="hm-hl">{rest.name}</mark>
+                    </>
+                  ) : (
+                    activeTabMeta.label
                   )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-7xl px-4 pb-28 pt-5 sm:px-6 md:pb-10">
-        {error && (
-          <div className="mb-4 rounded-[14px] border border-[var(--red)]/30 bg-[var(--red)]/10 px-4 py-3 text-[13px] font-medium text-[var(--red)]">
-            {error}
-          </div>
-        )}
-
-        {/* Compact Front-of-House KPIs */}
-        <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <div className="apple-card p-4">
-            <div className="text-[12px] font-medium text-[var(--label-2)]">Active Orders</div>
-            <div className="mt-1 text-[24px] font-bold tabular-nums text-[var(--label)]">
-              {data.kpi.activeOrders}
-            </div>
-          </div>
-          <div className="apple-card p-4">
-            <div className="text-[12px] font-medium text-[var(--label-2)]">Ready to Serve</div>
-            <div className="mt-1 text-[24px] font-bold tabular-nums text-[var(--green)]">
-              {allOrders.filter((o) => o.status === 'ready').length}
-            </div>
-          </div>
-          <div className="apple-card p-4">
-            <div className="text-[12px] font-medium text-[var(--label-2)]">Guest Calls</div>
-            <div className="mt-1 text-[24px] font-bold tabular-nums text-[var(--orange)]">
-              {allRequests.length}
-            </div>
-          </div>
-          <div className="apple-card p-4">
-            <div className="text-[12px] font-medium text-[var(--label-2)]">
-              {canCash ? "Today's Paid" : 'Pending Cash'}
-            </div>
-            <div className="mt-1 text-[24px] font-bold tabular-nums text-[var(--accent-text)]">
-              {canCash ? fmt(data.kpi.todayPaidPoisha) : data.kpi.pendingCashCount}
-            </div>
-          </div>
-        </div>
-
-        {/* LIVE SERVICE (WAITER & FOH) TAB */}
-        {tab === 'orders' && (
-          <div className="space-y-5">
-            {/* Scope & Status Controls */}
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div role="group" aria-label="Table assignment filter" className="apple-segmented">
-                <button
-                  type="button"
-                  aria-pressed={scope === 'all'}
-                  onClick={() => setScope('all')}
-                  className="apple-segmented-btn"
-                >
-                  All Tables ({allOrders.length})
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={scope === 'mine'}
-                  onClick={() => setScope('mine')}
-                  className="apple-segmented-btn"
-                >
-                  My Tables ({myOrdersCount})
-                </button>
+                </h1>
+                <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[13px] text-[var(--hm-muted)]">
+                  <span>
+                    {tab === 'orders'
+                      ? `${formattedDate} · ${data.kpi.activeOrders} active orders, ${allRequests.length} guest calls.`
+                      : TAB_DESCRIPTIONS[tab]}
+                  </span>
+                  <span className={opPill.cls}>
+                    <span className="hm-pill-dot" style={{ background: opPill.dot }} />
+                    <span className="capitalize">{rest.operational_status}</span>
+                  </span>
+                </div>
               </div>
 
-              <div className="flex flex-wrap gap-1.5">
-                {(
-                  [
-                    { id: 'all', label: `All (${scopedOrders.length})` },
-                    { id: 'ready', label: `Ready (${readyCount})` },
-                    { id: 'new', label: `New (${newCount})` },
-                    { id: 'preparing', label: `Preparing (${preparingCount})` },
-                  ] as const
-                ).map((pill) => {
-                  const active = statusFilter === pill.id;
-                  const readyHighlight = pill.id === 'ready' && readyCount > 0 && !active;
+              <div className="flex flex-wrap items-center gap-2">
+                {tab === 'orders' && (
+                  <div role="group" aria-label="Table assignment filter" className="hm-seg">
+                    <button
+                      type="button"
+                      aria-pressed={scope === 'all'}
+                      onClick={() => setScope('all')}
+                      className="hm-seg-btn"
+                    >
+                      All Tables ({allOrders.length})
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={scope === 'mine'}
+                      onClick={() => setScope('mine')}
+                      className="hm-seg-btn"
+                    >
+                      My Tables ({myOrdersCount})
+                    </button>
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => void loadOverview()}
+                  className="hm-btn-ghost"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  Refresh
+                </button>
+
+                {canKds ? (
+                  <a href={APP_URLS.kitchen} className="hm-btn-lime-soft">
+                    <ChefHat className="h-4 w-4" />
+                    Kitchen KDS
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setTab('pos')}
+                    className="hm-btn-lime-soft"
+                  >
+                    <ShoppingBag className="h-4 w-4" />
+                    Staff POS
+                  </button>
+                )}
+              </div>
+            </header>
+
+            {error && (
+              <div className="flex items-center gap-2 rounded-[14px] border border-[var(--hm-danger-text)]/25 bg-[var(--hm-danger-soft)] px-4 py-3 text-[13px] font-medium text-[var(--hm-danger-text)]">
+                <Bell className="h-4 w-4 shrink-0" />
+                {error}
+              </div>
+            )}
+
+            {/* LIVE SERVICE TAB (Helmora Floor Bento) */}
+            {tab === 'orders' && (
+              <div className="space-y-5">
+                {/* Row 1 — Dark Hero Floor Card (5/12) + 4 Crisp KPI Cards (7/12) */}
+                <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+                  {/* Dark Hero Floor Card */}
+                  <div className="hm-hero-rev flex min-h-[290px] flex-col justify-between p-6 xl:col-span-5">
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-[13px] font-medium text-[#c2c3c4]">
+                          Active floor queue · <span className="text-[#98999c]">Day {data.businessDate}</span>
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setTab('tables')}
+                          aria-label="Open Tables & QR"
+                          className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
+                        >
+                          <ArrowUpRight className="h-4 w-4" />
+                        </button>
+                      </div>
+
+                      <div className="mt-3 flex flex-wrap items-center gap-3">
+                        <p className="text-[40px] font-semibold leading-none tracking-[-0.05em] tabular-nums text-white sm:text-[44px]">
+                          {data.kpi.activeOrders}
+                        </p>
+                        <span className="hm-pill hm-pill-lime">
+                          {totalReady} ready to serve
+                        </span>
+                      </div>
+                      <p className="mt-2 text-[12.5px] text-[#98999c]">
+                        {allRequests.length} guest calls · {data.kpi.todayOrders} orders placed today
+                      </p>
+
+                      {/* Service readiness bar */}
+                      <div className="mt-5">
+                        <div className="flex items-center justify-between text-[12px]">
+                          <span className="text-[#c2c3c4]">Ready vs active</span>
+                          <span className="font-semibold tabular-nums text-white">{readinessPct}% ready</span>
+                        </div>
+                        <div className="relative mt-2 h-2.5 w-full overflow-hidden rounded-full bg-white/12">
+                          <div
+                            className="h-full rounded-full bg-[#c8f03c] transition-all"
+                            style={{ width: `${Math.max(8, readinessPct)}%` }}
+                          />
+                          <span
+                            aria-hidden="true"
+                            className="absolute bottom-0 top-0 w-[2px] bg-white/80"
+                            style={{ left: '67%' }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* 5-Column Vertical Bar Strip */}
+                    <div className="mt-6 grid grid-cols-5 items-end gap-2.5">
+                      {floorBars.map((bar) => {
+                        const heightPct =
+                          bar.count === 0
+                            ? 16
+                            : Math.max(22, Math.round((bar.count / maxFloorBar) * 100));
+                        return (
+                          <div key={bar.label} className="flex flex-col items-start gap-1.5">
+                            <div className="flex h-[72px] w-full items-end">
+                              <div
+                                className={`w-full rounded-[8px] transition-all ${
+                                  bar.current ? 'hm-hatched-lime' : 'bg-white/15'
+                                }`}
+                                style={{ height: `${heightPct}%` }}
+                              />
+                            </div>
+                            <div className="leading-tight">
+                              <p
+                                className={`text-[12px] font-semibold tabular-nums ${
+                                  bar.current ? 'text-[#c8f03c]' : 'text-white'
+                                }`}
+                              >
+                                {bar.count}
+                              </p>
+                              <p className="text-[10.5px] text-[#98999c]">{bar.label}</p>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Right 2×2 Crisp KPI Cards */}
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:col-span-7">
+                    <div className="hm-card flex flex-col justify-between p-5">
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="text-[13px] font-medium text-[var(--hm-muted)]">Ready to serve</p>
+                          <div className="hm-icon-lime shrink-0">
+                            <CheckCircle2 className="h-4 w-4" strokeWidth={1.9} />
+                          </div>
+                        </div>
+                        <p className="mt-2 text-[32px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
+                          {totalReady}
+                        </p>
+                        <div className="mt-2 flex items-center gap-2">
+                          <span className={totalReady > 0 ? 'hm-pill hm-pill-ok' : 'hm-pill'}>
+                            {totalReady > 0 ? '● Pickup pass' : '● None waiting'}
+                          </span>
+                        </div>
+                      </div>
+                      <svg viewBox="0 0 120 30" className="mt-3 h-8 w-full" aria-hidden="true">
+                        {[34, 48, 42, 62, 56, 74, 68, 86, 78, 96, 84, 100].map((v, i) => (
+                          <rect
+                            key={i}
+                            x={i * 10 + 1}
+                            y={30 - Math.round((v / 100) * 26)}
+                            width="6"
+                            height={Math.round((v / 100) * 26)}
+                            rx="2"
+                            fill="var(--hm-brand)"
+                            opacity={0.45 + (i / 12) * 0.55}
+                          />
+                        ))}
+                      </svg>
+                    </div>
+
+                    <div className="hm-card flex flex-col justify-between p-5">
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="text-[13px] font-medium text-[var(--hm-muted)]">Guest calls</p>
+                          <div className="hm-icon-amber shrink-0">
+                            <Bell className="h-4 w-4" strokeWidth={1.9} />
+                          </div>
+                        </div>
+                        <p className="mt-2 text-[32px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
+                          {allRequests.length}
+                        </p>
+                        <div className="mt-2 flex items-center gap-2">
+                          <span className={allRequests.length > 0 ? 'hm-pill hm-pill-warn' : 'hm-pill hm-pill-ok'}>
+                            {allRequests.length > 0 ? '● Needs response' : '● All answered'}
+                          </span>
+                        </div>
+                      </div>
+                      <svg viewBox="0 0 120 30" className="mt-3 h-8 w-full" aria-hidden="true">
+                        <path
+                          d="M0 24 L18 20 L36 22 L54 14 L72 16 L90 10 L108 12 L120 5"
+                          fill="none"
+                          stroke="#f2a33a"
+                          strokeWidth="2.2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                        <path
+                          d="M0 24 L18 20 L36 22 L54 14 L72 16 L90 10 L108 12 L120 5 L120 30 L0 30 Z"
+                          fill="#f2a33a"
+                          opacity="0.14"
+                        />
+                      </svg>
+                    </div>
+
+                    <div className="hm-card flex flex-col justify-between p-5">
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="text-[13px] font-medium text-[var(--hm-muted)]">Today&apos;s orders</p>
+                          <div className="hm-icon-olive shrink-0">
+                            <TrendingUp className="h-4 w-4" strokeWidth={1.9} />
+                          </div>
+                        </div>
+                        <p className="mt-2 text-[32px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
+                          {data.kpi.todayOrders}
+                        </p>
+                        <div className="mt-2 flex items-center gap-2">
+                          <span className="hm-pill hm-pill-info">{myOrdersCount} on my tables</span>
+                        </div>
+                      </div>
+                      <svg viewBox="0 0 120 30" className="mt-3 h-8 w-full" aria-hidden="true">
+                        <path
+                          d="M0 22 L18 25 L36 15 L54 19 L72 11 L90 15 L108 7 L120 11"
+                          fill="none"
+                          stroke="var(--hm-brand)"
+                          strokeWidth="2.2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </div>
+
+                    <div className="hm-card flex flex-col justify-between p-5">
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-[13px] font-medium text-[var(--hm-muted)]">
+                          {canCash ? "Today's paid" : 'Pending cash'}
+                        </p>
+                        <div className="hm-icon-lime shrink-0">
+                          <CreditCard className="h-4 w-4" strokeWidth={1.9} />
+                        </div>
+                      </div>
+                      <p className="mt-2 text-[30px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
+                        {canCash ? fmt(data.kpi.todayPaidPoisha) : data.kpi.pendingCashCount}
+                      </p>
+                      <div className="mt-2 flex items-center justify-between gap-2">
+                        <span className={data.kpi.pendingCashCount > 0 ? 'hm-pill hm-pill-warn' : 'hm-pill hm-pill-ok'}>
+                          {data.kpi.pendingCashCount > 0
+                            ? `${data.kpi.pendingCashCount} awaiting cash`
+                            : 'All settled'}
+                        </span>
+                        {canCash && (
+                          <button
+                            type="button"
+                            onClick={() => setTab('payments')}
+                            className="text-[12px] font-semibold text-[var(--hm-brand-text)] hover:underline"
+                          >
+                            Verify →
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Incoming Guest Service Requests */}
+                {scopedRequests.length > 0 && (
+                  <section className="hm-card overflow-hidden">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--hm-line-soft)] px-5 py-3.5">
+                      <div className="flex items-center gap-2.5">
+                        <div className="hm-icon-amber !h-8 !w-8 shrink-0">
+                          <Bell className="h-4 w-4 animate-pulse" strokeWidth={2} />
+                        </div>
+                        <div>
+                          <h2 className="text-[15px] font-semibold text-[var(--hm-ink)]">
+                            Incoming guest calls
+                          </h2>
+                          <p className="text-[12px] text-[var(--hm-muted)]">Tap Resolve once served</p>
+                        </div>
+                      </div>
+                      <span className="hm-pill hm-pill-warn">
+                        <span className="hm-pill-dot" style={{ background: 'var(--hm-warn-dot)' }} />
+                        {scopedRequests.length} waiting
+                      </span>
+                    </div>
+                    <div className="divide-y divide-[var(--hm-line-soft)]">
+                      {scopedRequests.map((sr, idx) => (
+                        <div
+                          key={sr.id}
+                          className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5"
+                        >
+                          <div className="flex min-w-0 items-center gap-3">
+                            <span
+                              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                                AVATAR_TONES[idx % AVATAR_TONES.length]
+                              }`}
+                            >
+                              {sr.table_number ? `T${sr.table_number}` : 'QR'}
+                            </span>
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-[14.5px] font-semibold text-[var(--hm-ink)]">
+                                  {sr.table_number ? `Table ${sr.table_number}` : 'Guest Table'}
+                                </span>
+                                <span className="hm-pill hm-pill-warn">
+                                  {requestIcon(sr.request_type)}
+                                  {REQUEST_LABELS[sr.request_type] || sr.request_type}
+                                </span>
+                                <span className="text-[12px] text-[var(--hm-muted)]">
+                                  {formatElapsed(sr.created_at, nowMs)}
+                                </span>
+                              </div>
+                              {sr.note && (
+                                <p className="mt-0.5 text-[12.5px] text-[var(--hm-muted)]">
+                                  &ldquo;{sr.note}&rdquo;
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            disabled={busyId === `sr-${sr.id}`}
+                            onClick={() => void resolveServiceRequest(sr.id)}
+                            className="hm-btn-lime-soft !h-9 shrink-0 !px-3.5"
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            {busyId === `sr-${sr.id}` ? 'Resolving…' : 'Resolve'}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                {/* Active Orders Section (Helmora Card Header + Underlined Tabs + 3-Col Cards) */}
+                <section className="hm-card overflow-hidden">
+                  <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5">
+                    <div>
+                      <h2 className="text-[16px] font-semibold tracking-[-0.015em] text-[var(--hm-ink)]">
+                        Active orders
+                      </h2>
+                      <p className="text-[12.5px] text-[var(--hm-muted)]">
+                        Live dish checklists &amp; table delivery actions
+                      </p>
+                    </div>
+                    <span className="hm-pill">{filteredOrders.length} shown</span>
+                  </div>
+
+                  {/* Underlined Helmora status filter tabs */}
+                  <div className="mt-4 flex gap-5 overflow-x-auto border-b border-[var(--hm-line-soft)] px-5">
+                    {(
+                      [
+                        { id: 'all', label: 'All', count: scopedOrders.length },
+                        { id: 'ready', label: 'Ready', count: readyCount },
+                        { id: 'new', label: 'New', count: newCount },
+                        { id: 'preparing', label: 'Preparing', count: preparingCount },
+                      ] as const
+                    ).map((f) => {
+                      const active = statusFilter === f.id;
+                      return (
+                        <button
+                          key={f.id}
+                          type="button"
+                          onClick={() => setStatusFilter(f.id)}
+                          className={`flex shrink-0 items-center gap-1.5 border-b-2 pb-2.5 text-[13px] transition ${
+                            active
+                              ? 'border-[var(--hm-ink)] font-semibold text-[var(--hm-ink)]'
+                              : 'border-transparent font-medium text-[var(--hm-muted)] hover:text-[var(--hm-ink)]'
+                          }`}
+                        >
+                          <span>{f.label}</span>
+                          <span
+                            className={`rounded-full px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums ${
+                              active
+                                ? 'bg-[#c8f03c] text-[#16181d]'
+                                : 'bg-[var(--hm-surface-2)] text-[var(--hm-muted)]'
+                            }`}
+                          >
+                            {f.count}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="p-4 sm:p-5">
+                    {filteredOrders.length === 0 ? (
+                      <div className="px-6 py-12 text-center">
+                        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--hm-accent-soft)] text-[var(--hm-accent-text)]">
+                          <Sparkles className="h-5 w-5" strokeWidth={1.75} />
+                        </div>
+                        <p className="mt-3 text-[15px] font-semibold text-[var(--hm-ink)]">
+                          {scope === 'mine' ? 'No active orders on your tables' : 'All caught up'}
+                        </p>
+                        <p className="mt-1 text-[13px] text-[var(--hm-muted)]">
+                          {scope === 'mine'
+                            ? 'Switch to All Tables or assign tables to your account from Tables & QR.'
+                            : 'New customer QR orders and Staff POS orders will appear here live.'}
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                        {filteredOrders.map((ord, idx) => {
+                          const isReady = ord.status === 'ready';
+                          const isBusy = busyId === ord.id;
+                          const items = ord.items ?? [];
+                          const st = pillClasses(ord.status);
+                          const pm = pillClasses(ord.payment_status);
+
+                          return (
+                            <article
+                              key={ord.id}
+                              className={`flex flex-col justify-between rounded-[16px] border p-4 transition ${
+                                isReady
+                                  ? 'border-[#3d6b12] bg-[var(--hm-surface)] ring-2 ring-[#c8f03c]/45'
+                                  : 'border-[var(--hm-line)] bg-[var(--hm-surface)]'
+                              }`}
+                            >
+                              <div>
+                                {/* Header */}
+                                <div className="flex items-start justify-between gap-2">
+                                  <div className="flex min-w-0 items-center gap-2.5">
+                                    <span
+                                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                                        AVATAR_TONES[idx % AVATAR_TONES.length]
+                                      }`}
+                                    >
+                                      {ord.table_number ? `T${ord.table_number}` : 'POS'}
+                                    </span>
+                                    <div className="min-w-0 leading-tight">
+                                      <div className="flex items-center gap-2">
+                                        <span className="font-mono text-[17px] font-semibold tracking-[-0.02em] text-[var(--hm-ink)]">
+                                          #{ord.token_number}
+                                        </span>
+                                        <span className="text-[11.5px] text-[var(--hm-muted)]">
+                                          {formatElapsed(ord.created_at, nowMs)}
+                                        </span>
+                                      </div>
+                                      <p className="mt-0.5 truncate text-[12px] text-[var(--hm-muted)]">
+                                        {ord.table_number
+                                          ? `Table ${ord.table_number}`
+                                          : ord.order_source.replace(/_/g, ' ')}
+                                        {' · '}
+                                        <span className="capitalize">{ord.payment_method}</span>
+                                      </p>
+                                    </div>
+                                  </div>
+                                  <span className={st.cls}>
+                                    <span className="hm-pill-dot" style={{ background: st.dot }} />
+                                    <span className="capitalize">{ord.status.replace(/_/g, ' ')}</span>
+                                  </span>
+                                </div>
+
+                                {/* Active Customer Ping Alert */}
+                                {ord.has_active_ping && (
+                                  <div className="mt-3 flex items-center justify-between gap-2 rounded-[12px] bg-[var(--hm-warn-soft)] px-3 py-2">
+                                    <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--hm-warn-text)]">
+                                      <Bell className="h-3.5 w-3.5 animate-pulse" />
+                                      Customer pinged for update
+                                    </span>
+                                    <button
+                                      type="button"
+                                      disabled={busyId === `ping-${ord.id}`}
+                                      onClick={() => void acknowledgePing(ord.id)}
+                                      className="rounded-[8px] bg-[#f2a33a] px-2.5 py-1 text-[11px] font-semibold text-[#16181d] transition hover:brightness-95 disabled:opacity-50"
+                                    >
+                                      {busyId === `ping-${ord.id}` ? '…' : 'Acknowledge'}
+                                    </button>
+                                  </div>
+                                )}
+
+                                {/* Dish Checklist */}
+                                {items.length > 0 && (
+                                  <ul className="hm-subtile mt-3 divide-y divide-[var(--hm-line-soft)] overflow-hidden">
+                                    {items.map((it) => {
+                                      const ip = pillClasses(it.item_status);
+                                      return (
+                                        <li
+                                          key={it.id}
+                                          className="flex items-start justify-between gap-2 px-3 py-2 text-[12.5px]"
+                                        >
+                                          <div className="min-w-0">
+                                            <p className="font-medium text-[var(--hm-ink)]">
+                                              <span className="font-mono font-semibold tabular-nums text-[var(--hm-brand-text)]">
+                                                {it.quantity}×
+                                              </span>{' '}
+                                              {it.item_name_snapshot}
+                                              {it.variant_name_snapshot && (
+                                                <span className="text-[var(--hm-muted)]">
+                                                  {' '}
+                                                  ({it.variant_name_snapshot})
+                                                </span>
+                                              )}
+                                            </p>
+                                            {it.special_instructions && (
+                                              <p className="mt-0.5 text-[11.5px] italic text-[var(--hm-muted)]">
+                                                {it.special_instructions}
+                                              </p>
+                                            )}
+                                          </div>
+                                          <span className={`${ip.cls} !text-[10.5px] capitalize`}>
+                                            {it.item_status}
+                                          </span>
+                                        </li>
+                                      );
+                                    })}
+                                  </ul>
+                                )}
+
+                                {ord.notes && (
+                                  <p className="hm-subtile mt-2.5 px-3 py-1.5 text-[12px] text-[var(--hm-muted)]">
+                                    Note: {ord.notes}
+                                  </p>
+                                )}
+                              </div>
+
+                              <div className="mt-3.5 space-y-3 border-t border-[var(--hm-line-soft)] pt-3">
+                                <div className="flex items-center justify-between text-[14px]">
+                                  <span className="font-mono font-semibold tabular-nums text-[var(--hm-ink)]">
+                                    {fmt(ord.total_poisha)}
+                                  </span>
+                                  <span className={pm.cls}>
+                                    <span className="hm-pill-dot" style={{ background: pm.dot }} />
+                                    <span className="capitalize">{ord.payment_status}</span>
+                                  </span>
+                                </div>
+
+                                <div className="flex flex-wrap gap-2">
+                                  {ord.status === 'submitted' && (
+                                    <button
+                                      type="button"
+                                      disabled={isBusy}
+                                      onClick={() => void updateOrderStatus(ord.id, 'accepted')}
+                                      className="hm-btn-brand !h-9 flex-1"
+                                    >
+                                      <PlayCircle className="h-4 w-4" />
+                                      Accept
+                                    </button>
+                                  )}
+                                  {(ord.status === 'accepted' ||
+                                    ord.status === 'preparing' ||
+                                    ord.status === 'delayed') && (
+                                    <button
+                                      type="button"
+                                      disabled={isBusy}
+                                      onClick={() => void updateOrderStatus(ord.id, 'ready')}
+                                      className="hm-btn-brand !h-9 flex-1"
+                                    >
+                                      <Clock className="h-4 w-4" />
+                                      Mark Ready
+                                    </button>
+                                  )}
+                                  {ord.status === 'ready' && (
+                                    <button
+                                      type="button"
+                                      disabled={isBusy}
+                                      onClick={() => void updateOrderStatus(ord.id, 'collected')}
+                                      className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-[12px] bg-[#c8f03c] px-3 text-[13px] font-semibold text-[#16181d] transition hover:brightness-95 disabled:opacity-50"
+                                    >
+                                      <CheckCircle2 className="h-4 w-4" />
+                                      Serve / Collected
+                                    </button>
+                                  )}
+                                  {ord.status === 'awaiting_verification' &&
+                                    (canCash ? (
+                                      <button
+                                        type="button"
+                                        onClick={() => setTab('payments')}
+                                        className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[12px] bg-[#f2a33a] px-3 text-[13px] font-semibold text-[#16181d] transition hover:brightness-95"
+                                      >
+                                        <PauseCircle className="h-4 w-4" />
+                                        Verify Cash
+                                      </button>
+                                    ) : (
+                                      <span className="hm-subtile inline-flex min-h-[34px] w-full items-center justify-center gap-1.5 px-3 text-[12px] font-medium text-[var(--hm-muted)]">
+                                        <PauseCircle className="h-3.5 w-3.5" />
+                                        Cashier Verification Pending
+                                      </span>
+                                    ))}
+                                </div>
+                              </div>
+                            </article>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </section>
+              </div>
+            )}
+
+            {tab === 'pos' && <PosOrderPanel onCreated={loadOverview} />}
+            {tab === 'tables' && <TablesQrPanel />}
+            {tab === 'payments' && canCash && <PaymentsClosingPanel />}
+          </div>
+        </main>
+      </div>
+
+      {/* Mobile Dark Obsidian Slide-Over Drawer */}
+      {mobileDrawerOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true">
+          <div
+            className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
+            onClick={() => setMobileDrawerOpen(false)}
+          />
+          <aside className="relative flex h-full w-[min(84vw,272px)] flex-col bg-[#16181d] py-5 text-[#c2c3c4] shadow-2xl">
+            <div className="mb-4 flex items-center justify-between px-4">
+              <div className="flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-[#c8f03c] text-[#16181d]">
+                  {isWaiter ? (
+                    <Bell className="h-4 w-4" strokeWidth={2.3} />
+                  ) : (
+                    <ShoppingBag className="h-4 w-4" strokeWidth={2.3} />
+                  )}
+                </span>
+                <span className="text-[18px] font-bold tracking-[-0.03em] text-white">qrdine</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileDrawerOpen(false)}
+                aria-label="Close navigation"
+                className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#26282d] text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <nav className="flex-1 space-y-5 overflow-y-auto px-3">
+              <div className="space-y-0.5">
+                <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#98999c]">
+                  Floor Service
+                </p>
+                {visibleTabs.map((item) => {
+                  const Icon = item.icon;
+                  const active = tab === item.id;
                   return (
                     <button
-                      key={pill.id}
+                      key={item.id}
                       type="button"
-                      onClick={() => setStatusFilter(pill.id)}
-                      className={`inline-flex min-h-[32px] items-center rounded-full px-3 text-[12px] font-semibold transition ${
-                        active
-                          ? 'bg-[var(--accent-fill)] text-white'
-                          : readyHighlight
-                            ? 'border border-[var(--green)]/40 bg-[var(--green)]/12 text-[var(--green)]'
-                            : 'border border-[var(--separator)] bg-[var(--bg-cell)] text-[var(--label-2)] hover:text-[var(--label)]'
+                      onClick={() => {
+                        setTab(item.id);
+                        setMobileDrawerOpen(false);
+                      }}
+                      className={`flex min-h-[42px] w-full items-center justify-between rounded-[10px] px-3 text-left text-[13.5px] ${
+                        active ? 'font-semibold text-[#c8f03c]' : 'text-[#c2c3c4]'
                       }`}
                     >
-                      {pill.label}
+                      <span className="flex items-center gap-2.5">
+                        <Icon className={`h-4 w-4 ${active ? 'text-[#c8f03c]' : 'text-[#98999c]'}`} />
+                        <span>{item.label}</span>
+                      </span>
+                      {active && <span className="h-1.5 w-1.5 rounded-full bg-[#c8f03c]" />}
                     </button>
                   );
                 })}
               </div>
-            </div>
-
-            {/* Incoming Guest Service Requests */}
-            {scopedRequests.length > 0 && (
-              <section className="apple-card overflow-hidden border-[var(--orange)]/35">
-                <div className="flex items-center justify-between border-b border-[var(--separator)] bg-[var(--orange)]/10 px-4 py-3">
-                  <div className="flex items-center gap-2 text-[13px] font-semibold text-[var(--orange)]">
-                    <Bell className="h-4 w-4 animate-pulse" strokeWidth={2} />
-                    Incoming Guest Calls ({scopedRequests.length})
-                  </div>
-                  <span className="text-[12px] text-[var(--label-2)]">Tap Resolve once served</span>
-                </div>
-                <div className="divide-y divide-[var(--separator)]">
-                  {scopedRequests.map((sr) => (
-                    <div
-                      key={sr.id}
-                      className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5"
-                    >
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-[15px] font-semibold text-[var(--label)]">
-                            {sr.table_number ? `Table ${sr.table_number}` : 'Guest Table'}
-                          </span>
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--orange)]/15 px-2.5 py-0.5 text-[12px] font-semibold text-[var(--orange)]">
-                            {requestIcon(sr.request_type)}
-                            {REQUEST_LABELS[sr.request_type] || sr.request_type}
-                          </span>
-                          <span className="text-[12px] text-[var(--label-2)]">
-                            {formatElapsed(sr.created_at, nowMs)}
-                          </span>
-                        </div>
-                        {sr.note && (
-                          <p className="mt-1 text-[13px] text-[var(--label-2)]">&ldquo;{sr.note}&rdquo;</p>
-                        )}
-                      </div>
-                      <button
-                        type="button"
-                        disabled={busyId === `sr-${sr.id}`}
-                        onClick={() => void resolveServiceRequest(sr.id)}
-                        className="apple-btn-primary !min-h-[36px] shrink-0"
-                      >
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        {busyId === `sr-${sr.id}` ? 'Resolving…' : 'Resolve'}
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* Active Orders Grid */}
-            <section className="space-y-3">
-              <div className="flex items-center justify-between px-1">
-                <h2 className="text-[13px] font-semibold uppercase tracking-[0.02em] text-[var(--label-2)]">
-                  Active Orders
-                </h2>
-                <span className="text-[12px] tabular-nums text-[var(--label-2)]">
-                  {filteredOrders.length} shown
-                </span>
+              <div className="space-y-0.5">
+                <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#98999c]">
+                  Portals
+                </p>
+                {canKds && (
+                  <a
+                    href={APP_URLS.kitchen}
+                    className="flex min-h-[42px] w-full items-center gap-2.5 rounded-[10px] px-3 text-[13.5px] text-[#c2c3c4]"
+                  >
+                    <ChefHat className="h-4 w-4 text-[#98999c]" />
+                    <span>Kitchen KDS</span>
+                  </a>
+                )}
+                {canAdmin && (
+                  <a
+                    href={APP_URLS.admin}
+                    className="flex min-h-[42px] w-full items-center gap-2.5 rounded-[10px] px-3 text-[13.5px] text-[#c2c3c4]"
+                  >
+                    <Store className="h-4 w-4 text-[#98999c]" />
+                    <span>Restaurant Admin</span>
+                  </a>
+                )}
+                <a
+                  href={`${APP_URLS.customer}/r/${rest.slug}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex min-h-[42px] w-full items-center gap-2.5 rounded-[10px] px-3 text-[13.5px] text-[#c2c3c4]"
+                >
+                  <ExternalLink className="h-4 w-4 text-[#98999c]" />
+                  <span>Live Menu</span>
+                </a>
               </div>
+            </nav>
+          </aside>
+        </div>
+      )}
 
-              {filteredOrders.length === 0 ? (
-                <div className="apple-card px-6 py-12 text-center">
-                  <Sparkles className="mx-auto h-7 w-7 text-[var(--label-3)]" strokeWidth={1.5} />
-                  <p className="mt-2.5 text-[15px] font-semibold text-[var(--label)]">
-                    {scope === 'mine' ? 'No active orders on your tables' : 'All caught up'}
-                  </p>
-                  <p className="mt-1 text-[13px] text-[var(--label-2)]">
-                    {scope === 'mine'
-                      ? 'Switch to All Tables or assign tables to your account from Tables & QR.'
-                      : 'New customer QR orders and Staff POS orders will appear here live.'}
-                  </p>
-                </div>
-              ) : (
-                <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-                  {filteredOrders.map((ord) => {
-                    const isReady = ord.status === 'ready';
-                    const isBusy = busyId === ord.id;
-                    const items = ord.items ?? [];
-                    return (
-                      <article
-                        key={ord.id}
-                        className={`apple-card flex flex-col justify-between p-4 ${
-                          isReady ? 'border-[var(--green)]/50 ring-1 ring-[var(--green)]/25' : ''
-                        }`}
-                      >
-                        <div>
-                          {/* Header */}
-                          <div className="flex items-start justify-between gap-2">
-                            <div>
-                              <div className="flex items-center gap-2">
-                                <span className="font-mono text-[19px] font-bold tracking-tight text-[var(--label)]">
-                                  #{ord.token_number}
-                                </span>
-                                <span className="text-[12px] text-[var(--label-2)]">
-                                  {formatElapsed(ord.created_at, nowMs)}
-                                </span>
-                              </div>
-                              <p className="mt-0.5 text-[13px] font-medium text-[var(--label-2)]">
-                                {ord.table_number ? `Table ${ord.table_number}` : ord.order_source}
-                                {' · '}
-                                <span className="capitalize">{ord.payment_method}</span>
-                              </p>
-                            </div>
-                            <StatusBadge tone={orderStatusTone(ord.status)}>
-                              <span className="capitalize">{ord.status.replace(/_/g, ' ')}</span>
-                            </StatusBadge>
-                          </div>
-
-                          {/* Active Customer Ping Alert */}
-                          {ord.has_active_ping && (
-                            <div className="mt-3 flex items-center justify-between gap-2 rounded-[12px] border border-[var(--orange)]/35 bg-[var(--orange)]/12 px-3 py-2">
-                              <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--orange)]">
-                                <Bell className="h-3.5 w-3.5 animate-pulse" />
-                                Customer pinged for update
-                              </span>
-                              <button
-                                type="button"
-                                disabled={busyId === `ping-${ord.id}`}
-                                onClick={() => void acknowledgePing(ord.id)}
-                                className="rounded-[8px] bg-[var(--orange)] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:brightness-105 disabled:opacity-50"
-                              >
-                                {busyId === `ping-${ord.id}` ? '…' : 'Acknowledge'}
-                              </button>
-                            </div>
-                          )}
-
-                          {/* Dish Checklist */}
-                          {items.length > 0 && (
-                            <ul className="mt-3 divide-y divide-[var(--separator)] rounded-[12px] border border-[var(--separator)] bg-[var(--fill-2)]/40">
-                              {items.map((it) => (
-                                <li
-                                  key={it.id}
-                                  className="flex items-start justify-between gap-2 px-3 py-2 text-[13px]"
-                                >
-                                  <div className="min-w-0">
-                                    <p className="font-medium text-[var(--label)]">
-                                      <span className="font-mono font-bold tabular-nums text-[var(--accent-text)]">
-                                        {it.quantity}×
-                                      </span>{' '}
-                                      {it.item_name_snapshot}
-                                      {it.variant_name_snapshot && (
-                                        <span className="text-[var(--label-2)]">
-                                          {' '}
-                                          ({it.variant_name_snapshot})
-                                        </span>
-                                      )}
-                                    </p>
-                                    {it.special_instructions && (
-                                      <p className="mt-0.5 text-[12px] italic text-[var(--label-2)]">
-                                        {it.special_instructions}
-                                      </p>
-                                    )}
-                                  </div>
-                                  <span
-                                    className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize ${
-                                      it.item_status === 'ready'
-                                        ? 'bg-[var(--green)]/15 text-[var(--green)]'
-                                        : it.item_status === 'preparing'
-                                          ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
-                                          : 'bg-[var(--fill)] text-[var(--label-2)]'
-                                    }`}
-                                  >
-                                    {it.item_status}
-                                  </span>
-                                </li>
-                              ))}
-                            </ul>
-                          )}
-
-                          {ord.notes && (
-                            <p className="mt-2.5 rounded-[10px] bg-[var(--fill-2)]/65 px-3 py-1.5 text-[12px] text-[var(--label-2)]">
-                              Note: {ord.notes}
-                            </p>
-                          )}
-                        </div>
-
-                        <div className="mt-3.5 space-y-3 border-t border-[var(--separator)] pt-3">
-                          <div className="flex items-center justify-between text-[14px]">
-                            <span className="font-mono font-semibold tabular-nums text-[var(--label)]">
-                              {fmt(ord.total_poisha)}
-                            </span>
-                            <StatusBadge tone={orderStatusTone(ord.payment_status)}>
-                              <span className="capitalize">{ord.payment_status}</span>
-                            </StatusBadge>
-                          </div>
-
-                          <div className="flex flex-wrap gap-2">
-                            {ord.status === 'submitted' && (
-                              <button
-                                disabled={isBusy}
-                                onClick={() => void updateOrderStatus(ord.id, 'accepted')}
-                                className="apple-btn-primary !min-h-[38px] flex-1"
-                              >
-                                <PlayCircle className="h-4 w-4" />
-                                Accept
-                              </button>
-                            )}
-                            {(ord.status === 'accepted' ||
-                              ord.status === 'preparing' ||
-                              ord.status === 'delayed') && (
-                              <button
-                                disabled={isBusy}
-                                onClick={() => void updateOrderStatus(ord.id, 'ready')}
-                                className="apple-btn-primary !min-h-[38px] flex-1"
-                              >
-                                <Clock className="h-4 w-4" />
-                                Mark Ready
-                              </button>
-                            )}
-                            {ord.status === 'ready' && (
-                              <button
-                                disabled={isBusy}
-                                onClick={() => void updateOrderStatus(ord.id, 'collected')}
-                                className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-[10px] bg-[var(--green)] px-3 text-[13px] font-semibold text-white transition hover:brightness-105 disabled:opacity-50"
-                              >
-                                <CheckCircle2 className="h-4 w-4" />
-                                Serve / Collected
-                              </button>
-                            )}
-                            {ord.status === 'awaiting_verification' &&
-                              (canCash ? (
-                                <button
-                                  type="button"
-                                  onClick={() => setTab('payments')}
-                                  className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-[10px] bg-[var(--orange)] px-3 text-[13px] font-semibold text-white transition hover:brightness-105"
-                                >
-                                  <PauseCircle className="h-4 w-4" />
-                                  Verify Cash
-                                </button>
-                              ) : (
-                                <span className="inline-flex min-h-[34px] w-full items-center justify-center gap-1.5 rounded-[10px] bg-[var(--fill-2)] px-3 text-[12px] font-medium text-[var(--label-2)]">
-                                  <PauseCircle className="h-3.5 w-3.5" />
-                                  Cashier Verification Pending
-                                </span>
-                              ))}
-                          </div>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              )}
-            </section>
-          </div>
-        )}
-
-        {tab === 'pos' && <PosOrderPanel onCreated={loadOverview} />}
-        {tab === 'tables' && <TablesQrPanel />}
-        {tab === 'payments' && canCash && <PaymentsClosingPanel />}
-      </main>
-
-      {/* Mobile-First Floating Liquid Glass Bottom Tab Bar */}
+      {/* Mobile Floating Dark Obsidian Bottom Dock */}
       <nav
         aria-label="Staff Navigation"
-        data-refract="0.9"
-        className="apple-glass apple-glass-text fixed inset-x-0 bottom-[calc(10px+env(safe-area-inset-bottom))] z-30 mx-auto flex min-h-[58px] w-[min(92vw,390px)] items-center justify-around rounded-[28px] border px-2 shadow-lg md:hidden"
+        className="fixed inset-x-0 bottom-[calc(10px+env(safe-area-inset-bottom))] z-30 mx-auto flex min-h-[60px] w-[min(92vw,390px)] items-center justify-around rounded-[24px] border border-[#2b2d31] bg-[#16181d] px-2 shadow-2xl lg:hidden"
       >
         {visibleTabs.map((t) => {
           const Icon = t.icon;
@@ -934,16 +1615,14 @@ export default function StaffPortalPage() {
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`relative flex min-h-[44px] min-w-[60px] flex-col items-center justify-center gap-0.5 rounded-[16px] px-3 text-[11px] transition ${
-                active
-                  ? 'font-semibold text-[var(--accent-text)]'
-                  : 'font-medium text-[var(--label-2)]'
+              className={`relative flex min-h-[44px] min-w-[60px] flex-col items-center justify-center gap-0.5 rounded-[14px] px-3 text-[11px] transition ${
+                active ? 'font-semibold text-[#c8f03c]' : 'font-medium text-[#98999c] hover:text-white'
               }`}
             >
-              <Icon className="h-[19px] w-[19px]" strokeWidth={1.85} />
+              <Icon className="h-[19px] w-[19px]" strokeWidth={active ? 2.1 : 1.75} />
               <span>{t.shortLabel}</span>
               {t.id === 'orders' && urgentBadgeCount > 0 && (
-                <span className="absolute right-2 top-1 inline-flex min-w-[16px] items-center justify-center rounded-full bg-[var(--red)] px-1 text-[10px] font-bold leading-[16px] text-white tabular-nums">
+                <span className="absolute right-2 top-1 inline-flex min-w-[16px] items-center justify-center rounded-full bg-[#c8f03c] px-1 text-[10px] font-bold leading-[16px] text-[#16181d] tabular-nums">
                   {urgentBadgeCount}
                 </span>
               )}
