@@ -1323,7 +1323,7 @@ export function CrispyFlameMenuView({
                 3D Game Arcade
               </p>
               <p className="truncate text-[11.5px] text-[#7B716A]">
-                Penalties 3D · UNO 3D · Tic-Tac-Toe 3D · Burger Stack
+                Free Kick 3D · UNO 3D · Tic-Tac-Toe 3D · Burger Stack
               </p>
             </div>
           </div>

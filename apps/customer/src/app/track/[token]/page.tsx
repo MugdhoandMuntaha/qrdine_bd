@@ -962,7 +962,7 @@ function OrderTrackingInner() {
                   3D Game Arcade
                 </p>
                 <p className="truncate text-[11.5px] text-[#7B716A]">
-                  Penalties 3D · UNO 3D · Tic-Tac-Toe 3D · Burger Stack
+                  Free Kick 3D · UNO 3D · Tic-Tac-Toe 3D · Burger Stack
                 </p>
               </div>
             </div>
@@ -1276,7 +1276,7 @@ function OrderTrackingInner() {
                   3D Game Arcade
                 </p>
                 <p className="truncate text-[11.5px] text-[#545454]">
-                  Penalties 3D · UNO 3D · Tic-Tac-Toe 3D · Burger Stack
+                  Free Kick 3D · UNO 3D · Tic-Tac-Toe 3D · Burger Stack
                 </p>
               </div>
             </div>
@@ -1571,7 +1571,7 @@ function OrderTrackingInner() {
               </p>
               <p className="truncate text-[16px] font-bold text-black">3D Game Arcade</p>
               <p className="truncate text-[12px] font-medium text-black/75">
-                Penalties 3D · UNO 3D · Tic-Tac-Toe 3D · Burger Stack
+                Free Kick 3D · UNO 3D · Tic-Tac-Toe 3D · Burger Stack
               </p>
             </div>
           </div>
