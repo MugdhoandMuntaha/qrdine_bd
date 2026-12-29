@@ -1320,10 +1320,10 @@ export function CrispyFlameMenuView({
                 Mini Games · Play While You Wait
               </p>
               <p className="truncate text-[14.5px] font-extrabold text-[#140905]">
-                Food Tic-Tac-Toe
+                Food Tic-Tac-Toe &amp; UNO
               </p>
               <p className="truncate text-[11.5px] text-[#7B716A]">
-                Pick {restaurant.name}&apos;s dishes vs Chef Bot or a friend
+                108-card UNO &amp; {restaurant.name}&apos;s dishes vs Bots or Friends
               </p>
             </div>
           </div>
@@ -1542,7 +1542,7 @@ export function CrispyFlameMenuView({
                   className="cf-card flex w-full items-center gap-3 px-4 py-3 text-left text-[13px] font-bold"
                 >
                   <Gamepad2 className="h-4 w-4 text-[#E3430C]" />
-                  Mini Games (Food Tic-Tac-Toe)
+                  Mini Games (Tic-Tac-Toe &amp; UNO)
                 </button>
                 <Link
                   href="/scan"

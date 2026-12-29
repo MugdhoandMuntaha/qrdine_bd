@@ -1602,7 +1602,7 @@ function RestaurantMenuPageInner({ initialTheme }: { initialTheme: CustomerTheme
                   className="flex min-h-[50px] w-full items-center gap-3 rounded-full bg-[#0C8FDE] px-4 text-left text-[14px] font-bold text-black transition hover:brightness-105"
                 >
                   <Gamepad2 className="h-4.5 w-4.5 text-black" strokeWidth={2.2} />
-                  <span>Mini Games · Tic-Tac-Toe</span>
+                  <span>Mini Games · Tic-Tac-Toe &amp; UNO</span>
                 </button>
                 <button
                   type="button"

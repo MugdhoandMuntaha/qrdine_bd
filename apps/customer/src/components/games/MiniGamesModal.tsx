@@ -1,9 +1,12 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Gamepad2, X } from 'lucide-react';
 import type { CustomerThemeKey } from '@/lib/theme';
 import { FoodTicTacToe, type GameMenuFood } from './FoodTicTacToe';
+import { UnoGame } from './UnoGame';
+
+export type MiniGameKey = 'ttt' | 'uno';
 
 export function MiniGamesModal({
   open,
@@ -11,13 +14,21 @@ export function MiniGamesModal({
   theme,
   restaurantName,
   menuFoods,
+  initialGame = 'ttt',
 }: {
   open: boolean;
   onClose: () => void;
   theme: CustomerThemeKey;
   restaurantName: string;
   menuFoods: GameMenuFood[];
+  initialGame?: MiniGameKey;
 }) {
+  const [activeGame, setActiveGame] = useState<MiniGameKey>(initialGame);
+
+  useEffect(() => {
+    if (open) setActiveGame(initialGame);
+  }, [open, initialGame]);
+
   useEffect(() => {
     if (!open) return;
     function onKey(e: KeyboardEvent) {
@@ -56,6 +67,12 @@ export function MiniGamesModal({
       ? 'fm-green-grad'
       : 'bg-[#FF943B] text-black';
 
+  const inactivePillCls = isCrispy
+    ? 'border border-[#EEDBC9] bg-[#FDFCFA] text-[#733F32] hover:border-[#E3430C]/50'
+    : isFresh
+      ? 'border border-[#DCE9DB] bg-white text-[#545454] hover:border-[#03A601]'
+      : 'border border-white/15 bg-white/10 text-white/85 hover:bg-white/18';
+
   const mutedCls = isCrispy ? 'text-[#7B716A]' : isFresh ? 'text-[#545454]' : 'text-white/75';
 
   return (
@@ -67,7 +84,9 @@ export function MiniGamesModal({
       onClick={onClose}
     >
       <div
-        className={`flex max-h-[92dvh] w-full max-w-[460px] flex-col overflow-hidden rounded-t-[26px] shadow-2xl sm:rounded-[26px] ${shellCls}`}
+        className={`flex max-h-[92dvh] w-full ${
+          activeGame === 'uno' ? 'max-w-[500px]' : 'max-w-[460px]'
+        } flex-col overflow-hidden rounded-t-[26px] shadow-2xl transition-[max-width] duration-200 sm:rounded-[26px] ${shellCls}`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -97,22 +116,47 @@ export function MiniGamesModal({
           </button>
         </div>
 
-        {/* Game Selector Strip (extensible for more mini games) */}
-        <div className="no-scrollbar flex shrink-0 items-center gap-2 overflow-x-auto px-5 pb-1 pt-3">
-          <span
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-bold ${activePillCls}`}
+        {/* Game Selector Strip */}
+        <div
+          role="tablist"
+          aria-label="Select a mini game"
+          className="no-scrollbar flex shrink-0 items-center gap-2 overflow-x-auto px-5 pb-1 pt-3"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeGame === 'ttt'}
+            onClick={() => setActiveGame('ttt')}
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-bold transition ${
+              activeGame === 'ttt' ? activePillCls : inactivePillCls
+            }`}
           >
             🍔 Food Tic-Tac-Toe
-          </span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeGame === 'uno'}
+            onClick={() => setActiveGame('uno')}
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-bold transition ${
+              activeGame === 'uno' ? activePillCls : inactivePillCls
+            }`}
+          >
+            🃏 UNO
+          </button>
         </div>
 
         {/* Active Game */}
         <div className="flex-1 overflow-y-auto overscroll-contain px-5 pb-[calc(18px+env(safe-area-inset-bottom))] pt-3">
-          <FoodTicTacToe
-            menuFoods={menuFoods}
-            theme={theme}
-            restaurantName={restaurantName}
-          />
+          {activeGame === 'ttt' ? (
+            <FoodTicTacToe
+              menuFoods={menuFoods}
+              theme={theme}
+              restaurantName={restaurantName}
+            />
+          ) : (
+            <UnoGame theme={theme} restaurantName={restaurantName} />
+          )}
         </div>
       </div>
     </div>
