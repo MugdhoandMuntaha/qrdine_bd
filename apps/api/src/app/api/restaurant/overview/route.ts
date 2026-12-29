@@ -52,7 +52,7 @@ export async function GET() {
       }>(
         `SELECT r.id, r.slug, r.name, r.timezone, r.onboarding_status, r.operational_status,
                 r.pause_reason, r.busy_extra_prep_minutes, r.busy_max_active_orders, r.manual_approval_mode,
-                COALESCE(rs.admin_theme_preset, 'apple_glass') AS admin_theme_preset
+                COALESCE(rs.admin_theme_preset, 'helmora') AS admin_theme_preset
          FROM restaurants r
          LEFT JOIN restaurant_settings rs ON rs.restaurant_id = r.id
          WHERE r.id = $1`,
@@ -136,7 +136,10 @@ export async function GET() {
 
       return {
         restaurant: rest,
-        adminThemePreset: rest.admin_theme_preset === 'emerald_bento' ? 'emerald_bento' : 'apple_glass',
+        adminThemePreset:
+          rest.admin_theme_preset === 'emerald_bento' || rest.admin_theme_preset === 'apple_glass'
+            ? rest.admin_theme_preset
+            : 'helmora',
         businessDate: bDate,
         entitlements,
         userId: ctx.userId,

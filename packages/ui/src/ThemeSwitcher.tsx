@@ -95,3 +95,52 @@ export function ThemeSwitcher({ showLabels = false }: { showLabels?: boolean }) 
     </div>
   );
 }
+
+/**
+ * Compact single-button Light/Dark toggle styled for Helmora Admin topbar.
+ * Defaults to Light mode unless data-theme="dark" was explicitly saved.
+ */
+export function HelmoraThemeToggle({ className = '' }: { className?: string }) {
+  const [isDark, setIsDark] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved === 'dark') {
+        setIsDark(true);
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.documentElement.style.colorScheme = 'dark';
+      } else {
+        setIsDark(false);
+        document.documentElement.setAttribute('data-theme', 'light');
+        document.documentElement.style.colorScheme = 'light';
+      }
+    } catch {
+      setIsDark(false);
+    }
+  }, []);
+
+  function toggle() {
+    const next: ThemePreference = isDark ? 'light' : 'dark';
+    setIsDark(!isDark);
+    applyTheme(next);
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      title={isDark ? 'Light mode' : 'Dark mode'}
+      className={`hm-icon-btn shrink-0 ${className}`}
+    >
+      {mounted && isDark ? (
+        <Sun className="h-[17px] w-[17px]" strokeWidth={1.8} />
+      ) : (
+        <Moon className="h-[17px] w-[17px]" strokeWidth={1.8} />
+      )}
+    </button>
+  );
+}

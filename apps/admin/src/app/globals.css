@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @source "../../../../packages/ui/src";
 @import "../../../../packages/ui/src/apple-theme.css";
+@import "../../../../packages/ui/src/helmora-theme.css";
 
 /*
  * Emerald Bento (Donezo) Admin Panel Theme

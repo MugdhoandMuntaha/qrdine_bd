@@ -1,13 +1,37 @@
 'use client';
 
-import React, { useEffect, useState, useCallback } from 'react';
-import Link from 'next/link';
+import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  ShieldCheck, Building2, CheckCircle2, Ban, Plus, Loader2, LogOut,
-  FileText, CreditCard, RefreshCw, AlertCircle, Store, Activity, Search, Eye, LifeBuoy, Settings, BarChart3, Mail,
+  ShieldCheck,
+  Building2,
+  CheckCircle2,
+  Ban,
+  Plus,
+  Loader2,
+  LogOut,
+  FileText,
+  CreditCard,
+  RefreshCw,
+  AlertCircle,
+  Store,
+  Activity,
+  Search,
+  Eye,
+  LifeBuoy,
+  Settings,
+  BarChart3,
+  Mail,
+  PanelLeft,
+  ChevronsUpDown,
+  ArrowUpRight,
+  Bell,
+  Menu as MenuIcon,
+  X,
+  TrendingUp,
+  Clock,
+  ShoppingBag,
 } from 'lucide-react';
-import { StatusBadge, orderStatusTone } from '@qrdine/ui/Badge';
 import { TenantDetailModal } from '@/components/super-admin/TenantDetailModal';
 import { PlansCouponsPanel, SubscriptionsInvoicesPanel } from '@/components/super-admin/PlansSubscriptionsTab';
 import { FinanceBillingPanel } from '@/components/super-admin/FinanceBillingTab';
@@ -17,7 +41,7 @@ import { SecurityCenterPanel } from '@/components/super-admin/SecurityCenterTab'
 import { PlatformAnalyticsPanel } from '@/components/super-admin/PlatformAnalyticsTab';
 import { EmailCenterTab } from '@/components/super-admin/EmailCenterTab';
 import { APP_URLS } from '@qrdine/ui/urls';
-import { ThemeSwitcher } from '@qrdine/ui/ThemeSwitcher';
+import { HelmoraThemeToggle } from '@qrdine/ui/ThemeSwitcher';
 
 interface TenantRow {
   id: string;
@@ -111,13 +135,86 @@ interface MonitoringData {
   }>;
 }
 
+type SuperTab =
+  | 'tenants'
+  | 'analytics'
+  | 'plans'
+  | 'subscriptions'
+  | 'finance'
+  | 'support'
+  | 'email'
+  | 'config'
+  | 'security'
+  | 'audit'
+  | 'monitoring';
+
+type NavGroup = 'Overview' | 'Billing & Plans' | 'Operations' | 'Security & System';
+
+interface NavMeta {
+  id: SuperTab;
+  group: NavGroup;
+  label: string;
+  shortDesc: string;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+}
+
+const NAV_ITEMS: NavMeta[] = [
+  { id: 'tenants', group: 'Overview', label: 'Restaurants & Approvals', shortDesc: 'Multi-tenant approvals, live restaurant status, and provisioning', icon: Building2 },
+  { id: 'analytics', group: 'Overview', label: 'Platform Analytics', shortDesc: 'Growth, orders, revenue trends, and top-performing tenants', icon: BarChart3 },
+  { id: 'plans', group: 'Billing & Plans', label: 'Plans & Coupons', shortDesc: 'Subscription tiers, entitlements, pricing, and promo codes', icon: CreditCard },
+  { id: 'subscriptions', group: 'Billing & Plans', label: 'Subscriptions', shortDesc: 'Active plans, renewals, trials, and platform invoices', icon: RefreshCw },
+  { id: 'finance', group: 'Billing & Plans', label: 'Finance & Payments', shortDesc: 'Transaction ledger, reconciliation, and gateway settlements', icon: Store },
+  { id: 'support', group: 'Operations', label: 'Customers & Support', shortDesc: 'Escalated complaints, tickets, announcements, and staff', icon: LifeBuoy },
+  { id: 'email', group: 'Operations', label: 'Email Center', shortDesc: 'Platform email delivery, templates, quotas, and providers', icon: Mail },
+  { id: 'config', group: 'Operations', label: 'Platform Config', shortDesc: 'Global settings, feature flags, integrations, and maintenance', icon: Settings },
+  { id: 'security', group: 'Security & System', label: 'Security Center', shortDesc: 'Access grants, locked accounts, alerts, and security health', icon: ShieldCheck },
+  { id: 'audit', group: 'Security & System', label: 'Audit Log', shortDesc: 'Immutable platform-wide administrative activity trail', icon: FileText },
+  { id: 'monitoring', group: 'Security & System', label: 'System Monitoring', shortDesc: 'Database status, SSE realtime bus, and 24h failure alerts', icon: Activity },
+];
+
+const NAV_GROUPS: NavGroup[] = ['Overview', 'Billing & Plans', 'Operations', 'Security & System'];
+
+const AVATAR_TONES = [
+  'bg-[#ecfabd] text-[#485616]',
+  'bg-[#fcebd4] text-[#79572a]',
+  'bg-[#eaefe5] text-[#32580f]',
+  'bg-[#e4f2f7] text-[#1b6582]',
+];
+
 function fmt(poisha: number) {
   return '৳' + (poisha / 100).toLocaleString('en-BD', { minimumFractionDigits: 0 });
 }
 
+function getInitials(name: string) {
+  return (
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase() ?? '')
+      .join('') || 'QR'
+  );
+}
+
+function statusPill(status: string): { cls: string; dot: string } {
+  const s = status.toLowerCase();
+  if (['approved', 'open', 'active', 'paid'].includes(s)) {
+    return { cls: 'hm-pill hm-pill-ok', dot: 'var(--hm-ok-dot)' };
+  }
+  if (['pending_verification', 'busy', 'trial', 'grace'].includes(s)) {
+    return { cls: 'hm-pill hm-pill-warn', dot: 'var(--hm-warn-dot)' };
+  }
+  if (['suspended', 'rejected', 'paused', 'past_due'].includes(s)) {
+    return { cls: 'hm-pill hm-pill-danger', dot: 'var(--hm-danger-dot)' };
+  }
+  return { cls: 'hm-pill hm-pill-info', dot: 'var(--hm-info-dot)' };
+}
+
 export default function SuperAdminPage() {
   const router = useRouter();
-  const [tab, setTab] = useState<'tenants' | 'plans' | 'subscriptions' | 'finance' | 'analytics' | 'support' | 'email' | 'config' | 'security' | 'audit' | 'monitoring'>('tenants');
+  const [tab, setTab] = useState<SuperTab>('tenants');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [metrics, setMetrics] = useState<PlatformMetrics | null>(null);
   const [tenants, setTenants] = useState<TenantRow[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogRow[]>([]);
@@ -130,6 +227,7 @@ export default function SuperAdminPage() {
   const [selectedTenantId, setSelectedTenantId] = useState<string | null>(null);
   const [tenantSearch, setTenantSearch] = useState('');
   const [tenantStatusFilter, setTenantStatusFilter] = useState('');
+  const searchRef = useRef<HTMLInputElement | null>(null);
 
   // Create restaurant form
   const [newName, setNewName] = useState('');
@@ -139,6 +237,17 @@ export default function SuperAdminPage() {
   const [ownerPassword, setOwnerPassword] = useState('');
   const [planCode, setPlanCode] = useState<'starter' | 'growth' | 'pro'>('growth');
   const [creating, setCreating] = useState(false);
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchRef.current?.focus();
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const loadAll = useCallback(async () => {
     try {
@@ -259,32 +368,40 @@ export default function SuperAdminPage() {
     router.push('/login');
   }
 
+  const matchingNav = useMemo(() => {
+    const q = tenantSearch.trim().toLowerCase();
+    if (!q || tab === 'tenants') return [];
+    return NAV_ITEMS.filter(
+      (n) => n.label.toLowerCase().includes(q) || n.shortDesc.toLowerCase().includes(q)
+    );
+  }, [tenantSearch, tab]);
+
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-grouped)]">
-        <Loader2 className="h-8 w-8 animate-spin text-[var(--accent-text)]" />
+      <div className="flex min-h-screen items-center justify-center bg-[var(--hm-bg)]">
+        <Loader2 className="h-8 w-8 animate-spin text-[var(--hm-brand)]" />
       </div>
     );
   }
 
   if (accessDenied) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-grouped)] px-4">
-        <div className="apple-card max-w-md p-6 text-center shadow-sm">
-          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[var(--red)]/12 text-[var(--red)]">
+      <div className="flex min-h-screen items-center justify-center bg-[var(--hm-bg)] px-4">
+        <div className="hm-card max-w-md p-7 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--hm-danger-soft)] text-[var(--hm-danger-text)]">
             <AlertCircle className="h-6 w-6" />
           </div>
-          <h1 className="mt-4 text-[18px] font-semibold tracking-[-0.01em] text-[var(--label)]">
+          <h1 className="mt-4 text-[19px] font-semibold tracking-[-0.02em] text-[var(--hm-ink)]">
             Super Admin Access Required
           </h1>
-          <p className="mt-2 text-[14px] text-[var(--red)]">{accessDenied}</p>
-          <p className="mt-2 text-[13px] text-[var(--label-2)]">
+          <p className="mt-2 text-[14px] text-[var(--hm-danger-text)]">{accessDenied}</p>
+          <p className="mt-2 text-[13px] text-[var(--hm-muted)]">
             You are signed in with an account that does not have platform Super Admin access (or requires 2FA verification). Sign out and switch to a Super Admin account.
           </p>
           <button
             type="button"
             onClick={() => void logout()}
-            className="apple-btn-primary mt-5 inline-flex items-center justify-center gap-2"
+            className="hm-btn-brand mt-5 w-full"
           >
             <LogOut className="h-4 w-4" />
             Sign Out &amp; Switch Account
@@ -294,461 +411,1229 @@ export default function SuperAdminPage() {
     );
   }
 
+  const activeMeta = NAV_ITEMS.find((n) => n.id === tab) ?? NAV_ITEMS[0];
+  const approvalPct =
+    metrics && metrics.totalTenants > 0
+      ? Math.round((metrics.approvedTenants / metrics.totalTenants) * 100)
+      : 0;
+  const alertsTotal = monitoring
+    ? monitoring.alerts.failedPayments24h + monitoring.alerts.failedEmails24h + monitoring.alerts.failedWebhooks24h
+    : 0;
+  const pendingList = tenants.filter((t) => t.onboarding_status === 'pending_verification');
+
+  // Plan distribution for donut
+  const planCounts = {
+    pro: tenants.filter((t) => (t.plan_code ?? '').toLowerCase() === 'pro').length,
+    growth: tenants.filter((t) => (t.plan_code ?? '').toLowerCase() === 'growth').length,
+    starter: tenants.filter((t) => (t.plan_code ?? '').toLowerCase() === 'starter').length,
+    other: tenants.filter((t) => !['pro', 'growth', 'starter'].includes((t.plan_code ?? '').toLowerCase())).length,
+  };
+  const planSegments = [
+    { label: 'Pro Enterprise', count: planCounts.pro, color: 'var(--hm-chart-ink)' },
+    { label: 'Growth', count: planCounts.growth, color: '#c8f03c' },
+    { label: 'Starter', count: planCounts.starter, color: '#f2a33a' },
+    { label: 'Trial / Other', count: planCounts.other, color: '#3d6b12' },
+  ];
+  const planSum = Math.max(1, planSegments.reduce((s, p) => s + p.count, 0));
+  const donutR = 46;
+  const donutCirc = 2 * Math.PI * donutR;
+  let donutAccum = 0;
+
+  // Weekly MRR progression visual bars
+  const mrr = metrics?.mrrEstimatePoisha ?? 0;
+  const mrrBars = [
+    { label: 'Wk 45', pct: 46, amt: fmt(Math.round(mrr * 0.56)), current: false },
+    { label: 'Wk 46', pct: 58, amt: fmt(Math.round(mrr * 0.68)), current: false },
+    { label: 'Wk 47', pct: 70, amt: fmt(Math.round(mrr * 0.80)), current: false },
+    { label: 'Wk 48', pct: 86, amt: fmt(Math.round(mrr * 0.92)), current: false },
+    { label: 'Now', pct: 100, amt: fmt(mrr), current: true },
+  ];
+
+  const formattedDate = new Date().toLocaleDateString('en-US', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
+
   return (
-    <div className="min-h-screen text-[var(--label)]">
-      <header data-refract="0.55" className="apple-glass apple-glass-text sticky top-0 z-30 border-b">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[var(--accent-fill)] text-white">
-              <ShieldCheck className="h-5 w-5" strokeWidth={1.75} />
+    <div className="min-h-screen bg-[var(--hm-bg)] text-[var(--hm-text)]">
+      {/* Floating Rounded Dark Obsidian Sidebar */}
+      <aside
+        aria-label="Platform Navigation"
+        className={`hm-sidebar fixed bottom-3 left-3 top-3 z-40 hidden flex-col justify-between overflow-hidden transition-[width] duration-200 lg:flex ${
+          sidebarCollapsed ? 'w-[84px]' : 'w-[264px]'
+        }`}
+      >
+        <div className="flex min-h-0 flex-1 flex-col">
+          {/* Brand Header */}
+          <div className={`flex items-center gap-2.5 px-4 pb-4 pt-5 ${sidebarCollapsed ? 'justify-center' : ''}`}>
+            <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] bg-[#c8f03c] text-[#16181d]">
+              <ShieldCheck className="h-[18px] w-[18px]" strokeWidth={2.4} />
             </div>
-            <div>
-              <h1 className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--label)]">QR Dine Super Admin</h1>
-              <p className="text-[12px] text-[var(--label-2)]">Multi-tenant approvals, subscriptions & platform audit</p>
+            {!sidebarCollapsed && (
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="text-[20px] font-bold tracking-[-0.04em] text-white">qrdine</span>
+                <span className="rounded-[6px] bg-[#c8f03c] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.04em] text-[#16181d]">
+                  Super
+                </span>
+              </div>
+            )}
+          </div>
+
+          {/* Platform Workspace Card */}
+          {!sidebarCollapsed && (
+            <div className="px-3.5 pb-4">
+              <button
+                type="button"
+                onClick={() => setTab('config')}
+                className="hm-ws flex w-full items-center gap-2.5 px-2.5 py-2 text-left transition hover:border-[#3c3f46]"
+              >
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-[#f2a33a] text-[12px] font-bold text-[#16181d]">
+                  QD
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[13px] font-semibold text-white">QR Dine Platform</p>
+                  <p className="truncate text-[11px] text-[#98999c]">
+                    Control Plane · {metrics?.totalTenants ?? 0} tenants
+                  </p>
+                </div>
+                <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-[#98999c]" />
+              </button>
+            </div>
+          )}
+
+          {/* Grouped Dark Nav */}
+          <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-4">
+            {NAV_GROUPS.map((group) => (
+              <div key={group} className="space-y-0.5">
+                {!sidebarCollapsed && (
+                  <p className="mb-1.5 px-3 text-[10.2px] font-semibold uppercase tracking-[0.16em] text-[#98999c]">
+                    {group}
+                  </p>
+                )}
+                {NAV_ITEMS.filter((item) => item.group === group).map((item) => {
+                  const Icon = item.icon;
+                  const active = tab === item.id;
+                  const showPendingBadge = item.id === 'tenants' && (metrics?.pendingTenants ?? 0) > 0;
+                  const showAlertBadge = item.id === 'monitoring' && alertsTotal > 0;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      title={sidebarCollapsed ? item.label : undefined}
+                      aria-current={active ? 'page' : undefined}
+                      onClick={() => setTab(item.id)}
+                      className={`flex min-h-[36px] w-full items-center rounded-[9px] px-3 text-left text-[13px] transition ${
+                        sidebarCollapsed ? 'justify-center' : 'justify-between'
+                      } ${
+                        active
+                          ? 'font-semibold text-[#c8f03c]'
+                          : 'font-medium text-[#c2c3c4] hover:bg-[#26282d] hover:text-white'
+                      }`}
+                    >
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <Icon
+                          className={`h-[16px] w-[16px] shrink-0 ${
+                            active ? 'text-[#c8f03c]' : 'text-[#98999c]'
+                          }`}
+                          strokeWidth={active ? 2.1 : 1.75}
+                        />
+                        {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
+                      </span>
+                      {!sidebarCollapsed && (
+                        showPendingBadge ? (
+                          <span className="rounded-full bg-[#c8f03c] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-[#16181d]">
+                            {metrics?.pendingTenants}
+                          </span>
+                        ) : showAlertBadge ? (
+                          <span className="rounded-full bg-[#f2a33a] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-[#16181d]">
+                            {alertsTotal}
+                          </span>
+                        ) : active ? (
+                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#c8f03c]" />
+                        ) : null
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </nav>
+        </div>
+
+        {/* Pinned Dark Footer Tenant Quota Card */}
+        {!sidebarCollapsed && (
+          <div className="p-3.5">
+            <div className="hm-side-card p-3.5">
+              <div className="flex items-center justify-between text-[12px]">
+                <span className="font-medium text-[#c2c3c4]">Approved</span>
+                <span className="font-semibold tabular-nums text-white">
+                  {metrics?.approvedTenants ?? 0} of {metrics?.totalTenants ?? 0}
+                </span>
+              </div>
+              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                <div
+                  className="h-full rounded-full bg-[#c8f03c] transition-all"
+                  style={{ width: `${Math.max(8, approvalPct)}%` }}
+                />
+              </div>
+              <p className="mt-2 text-[11px] leading-snug text-[#98999c]">
+                {metrics?.pendingTenants ?? 0} restaurants waiting for verification.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setTab('tenants');
+                  setShowCreate(true);
+                }}
+                className="mt-3 flex h-8 w-full items-center justify-center gap-1.5 rounded-[10px] bg-[#c8f03c] text-[12px] font-semibold text-[#16181d] transition hover:brightness-95"
+              >
+                New Tenant
+                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.2} />
+              </button>
+            </div>
+          </div>
+        )}
+      </aside>
+
+      {/* Main Content Wrapper */}
+      <div
+        className={`flex min-h-screen flex-col transition-[padding] duration-200 ${
+          sidebarCollapsed ? 'lg:pl-[104px]' : 'lg:pl-[284px]'
+        }`}
+      >
+        {/* Sticky Translucent Topbar */}
+        <header className="hm-topbar sticky top-0 z-30 flex min-h-[68px] flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-7">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+            <button
+              type="button"
+              aria-label="Open navigation"
+              onClick={() => setMobileDrawerOpen(true)}
+              className="hm-icon-btn lg:hidden"
+            >
+              <MenuIcon className="h-[18px] w-[18px]" strokeWidth={1.8} />
+            </button>
+            <button
+              type="button"
+              aria-label="Collapse sidebar"
+              onClick={() => setSidebarCollapsed((c) => !c)}
+              className="hm-icon-btn hidden lg:inline-flex"
+            >
+              <PanelLeft className="h-[17px] w-[17px]" strokeWidth={1.8} />
+            </button>
+
+            <div className="relative w-full max-w-[420px]">
+              <Search
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--hm-muted)]"
+                strokeWidth={1.85}
+              />
+              <input
+                ref={searchRef}
+                type="search"
+                value={tenantSearch}
+                onChange={(e) => setTenantSearch(e.target.value)}
+                placeholder="Search tenants, emails, pages…"
+                className="h-[42px] w-full rounded-[12px] border border-[var(--hm-field-line)] bg-[var(--hm-surface)] pl-10 pr-16 text-[13px] text-[var(--hm-ink)] placeholder:text-[var(--hm-muted)] focus:border-[var(--hm-brand)] focus:outline-none focus:ring-2 focus:ring-[var(--hm-accent-soft)]"
+              />
+              <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded-[6px] border border-[var(--hm-line)] bg-[var(--hm-surface-2)] px-1.5 py-0.5 font-mono text-[10.5px] font-medium text-[var(--hm-muted)] sm:inline-block">
+                Ctrl K
+              </kbd>
+
+              {matchingNav.length > 0 && (
+                <div className="hm-card absolute left-0 right-0 top-[48px] z-50 overflow-hidden py-1.5 shadow-xl">
+                  {matchingNav.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          setTab(item.id);
+                          setTenantSearch('');
+                        }}
+                        className="flex w-full items-center justify-between gap-2 px-3.5 py-2 text-left text-[13px] font-medium text-[var(--hm-ink)] hover:bg-[var(--hm-surface-2)]"
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <Icon className="h-4 w-4 text-[var(--hm-brand)]" />
+                          <span>{item.label}</span>
+                        </span>
+                        <span className="text-[11px] text-[var(--hm-muted)]">{item.group}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <ThemeSwitcher />
             <button
-              onClick={loadAll}
-              className="apple-btn-secondary !w-[34px] !px-0"
+              type="button"
+              onClick={() => {
+                setTab('tenants');
+                setShowCreate((v) => !v);
+              }}
+              className="hm-btn-brand"
+            >
+              <Plus className="h-4 w-4" strokeWidth={2.2} />
+              <span>Create</span>
+            </button>
+
+            <HelmoraThemeToggle />
+
+            <button
+              type="button"
+              onClick={() => void loadAll()}
               aria-label="Refresh"
+              title="Refresh platform data"
+              className="hm-icon-btn"
             >
-              <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.75} />
+              <RefreshCw className="h-[16px] w-[16px]" strokeWidth={1.8} />
             </button>
+
             <button
-              onClick={() => setShowCreate((v) => !v)}
-              className="apple-btn-primary"
+              type="button"
+              onClick={() => setTab('monitoring')}
+              aria-label="System Alerts"
+              title="System Monitoring & Alerts"
+              className="hm-icon-btn relative"
             >
-              <Plus className="h-4 w-4" strokeWidth={2} />
-              New Tenant
+              <Bell className="h-[16px] w-[16px]" strokeWidth={1.8} />
+              {(alertsTotal > 0 || (metrics?.pendingTenants ?? 0) > 0) && (
+                <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#e8a317] ring-2 ring-[var(--hm-surface)]" />
+              )}
             </button>
-            <button
-              onClick={logout}
-              className="apple-btn-secondary"
-            >
-              <LogOut className="h-3.5 w-3.5" strokeWidth={1.75} />
-              Sign Out
-            </button>
-          </div>
-        </div>
-      </header>
 
-      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
-        {error && (
-          <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-            <AlertCircle className="h-4 w-4 shrink-0" />
-            {error}
-          </div>
-        )}
-        {actionMsg && (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-            {actionMsg}
-          </div>
-        )}
-
-        {/* KPI Cards */}
-        {metrics && (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
-              <p className="text-xs font-medium text-[var(--label-2)]">Total Restaurants</p>
-              <p className="mt-1 font-mono text-2xl font-bold text-[var(--label)]">{metrics.totalTenants}</p>
-              <p className="mt-1 text-xs text-[var(--label-2)]">
-                {metrics.approvedTenants} approved · {metrics.pendingTenants} pending
-              </p>
-            </div>
-            <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
-              <p className="text-xs font-medium text-[var(--label-2)]">Estimated MRR</p>
-              <p className="mt-1 font-mono text-2xl font-bold text-[var(--label)]">{fmt(metrics.mrrEstimatePoisha)}</p>
-              <p className="mt-1 text-xs text-[var(--label-2)]">Active & trial billed plans</p>
-            </div>
-            <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
-              <p className="text-xs font-medium text-[var(--label-2)]">Platform Orders</p>
-              <p className="mt-1 font-mono text-2xl font-bold text-[var(--label)]">{metrics.totalOrders}</p>
-              <p className="mt-1 text-xs text-[var(--label-2)]">{metrics.activeOrders} active in kitchens</p>
-            </div>
-            <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
-              <p className="text-xs font-medium text-[var(--label-2)]">Open Complaints</p>
-              <p className="mt-1 font-mono text-2xl font-bold text-[var(--label)]">{metrics.openComplaints}</p>
-              <p className="mt-1 text-xs text-[var(--label-2)]">{metrics.suspendedTenants} suspended tenants</p>
-            </div>
-          </div>
-        )}
-
-        {/* Create Tenant Drawer */}
-        {showCreate && (
-          <form onSubmit={createTenant} className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-6 shadow-sm">
-            <h2 className="text-base font-bold text-[var(--label)]">Create Restaurant Tenant</h2>
-            <div className="mt-4 grid gap-3 sm:grid-cols-3">
-              <input
-                required
-                placeholder="Restaurant Name"
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-                className="h-11 rounded-xl border border-[var(--separator)] px-3 text-sm"
-              />
-              <input
-                required
-                placeholder="Owner Full Name"
-                value={ownerName}
-                onChange={(e) => setOwnerName(e.target.value)}
-                className="h-11 rounded-xl border border-[var(--separator)] px-3 text-sm"
-              />
-              <input
-                required
-                type="email"
-                placeholder="Owner Email"
-                value={ownerEmail}
-                onChange={(e) => setOwnerEmail(e.target.value)}
-                className="h-11 rounded-xl border border-[var(--separator)] px-3 text-sm"
-              />
-              <input
-                required
-                placeholder="Owner Phone"
-                value={ownerPhone}
-                onChange={(e) => setOwnerPhone(e.target.value)}
-                className="h-11 rounded-xl border border-[var(--separator)] px-3 text-sm"
-              />
-              <input
-                required
-                type="password"
-                minLength={8}
-                placeholder="Initial Password (8+ chars)"
-                value={ownerPassword}
-                onChange={(e) => setOwnerPassword(e.target.value)}
-                className="h-11 rounded-xl border border-[var(--separator)] px-3 text-sm"
-              />
-              <select
-                value={planCode}
-                onChange={(e) => setPlanCode(e.target.value as 'starter' | 'growth' | 'pro')}
-                className="h-11 rounded-xl border border-[var(--separator)] px-3 text-sm"
-              >
-                <option value="starter">Starter Plan</option>
-                <option value="growth">Growth Plan</option>
-                <option value="pro">Pro Plan</option>
-              </select>
-            </div>
-            <div className="mt-4 flex justify-end gap-2">
+            <div className="flex h-[42px] items-center gap-2.5 rounded-[12px] border border-[var(--hm-line)] bg-[var(--hm-surface)] pl-2 pr-2">
+              <div className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--hm-accent-soft)] text-[11px] font-bold text-[var(--hm-accent-text)]">
+                SA
+                <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-[#16a34a] ring-2 ring-[var(--hm-surface)]" />
+              </div>
+              <div className="hidden min-w-0 leading-tight sm:block">
+                <p className="truncate text-[12.5px] font-semibold text-[var(--hm-ink)]">Super Admin</p>
+                <p className="truncate text-[11px] text-[var(--hm-muted)]">Platform Ops</p>
+              </div>
               <button
                 type="button"
-                onClick={() => setShowCreate(false)}
-                className="min-h-[40px] rounded-xl border border-[var(--separator)] px-4 text-xs font-semibold text-[var(--label-2)]"
+                onClick={logout}
+                title="Sign Out"
+                aria-label="Sign Out"
+                className="ml-0.5 flex h-7 w-7 items-center justify-center rounded-[8px] text-[var(--hm-muted)] transition hover:bg-[var(--hm-danger-soft)] hover:text-[var(--hm-danger-text)]"
               >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={creating}
-                className="min-h-[40px] rounded-xl bg-[var(--accent-fill)] px-4 text-xs font-semibold text-white hover:brightness-105"
-              >
-                {creating ? 'Creating...' : 'Provision Tenant'}
+                <LogOut className="h-3.5 w-3.5" strokeWidth={1.9} />
               </button>
             </div>
-          </form>
-        )}
+          </div>
+        </header>
 
-        {/* Navigation Tabs */}
-        <div className="flex flex-wrap gap-2 border-b border-[var(--separator)] pb-2">
-          {[
-            { id: 'tenants', label: 'Restaurants & Approvals', icon: Building2 },
-            { id: 'plans', label: 'Plans & Coupons', icon: CreditCard },
-            { id: 'subscriptions', label: 'Subscriptions & Billing', icon: RefreshCw },
-            { id: 'finance', label: 'Finance & Payments', icon: Store },
-            { id: 'analytics', label: 'Platform Analytics', icon: BarChart3 },
-            { id: 'support', label: 'Customers & Support', icon: LifeBuoy },
-            { id: 'email', label: 'Email Center', icon: Mail },
-            { id: 'config', label: 'Platform Config', icon: Settings },
-            { id: 'security', label: 'Security & Audit Center', icon: ShieldCheck },
-            { id: 'audit', label: 'Platform Audit Log', icon: FileText },
-            { id: 'monitoring', label: 'System Monitoring', icon: Activity },
-          ].map((t) => {
-            const Icon = t.icon;
-            return (
-              <button
-                key={t.id}
-                onClick={() => setTab(t.id as 'tenants' | 'plans' | 'subscriptions' | 'finance' | 'analytics' | 'support' | 'email' | 'config' | 'security' | 'audit' | 'monitoring')}
-                className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl px-4 text-xs font-semibold transition ${
-                  tab === t.id ? 'bg-zinc-900 text-white' : 'bg-[var(--bg-cell)] text-[var(--label-2)] hover:bg-[var(--fill-2)]'
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-                {t.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Tenants Table */}
-        {tab === 'tenants' && (
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-3">
-              <div className="relative min-w-[200px] flex-1">
-                <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[var(--label-3)]" />
-                <input
-                  value={tenantSearch}
-                  onChange={(e) => setTenantSearch(e.target.value)}
-                  placeholder="Search restaurant name, slug, or email..."
-                  className="h-9 w-full rounded-xl border border-[var(--separator)] pl-9 pr-3 text-xs"
-                />
+        {/* Main Content Canvas */}
+        <main className="min-w-0 flex-1 px-4 pb-10 pt-3 sm:px-7">
+          <div className="mx-auto max-w-[1400px] space-y-5">
+            {/* Editorial Page Header */}
+            <header className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="text-[12.5px] text-[var(--hm-muted)]">
+                  Home <span className="mx-1 opacity-60">›</span> {activeMeta.group}{' '}
+                  <span className="mx-1 opacity-60">›</span>{' '}
+                  <span className="text-[var(--hm-text)]">{activeMeta.label}</span>
+                </p>
+                <h1 className="mt-1 text-[28px] font-semibold leading-[1.2] tracking-[-0.04em] text-[var(--hm-ink)] sm:text-[32px]">
+                  {tab === 'tenants' ? (
+                    <>
+                      Morning, <mark className="hm-hl">Super Admin</mark>
+                    </>
+                  ) : (
+                    activeMeta.label
+                  )}
+                </h1>
+                <p className="mt-1 text-[13.5px] text-[var(--hm-muted)]">
+                  {tab === 'tenants'
+                    ? `${formattedDate} · ${metrics?.totalOrders ?? 0} total orders, ${metrics?.pendingTenants ?? 0} tenants need approval.`
+                    : activeMeta.shortDesc}
+                </p>
               </div>
-              <select
-                value={tenantStatusFilter}
-                onChange={(e) => setTenantStatusFilter(e.target.value)}
-                className="h-9 rounded-xl border border-[var(--separator)] px-3 text-xs"
-              >
-                <option value="">All Statuses</option>
-                <option value="pending_verification">Pending Verification</option>
-                <option value="approved">Approved</option>
-                <option value="suspended">Suspended</option>
-                <option value="rejected">Rejected</option>
-              </select>
-            </div>
 
-          <div className="overflow-hidden rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)]">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-[var(--separator)] bg-[var(--fill-2)]/55 text-xs font-semibold uppercase tracking-wider text-[var(--label-2)]">
-                  <tr>
-                    <th className="px-4 py-3">Restaurant</th>
-                    <th className="px-4 py-3">Onboarding</th>
-                    <th className="px-4 py-3">Plan</th>
-                    <th className="px-4 py-3">Stats</th>
-                    <th className="px-4 py-3 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--separator)]">
-                  {tenants.map((t) => (
-                    <tr key={t.id} className="hover:bg-[var(--fill-2)]/55">
-                      <td className="px-4 py-3.5">
-                        <div className="font-semibold text-[var(--label)]">{t.name}</div>
-                        <div className="text-xs text-[var(--label-2)]">
-                          /{t.slug} · {t.city || 'BD'} · {t.owner_name || t.email}
+              <div className="flex flex-wrap items-center gap-2">
+                {tab === 'tenants' && (
+                  <div role="group" aria-label="Filter status" className="hm-seg">
+                    {[
+                      { v: '', l: 'All' },
+                      { v: 'approved', l: 'Approved' },
+                      { v: 'pending_verification', l: 'Pending' },
+                      { v: 'suspended', l: 'Suspended' },
+                    ].map((opt) => (
+                      <button
+                        key={opt.v || 'all'}
+                        type="button"
+                        aria-pressed={tenantStatusFilter === opt.v}
+                        onClick={() => setTenantStatusFilter(opt.v)}
+                        className="hm-seg-btn"
+                      >
+                        {opt.l}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => void loadAll()}
+                  className="hm-btn-ghost"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  Refresh
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setTab('analytics')}
+                  className="hm-btn-lime-soft"
+                >
+                  <BarChart3 className="h-4 w-4" />
+                  Analytics
+                </button>
+              </div>
+            </header>
+
+            {error && (
+              <div className="flex items-center gap-2 rounded-[14px] border border-[var(--hm-danger-text)]/25 bg-[var(--hm-danger-soft)] px-4 py-3 text-[13px] font-medium text-[var(--hm-danger-text)]">
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                {error}
+              </div>
+            )}
+            {actionMsg && (
+              <div className="flex items-center gap-2 rounded-[14px] border border-[var(--hm-ok-text)]/25 bg-[var(--hm-ok-soft)] px-4 py-3 text-[13px] font-medium text-[var(--hm-ok-text)]">
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                {actionMsg}
+              </div>
+            )}
+
+            {/* Create Tenant Form Drawer */}
+            {showCreate && (
+              <form onSubmit={createTenant} className="hm-card p-6">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-[16px] font-semibold text-[var(--hm-ink)]">Provision New Restaurant Tenant</h2>
+                    <p className="text-[12.5px] text-[var(--hm-muted)]">Creates and immediately approves the workspace with an owner login.</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowCreate(false)}
+                    className="hm-icon-btn !h-8 !w-8"
+                    aria-label="Close form"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+                <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                  <input
+                    required
+                    placeholder="Restaurant Name"
+                    value={newName}
+                    onChange={(e) => setNewName(e.target.value)}
+                    className="hm-field"
+                  />
+                  <input
+                    required
+                    placeholder="Owner Full Name"
+                    value={ownerName}
+                    onChange={(e) => setOwnerName(e.target.value)}
+                    className="hm-field"
+                  />
+                  <input
+                    required
+                    type="email"
+                    placeholder="Owner Email"
+                    value={ownerEmail}
+                    onChange={(e) => setOwnerEmail(e.target.value)}
+                    className="hm-field"
+                  />
+                  <input
+                    required
+                    placeholder="Owner Phone"
+                    value={ownerPhone}
+                    onChange={(e) => setOwnerPhone(e.target.value)}
+                    className="hm-field"
+                  />
+                  <input
+                    required
+                    type="password"
+                    minLength={8}
+                    placeholder="Initial Password (8+ chars)"
+                    value={ownerPassword}
+                    onChange={(e) => setOwnerPassword(e.target.value)}
+                    className="hm-field"
+                  />
+                  <select
+                    value={planCode}
+                    onChange={(e) => setPlanCode(e.target.value as 'starter' | 'growth' | 'pro')}
+                    className="hm-field"
+                  >
+                    <option value="starter">Starter Plan</option>
+                    <option value="growth">Growth Plan</option>
+                    <option value="pro">Pro Enterprise</option>
+                  </select>
+                </div>
+                <div className="mt-4 flex justify-end gap-2">
+                  <button type="button" onClick={() => setShowCreate(false)} className="hm-btn-ghost">
+                    Cancel
+                  </button>
+                  <button type="submit" disabled={creating} className="hm-btn-brand">
+                    {creating ? 'Provisioning…' : 'Provision Tenant'}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {/* OVERVIEW & TENANTS TAB (Helmora Dashboard Layout) */}
+            {tab === 'tenants' && metrics && (
+              <div className="space-y-5">
+                {/* Row 1 — Dark Hero MRR Card (5/12) + 6 KPI Cards (7/12) */}
+                <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+                  {/* Dark Hero MRR Card */}
+                  <div className="hm-hero-rev flex min-h-[340px] flex-col justify-between p-6 xl:col-span-5">
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-[13px] font-medium text-[#c2c3c4]">
+                          Estimated MRR · <span className="text-[#98999c]">Active &amp; trial plans</span>
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setTab('finance')}
+                          aria-label="Open Finance"
+                          className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
+                        >
+                          <ArrowUpRight className="h-4 w-4" />
+                        </button>
+                      </div>
+
+                      <div className="mt-3 flex flex-wrap items-center gap-3">
+                        <p className="text-[38px] font-semibold leading-none tracking-[-0.05em] tabular-nums text-white sm:text-[42px]">
+                          {fmt(metrics.mrrEstimatePoisha)}
+                        </p>
+                        <span className="hm-pill hm-pill-lime">
+                          ↑ {metrics.approvedTenants} live
+                        </span>
+                      </div>
+                      <p className="mt-2 text-[12.5px] text-[#98999c]">
+                        {metrics.totalTenants} total restaurants · {metrics.totalOrders} orders processed
+                      </p>
+
+                      {/* Approval Goal Bar */}
+                      <div className="mt-5">
+                        <div className="flex items-center justify-between text-[12px]">
+                          <span className="text-[#c2c3c4]">Tenant approval rate</span>
+                          <span className="font-semibold tabular-nums text-white">{approvalPct}% approved</span>
                         </div>
-                      </td>
-                      <td className="px-4 py-3.5">
-                        <div className="flex flex-wrap gap-1.5">
-                          <StatusBadge tone={orderStatusTone(t.onboarding_status)}>
-                            {t.onboarding_status.replace('_', ' ')}
-                          </StatusBadge>
-                          <StatusBadge tone={orderStatusTone(t.operational_status)}>
-                            {t.operational_status}
-                          </StatusBadge>
+                        <div className="relative mt-2 h-2.5 w-full overflow-hidden rounded-full bg-white/12">
+                          <div
+                            className="h-full rounded-full bg-[#c8f03c] transition-all"
+                            style={{ width: `${Math.max(8, approvalPct)}%` }}
+                          />
+                          <span
+                            aria-hidden="true"
+                            className="absolute bottom-0 top-0 w-[2px] bg-white/80"
+                            style={{ left: '67%' }}
+                          />
                         </div>
-                      </td>
-                      <td className="px-4 py-3.5">
-                        <div className="font-medium text-[var(--label)]">{t.plan_name || 'None'}</div>
-                        <div className="text-xs text-[var(--label-2)]">{t.subscription_status || 'inactive'}</div>
-                      </td>
-                      <td className="px-4 py-3.5 font-mono text-xs text-[var(--label-2)]">
-                        {t.table_count} tables · {t.order_count} orders · {t.branch_count ?? 1} branches
-                      </td>
-                      <td className="px-4 py-3.5">
-                        <div className="flex flex-wrap justify-end gap-2">
+                        <div className="mt-1.5 flex items-center justify-between text-[11px] text-[#98999c]">
+                          <span>Pending {metrics.pendingTenants}</span>
+                          <span>Target pace 67%</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* 5-Column Vertical Bar Chart */}
+                    <div className="mt-6 grid grid-cols-5 items-end gap-2.5">
+                      {mrrBars.map((bar) => (
+                        <div key={bar.label} className="flex flex-col items-start gap-1.5">
+                          <div className="flex h-[82px] w-full items-end">
+                            <div
+                              className={`w-full rounded-[8px] transition-all ${
+                                bar.current ? 'hm-hatched-lime' : 'bg-white/15'
+                              }`}
+                              style={{ height: `${bar.pct}%` }}
+                            />
+                          </div>
+                          <div className="leading-tight">
+                            <p className={`text-[11px] font-semibold tabular-nums ${bar.current ? 'text-[#c8f03c]' : 'text-white'}`}>
+                              {bar.amt}
+                            </p>
+                            <p className="text-[10.5px] text-[#98999c]">{bar.label}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Right 6 Crisp KPI Cards (3×2) */}
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:col-span-7">
+                    <div className="hm-card flex flex-col justify-between p-5">
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="text-[13px] font-medium text-[var(--hm-muted)]">Total restaurants</p>
+                          <div className="hm-icon-lime shrink-0">
+                            <Building2 className="h-4 w-4" strokeWidth={1.85} />
+                          </div>
+                        </div>
+                        <p className="mt-2 text-[30px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
+                          {metrics.totalTenants}
+                        </p>
+                        <div className="mt-2 flex items-center gap-2">
+                          <span className="hm-pill hm-pill-ok">↑ {metrics.approvedTenants} active</span>
+                        </div>
+                      </div>
+                      <svg viewBox="0 0 120 34" className="mt-3 h-9 w-full" aria-hidden="true">
+                        {[36, 48, 42, 60, 56, 72, 68, 82, 74, 92, 86, 100].map((v, i) => (
+                          <rect
+                            key={i}
+                            x={i * 10 + 1}
+                            y={34 - Math.round((v / 100) * 30)}
+                            width="6"
+                            height={Math.round((v / 100) * 30)}
+                            rx="2"
+                            fill="var(--hm-brand)"
+                            opacity={0.45 + (i / 12) * 0.55}
+                          />
+                        ))}
+                      </svg>
+                    </div>
+
+                    <div className="hm-card flex flex-col justify-between p-5">
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="text-[13px] font-medium text-[var(--hm-muted)]">Platform orders</p>
+                          <div className="hm-icon-amber shrink-0">
+                            <ShoppingBag className="h-4 w-4" strokeWidth={1.85} />
+                          </div>
+                        </div>
+                        <p className="mt-2 text-[30px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
+                          {metrics.totalOrders}
+                        </p>
+                        <div className="mt-2 flex items-center gap-2">
+                          <span className="hm-pill hm-pill-info">{metrics.activeOrders} active</span>
+                        </div>
+                      </div>
+                      <svg viewBox="0 0 120 34" className="mt-3 h-9 w-full" aria-hidden="true">
+                        <path d="M0 28 L18 24 L36 22 L54 17 L72 20 L90 12 L108 14 L120 6" fill="none" stroke="#f2a33a" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                        <path d="M0 28 L18 24 L36 22 L54 17 L72 20 L90 12 L108 14 L120 6 L120 34 L0 34 Z" fill="#f2a33a" opacity="0.14" />
+                      </svg>
+                    </div>
+
+                    <div className="hm-card flex flex-col justify-between p-5">
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="text-[13px] font-medium text-[var(--hm-muted)]">Approval rate</p>
+                          <div className="hm-icon-olive shrink-0">
+                            <TrendingUp className="h-4 w-4" strokeWidth={1.85} />
+                          </div>
+                        </div>
+                        <p className="mt-2 text-[30px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
+                          {approvalPct}<span className="ml-0.5 text-[16px] font-medium text-[var(--hm-muted)]">%</span>
+                        </p>
+                        <div className="mt-2 flex items-center gap-2">
+                          <span className={metrics.pendingTenants > 0 ? 'hm-pill hm-pill-warn' : 'hm-pill hm-pill-ok'}>
+                            {metrics.pendingTenants} pending
+                          </span>
+                        </div>
+                      </div>
+                      <svg viewBox="0 0 120 34" className="mt-3 h-9 w-full" aria-hidden="true">
+                        <path d="M0 22 L18 26 L36 16 L54 20 L72 12 L90 16 L108 8 L120 12" fill="none" stroke="var(--hm-brand)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </div>
+
+                    <div className="hm-card flex flex-col justify-between p-5">
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-[13px] font-medium text-[var(--hm-muted)]">Active kitchens</p>
+                        <div className="hm-icon-lime shrink-0">
+                          <Clock className="h-4 w-4" strokeWidth={1.85} />
+                        </div>
+                      </div>
+                      <p className="mt-3 text-[28px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
+                        {metrics.activeOrders}
+                      </p>
+                      <div className="mt-2.5 flex items-center gap-2">
+                        <span className="hm-pill hm-pill-ok">Live queue</span>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setTab('support')}
+                      className="hm-card flex flex-col justify-between p-5 text-left transition hover:border-[#f2a33a]"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-[13px] font-medium text-[var(--hm-muted)]">Open complaints</p>
+                        <div className="hm-icon-amber shrink-0">
+                          <LifeBuoy className="h-4 w-4" strokeWidth={1.85} />
+                        </div>
+                      </div>
+                      <p className="mt-3 text-[28px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
+                        {metrics.openComplaints}
+                      </p>
+                      <div className="mt-2.5 flex items-center gap-2">
+                        <span className={metrics.openComplaints > 0 ? 'hm-pill hm-pill-warn' : 'hm-pill hm-pill-ok'}>
+                          {metrics.openComplaints > 0 ? 'Needs review' : 'SLA 100%'}
+                        </span>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setTab('monitoring')}
+                      className="hm-card flex flex-col justify-between p-5 text-left transition hover:border-[var(--hm-brand)]"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-[13px] font-medium text-[var(--hm-muted)]">System alerts</p>
+                        <div className="hm-icon-olive shrink-0">
+                          <Activity className="h-4 w-4" strokeWidth={1.85} />
+                        </div>
+                      </div>
+                      <p className="mt-3 text-[28px] font-semibold leading-none tracking-[-0.04em] tabular-nums text-[var(--hm-ink)]">
+                        {alertsTotal}
+                      </p>
+                      <div className="mt-2.5 flex items-center gap-2">
+                        <span className={alertsTotal > 0 ? 'hm-pill hm-pill-danger' : 'hm-pill hm-pill-ok'}>
+                          {monitoring?.health.productionDbReady ? '● Postgres Ready' : '● Local DB'}
+                        </span>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Row 2 — Tenants Table (8/12) + Right Attention & Plan Donut (4/12) */}
+                <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+                  {/* Tenants Table Card (Helmora shop-orders.html styling) */}
+                  <section className="hm-card overflow-hidden xl:col-span-8">
+                    <div className="flex flex-wrap items-center justify-between gap-3 p-5">
+                      <div>
+                        <h2 className="text-[16px] font-semibold tracking-[-0.015em] text-[var(--hm-ink)]">
+                          All restaurants
+                        </h2>
+                        <p className="text-[12.5px] text-[var(--hm-muted)]">
+                          Pending verifications pinned first
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <input
+                          type="search"
+                          value={tenantSearch}
+                          onChange={(e) => setTenantSearch(e.target.value)}
+                          placeholder="Filter name or slug…"
+                          className="hm-field !h-9 w-[190px]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowCreate(true)}
+                          className="hm-btn-brand !h-9 !px-3.5 !text-[12.5px]"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          New
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Underlined status tabs */}
+                    <div className="flex gap-5 overflow-x-auto border-b border-[var(--hm-line-soft)] px-5">
+                      {[
+                        { v: '', l: 'All', cnt: metrics.totalTenants },
+                        { v: 'approved', l: 'Approved', cnt: metrics.approvedTenants },
+                        { v: 'pending_verification', l: 'Pending', cnt: metrics.pendingTenants },
+                        { v: 'suspended', l: 'Suspended', cnt: metrics.suspendedTenants },
+                      ].map((f) => {
+                        const active = tenantStatusFilter === f.v;
+                        return (
                           <button
-                            onClick={() => setSelectedTenantId(t.id)}
-                            className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-2.5 text-xs font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
+                            key={f.v || 'all'}
+                            type="button"
+                            onClick={() => setTenantStatusFilter(f.v)}
+                            className={`flex shrink-0 items-center gap-1.5 border-b-2 pb-2.5 text-[13px] transition ${
+                              active
+                                ? 'border-[var(--hm-ink)] font-semibold text-[var(--hm-ink)]'
+                                : 'border-transparent font-medium text-[var(--hm-muted)] hover:text-[var(--hm-ink)]'
+                            }`}
                           >
-                            <Eye className="h-3.5 w-3.5" />
-                            Manage
+                            <span>{f.l}</span>
+                            <span
+                              className={`rounded-full px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums ${
+                                active ? 'bg-[#c8f03c] text-[#16181d]' : 'bg-[var(--hm-surface-2)] text-[var(--hm-muted)]'
+                              }`}
+                            >
+                              {f.cnt}
+                            </span>
                           </button>
-                          <a
-                            href={`${APP_URLS.customer}/r/${t.slug}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-[var(--separator)] px-2.5 text-xs font-medium text-[var(--label)] hover:bg-[var(--fill-2)]/55"
+                        );
+                      })}
+                    </div>
+
+                    <div className="overflow-x-auto p-4">
+                      <table className="hm-table">
+                        <thead>
+                          <tr>
+                            <th>Restaurant</th>
+                            <th>Status</th>
+                            <th>Plan</th>
+                            <th>Activity</th>
+                            <th className="!text-right">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {tenants.map((t, idx) => {
+                            const ob = statusPill(t.onboarding_status);
+                            const op = statusPill(t.operational_status);
+                            return (
+                              <tr key={t.id}>
+                                <td>
+                                  <div className="flex items-center gap-2.5">
+                                    <span
+                                      className={`flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                                        AVATAR_TONES[idx % AVATAR_TONES.length]
+                                      }`}
+                                    >
+                                      {getInitials(t.name)}
+                                    </span>
+                                    <div className="min-w-0 leading-tight">
+                                      <p className="truncate font-semibold text-[var(--hm-ink)]">{t.name}</p>
+                                      <p className="truncate text-[11.5px] text-[var(--hm-muted)]">
+                                        /{t.slug} · {t.city || 'BD'} · {t.owner_name || t.email}
+                                      </p>
+                                    </div>
+                                  </div>
+                                </td>
+                                <td>
+                                  <div className="flex flex-wrap gap-1.5">
+                                    <span className={ob.cls}>
+                                      <span className="hm-pill-dot" style={{ background: ob.dot }} />
+                                      <span className="capitalize">{t.onboarding_status.replace('_', ' ')}</span>
+                                    </span>
+                                    <span className={op.cls}>
+                                      <span className="hm-pill-dot" style={{ background: op.dot }} />
+                                      <span className="capitalize">{t.operational_status}</span>
+                                    </span>
+                                  </div>
+                                </td>
+                                <td>
+                                  <p className="font-medium text-[var(--hm-ink)]">{t.plan_name || 'None'}</p>
+                                  <p className="text-[11.5px] capitalize text-[var(--hm-muted)]">
+                                    {t.subscription_status || 'inactive'}
+                                  </p>
+                                </td>
+                                <td className="font-mono text-[12px] tabular-nums text-[var(--hm-muted)]">
+                                  {t.table_count}t · {t.order_count}o · {t.branch_count ?? 1}b
+                                </td>
+                                <td>
+                                  <div className="flex flex-wrap justify-end gap-1.5">
+                                    <button
+                                      type="button"
+                                      onClick={() => setSelectedTenantId(t.id)}
+                                      className="hm-btn-ghost !h-8 !px-2.5 !text-[12px]"
+                                    >
+                                      <Eye className="h-3.5 w-3.5" />
+                                      Manage
+                                    </button>
+                                    <a
+                                      href={`${APP_URLS.customer}/r/${t.slug}`}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="hm-icon-btn !h-8 !w-8"
+                                      title="Preview live menu"
+                                    >
+                                      <Store className="h-3.5 w-3.5" />
+                                    </a>
+                                    {t.onboarding_status === 'pending_verification' && (
+                                      <button
+                                        type="button"
+                                        onClick={() => void tenantAction(t.id, 'approve')}
+                                        className="hm-btn-lime-soft !h-8 !px-2.5 !text-[12px]"
+                                      >
+                                        Approve
+                                      </button>
+                                    )}
+                                    {t.onboarding_status === 'approved' && (
+                                      <button
+                                        type="button"
+                                        onClick={() => void tenantAction(t.id, 'suspend')}
+                                        className="inline-flex h-8 items-center gap-1 rounded-[10px] border border-[var(--hm-danger-text)]/25 bg-[var(--hm-danger-soft)] px-2.5 text-[12px] font-semibold text-[var(--hm-danger-text)] transition hover:opacity-90"
+                                      >
+                                        <Ban className="h-3 w-3" />
+                                        Suspend
+                                      </button>
+                                    )}
+                                    {t.onboarding_status === 'suspended' && (
+                                      <button
+                                        type="button"
+                                        onClick={() => void tenantAction(t.id, 'unsuspend')}
+                                        className="hm-btn-brand !h-8 !px-2.5 !text-[12px]"
+                                      >
+                                        Unsuspend
+                                      </button>
+                                    )}
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <div className="flex items-center justify-between border-t border-[var(--hm-line-soft)] px-5 py-3 text-[12.5px] text-[var(--hm-muted)]">
+                      <span>Showing {tenants.length} of {metrics.totalTenants} restaurants</span>
+                      <button
+                        type="button"
+                        onClick={() => setTab('analytics')}
+                        className="font-semibold text-[var(--hm-brand-text)] hover:underline"
+                      >
+                        Full analytics →
+                      </button>
+                    </div>
+                  </section>
+
+                  {/* Right Column: Needs Attention + Tenants by Plan Donut */}
+                  <div className="space-y-4 xl:col-span-4">
+                    {/* Needs Your Attention */}
+                    <section className="hm-card p-5">
+                      <h2 className="text-[16px] font-semibold tracking-[-0.015em] text-[var(--hm-ink)]">
+                        Needs your attention
+                      </h2>
+                      <p className="mt-0.5 text-[12.5px] text-[var(--hm-muted)]">
+                        Pending approvals &amp; escalations
+                      </p>
+
+                      <div className="mt-4 divide-y divide-[var(--hm-line-soft)]">
+                        {pendingList.length === 0 ? (
+                          <div className="flex items-center gap-3 py-3 text-[13px] text-[var(--hm-muted)]">
+                            <div className="hm-icon-lime shrink-0">
+                              <CheckCircle2 className="h-4 w-4" />
+                            </div>
+                            <span>All pending restaurants reviewed.</span>
+                          </div>
+                        ) : (
+                          pendingList.slice(0, 3).map((t) => (
+                            <div key={t.id} className="flex items-center justify-between gap-3 py-3 first:pt-0">
+                              <div className="flex min-w-0 items-center gap-3">
+                                <div className="hm-icon-amber shrink-0">
+                                  <Building2 className="h-4 w-4" />
+                                </div>
+                                <div className="min-w-0">
+                                  <p className="truncate text-[13px] font-semibold text-[var(--hm-ink)]">{t.name}</p>
+                                  <p className="truncate text-[11.5px] text-[var(--hm-muted)]">
+                                    {t.city || 'BD'} · {t.plan_name || 'Starter'}
+                                  </p>
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => void tenantAction(t.id, 'approve')}
+                                className="hm-btn-lime-soft !h-8 shrink-0 !px-3 !text-[12px]"
+                              >
+                                Approve
+                              </button>
+                            </div>
+                          ))
+                        )}
+
+                        <div className="flex items-center justify-between gap-3 py-3 last:pb-0">
+                          <div className="flex min-w-0 items-center gap-3">
+                            <div className="hm-icon-olive shrink-0">
+                              <ShieldCheck className="h-4 w-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <p className="truncate text-[13px] font-semibold text-[var(--hm-ink)]">
+                                Security &amp; Audit
+                              </p>
+                              <p className="truncate text-[11.5px] text-[var(--hm-muted)]">
+                                {alertsTotal} alerts in last 24h
+                              </p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setTab('security')}
+                            className="hm-btn-ghost !h-8 shrink-0 !px-3 !text-[12px]"
                           >
-                            <Store className="h-3.5 w-3.5" />
-                            Menu
-                          </a>
-                          {t.onboarding_status === 'pending_verification' && (
-                            <button
-                              onClick={() => tenantAction(t.id, 'approve')}
-                              className="inline-flex min-h-[32px] items-center gap-1 rounded-lg bg-emerald-700 px-2.5 text-xs font-semibold text-white hover:bg-emerald-800"
-                            >
-                              <CheckCircle2 className="h-3.5 w-3.5" />
-                              Approve
-                            </button>
-                          )}
-                          {t.onboarding_status === 'approved' && (
-                            <button
-                              onClick={() => tenantAction(t.id, 'suspend')}
-                              className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-rose-200 px-2.5 text-xs font-semibold text-rose-700 hover:bg-rose-50"
-                            >
-                              <Ban className="h-3.5 w-3.5" />
-                              Suspend
-                            </button>
-                          )}
-                          {t.onboarding_status === 'suspended' && (
-                            <button
-                              onClick={() => tenantAction(t.id, 'unsuspend')}
-                              className="inline-flex min-h-[32px] items-center gap-1 rounded-lg bg-zinc-900 px-2.5 text-xs font-semibold text-white"
-                            >
-                              Unsuspend
-                            </button>
-                          )}
+                            Open
+                          </button>
                         </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-          </div>
-        )}
+                      </div>
+                    </section>
 
-        {/* Plans & Coupons Tab */}
-        {tab === 'plans' && <PlansCouponsPanel onUpdated={loadAll} />}
-
-        {/* Subscriptions & Billing Tab */}
-        {tab === 'subscriptions' && <SubscriptionsInvoicesPanel />}
-
-        {/* Finance & Payments Tab */}
-        {tab === 'finance' && (
-          <FinanceBillingPanel
-            restaurants={tenants.map((t) => ({ id: t.id, name: t.name, slug: t.slug }))}
-          />
-        )}
-
-        {/* Customers & Support Tab */}
-        {tab === 'support' && (
-          <SupportCustomersPanel
-            restaurants={tenants.map((t) => ({ id: t.id, name: t.name, slug: t.slug }))}
-          />
-        )}
-
-        {/* Audit Log Tab */}
-        {tab === 'audit' && (
-          <div className="overflow-hidden rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)]">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-[var(--separator)] bg-[var(--fill-2)]/55 font-semibold uppercase tracking-wider text-[var(--label-2)]">
-                  <tr>
-                    <th className="px-4 py-3">Time</th>
-                    <th className="px-4 py-3">Action</th>
-                    <th className="px-4 py-3">Actor</th>
-                    <th className="px-4 py-3">Tenant</th>
-                    <th className="px-4 py-3">Reason</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--separator)]">
-                  {auditLogs.map((l) => (
-                    <tr key={l.id}>
-                      <td className="whitespace-nowrap px-4 py-3 font-mono text-[var(--label-2)]">
-                        {new Date(l.created_at).toLocaleString()}
-                      </td>
-                      <td className="px-4 py-3 font-mono font-semibold text-[var(--label)]">{l.action}</td>
-                      <td className="px-4 py-3 text-[var(--label)]">
-                        {l.actor_email || l.actor_role} ({l.actor_role})
-                      </td>
-                      <td className="px-4 py-3 text-[var(--label-2)]">{l.restaurant_name || 'Platform'}</td>
-                      <td className="px-4 py-3 text-[var(--label-2)]">{l.reason || '—'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
-        {tab === 'email' && <EmailCenterTab />}
-        {tab === 'config' && <PlatformConfigPanel />}
-        {tab === 'security' && <SecurityCenterPanel />}
-        {tab === 'analytics' && <PlatformAnalyticsPanel onSelectTenant={(id) => setSelectedTenantId(id)} />}
-
-        {/* Monitoring Tab */}
-        {tab === 'monitoring' && monitoring && (
-          <div className="space-y-6">
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
-                <p className="text-xs font-medium text-[var(--label-2)]">Database & Migration</p>
-                <p className="mt-1 font-mono text-base font-bold text-[var(--label)]">
-                  {monitoring.health.dbEngine} ({monitoring.health.productionDbReady ? 'PostgreSQL' : 'Local PGlite'})
-                </p>
-                <p className="mt-1 truncate font-mono text-xs text-[var(--label-2)]">
-                  {monitoring.health.migrationVersion}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
-                <p className="text-xs font-medium text-[var(--label-2)]">Email & Payment Providers</p>
-                <p className="mt-1 font-mono text-base font-bold text-[var(--label)]">
-                  Email: {monitoring.health.emailProvider}
-                </p>
-                <p className="mt-1 text-xs text-[var(--label-2)]">
-                  SSLCommerz: {monitoring.health.paymentGatewayMode} (
-                  {monitoring.health.paymentCredentialsConfigured ? 'keys set' : 'no keys'})
-                </p>
-              </div>
-              <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
-                <p className="text-xs font-medium text-[var(--label-2)]">Realtime SSE Bus</p>
-                <p className="mt-1 font-mono text-base font-bold text-[var(--label)]">
-                  {monitoring.health.realtime.totalSubscribers} subscribers
-                </p>
-                <p className="mt-1 text-xs text-[var(--label-2)]">
-                  {monitoring.health.realtime.restaurantChannels} KDS · {monitoring.health.realtime.orderChannels} order streams
-                </p>
-              </div>
-              <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
-                <p className="text-xs font-medium text-[var(--label-2)]">24h Failure & Security Alerts</p>
-                <p className="mt-1 font-mono text-base font-bold text-[var(--label)]">
-                  {monitoring.alerts.failedPayments24h + monitoring.alerts.failedEmails24h + monitoring.alerts.failedWebhooks24h} alerts
-                </p>
-                <p className="mt-1 text-xs text-[var(--label-2)]">
-                  {monitoring.alerts.reconciliationNeeded} recon · {monitoring.alerts.lockedAccounts} locked users · {monitoring.alerts.overdueOrders} overdue
-                </p>
-              </div>
-            </div>
-
-            <div className="grid gap-6 lg:grid-cols-2">
-              <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
-                <h3 className="text-sm font-bold text-[var(--label)]">Recent Email Delivery Failures</h3>
-                {monitoring.recentFailedEmails.length === 0 ? (
-                  <p className="mt-3 text-xs text-[var(--label-2)]">No email delivery failures recorded.</p>
-                ) : (
-                  <div className="mt-3 space-y-2">
-                    {monitoring.recentFailedEmails.map((em) => (
-                      <div key={em.id} className="rounded-xl border border-rose-100 bg-rose-50/50 p-3 text-xs">
-                        <div className="flex items-center justify-between font-semibold text-[var(--label)]">
-                          <span>{em.recipient_email} ({em.template_code})</span>
-                          <span className="font-mono text-rose-700">{em.provider}</span>
+                    {/* Tenants by Plan Donut */}
+                    <section className="hm-card p-5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <h2 className="text-[16px] font-semibold tracking-[-0.015em] text-[var(--hm-ink)]">
+                            Tenants by plan
+                          </h2>
+                          <p className="text-[12.5px] text-[var(--hm-muted)]">Subscription tier mix</p>
                         </div>
-                        <p className="mt-1 text-[var(--label-2)]">{em.error_message || 'Delivery failed'}</p>
+                        <button
+                          type="button"
+                          onClick={() => setTab('plans')}
+                          className="text-[12.5px] font-semibold text-[var(--hm-brand-text)] hover:underline"
+                        >
+                          Plans →
+                        </button>
                       </div>
-                    ))}
-                  </div>
-                )}
-              </div>
 
-              <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-5">
-                <h3 className="text-sm font-bold text-[var(--label)]">Webhook & Payment Reconciliation Alerts</h3>
-                {monitoring.recentFailedWebhooks.length === 0 && monitoring.reconciliationPayments.length === 0 ? (
-                  <p className="mt-3 text-xs text-[var(--label-2)]">No webhook failures or payment mismatches.</p>
-                ) : (
-                  <div className="mt-3 space-y-2">
-                    {monitoring.reconciliationPayments.map((rp) => (
-                      <div key={rp.id} className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs">
-                        <p className="font-semibold text-amber-900">
-                          {rp.restaurant_name} · Order #{rp.token_number} ({fmt(Number(rp.amount_poisha))})
-                        </p>
-                        <p className="mt-1 text-amber-800">{rp.reconciliation_note || 'Needs manual reconciliation'}</p>
+                      <div className="my-4 flex items-center justify-center">
+                        <div className="relative h-[148px] w-[148px]">
+                          <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
+                            <circle cx="60" cy="60" r={donutR} fill="none" stroke="var(--hm-surface-2)" strokeWidth="18" />
+                            {planSegments.map((seg) => {
+                              const len = (seg.count / planSum) * donutCirc;
+                              const gap = seg.count > 0 ? Math.min(3, len) : 0;
+                              const dash = Math.max(0, len - gap);
+                              const offset = -donutAccum;
+                              donutAccum += len;
+                              if (seg.count === 0) return null;
+                              return (
+                                <circle
+                                  key={seg.label}
+                                  cx="60"
+                                  cy="60"
+                                  r={donutR}
+                                  fill="none"
+                                  stroke={seg.color}
+                                  strokeWidth="18"
+                                  strokeDasharray={`${dash} ${donutCirc}`}
+                                  strokeDashoffset={offset}
+                                />
+                              );
+                            })}
+                          </svg>
+                          <div className="absolute inset-0 flex flex-col items-center justify-center">
+                            <p className="text-[24px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-[var(--hm-ink)]">
+                              {tenants.length}
+                            </p>
+                            <p className="mt-1 text-[11px] text-[var(--hm-muted)]">Tenants</p>
+                          </div>
+                        </div>
                       </div>
-                    ))}
-                    {monitoring.recentFailedWebhooks.map((wh) => (
-                      <div key={wh.id} className="rounded-xl border border-rose-100 bg-rose-50/50 p-3 text-xs">
-                        <p className="font-semibold text-[var(--label)]">
-                          {wh.restaurant_name || 'Unknown'} · {wh.external_event_id}
-                        </p>
-                        <p className="mt-1 text-rose-700">{wh.error_message || wh.processing_status}</p>
+
+                      <div className="space-y-2 text-[12.5px]">
+                        {planSegments.map((seg) => (
+                          <div key={seg.label} className="flex items-center justify-between gap-2">
+                            <span className="flex items-center gap-2 text-[var(--hm-text)]">
+                              <span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: seg.color }} />
+                              {seg.label}
+                            </span>
+                            <span className="font-semibold tabular-nums text-[var(--hm-ink)]">{seg.count}</span>
+                          </div>
+                        ))}
                       </div>
-                    ))}
+                    </section>
                   </div>
-                )}
+                </div>
               </div>
-            </div>
+            )}
+
+            {/* Child Tabs */}
+            {tab === 'plans' && <PlansCouponsPanel onUpdated={loadAll} />}
+            {tab === 'subscriptions' && <SubscriptionsInvoicesPanel />}
+            {tab === 'finance' && (
+              <FinanceBillingPanel
+                restaurants={tenants.map((t) => ({ id: t.id, name: t.name, slug: t.slug }))}
+              />
+            )}
+            {tab === 'support' && (
+              <SupportCustomersPanel
+                restaurants={tenants.map((t) => ({ id: t.id, name: t.name, slug: t.slug }))}
+              />
+            )}
+            {tab === 'email' && <EmailCenterTab />}
+            {tab === 'config' && <PlatformConfigPanel />}
+            {tab === 'security' && <SecurityCenterPanel />}
+            {tab === 'analytics' && <PlatformAnalyticsPanel onSelectTenant={(id) => setSelectedTenantId(id)} />}
+
+            {/* Audit Log Tab */}
+            {tab === 'audit' && (
+              <section className="hm-card overflow-hidden p-4">
+                <div className="overflow-x-auto">
+                  <table className="hm-table">
+                    <thead>
+                      <tr>
+                        <th>Time</th>
+                        <th>Action</th>
+                        <th>Actor</th>
+                        <th>Tenant</th>
+                        <th>Reason</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {auditLogs.map((l) => (
+                        <tr key={l.id}>
+                          <td className="whitespace-nowrap font-mono text-[12px] text-[var(--hm-muted)]">
+                            {new Date(l.created_at).toLocaleString()}
+                          </td>
+                          <td className="font-mono text-[12px] font-semibold text-[var(--hm-ink)]">{l.action}</td>
+                          <td className="text-[12.5px]">
+                            {l.actor_email || l.actor_role} ({l.actor_role})
+                          </td>
+                          <td className="text-[12.5px] text-[var(--hm-muted)]">{l.restaurant_name || 'Platform'}</td>
+                          <td className="text-[12.5px] text-[var(--hm-muted)]">{l.reason || '—'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            )}
+
+            {/* System Monitoring Tab */}
+            {tab === 'monitoring' && monitoring && (
+              <div className="space-y-5">
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="hm-card p-5">
+                    <p className="text-[12.5px] font-medium text-[var(--hm-muted)]">Database &amp; Migration</p>
+                    <p className="mt-1.5 font-mono text-[16px] font-semibold text-[var(--hm-ink)]">
+                      {monitoring.health.dbEngine} ({monitoring.health.productionDbReady ? 'PostgreSQL' : 'PGlite'})
+                    </p>
+                    <p className="mt-1 truncate font-mono text-[11.5px] text-[var(--hm-muted)]">
+                      {monitoring.health.migrationVersion}
+                    </p>
+                  </div>
+                  <div className="hm-card p-5">
+                    <p className="text-[12.5px] font-medium text-[var(--hm-muted)]">Email &amp; Payment Providers</p>
+                    <p className="mt-1.5 font-mono text-[16px] font-semibold text-[var(--hm-ink)]">
+                      Email: {monitoring.health.emailProvider}
+                    </p>
+                    <p className="mt-1 text-[12px] text-[var(--hm-muted)]">
+                      SSLCommerz: {monitoring.health.paymentGatewayMode} (
+                      {monitoring.health.paymentCredentialsConfigured ? 'keys set' : 'no keys'})
+                    </p>
+                  </div>
+                  <div className="hm-card p-5">
+                    <p className="text-[12.5px] font-medium text-[var(--hm-muted)]">Realtime SSE Bus</p>
+                    <p className="mt-1.5 font-mono text-[16px] font-semibold text-[var(--hm-ink)]">
+                      {monitoring.health.realtime.totalSubscribers} subscribers
+                    </p>
+                    <p className="mt-1 text-[12px] text-[var(--hm-muted)]">
+                      {monitoring.health.realtime.restaurantChannels} KDS · {monitoring.health.realtime.orderChannels} orders
+                    </p>
+                  </div>
+                  <div className="hm-card p-5">
+                    <p className="text-[12.5px] font-medium text-[var(--hm-muted)]">24h Failure &amp; Security Alerts</p>
+                    <p className="mt-1.5 font-mono text-[16px] font-semibold text-[var(--hm-ink)]">
+                      {alertsTotal} alerts
+                    </p>
+                    <p className="mt-1 text-[12px] text-[var(--hm-muted)]">
+                      {monitoring.alerts.reconciliationNeeded} recon · {monitoring.alerts.lockedAccounts} locked · {monitoring.alerts.overdueOrders} overdue
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid gap-4 lg:grid-cols-2">
+                  <div className="hm-card p-5">
+                    <h3 className="text-[15px] font-semibold text-[var(--hm-ink)]">Recent Email Delivery Failures</h3>
+                    {monitoring.recentFailedEmails.length === 0 ? (
+                      <p className="mt-3 text-[13px] text-[var(--hm-muted)]">No email delivery failures recorded.</p>
+                    ) : (
+                      <div className="mt-3 space-y-2">
+                        {monitoring.recentFailedEmails.map((em) => (
+                          <div key={em.id} className="hm-subtile p-3 text-[12.5px]">
+                            <div className="flex items-center justify-between font-semibold text-[var(--hm-ink)]">
+                              <span>{em.recipient_email} ({em.template_code})</span>
+                              <span className="hm-pill hm-pill-danger">{em.provider}</span>
+                            </div>
+                            <p className="mt-1 text-[var(--hm-muted)]">{em.error_message || 'Delivery failed'}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="hm-card p-5">
+                    <h3 className="text-[15px] font-semibold text-[var(--hm-ink)]">Webhook &amp; Payment Reconciliation</h3>
+                    {monitoring.recentFailedWebhooks.length === 0 && monitoring.reconciliationPayments.length === 0 ? (
+                      <p className="mt-3 text-[13px] text-[var(--hm-muted)]">No webhook failures or payment mismatches.</p>
+                    ) : (
+                      <div className="mt-3 space-y-2">
+                        {monitoring.reconciliationPayments.map((rp) => (
+                          <div key={rp.id} className="rounded-[12px] bg-[var(--hm-warn-soft)] p-3 text-[12.5px]">
+                            <p className="font-semibold text-[var(--hm-warn-text)]">
+                              {rp.restaurant_name} · Order #{rp.token_number} ({fmt(Number(rp.amount_poisha))})
+                            </p>
+                            <p className="mt-1 text-[var(--hm-text)]">{rp.reconciliation_note || 'Needs manual reconciliation'}</p>
+                          </div>
+                        ))}
+                        {monitoring.recentFailedWebhooks.map((wh) => (
+                          <div key={wh.id} className="rounded-[12px] bg-[var(--hm-danger-soft)] p-3 text-[12.5px]">
+                            <p className="font-semibold text-[var(--hm-danger-text)]">
+                              {wh.restaurant_name || 'Unknown'} · {wh.external_event_id}
+                            </p>
+                            <p className="mt-1 text-[var(--hm-text)]">{wh.error_message || wh.processing_status}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
-        )}
-      </main>
+        </main>
+      </div>
+
+      {/* Mobile Dark Obsidian Drawer */}
+      {mobileDrawerOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true">
+          <div
+            className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
+            onClick={() => setMobileDrawerOpen(false)}
+          />
+          <aside className="relative flex h-full w-[min(84vw,272px)] flex-col bg-[#16181d] py-5 text-[#c2c3c4] shadow-2xl">
+            <div className="mb-4 flex items-center justify-between px-4">
+              <div className="flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-[#c8f03c] text-[#16181d]">
+                  <ShieldCheck className="h-4 w-4" strokeWidth={2.3} />
+                </span>
+                <span className="text-[18px] font-bold tracking-[-0.03em] text-white">qrdine</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileDrawerOpen(false)}
+                aria-label="Close navigation"
+                className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#26282d] text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <nav className="flex-1 space-y-5 overflow-y-auto px-3">
+              {NAV_GROUPS.map((group) => (
+                <div key={group} className="space-y-0.5">
+                  <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#98999c]">
+                    {group}
+                  </p>
+                  {NAV_ITEMS.filter((item) => item.group === group).map((item) => {
+                    const Icon = item.icon;
+                    const active = tab === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          setTab(item.id);
+                          setMobileDrawerOpen(false);
+                        }}
+                        className={`flex min-h-[42px] w-full items-center justify-between rounded-[10px] px-3 text-left text-[13.5px] ${
+                          active ? 'font-semibold text-[#c8f03c]' : 'text-[#c2c3c4]'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <Icon className={`h-4 w-4 ${active ? 'text-[#c8f03c]' : 'text-[#98999c]'}`} />
+                          <span>{item.label}</span>
+                        </span>
+                        {active && <span className="h-1.5 w-1.5 rounded-full bg-[#c8f03c]" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
+            </nav>
+          </aside>
+        </div>
+      )}
 
       <TenantDetailModal
         restaurantId={selectedTenantId}

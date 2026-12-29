@@ -47,7 +47,7 @@ const PatchSettingsSchema = z.object({
       'fresh_market_green',
     ])
     .optional(),
-  adminThemePreset: z.enum(['apple_glass', 'emerald_bento']).optional(),
+  adminThemePreset: z.enum(['helmora', 'apple_glass', 'emerald_bento']).optional(),
   accentColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
   backgroundColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
   textColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),

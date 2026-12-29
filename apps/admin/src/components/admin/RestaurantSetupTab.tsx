@@ -42,7 +42,7 @@ export function RestaurantSetupTab({
   onAdminThemeChange,
 }: {
   onSaved?: () => void;
-  onAdminThemeChange?: (next: 'apple_glass' | 'emerald_bento') => void;
+  onAdminThemeChange?: (next: 'helmora' | 'apple_glass' | 'emerald_bento') => void;
 }) {
   const [loading, setLoading] = useState(true);
   const [loadErr, setLoadErr] = useState('');
@@ -64,7 +64,7 @@ export function RestaurantSetupTab({
   const [themePreset, setThemePreset] = useState<
     'minimal_editorial' | 'vibrant_fastfood' | 'cafe_modern' | 'food_pop_maroon' | 'fresh_market_green'
   >('food_pop_maroon');
-  const [adminThemePreset, setAdminThemePreset] = useState<'apple_glass' | 'emerald_bento'>('apple_glass');
+  const [adminThemePreset, setAdminThemePreset] = useState<'helmora' | 'apple_glass' | 'emerald_bento'>('helmora');
   const [adminThemeFb, setAdminThemeFb] = useState<SectionFeedback>({});
   const [menuLayout, setMenuLayout] = useState<'grid' | 'list' | 'compact'>('grid');
   const [accentColor, setAccentColor] = useState('#C2410C');
@@ -134,7 +134,11 @@ export function RestaurantSetupTab({
       setPauseReason(rest.pause_reason || '');
 
       if (st.theme_preset) setThemePreset(st.theme_preset);
-      if (st.admin_theme_preset === 'emerald_bento' || st.admin_theme_preset === 'apple_glass') {
+      if (
+        st.admin_theme_preset === 'helmora' ||
+        st.admin_theme_preset === 'emerald_bento' ||
+        st.admin_theme_preset === 'apple_glass'
+      ) {
         setAdminThemePreset(st.admin_theme_preset);
       }
       if (st.menu_layout) setMenuLayout(st.menu_layout);
@@ -400,9 +404,11 @@ export function RestaurantSetupTab({
           void patchSettings(
             { mode: 'admin_theme', adminThemePreset },
             setAdminThemeFb,
-            adminThemePreset === 'emerald_bento'
-              ? 'Emerald Bento (Donezo) admin theme applied.'
-              : 'Apple Liquid Glass admin theme applied.'
+            adminThemePreset === 'helmora'
+              ? 'Helmora Editorial admin theme applied.'
+              : adminThemePreset === 'emerald_bento'
+                ? 'Emerald Bento (Donezo) admin theme applied.'
+                : 'Apple Liquid Glass admin theme applied.'
           );
           onAdminThemeChange?.(adminThemePreset);
         }}
@@ -421,10 +427,77 @@ export function RestaurantSetupTab({
           <FeedbackBar fb={adminThemeFb} />
         </div>
 
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        <div className="mt-5 grid gap-4 sm:grid-cols-3">
+          {/* Card 0: Helmora Editorial (Default) */}
+          {(() => {
+            const isSelected = adminThemePreset === 'helmora';
+            return (
+              <button
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => setAdminThemePreset('helmora')}
+                className={`group flex flex-col overflow-hidden rounded-xl border-2 text-left transition ${
+                  isSelected
+                    ? 'border-[#3d6b12] ring-2 ring-[#c8f03c]/45'
+                    : 'border-[var(--separator)] hover:border-[var(--label-3)]'
+                }`}
+              >
+                <div className="w-full bg-[#edede9] p-2.5">
+                  <div className="flex gap-2">
+                    <div className="flex w-14 flex-col justify-between rounded-[10px] bg-[#16181d] p-1.5">
+                      <div className="space-y-1.5">
+                        <span className="flex items-center gap-1">
+                          <span className="h-2.5 w-2.5 rounded-[4px] bg-[#c8f03c]" />
+                          <span className="h-1.5 flex-1 rounded-full bg-white/80" />
+                        </span>
+                        <span className="flex items-center justify-between gap-1">
+                          <span className="h-1.5 flex-1 rounded-full bg-[#c8f03c]" />
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#c8f03c]" />
+                        </span>
+                        <span className="block h-1.5 w-4/5 rounded-full bg-white/25" />
+                        <span className="block h-1.5 w-3/4 rounded-full bg-white/20" />
+                      </div>
+                      <span className="block h-4 w-full rounded-md bg-[#c8f03c]" />
+                    </div>
+                    <div className="flex-1 space-y-1.5">
+                      <div className="flex items-center justify-between rounded-md bg-white/80 px-2 py-1">
+                        <span className="h-2 w-14 rounded-full bg-[#d8d8d3]" />
+                        <span className="h-2.5 w-7 rounded-md bg-[#16181d]" />
+                      </div>
+                      <div className="grid grid-cols-3 gap-1.5">
+                        <div className="col-span-1 rounded-md bg-[#16181d] p-1.5">
+                          <span className="block h-1.5 w-3/4 rounded-full bg-white/60" />
+                          <span className="mt-2 block h-3 w-full rounded-sm bg-[#c8f03c]" />
+                        </div>
+                        <div className="col-span-2 grid grid-cols-2 gap-1">
+                          <div className="h-8 rounded-md border border-[#d8d8d3] bg-white" />
+                          <div className="h-8 rounded-md border border-[#d8d8d3] bg-white" />
+                        </div>
+                      </div>
+                      <div className="h-6 rounded-md border border-[#d8d8d3] bg-white" />
+                    </div>
+                  </div>
+                </div>
+                <div className="flex flex-1 items-start justify-between gap-2 bg-[var(--bg-cell)] p-3.5">
+                  <div>
+                    <p className="text-sm font-semibold text-[var(--label)]">Helmora Editorial</p>
+                    <p className="mt-0.5 text-xs text-[var(--label-2)]">
+                      Floating dark sidebar, lime accents, warm stone light &amp; obsidian dark mode.
+                    </p>
+                  </div>
+                  {isSelected && (
+                    <span className="shrink-0 rounded-full bg-[#ecfabd] px-2 py-0.5 text-[11px] font-semibold text-[#485616]">
+                      Selected
+                    </span>
+                  )}
+                </div>
+              </button>
+            );
+          })()}
+
           {/* Card 1: Apple Liquid Glass */}
           {(() => {
-            const isSelected = adminThemePreset !== 'emerald_bento';
+            const isSelected = adminThemePreset === 'apple_glass';
             return (
               <button
                 type="button"

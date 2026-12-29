@@ -5,6 +5,7 @@
   "exports": {
     "./utils": "./src/utils.ts",
     "./apple-theme.css": "./src/apple-theme.css",
+    "./helmora-theme.css": "./src/helmora-theme.css",
     "./ThemeSwitcher": "./src/ThemeSwitcher.tsx",
     "./LiquidGlassRefraction": "./src/LiquidGlassRefraction.tsx",
     "./Badge": "./src/Badge.tsx",
