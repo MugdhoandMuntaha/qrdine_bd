@@ -1,0 +1,140 @@
+import { describe, it, expect, beforeAll } from 'vitest';
+import crypto from 'crypto';
+import { ensureBootstrapped, rawQuery, withTenantContext } from '@/lib/db';
+import { placeOrderInTenant, transitionOrderStatus, ALLOWED_ORDER_TRANSITIONS } from '@/lib/orders/engine';
+import { verifyCashPaymentByStaff } from '@/lib/payments/adapter';
+
+describe('Manager/Admin order approval and unpaid cash KDS dispatch', () => {
+  let restaurantId = '';
+  let menuItemId = '';
+  let managerUserId = '';
+  let originalCashAutoAccept = false;
+  let originalManualApproval = false;
+
+  beforeAll(async () => {
+    await ensureBootstrapped();
+    const { rows: [rest] } = await rawQuery<{
+      id: string;
+      manual_approval_mode: boolean;
+    }>(`SELECT id, manual_approval_mode FROM restaurants WHERE slug = 'demo-bistro' LIMIT 1`);
+    restaurantId = rest.id;
+    originalManualApproval = rest.manual_approval_mode;
+
+    await withTenantContext(restaurantId, async (db) => {
+      const { rows: [st] } = await db.query<{ cash_auto_accept: boolean }>(
+        `SELECT cash_auto_accept FROM restaurant_settings WHERE restaurant_id = $1`,
+        [restaurantId]
+      );
+      originalCashAutoAccept = st.cash_auto_accept;
+
+      const { rows: [mi] } = await db.query<{ id: string }>(
+        `SELECT id FROM menu_items
+         WHERE restaurant_id = $1 AND is_published = TRUE AND deleted_at IS NULL AND availability_status = 'in_stock'
+         LIMIT 1`,
+        [restaurantId]
+      );
+      menuItemId = mi.id;
+
+      const { rows: [mgr] } = await db.query<{ user_id: string }>(
+        `SELECT user_id FROM restaurant_memberships
+         WHERE restaurant_id = $1 AND role_code IN ('manager', 'owner') AND status = 'active'
+         LIMIT 1`,
+        [restaurantId]
+      );
+      managerUserId = mgr.user_id;
+    });
+  });
+
+  it('allows submitted and awaiting_verification transitions directly to accepted and preparing', () => {
+    expect(ALLOWED_ORDER_TRANSITIONS.submitted).toContain('accepted');
+    expect(ALLOWED_ORDER_TRANSITIONS.submitted).toContain('preparing');
+    expect(ALLOWED_ORDER_TRANSITIONS.awaiting_verification).toContain('accepted');
+    expect(ALLOWED_ORDER_TRANSITIONS.awaiting_verification).toContain('preparing');
+  });
+
+  it('dispatches an unpaid cash order to KDS keeping payment pending, then allows cash verification later', async () => {
+    let createdOrderId = '';
+    try {
+      await withTenantContext(restaurantId, async (db) => {
+        await db.query(
+          `UPDATE restaurant_settings SET cash_auto_accept = FALSE, allow_cash_payment = TRUE WHERE restaurant_id = $1`,
+          [restaurantId]
+        );
+        await db.query(
+          `UPDATE restaurants SET operational_status = 'open', manual_approval_mode = TRUE WHERE id = $1`,
+          [restaurantId]
+        );
+      });
+
+      const placed = await placeOrderInTenant(
+        {
+          restaurantId,
+          orderSource: 'table_qr',
+          paymentMethod: 'cash',
+          customerName: 'KDS Approval Test Guest',
+          idempotencyKey: `kds-approve-${crypto.randomUUID()}`,
+          items: [{ menuItemId, quantity: 1 }],
+        },
+        { actorRole: 'customer' }
+      );
+      createdOrderId = placed.orderId;
+      expect(placed.status).toBe('awaiting_verification');
+      expect(placed.paymentStatus).toBe('pending');
+
+      // Manager approves and passes unpaid cash order straight to KDS
+      await withTenantContext(restaurantId, async (db) => {
+        const moved = await transitionOrderStatus(db, {
+          restaurantId,
+          orderId: createdOrderId,
+          nextStatus: 'accepted',
+          actorUserId: managerUserId,
+          actorRole: 'manager',
+          reason: 'Manager passed unpaid cash order to KDS',
+        });
+        expect(moved.previousStatus).toBe('awaiting_verification');
+        expect(moved.newStatus).toBe('accepted');
+
+        const { rows: [ordAfterApprove] } = await db.query<{ status: string; payment_status: string }>(
+          `SELECT status, payment_status FROM orders WHERE restaurant_id = $1 AND id = $2`,
+          [restaurantId, createdOrderId]
+        );
+        expect(ordAfterApprove.status).toBe('accepted');
+        expect(ordAfterApprove.payment_status).toBe('pending');
+      });
+
+      // Later, staff/manager verifies cash without reverting kitchen status
+      const paidRes = await verifyCashPaymentByStaff({
+        restaurantId,
+        orderId: createdOrderId,
+        staffUserId: managerUserId,
+        staffRole: 'manager',
+        receivedAmountPoisha: placed.totalPoisha,
+        notes: 'Collected cash after sending to KDS',
+      });
+      expect(paidRes.orderStatus).toBe('accepted');
+
+      await withTenantContext(restaurantId, async (db) => {
+        const { rows: [ordAfterPay] } = await db.query<{ status: string; payment_status: string }>(
+          `SELECT status, payment_status FROM orders WHERE restaurant_id = $1 AND id = $2`,
+          [restaurantId, createdOrderId]
+        );
+        expect(ordAfterPay.status).toBe('accepted');
+        expect(ordAfterPay.payment_status).toBe('paid');
+      });
+    } finally {
+      await withTenantContext(restaurantId, async (db) => {
+        await db.query(
+          `UPDATE restaurant_settings SET cash_auto_accept = $1 WHERE restaurant_id = $2`,
+          [originalCashAutoAccept, restaurantId]
+        );
+        await db.query(
+          `UPDATE restaurants SET manual_approval_mode = $1 WHERE id = $2`,
+          [originalManualApproval, restaurantId]
+        );
+        if (createdOrderId) {
+          await db.query(`DELETE FROM orders WHERE restaurant_id = $1 AND id = $2`, [restaurantId, createdOrderId]);
+        }
+      });
+    }
+  });
+});

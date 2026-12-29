@@ -36,6 +36,7 @@ import {
 import { StatusBadge, orderStatusTone } from '@qrdine/ui/Badge';
 import { TablesQrPanel } from '@qrdine/ui/restaurant/TablesPaymentsTab';
 import { OverviewTab, type OverviewSummary } from '@/components/admin/OverviewTab';
+import { OrdersApprovalTab } from '@/components/admin/OrdersApprovalTab';
 import { RestaurantSetupTab } from '@/components/admin/RestaurantSetupTab';
 import { MenuCatalogStudio } from '@/components/admin/MenuCatalogStudio';
 import { ReservationsTab } from '@/components/admin/ReservationsTab';
@@ -53,6 +54,7 @@ export type AdminPanelTheme = 'helmora' | 'apple_glass' | 'emerald_bento';
 
 type AdminTab =
   | 'overview'
+  | 'orders'
   | 'setup'
   | 'layout'
   | 'menu'
@@ -77,6 +79,7 @@ interface TabMeta {
 
 const TABS: TabMeta[] = [
   { id: 'overview', group: 'Operations', label: 'Overview', shortDesc: 'Today’s metrics, active orders, and platform announcements', icon: LayoutDashboard },
+  { id: 'orders', group: 'Operations', label: 'Orders & Approval', shortDesc: 'Approve incoming paid or cash orders and pass them directly to KDS', icon: ShoppingBag },
   { id: 'setup', group: 'Operations', label: 'Setup', shortDesc: 'Profile, branding, themes, tax, checkout rules, and branches', icon: Settings },
   { id: 'layout', group: 'Operations', label: 'Floor Plan', shortDesc: 'Zones, tables, chairs, QR codes, and waiter assignments', icon: LayoutGrid },
   { id: 'menu', group: 'Operations', label: 'Menu Card', shortDesc: 'Categories, dishes, variants, add-ons, and live preview', icon: UtensilsCrossed },
@@ -257,6 +260,7 @@ export default function RestaurantAdminPage() {
           onSetOperationalStatus={(s) => void setOperationalStatus(s)}
         />
       )}
+      {tab === 'orders' && <OrdersApprovalTab onUpdated={loadOverview} />}
       {tab === 'setup' && (
         <RestaurantSetupTab
           onSaved={loadOverview}
@@ -385,8 +389,12 @@ export default function RestaurantAdminPage() {
                           {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
                         </span>
                         {!sidebarCollapsed && (
-                          item.id === 'overview' && activeOrdersCount > 0 ? (
+                          item.id === 'orders' && (data.kpi.pendingApprovalCount ?? 0) > 0 ? (
                             <span className="rounded-full bg-[#c8f03c] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-[#16181d]">
+                              {(data.kpi.pendingApprovalCount ?? 0) > 99 ? '99+' : data.kpi.pendingApprovalCount}
+                            </span>
+                          ) : item.id === 'overview' && activeOrdersCount > 0 ? (
+                            <span className="rounded-full bg-white/15 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-white">
                               {activeOrdersCount > 99 ? '99+' : activeOrdersCount}
                             </span>
                           ) : active ? (

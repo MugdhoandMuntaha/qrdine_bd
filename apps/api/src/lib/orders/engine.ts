@@ -40,9 +40,9 @@ export const PlaceOrderSchema = z.object({
 export type PlaceOrderInput = z.input<typeof PlaceOrderSchema>;
 
 export const ALLOWED_ORDER_TRANSITIONS: Record<string, string[]> = {
-  submitted: ['awaiting_verification', 'accepted', 'rejected', 'cancelled'],
-  awaiting_verification: ['accepted', 'rejected', 'cancelled'],
-  accepted: ['preparing', 'delayed', 'cancelled'],
+  submitted: ['awaiting_verification', 'accepted', 'preparing', 'rejected', 'cancelled'],
+  awaiting_verification: ['accepted', 'preparing', 'rejected', 'cancelled'],
+  accepted: ['preparing', 'delayed', 'ready', 'cancelled'],
   preparing: ['delayed', 'ready', 'cancelled'],
   delayed: ['preparing', 'ready', 'cancelled'],
   ready: ['collected', 'completed', 'cancelled'],

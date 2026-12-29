@@ -31,6 +31,8 @@ import {
   Menu as MenuIcon,
   X,
   TrendingUp,
+  Send,
+  XCircle,
 } from 'lucide-react';
 import { PosOrderPanel } from '@qrdine/ui/restaurant/PosMenuTab';
 import { TablesQrPanel, PaymentsClosingPanel } from '@qrdine/ui/restaurant/TablesPaymentsTab';
@@ -405,6 +407,49 @@ export default function StaffPortalPage() {
     }
   }
 
+  async function approveOrderToKds(orderId: string) {
+    setBusyId(`kds-${orderId}`);
+    try {
+      const res = await fetch(`/api/restaurant/orders/${orderId}`, {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'approve_to_kds',
+          reason: 'Approved and passed to KDS',
+        }),
+      });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        setError(d.error || 'Could not approve order to KDS');
+      }
+      await loadOverview();
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function rejectOrder(orderId: string, tokenNumber: string) {
+    const reason = window.prompt(`Reason for rejecting order #${tokenNumber}:`, 'Rejected by manager');
+    if (!reason) return;
+    setBusyId(`rej-${orderId}`);
+    try {
+      const res = await fetch(`/api/restaurant/orders/${orderId}`, {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'transition', nextStatus: 'rejected', reason }),
+      });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        setError(d.error || 'Could not reject order');
+      }
+      await loadOverview();
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   async function logout() {
     await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
     router.push('/login');
@@ -415,6 +460,10 @@ export default function StaffPortalPage() {
   const canCash = permissions.includes('payments.cash_verify') || permissions.includes('closing.manage');
   const canKds = permissions.includes('kds.operate');
   const canAdmin = roleCode === 'owner' || roleCode === 'manager';
+  const canApproveToKds =
+    roleCode === 'owner' ||
+    roleCode === 'manager' ||
+    permissions.includes('payments.cash_verify');
   const currentUserId = data?.userId ?? '';
 
   const visibleTabs = useMemo(() => {
@@ -1438,17 +1487,54 @@ export default function StaffPortalPage() {
                                 </div>
 
                                 <div className="flex flex-wrap gap-2">
-                                  {ord.status === 'submitted' && (
-                                    <button
-                                      type="button"
-                                      disabled={isBusy}
-                                      onClick={() => void updateOrderStatus(ord.id, 'accepted')}
-                                      className="hm-btn-brand !h-9 flex-1"
-                                    >
-                                      <PlayCircle className="h-4 w-4" />
-                                      Accept
-                                    </button>
-                                  )}
+                                  {(ord.status === 'submitted' || ord.status === 'awaiting_verification') &&
+                                    (canApproveToKds ? (
+                                      <>
+                                        <button
+                                          type="button"
+                                          disabled={isBusy || busyId === `kds-${ord.id}`}
+                                          onClick={() => void approveOrderToKds(ord.id)}
+                                          className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[12px] bg-[#c8f03c] px-3 text-[12.5px] font-semibold text-[#16181d] transition hover:brightness-95 disabled:opacity-50"
+                                        >
+                                          <Send className="h-3.5 w-3.5" />
+                                          {busyId === `kds-${ord.id}` ? 'Sending…' : 'Approve → KDS'}
+                                        </button>
+                                        {ord.status === 'awaiting_verification' && canCash && (
+                                          <button
+                                            type="button"
+                                            onClick={() => setTab('payments')}
+                                            className="inline-flex h-9 items-center justify-center gap-1 rounded-[12px] bg-[#f2a33a] px-2.5 text-[12px] font-semibold text-[#16181d] transition hover:brightness-95"
+                                          >
+                                            <PauseCircle className="h-3.5 w-3.5" />
+                                            Cash
+                                          </button>
+                                        )}
+                                        <button
+                                          type="button"
+                                          disabled={busyId === `rej-${ord.id}`}
+                                          onClick={() => void rejectOrder(ord.id, ord.token_number)}
+                                          aria-label="Reject order"
+                                          className="inline-flex h-9 w-9 items-center justify-center rounded-[12px] border border-[var(--hm-danger-text)]/25 bg-[var(--hm-danger-soft)] text-[var(--hm-danger-text)] transition hover:opacity-90 disabled:opacity-50"
+                                        >
+                                          <XCircle className="h-4 w-4" />
+                                        </button>
+                                      </>
+                                    ) : ord.status === 'submitted' ? (
+                                      <button
+                                        type="button"
+                                        disabled={isBusy}
+                                        onClick={() => void updateOrderStatus(ord.id, 'accepted')}
+                                        className="hm-btn-brand !h-9 flex-1"
+                                      >
+                                        <PlayCircle className="h-4 w-4" />
+                                        Accept
+                                      </button>
+                                    ) : (
+                                      <span className="hm-subtile inline-flex min-h-[34px] w-full items-center justify-center gap-1.5 px-3 text-[12px] font-medium text-[var(--hm-muted)]">
+                                        <PauseCircle className="h-3.5 w-3.5" />
+                                        Manager Approval Pending
+                                      </span>
+                                    ))}
                                   {(ord.status === 'accepted' ||
                                     ord.status === 'preparing' ||
                                     ord.status === 'delayed') && (
@@ -1473,22 +1559,17 @@ export default function StaffPortalPage() {
                                       Serve / Collected
                                     </button>
                                   )}
-                                  {ord.status === 'awaiting_verification' &&
-                                    (canCash ? (
+                                  {['accepted', 'preparing', 'delayed', 'ready'].includes(ord.status) &&
+                                    ord.payment_status === 'pending' &&
+                                    canCash && (
                                       <button
                                         type="button"
                                         onClick={() => setTab('payments')}
-                                        className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[12px] bg-[#f2a33a] px-3 text-[13px] font-semibold text-[#16181d] transition hover:brightness-95"
+                                        className="inline-flex h-9 items-center justify-center gap-1 rounded-[12px] border border-[#f2a33a]/40 bg-[var(--hm-warn-soft)] px-2.5 text-[11.5px] font-semibold text-[var(--hm-warn-text)]"
                                       >
-                                        <PauseCircle className="h-4 w-4" />
-                                        Verify Cash
+                                        Cash Due
                                       </button>
-                                    ) : (
-                                      <span className="hm-subtile inline-flex min-h-[34px] w-full items-center justify-center gap-1.5 px-3 text-[12px] font-medium text-[var(--hm-muted)]">
-                                        <PauseCircle className="h-3.5 w-3.5" />
-                                        Cashier Verification Pending
-                                      </span>
-                                    ))}
+                                    )}
                                 </div>
                               </div>
                             </article>

@@ -71,6 +71,7 @@ export async function GET() {
         db.query<{
           today_orders: string;
           active_orders: string;
+          pending_approval_count: string;
           today_gross_poisha: string;
           today_paid_poisha: string;
           pending_cash_count: string;
@@ -79,6 +80,7 @@ export async function GET() {
           `SELECT
              (SELECT COUNT(*) FROM orders WHERE restaurant_id = $1 AND business_date = $2)::text AS today_orders,
              (SELECT COUNT(*) FROM orders WHERE restaurant_id = $1 AND status IN ('submitted','awaiting_verification','accepted','preparing','delayed','ready'))::text AS active_orders,
+             (SELECT COUNT(*) FROM orders WHERE restaurant_id = $1 AND status IN ('submitted','awaiting_verification'))::text AS pending_approval_count,
              (SELECT COALESCE(SUM(total_poisha), 0) FROM orders WHERE restaurant_id = $1 AND business_date = $2 AND status NOT IN ('cancelled','rejected'))::text AS today_gross_poisha,
              (SELECT COALESCE(SUM(amount_poisha), 0) FROM payment_ledger_entries WHERE restaurant_id = $1 AND business_date = $2)::text AS today_paid_poisha,
              (SELECT COUNT(*) FROM orders WHERE restaurant_id = $1 AND payment_method = 'cash' AND payment_status = 'pending' AND status NOT IN ('cancelled','rejected'))::text AS pending_cash_count,
@@ -148,6 +150,7 @@ export async function GET() {
         kpi: {
           todayOrders: Number(kpi.today_orders),
           activeOrders: Number(kpi.active_orders),
+          pendingApprovalCount: Number(kpi.pending_approval_count),
           todayGrossPoisha: Number(kpi.today_gross_poisha),
           todayPaidPoisha: Number(kpi.today_paid_poisha),
           pendingCashCount: Number(kpi.pending_cash_count),

@@ -19,6 +19,14 @@ export async function GET(req: NextRequest) {
     const station = req.nextUrl.searchParams.get('station') ?? '';
 
     const data = await withTenantContext(ctx.restaurantId, async (db) => {
+      const { rows: [rest] } = await db.query<{ manual_approval_mode: boolean }>(
+        `SELECT manual_approval_mode FROM restaurants WHERE id = $1 LIMIT 1`,
+        [ctx.restaurantId]
+      );
+      const allowedStatuses = rest?.manual_approval_mode
+        ? ['accepted', 'preparing', 'delayed', 'ready']
+        : ['submitted', 'accepted', 'preparing', 'delayed', 'ready'];
+
       const { rows: stations } = await db.query(
         `SELECT code, name FROM kitchen_stations WHERE restaurant_id = $1 AND is_active = TRUE ORDER BY name ASC`,
         [ctx.restaurantId]
@@ -32,9 +40,9 @@ export async function GET(req: NextRequest) {
          FROM orders o
          LEFT JOIN restaurant_tables t ON t.id = o.table_id
          WHERE o.restaurant_id = $1
-           AND o.status IN ('submitted', 'awaiting_verification', 'accepted', 'preparing', 'delayed', 'ready')
+           AND o.status = ANY($2::text[])
          ORDER BY o.priority DESC, o.created_at ASC`,
-        [ctx.restaurantId]
+        [ctx.restaurantId, allowedStatuses]
       );
 
       const orderIds = orders.map((o) => o.id as string);

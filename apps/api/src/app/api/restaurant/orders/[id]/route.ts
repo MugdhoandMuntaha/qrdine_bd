@@ -9,7 +9,7 @@ import { realtimeBus } from '@/lib/realtime/bus';
 import crypto from 'crypto';
 
 const PatchOrderSchema = z.object({
-  action: z.enum(['transition', 'adjust_eta', 'set_priority', 'ack_ping']),
+  action: z.enum(['transition', 'approve_to_kds', 'adjust_eta', 'set_priority', 'ack_ping']),
   nextStatus: z
     .enum([
       'accepted',
@@ -22,6 +22,7 @@ const PatchOrderSchema = z.object({
       'cancelled',
     ])
     .optional(),
+  startPreparing: z.boolean().optional(),
   reason: z.string().max(300).optional(),
   etaMinutes: z.number().int().min(1).max(180).optional(),
   priority: z.number().int().min(0).max(2).optional(),
@@ -48,6 +49,88 @@ export async function PATCH(
     const ctx = await requireTenantAuth([requiredPerm]);
 
     const result = await withTenantContext(ctx.restaurantId, async (db) => {
+      if (body.action === 'approve_to_kds') {
+        const canApprove =
+          ctx.roleCode === 'owner' ||
+          ctx.roleCode === 'manager' ||
+          ctx.permissions.has('payments.cash_verify') ||
+          ctx.permissions.has('kds.operate');
+        if (!canApprove) {
+          throw new DomainError(
+            'Only managers, owners, or authorized staff can approve orders to KDS.',
+            403,
+            'FORBIDDEN'
+          );
+        }
+
+        const { rows } = await db.query<{
+          id: string;
+          token_number: string;
+          status: string;
+          payment_method: string;
+          payment_status: string;
+        }>(
+          `SELECT id, token_number, status, payment_method, payment_status
+           FROM orders WHERE restaurant_id = $1 AND id = $2 FOR UPDATE`,
+          [ctx.restaurantId, orderId]
+        );
+        if (rows.length === 0) {
+          throw new DomainError('Order not found', 404, 'ORDER_NOT_FOUND');
+        }
+        const ord = rows[0];
+
+        if (['accepted', 'preparing', 'delayed', 'ready', 'collected', 'completed'].includes(ord.status)) {
+          return {
+            ok: true,
+            alreadyApproved: true,
+            orderId: ord.id,
+            status: ord.status,
+            paymentMethod: ord.payment_method,
+            paymentStatus: ord.payment_status,
+          };
+        }
+
+        if (!['submitted', 'awaiting_verification'].includes(ord.status)) {
+          throw new DomainError(
+            `Cannot approve order from status ${ord.status} to KDS`,
+            409,
+            'INVALID_STATE_TRANSITION'
+          );
+        }
+
+        const nextStatus = body.startPreparing ? 'preparing' : 'accepted';
+        const moved = await transitionOrderStatus(db, {
+          restaurantId: ctx.restaurantId,
+          orderId,
+          nextStatus,
+          actorUserId: ctx.userId,
+          actorRole: ctx.roleCode,
+          reason: body.reason || 'Approved and dispatched to KDS',
+        });
+
+        await writeAuditLog(db, {
+          restaurantId: ctx.restaurantId,
+          actorUserId: ctx.userId,
+          actorRole: ctx.roleCode,
+          action: 'order.approved_to_kds',
+          entityType: 'order',
+          entityId: orderId,
+          reason: body.reason || 'Approved and dispatched to KDS',
+          beforeData: { status: ord.status, paymentMethod: ord.payment_method, paymentStatus: ord.payment_status },
+          afterData: { status: nextStatus, paymentMethod: ord.payment_method, paymentStatus: ord.payment_status },
+        });
+
+        return {
+          ok: true,
+          alreadyApproved: false,
+          orderId: moved.orderId,
+          previousStatus: moved.previousStatus,
+          newStatus: moved.newStatus,
+          paymentMethod: ord.payment_method,
+          paymentStatus: ord.payment_status,
+        };
+      }
+
       if (body.action === 'transition') {
         if (!body.nextStatus) throw new DomainError('nextStatus required', 400, 'MISSING_STATUS');
         return transitionOrderStatus(db, {

@@ -21,6 +21,7 @@ import {
   TrendingUp,
   AlertCircle,
   UtensilsCrossed,
+  Send,
 } from 'lucide-react';
 import { StatusBadge, orderStatusTone } from '@qrdine/ui/Badge';
 import { APP_URLS } from '@qrdine/ui/urls';
@@ -50,6 +51,7 @@ export interface OverviewActiveOrder {
 export interface OverviewKpi {
   todayOrders: number;
   activeOrders: number;
+  pendingApprovalCount?: number;
   todayGrossPoisha: number;
   todayPaidPoisha: number;
   pendingCashCount: number;
@@ -105,13 +107,14 @@ export function OverviewTab({
   overview: OverviewSummary;
   adminTheme?: 'helmora' | 'apple_glass' | 'emerald_bento';
   onRefresh: () => void | Promise<void>;
-  onNavigate: (tab: 'layout' | 'reservations' | 'menu' | 'inventory' | 'sales' | 'feedback_billing') => void;
+  onNavigate: (tab: 'orders' | 'layout' | 'reservations' | 'menu' | 'inventory' | 'sales' | 'feedback_billing') => void;
   onSetOperationalStatus?: (status: 'open' | 'busy' | 'paused') => void;
 }) {
   const [announcements, setAnnouncements] = useState<AnnouncementRow[]>([]);
   const [ackBusyId, setAckBusyId] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const [orderFilter, setOrderFilter] = useState<'all' | 'preparing' | 'ready' | 'pending_cash'>('all');
+  const [dispatchBusyId, setDispatchBusyId] = useState<string | null>(null);
+  const [orderFilter, setOrderFilter] = useState<'all' | 'pending_approval' | 'preparing' | 'ready' | 'pending_cash'>('all');
   const [orderSearch, setOrderSearch] = useState('');
   const [clockText, setClockText] = useState(() =>
     new Date().toLocaleTimeString('en-GB', { hour12: false })
@@ -169,6 +172,26 @@ export function OverviewTab({
     }
   }
 
+  async function quickApproveToKds(orderId: string) {
+    setDispatchBusyId(orderId);
+    try {
+      const res = await fetch(`/api/restaurant/orders/${orderId}`, {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'approve_to_kds',
+          reason: 'Approved from Overview and dispatched to KDS',
+        }),
+      });
+      if (res.ok) {
+        await Promise.resolve(onRefresh());
+      }
+    } finally {
+      setDispatchBusyId(null);
+    }
+  }
+
   const unreadAnnouncements = announcements.filter((a) => !a.acknowledged_at);
   const kpi = overview.kpi;
 
@@ -192,6 +215,9 @@ export function OverviewTab({
     const maxWeeklyVal = Math.max(...weeklyBars.map((b) => b.val), 1);
 
     // Order mix donut counts
+    const pendingApprovalOrdersCount = overview.activeOrders.filter(
+      (o) => o.status === 'submitted' || o.status === 'awaiting_verification'
+    ).length;
     const readyCnt = overview.activeOrders.filter((o) => o.status === 'ready').length;
     const prepCnt = overview.activeOrders.filter((o) => o.status === 'preparing' || o.status === 'accepted').length;
     const otherCnt = Math.max(0, overview.activeOrders.length - readyCnt - prepCnt);
@@ -209,6 +235,7 @@ export function OverviewTab({
 
     // Filter active orders for table
     const filteredOrders = overview.activeOrders.filter((o) => {
+      if (orderFilter === 'pending_approval' && o.status !== 'submitted' && o.status !== 'awaiting_verification') return false;
       if (orderFilter === 'preparing' && o.status !== 'preparing' && o.status !== 'accepted') return false;
       if (orderFilter === 'ready' && o.status !== 'ready') return false;
       if (orderFilter === 'pending_cash' && !(o.payment_method === 'cash' && o.payment_status === 'pending')) return false;
@@ -713,6 +740,7 @@ export function OverviewTab({
             <div className="flex gap-5 overflow-x-auto border-b border-[var(--hm-line-soft)] px-5">
               {([
                 { id: 'all', label: 'All', count: overview.activeOrders.length },
+                { id: 'pending_approval', label: 'Pending approval', count: pendingApprovalOrdersCount },
                 { id: 'preparing', label: 'Preparing', count: prepCnt },
                 { id: 'ready', label: 'Ready', count: readyCnt },
                 { id: 'pending_cash', label: 'Pending cash', count: kpi.pendingCashCount },
@@ -759,13 +787,15 @@ export function OverviewTab({
                       <th>Payment</th>
                       <th>Status</th>
                       <th className="!text-right">Total</th>
-                      <th className="!text-right">Placed</th>
+                      <th className="!text-right">Action</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filteredOrders.map((o, idx) => {
                       const st = pillClasses(o.status);
                       const pm = pillClasses(o.payment_status);
+                      const needsKdsApproval =
+                        o.status === 'submitted' || o.status === 'awaiting_verification';
                       return (
                         <tr key={o.id}>
                           <td className="font-mono font-semibold text-[var(--hm-ink)]">
@@ -805,8 +835,22 @@ export function OverviewTab({
                           <td className="text-right font-semibold tabular-nums text-[var(--hm-ink)]">
                             {fmtBdt(o.total_poisha)}
                           </td>
-                          <td className="text-right tabular-nums text-[var(--hm-muted)]">
-                            {fmtTime(o.created_at)}
+                          <td className="text-right">
+                            {needsKdsApproval ? (
+                              <button
+                                type="button"
+                                disabled={dispatchBusyId === o.id}
+                                onClick={() => void quickApproveToKds(o.id)}
+                                className="inline-flex h-8 items-center gap-1 rounded-[10px] bg-[#c8f03c] px-2.5 text-[11.5px] font-semibold text-[#16181d] transition hover:brightness-95 disabled:opacity-50"
+                              >
+                                <Send className="h-3 w-3" />
+                                {dispatchBusyId === o.id ? '…' : 'Send to KDS'}
+                              </button>
+                            ) : (
+                              <span className="text-[12px] tabular-nums text-[var(--hm-muted)]">
+                                {fmtTime(o.created_at)}
+                              </span>
+                            )}
                           </td>
                         </tr>
                       );
@@ -835,6 +879,27 @@ export function OverviewTab({
 
             <div className="mt-4 divide-y divide-[var(--hm-line-soft)]">
               <div className="flex items-center justify-between gap-3 py-3 first:pt-0">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="hm-icon-lime shrink-0">
+                    <Send className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-[13px] font-semibold text-[var(--hm-ink)]">
+                      {pendingApprovalOrdersCount} pending approval
+                    </p>
+                    <p className="truncate text-[11.5px] text-[var(--hm-muted)]">Approve paid or cash to KDS</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('orders')}
+                  className="hm-btn-lime-soft !h-8 shrink-0 !px-3 !text-[12px]"
+                >
+                  Review
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 py-3">
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="hm-icon-amber shrink-0">
                     <Banknote className="h-4 w-4" />
@@ -1313,11 +1378,14 @@ export function OverviewTab({
                     <th className="px-5 py-2.5">Status</th>
                     <th className="px-5 py-2.5">Payment</th>
                     <th className="px-5 py-2.5 text-right">Total</th>
-                    <th className="px-5 py-2.5 text-right">Placed</th>
+                    <th className="px-5 py-2.5 text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#EEF1EF]">
-                  {overview.activeOrders.map((o) => (
+                  {overview.activeOrders.map((o) => {
+                    const needsKdsApproval =
+                      o.status === 'submitted' || o.status === 'awaiting_verification';
+                    return (
                     <tr key={o.id} className="transition hover:bg-[#F4F8F6]">
                       <td className="px-5 py-3 font-mono font-semibold text-[#14442E]">
                         #{o.token_number}
@@ -1336,11 +1404,24 @@ export function OverviewTab({
                       <td className="px-5 py-3 text-right font-semibold tabular-nums text-[#050505]">
                         {fmtBdt(o.total_poisha)}
                       </td>
-                      <td className="px-5 py-3 text-right tabular-nums text-[#7C8480]">
-                        {fmtTime(o.created_at)}
+                      <td className="px-5 py-3 text-right">
+                        {needsKdsApproval ? (
+                          <button
+                            type="button"
+                            disabled={dispatchBusyId === o.id}
+                            onClick={() => void quickApproveToKds(o.id)}
+                            className="eb-primary-pill h-7 px-3 text-[11.5px]"
+                          >
+                            <Send className="h-3 w-3" />
+                            {dispatchBusyId === o.id ? '…' : 'Send to KDS'}
+                          </button>
+                        ) : (
+                          <span className="tabular-nums text-[#7C8480]">{fmtTime(o.created_at)}</span>
+                        )}
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -1569,7 +1650,10 @@ export function OverviewTab({
                   </td>
                 </tr>
               ) : (
-                overview.activeOrders.map((o) => (
+                overview.activeOrders.map((o) => {
+                  const needsKdsApproval =
+                    o.status === 'submitted' || o.status === 'awaiting_verification';
+                  return (
                   <tr key={o.id} className="transition hover:bg-[var(--fill-2)]/35">
                     <td className="px-5 py-3.5 font-mono font-semibold tabular-nums text-[var(--label)]">
                       #{o.token_number}
@@ -1596,11 +1680,26 @@ export function OverviewTab({
                     <td className="px-4 py-3.5 text-right font-mono font-semibold tabular-nums text-[var(--label)]">
                       {fmtBdt(o.total_poisha)}
                     </td>
-                    <td className="px-5 py-3.5 text-right font-mono tabular-nums text-[var(--label-2)]">
-                      {fmtTime(o.created_at)}
+                    <td className="px-5 py-3.5 text-right">
+                      {needsKdsApproval ? (
+                        <button
+                          type="button"
+                          disabled={dispatchBusyId === o.id}
+                          onClick={() => void quickApproveToKds(o.id)}
+                          className="apple-btn-primary !h-8 !px-3 !text-[12px]"
+                        >
+                          <Send className="h-3 w-3" />
+                          {dispatchBusyId === o.id ? '…' : 'Send to KDS'}
+                        </button>
+                      ) : (
+                        <span className="font-mono tabular-nums text-[var(--label-2)]">
+                          {fmtTime(o.created_at)}
+                        </span>
+                      )}
                     </td>
                   </tr>
-                ))
+                  );
+                })
               )}
             </tbody>
           </table>

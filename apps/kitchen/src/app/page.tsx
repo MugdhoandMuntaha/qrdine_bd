@@ -333,7 +333,12 @@ export default function KdsPage() {
                           <span className="font-mono">{ageMin}m ago</span>
                         </p>
                       </div>
-                      <StatusBadge tone={orderStatusTone(ord.status)}>{ord.status}</StatusBadge>
+                      <div className="flex flex-col items-end gap-1">
+                        <StatusBadge tone={orderStatusTone(ord.status)}>{ord.status}</StatusBadge>
+                        <StatusBadge tone={ord.payment_status === 'paid' ? 'success' : 'warning'}>
+                          {ord.payment_status === 'paid' ? 'Paid' : 'Cash Pending'}
+                        </StatusBadge>
+                      </div>
                     </div>
 
                     {ord.notes && (
