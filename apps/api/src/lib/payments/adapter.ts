@@ -430,3 +430,216 @@ export async function recordFailedOrCancelledOnlinePayment(params: {
     return { deduplicated: false, status: params.outcome, orderId: pay.order_id };
   });
 }
+
+/**
+ * Allows Restaurant Owners/Managers (and authorized cashiers for marking paid)
+ * to set an order's payment status to Paid or Not Paid (Pending) anytime —
+ * including after a meal (collected/completed) — without changing kitchen status,
+ * while keeping payment_ledger_entries balanced.
+ */
+export async function setOrderPaymentStatusByAdmin(params: {
+  restaurantId: string;
+  orderId: string;
+  actorUserId: string;
+  actorRole: string;
+  targetPaymentStatus: 'paid' | 'pending';
+  reason?: string;
+}) {
+  return withTenantContext(params.restaurantId, async (db) => {
+    const { rows: ordRows } = await db.query<{
+      id: string;
+      token_number: string;
+      status: string;
+      payment_status: string;
+      payment_method: string;
+      total_poisha: string;
+      business_date: string;
+    }>(
+      `SELECT id, token_number, status, payment_status, payment_method, total_poisha, business_date::text
+       FROM orders WHERE restaurant_id = $1 AND id = $2 FOR UPDATE`,
+      [params.restaurantId, params.orderId]
+    );
+    if (ordRows.length === 0) {
+      throw new DomainError('Order not found', 404, 'ORDER_NOT_FOUND');
+    }
+    const ord = ordRows[0];
+    if (ord.status === 'cancelled' || ord.status === 'rejected') {
+      throw new DomainError(
+        `Cannot change payment status of a ${ord.status} order.`,
+        409,
+        'ORDER_CLOSED'
+      );
+    }
+
+    if (ord.payment_status === params.targetPaymentStatus) {
+      return {
+        ok: true,
+        unchanged: true,
+        orderId: ord.id,
+        previousPaymentStatus: ord.payment_status,
+        paymentStatus: ord.payment_status,
+        orderStatus: ord.status,
+      };
+    }
+
+    const totalPoisha = Number(ord.total_poisha);
+    const ledgerMethod = ord.payment_method === 'online' ? 'online' : 'cash';
+
+    const { rows: payRows } = await db.query<{ id: string; status: string }>(
+      `SELECT id, status FROM payments WHERE restaurant_id = $1 AND order_id = $2 ORDER BY created_at DESC LIMIT 1 FOR UPDATE`,
+      [params.restaurantId, params.orderId]
+    );
+
+    let paymentId: string;
+    if (payRows.length === 0) {
+      const { rows: [createdPay] } = await db.query<{ id: string }>(
+        `INSERT INTO payments (restaurant_id, order_id, amount_poisha, method, provider, status, idempotency_key)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)
+         RETURNING id`,
+        [
+          params.restaurantId,
+          params.orderId,
+          totalPoisha,
+          ledgerMethod,
+          ledgerMethod === 'online' ? 'sslcommerz' : 'counter',
+          ord.payment_status,
+          `pay-admin-${crypto.randomUUID()}`,
+        ]
+      );
+      paymentId = createdPay.id;
+    } else {
+      paymentId = payRows[0].id;
+    }
+
+    if (params.targetPaymentStatus === 'paid') {
+      await db.query(
+        `UPDATE payments SET status = 'paid', paid_at = NOW(), updated_at = NOW()
+         WHERE restaurant_id = $1 AND id = $2`,
+        [params.restaurantId, paymentId]
+      );
+      await db.query(
+        `UPDATE orders SET payment_status = 'paid', updated_at = NOW()
+         WHERE restaurant_id = $1 AND id = $2`,
+        [params.restaurantId, params.orderId]
+      );
+
+      if (ledgerMethod === 'cash') {
+        await db.query(
+          `INSERT INTO cash_verifications (restaurant_id, payment_id, order_id, verified_by_user_id, received_amount_poisha, change_given_poisha, notes)
+           VALUES ($1, $2, $3, $4, $5, 0, $6)`,
+          [
+            params.restaurantId,
+            paymentId,
+            params.orderId,
+            params.actorUserId,
+            totalPoisha,
+            params.reason || 'Marked paid by Admin/Manager',
+          ]
+        );
+      }
+
+      await db.query(
+        `INSERT INTO payment_ledger_entries (restaurant_id, order_id, payment_id, entry_type, amount_poisha, method, actor_user_id, notes, business_date)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+        [
+          params.restaurantId,
+          params.orderId,
+          paymentId,
+          ledgerMethod === 'online' ? 'sale_online' : 'sale_cash',
+          totalPoisha,
+          ledgerMethod,
+          params.actorUserId,
+          params.reason || 'Marked paid by Admin/Manager',
+          ord.business_date,
+        ]
+      );
+
+      await writeAuditLog(db, {
+        restaurantId: params.restaurantId,
+        actorUserId: params.actorUserId,
+        actorRole: params.actorRole,
+        action: 'order.payment_marked_paid',
+        entityType: 'order',
+        entityId: params.orderId,
+        reason: params.reason || 'Marked paid by Admin/Manager',
+        beforeData: { paymentStatus: ord.payment_status },
+        afterData: { paymentStatus: 'paid', orderStatus: ord.status },
+      });
+
+      realtimeBus.publish({
+        eventId: crypto.randomUUID(),
+        restaurantId: params.restaurantId,
+        type: 'PaymentConfirmed',
+        orderId: ord.id,
+        version: 1,
+        timestamp: new Date().toISOString(),
+        data: { tokenNumber: ord.token_number, paymentStatus: 'paid', orderStatus: ord.status },
+      });
+
+      try {
+        await earnLoyaltyPointsForOrder(db, { restaurantId: params.restaurantId, orderId: ord.id });
+      } catch {
+        // Non-blocking
+      }
+    } else {
+      await db.query(
+        `UPDATE payments SET status = 'pending', paid_at = NULL, updated_at = NOW()
+         WHERE restaurant_id = $1 AND id = $2`,
+        [params.restaurantId, paymentId]
+      );
+      await db.query(
+        `UPDATE orders SET payment_status = 'pending', updated_at = NOW()
+         WHERE restaurant_id = $1 AND id = $2`,
+        [params.restaurantId, params.orderId]
+      );
+
+      if (ord.payment_status === 'paid') {
+        await db.query(
+          `INSERT INTO payment_ledger_entries (restaurant_id, order_id, payment_id, entry_type, amount_poisha, method, actor_user_id, notes, business_date)
+           VALUES ($1, $2, $3, 'adjustment', $4, $5, $6, $7, $8)`,
+          [
+            params.restaurantId,
+            params.orderId,
+            paymentId,
+            -totalPoisha,
+            ledgerMethod,
+            params.actorUserId,
+            params.reason || 'Marked unpaid by Admin/Manager',
+            ord.business_date,
+          ]
+        );
+      }
+
+      await writeAuditLog(db, {
+        restaurantId: params.restaurantId,
+        actorUserId: params.actorUserId,
+        actorRole: params.actorRole,
+        action: 'order.payment_marked_unpaid',
+        entityType: 'order',
+        entityId: params.orderId,
+        reason: params.reason || 'Marked unpaid by Admin/Manager',
+        beforeData: { paymentStatus: ord.payment_status },
+        afterData: { paymentStatus: 'pending', orderStatus: ord.status },
+      });
+
+      realtimeBus.publish({
+        eventId: crypto.randomUUID(),
+        restaurantId: params.restaurantId,
+        type: 'OrderStatusChanged',
+        orderId: ord.id,
+        version: 1,
+        timestamp: new Date().toISOString(),
+        data: { tokenNumber: ord.token_number, paymentStatus: 'pending', orderStatus: ord.status },
+      });
+    }
+
+    return {
+      ok: true,
+      unchanged: false,
+      orderId: ord.id,
+      previousPaymentStatus: ord.payment_status,
+      paymentStatus: params.targetPaymentStatus,
+      orderStatus: ord.status,
+    };
+  });
+}

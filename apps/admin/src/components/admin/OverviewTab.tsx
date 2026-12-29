@@ -52,6 +52,7 @@ export interface OverviewKpi {
   todayOrders: number;
   activeOrders: number;
   pendingApprovalCount?: number;
+  afterMealUnpaidCount?: number;
   todayGrossPoisha: number;
   todayPaidPoisha: number;
   pendingCashCount: number;
@@ -114,6 +115,7 @@ export function OverviewTab({
   const [ackBusyId, setAckBusyId] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [dispatchBusyId, setDispatchBusyId] = useState<string | null>(null);
+  const [payBusyId, setPayBusyId] = useState<string | null>(null);
   const [orderFilter, setOrderFilter] = useState<'all' | 'pending_approval' | 'preparing' | 'ready' | 'pending_cash'>('all');
   const [orderSearch, setOrderSearch] = useState('');
   const [clockText, setClockText] = useState(() =>
@@ -189,6 +191,30 @@ export function OverviewTab({
       }
     } finally {
       setDispatchBusyId(null);
+    }
+  }
+
+  async function togglePaymentStatus(orderId: string, target: 'paid' | 'pending') {
+    setPayBusyId(orderId);
+    try {
+      const res = await fetch(`/api/restaurant/orders/${orderId}`, {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'set_payment_status',
+          paymentStatus: target,
+          reason:
+            target === 'paid'
+              ? 'Marked paid from Overview'
+              : 'Marked unpaid from Overview',
+        }),
+      });
+      if (res.ok) {
+        await Promise.resolve(onRefresh());
+      }
+    } finally {
+      setPayBusyId(null);
     }
   }
 
@@ -821,10 +847,31 @@ export function OverviewTab({
                             </div>
                           </td>
                           <td>
-                            <span className={pm.cls}>
-                              <span className="hm-pill-dot" style={{ background: pm.dot }} />
-                              <span className="capitalize">{o.payment_status}</span>
-                            </span>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className={pm.cls}>
+                                <span className="hm-pill-dot" style={{ background: pm.dot }} />
+                                <span className="capitalize">{o.payment_status}</span>
+                              </span>
+                              {o.payment_status === 'paid' ? (
+                                <button
+                                  type="button"
+                                  disabled={payBusyId === o.id}
+                                  onClick={() => void togglePaymentStatus(o.id, 'pending')}
+                                  className="rounded-md border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-700 hover:bg-amber-500/20 disabled:opacity-50 dark:text-amber-300"
+                                >
+                                  {payBusyId === o.id ? '…' : 'Set Unpaid'}
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  disabled={payBusyId === o.id}
+                                  onClick={() => void togglePaymentStatus(o.id, 'paid')}
+                                  className="rounded-md border border-emerald-500/35 bg-emerald-500/12 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-500/20 disabled:opacity-50 dark:text-emerald-300"
+                                >
+                                  {payBusyId === o.id ? '…' : 'Mark Paid'}
+                                </button>
+                              )}
+                            </div>
                           </td>
                           <td>
                             <span className={st.cls}>
@@ -1398,8 +1445,31 @@ export function OverviewTab({
                           <span className="capitalize">{o.status.replace(/_/g, ' ')}</span>
                         </StatusBadge>
                       </td>
-                      <td className="px-5 py-3 capitalize text-[#515D59]">
-                        {o.payment_method.replace(/_/g, ' ')} · {o.payment_status}
+                      <td className="px-5 py-3 text-[#515D59]">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="capitalize">
+                            {o.payment_method.replace(/_/g, ' ')} · {o.payment_status}
+                          </span>
+                          {o.payment_status === 'paid' ? (
+                            <button
+                              type="button"
+                              disabled={payBusyId === o.id}
+                              onClick={() => void togglePaymentStatus(o.id, 'pending')}
+                              className="rounded-full border border-[#ECD79E] bg-[#FDF3D8] px-2 py-0.5 text-[11px] font-semibold text-[#9B7019] disabled:opacity-50"
+                            >
+                              {payBusyId === o.id ? '…' : 'Mark Unpaid'}
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              disabled={payBusyId === o.id}
+                              onClick={() => void togglePaymentStatus(o.id, 'paid')}
+                              className="rounded-full border border-[#C6DEC9] bg-[#EAF4EC] px-2 py-0.5 text-[11px] font-semibold text-[#226649] disabled:opacity-50"
+                            >
+                              {payBusyId === o.id ? '…' : 'Mark Paid'}
+                            </button>
+                          )}
+                        </div>
                       </td>
                       <td className="px-5 py-3 text-right font-semibold tabular-nums text-[#050505]">
                         {fmtBdt(o.total_poisha)}
@@ -1670,12 +1740,31 @@ export function OverviewTab({
                       </StatusBadge>
                     </td>
                     <td className="px-4 py-3.5">
-                      <span className="capitalize text-[var(--label)]">{o.payment_method.replace(/_/g, ' ')}</span>
-                      <span className="ml-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="capitalize text-[var(--label)]">{o.payment_method.replace(/_/g, ' ')}</span>
                         <StatusBadge tone={orderStatusTone(o.payment_status)}>
                           <span className="capitalize">{o.payment_status}</span>
                         </StatusBadge>
-                      </span>
+                        {o.payment_status === 'paid' ? (
+                          <button
+                            type="button"
+                            disabled={payBusyId === o.id}
+                            onClick={() => void togglePaymentStatus(o.id, 'pending')}
+                            className="rounded-lg border border-amber-500/35 bg-amber-500/12 px-2 py-0.5 text-[11px] font-semibold text-amber-400 transition hover:bg-amber-500/20 disabled:opacity-50"
+                          >
+                            {payBusyId === o.id ? '…' : 'Mark Unpaid'}
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={payBusyId === o.id}
+                            onClick={() => void togglePaymentStatus(o.id, 'paid')}
+                            className="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-400 transition hover:bg-emerald-500/25 disabled:opacity-50"
+                          >
+                            {payBusyId === o.id ? '…' : 'Mark Paid'}
+                          </button>
+                        )}
+                      </div>
                     </td>
                     <td className="px-4 py-3.5 text-right font-mono font-semibold tabular-nums text-[var(--label)]">
                       {fmtBdt(o.total_poisha)}

@@ -130,7 +130,7 @@ const AVATAR_TONES = [
 
 type StaffTab = 'orders' | 'pos' | 'tables' | 'payments';
 type ScopeFilter = 'all' | 'mine';
-type StatusFilter = 'all' | 'ready' | 'new' | 'preparing';
+type StatusFilter = 'all' | 'ready' | 'new' | 'preparing' | 'unpaid_served';
 
 interface OrderItemSummary {
   id: string;
@@ -450,6 +450,32 @@ export default function StaffPortalPage() {
     }
   }
 
+  async function setOrderPaymentStatus(orderId: string, paymentStatus: 'paid' | 'pending') {
+    setBusyId(`pay-${orderId}`);
+    try {
+      const res = await fetch(`/api/restaurant/orders/${orderId}`, {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'set_payment_status',
+          paymentStatus,
+          reason:
+            paymentStatus === 'paid'
+              ? 'Marked paid from Staff portal'
+              : 'Marked unpaid from Staff portal',
+        }),
+      });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        setError(d.error || 'Could not update payment status');
+      }
+      await loadOverview();
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   async function logout() {
     await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
     router.push('/login');
@@ -464,6 +490,7 @@ export default function StaffPortalPage() {
     roleCode === 'owner' ||
     roleCode === 'manager' ||
     permissions.includes('payments.cash_verify');
+  const canMarkUnpaid = roleCode === 'owner' || roleCode === 'manager';
   const currentUserId = data?.userId ?? '';
 
   const visibleTabs = useMemo(() => {
@@ -525,6 +552,14 @@ export default function StaffPortalPage() {
     [scopedOrders]
   );
 
+  const unpaidServedCount = useMemo(
+    () =>
+      scopedOrders.filter(
+        (o) => (o.status === 'collected' || o.status === 'completed') && o.payment_status !== 'paid'
+      ).length,
+    [scopedOrders]
+  );
+
   const filteredOrders = useMemo(() => {
     const base = (() => {
       switch (statusFilter) {
@@ -537,6 +572,11 @@ export default function StaffPortalPage() {
         case 'preparing':
           return scopedOrders.filter(
             (o) => o.status === 'accepted' || o.status === 'preparing' || o.status === 'delayed'
+          );
+        case 'unpaid_served':
+          return scopedOrders.filter(
+            (o) =>
+              (o.status === 'collected' || o.status === 'completed') && o.payment_status !== 'paid'
           );
         default:
           return scopedOrders;
@@ -1315,6 +1355,9 @@ export default function StaffPortalPage() {
                         { id: 'ready', label: 'Ready', count: readyCount },
                         { id: 'new', label: 'New', count: newCount },
                         { id: 'preparing', label: 'Preparing', count: preparingCount },
+                        ...(unpaidServedCount > 0
+                          ? [{ id: 'unpaid_served' as const, label: 'Unpaid After Meal', count: unpaidServedCount }]
+                          : []),
                       ] as const
                     ).map((f) => {
                       const active = statusFilter === f.id;
@@ -1559,17 +1602,26 @@ export default function StaffPortalPage() {
                                       Serve / Collected
                                     </button>
                                   )}
-                                  {['accepted', 'preparing', 'delayed', 'ready'].includes(ord.status) &&
-                                    ord.payment_status === 'pending' &&
-                                    canCash && (
-                                      <button
-                                        type="button"
-                                        onClick={() => setTab('payments')}
-                                        className="inline-flex h-9 items-center justify-center gap-1 rounded-[12px] border border-[#f2a33a]/40 bg-[var(--hm-warn-soft)] px-2.5 text-[11.5px] font-semibold text-[var(--hm-warn-text)]"
-                                      >
-                                        Cash Due
-                                      </button>
-                                    )}
+                                  {ord.status !== 'cancelled' && ord.status !== 'rejected' && canCash && ord.payment_status !== 'paid' && (
+                                    <button
+                                      type="button"
+                                      disabled={busyId === `pay-${ord.id}`}
+                                      onClick={() => void setOrderPaymentStatus(ord.id, 'paid')}
+                                      className="inline-flex h-9 items-center justify-center gap-1 rounded-[12px] border border-emerald-500/40 bg-emerald-500/12 px-2.5 text-[11.5px] font-semibold text-emerald-700 transition hover:bg-emerald-500/20 disabled:opacity-50 dark:text-emerald-300"
+                                    >
+                                      {busyId === `pay-${ord.id}` ? '…' : 'Mark Paid'}
+                                    </button>
+                                  )}
+                                  {ord.status !== 'cancelled' && ord.status !== 'rejected' && canMarkUnpaid && ord.payment_status === 'paid' && (
+                                    <button
+                                      type="button"
+                                      disabled={busyId === `pay-${ord.id}`}
+                                      onClick={() => void setOrderPaymentStatus(ord.id, 'pending')}
+                                      className="inline-flex h-9 items-center justify-center gap-1 rounded-[12px] border border-[#f2a33a]/40 bg-[var(--hm-warn-soft)] px-2.5 text-[11.5px] font-semibold text-[var(--hm-warn-text)] transition hover:opacity-90 disabled:opacity-50"
+                                    >
+                                      {busyId === `pay-${ord.id}` ? '…' : 'Mark Unpaid'}
+                                    </button>
+                                  )}
                                 </div>
                               </div>
                             </article>

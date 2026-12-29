@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import crypto from 'crypto';
 import { ensureBootstrapped, rawQuery, withTenantContext } from '@/lib/db';
 import { placeOrderInTenant, transitionOrderStatus, ALLOWED_ORDER_TRANSITIONS } from '@/lib/orders/engine';
-import { verifyCashPaymentByStaff } from '@/lib/payments/adapter';
+import { verifyCashPaymentByStaff, setOrderPaymentStatusByAdmin } from '@/lib/payments/adapter';
 
 describe('Manager/Admin order approval and unpaid cash KDS dispatch', () => {
   let restaurantId = '';
@@ -132,6 +132,127 @@ describe('Manager/Admin order approval and unpaid cash KDS dispatch', () => {
           [originalManualApproval, restaurantId]
         );
         if (createdOrderId) {
+          await db.query(`DELETE FROM orders WHERE restaurant_id = $1 AND id = $2`, [restaurantId, createdOrderId]);
+        }
+      });
+    }
+  });
+
+  it('lets Admin/Manager toggle after-meal order Paid <-> Unpaid with balanced ledger entries', async () => {
+    let createdOrderId = '';
+    try {
+      await withTenantContext(restaurantId, async (db) => {
+        await db.query(
+          `UPDATE restaurant_settings SET allow_pay_after_meal = TRUE WHERE restaurant_id = $1`,
+          [restaurantId]
+        );
+        await db.query(
+          `UPDATE restaurants SET operational_status = 'open', manual_approval_mode = FALSE WHERE id = $1`,
+          [restaurantId]
+        );
+      });
+
+      const placed = await placeOrderInTenant(
+        {
+          restaurantId,
+          orderSource: 'table_qr',
+          paymentMethod: 'pay_after_meal',
+          customerName: 'After Meal Toggle Guest',
+          idempotencyKey: `after-meal-${crypto.randomUUID()}`,
+          items: [{ menuItemId, quantity: 1 }],
+        },
+        { actorRole: 'customer' }
+      );
+      createdOrderId = placed.orderId;
+
+      // Advance order to after-meal 'collected' state while still pending payment
+      await withTenantContext(restaurantId, async (db) => {
+        await transitionOrderStatus(db, {
+          restaurantId,
+          orderId: createdOrderId,
+          nextStatus: 'ready',
+          actorUserId: managerUserId,
+          actorRole: 'manager',
+        });
+        await transitionOrderStatus(db, {
+          restaurantId,
+          orderId: createdOrderId,
+          nextStatus: 'collected',
+          actorUserId: managerUserId,
+          actorRole: 'manager',
+        });
+      });
+
+      // 1. Mark Paid after meal
+      const r1 = await setOrderPaymentStatusByAdmin({
+        restaurantId,
+        orderId: createdOrderId,
+        actorUserId: managerUserId,
+        actorRole: 'owner',
+        targetPaymentStatus: 'paid',
+        reason: 'Paid after meal',
+      });
+      expect(r1.paymentStatus).toBe('paid');
+      expect(r1.orderStatus).toBe('collected');
+
+      await withTenantContext(restaurantId, async (db) => {
+        const { rows: [sum1] } = await db.query<{ net: string }>(
+          `SELECT COALESCE(SUM(amount_poisha), 0)::text AS net FROM payment_ledger_entries WHERE restaurant_id = $1 AND order_id = $2`,
+          [restaurantId, createdOrderId]
+        );
+        expect(Number(sum1.net)).toBe(placed.totalPoisha);
+      });
+
+      // 2. Revert to Not Paid (Pending) — adds negative balancing entry
+      const r2 = await setOrderPaymentStatusByAdmin({
+        restaurantId,
+        orderId: createdOrderId,
+        actorUserId: managerUserId,
+        actorRole: 'owner',
+        targetPaymentStatus: 'pending',
+        reason: 'Guest did not finish payment',
+      });
+      expect(r2.paymentStatus).toBe('pending');
+      expect(r2.orderStatus).toBe('collected');
+
+      await withTenantContext(restaurantId, async (db) => {
+        const { rows: [sum2] } = await db.query<{ net: string }>(
+          `SELECT COALESCE(SUM(amount_poisha), 0)::text AS net FROM payment_ledger_entries WHERE restaurant_id = $1 AND order_id = $2`,
+          [restaurantId, createdOrderId]
+        );
+        expect(Number(sum2.net)).toBe(0);
+      });
+
+      // 3. Mark Paid again
+      const r3 = await setOrderPaymentStatusByAdmin({
+        restaurantId,
+        orderId: createdOrderId,
+        actorUserId: managerUserId,
+        actorRole: 'owner',
+        targetPaymentStatus: 'paid',
+        reason: 'Settled in full',
+      });
+      expect(r3.paymentStatus).toBe('paid');
+
+      await withTenantContext(restaurantId, async (db) => {
+        const { rows: [sum3] } = await db.query<{ net: string }>(
+          `SELECT COALESCE(SUM(amount_poisha), 0)::text AS net FROM payment_ledger_entries WHERE restaurant_id = $1 AND order_id = $2`,
+          [restaurantId, createdOrderId]
+        );
+        expect(Number(sum3.net)).toBe(placed.totalPoisha);
+      });
+    } finally {
+      await withTenantContext(restaurantId, async (db) => {
+        await db.query(
+          `UPDATE restaurant_settings SET cash_auto_accept = $1 WHERE restaurant_id = $2`,
+          [originalCashAutoAccept, restaurantId]
+        );
+        await db.query(
+          `UPDATE restaurants SET manual_approval_mode = $1 WHERE id = $2`,
+          [originalManualApproval, restaurantId]
+        );
+        if (createdOrderId) {
+          await db.query(`DELETE FROM payment_ledger_entries WHERE restaurant_id = $1 AND order_id = $2`, [restaurantId, createdOrderId]);
           await db.query(`DELETE FROM orders WHERE restaurant_id = $1 AND id = $2`, [restaurantId, createdOrderId]);
         }
       });

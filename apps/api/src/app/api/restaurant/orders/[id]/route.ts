@@ -4,12 +4,13 @@ import { requireTenantAuth } from '@/lib/auth/session';
 import { withTenantContext } from '@/lib/db';
 import { handleApiError, DomainError } from '@/lib/api-helpers';
 import { transitionOrderStatus } from '@/lib/orders/engine';
+import { setOrderPaymentStatusByAdmin } from '@/lib/payments/adapter';
 import { writeAuditLog } from '@/lib/audit';
 import { realtimeBus } from '@/lib/realtime/bus';
 import crypto from 'crypto';
 
 const PatchOrderSchema = z.object({
-  action: z.enum(['transition', 'approve_to_kds', 'adjust_eta', 'set_priority', 'ack_ping']),
+  action: z.enum(['transition', 'approve_to_kds', 'set_payment_status', 'adjust_eta', 'set_priority', 'ack_ping']),
   nextStatus: z
     .enum([
       'accepted',
@@ -22,6 +23,7 @@ const PatchOrderSchema = z.object({
       'cancelled',
     ])
     .optional(),
+  paymentStatus: z.enum(['paid', 'pending']).optional(),
   startPreparing: z.boolean().optional(),
   reason: z.string().max(300).optional(),
   etaMinutes: z.number().int().min(1).max(180).optional(),
@@ -42,11 +44,40 @@ export async function PATCH(
         ? 'orders.priority'
         : body.action === 'ack_ping'
           ? 'orders.ping_ack'
-          : body.nextStatus === 'cancelled' || body.nextStatus === 'rejected'
-            ? 'orders.cancel'
-            : 'orders.status';
+          : body.action === 'set_payment_status'
+            ? 'payments.cash_verify'
+            : body.nextStatus === 'cancelled' || body.nextStatus === 'rejected'
+              ? 'orders.cancel'
+              : 'orders.status';
 
     const ctx = await requireTenantAuth([requiredPerm]);
+
+    if (body.action === 'set_payment_status') {
+      if (!body.paymentStatus) {
+        throw new DomainError('paymentStatus (paid or pending) is required', 400, 'MISSING_PAYMENT_STATUS');
+      }
+      if (
+        body.paymentStatus === 'pending' &&
+        ctx.roleCode !== 'owner' &&
+        ctx.roleCode !== 'manager' &&
+        !ctx.permissions.has('payments.refund_approve')
+      ) {
+        throw new DomainError(
+          'Only restaurant owners or managers can mark an order as unpaid.',
+          403,
+          'FORBIDDEN'
+        );
+      }
+      const payResult = await setOrderPaymentStatusByAdmin({
+        restaurantId: ctx.restaurantId,
+        orderId,
+        actorUserId: ctx.userId,
+        actorRole: ctx.roleCode,
+        targetPaymentStatus: body.paymentStatus,
+        reason: body.reason,
+      });
+      return NextResponse.json(payResult);
+    }
 
     const result = await withTenantContext(ctx.restaurantId, async (db) => {
       if (body.action === 'approve_to_kds') {

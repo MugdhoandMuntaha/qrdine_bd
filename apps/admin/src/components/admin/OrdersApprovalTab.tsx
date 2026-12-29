@@ -64,7 +64,7 @@ interface OrderRow {
   items?: OrderItemRow[];
 }
 
-type FilterTab = 'pending' | 'kitchen' | 'ready' | 'all';
+type FilterTab = 'pending' | 'kitchen' | 'ready' | 'unpaid_served' | 'all';
 type PaymentFilter = 'all' | 'paid' | 'pending';
 
 function statusPill(status: string): { cls: string; dot: string } {
@@ -206,7 +206,41 @@ export function OrdersApprovalTab({ onUpdated }: { onUpdated?: () => void | Prom
     }
   }
 
-  async function transition(order: OrderRow, nextStatus: 'preparing' | 'ready' | 'collected' | 'rejected') {
+  async function setPaymentStatus(order: OrderRow, target: 'paid' | 'pending') {
+    setBusyId(`pay-${order.id}`);
+    setError('');
+    setNotice('');
+    try {
+      const res = await fetch(`/api/restaurant/orders/${order.id}`, {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'set_payment_status',
+          paymentStatus: target,
+          reason:
+            target === 'paid'
+              ? 'Marked paid by Admin/Manager'
+              : 'Marked unpaid by Admin/Manager',
+        }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(d.error || 'Could not update payment status.');
+        return;
+      }
+      setNotice(
+        target === 'paid'
+          ? `Order #${order.token_number} marked as Paid.`
+          : `Order #${order.token_number} marked as Not Paid (Pending).`
+      );
+      await Promise.all([loadOrders(false), Promise.resolve(onUpdated?.())]);
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function transition(order: OrderRow, nextStatus: 'preparing' | 'ready' | 'collected' | 'completed' | 'rejected') {
     let reason: string | undefined;
     if (nextStatus === 'rejected') {
       const input = window.prompt(`Reason for rejecting #${order.token_number}:`, 'Rejected by manager');
@@ -244,6 +278,13 @@ export function OrdersApprovalTab({ onUpdated }: { onUpdated?: () => void | Prom
     [orders]
   );
   const readyOrders = useMemo(() => orders.filter((o) => o.status === 'ready'), [orders]);
+  const unpaidServedOrders = useMemo(
+    () =>
+      orders.filter(
+        (o) => (o.status === 'collected' || o.status === 'completed') && o.payment_status !== 'paid'
+      ),
+    [orders]
+  );
 
   const filtered = useMemo(() => {
     const base =
@@ -253,7 +294,9 @@ export function OrdersApprovalTab({ onUpdated }: { onUpdated?: () => void | Prom
           ? kitchenOrders
           : filterTab === 'ready'
             ? readyOrders
-            : orders;
+            : filterTab === 'unpaid_served'
+              ? unpaidServedOrders
+              : orders;
 
     return base.filter((o) => {
       if (paymentFilter === 'paid' && o.payment_status !== 'paid') return false;
@@ -364,6 +407,7 @@ export function OrdersApprovalTab({ onUpdated }: { onUpdated?: () => void | Prom
             { id: 'pending', label: 'Pending Approval', count: pendingOrders.length },
             { id: 'kitchen', label: 'In Kitchen / KDS', count: kitchenOrders.length },
             { id: 'ready', label: 'Ready', count: readyOrders.length },
+            { id: 'unpaid_served', label: 'After-Meal Unpaid', count: unpaidServedOrders.length },
             { id: 'all', label: 'All Recent', count: orders.length },
           ] as const).map((t) => {
             const active = filterTab === t.id;
@@ -406,12 +450,17 @@ export function OrdersApprovalTab({ onUpdated }: { onUpdated?: () => void | Prom
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {filtered.map((ord) => {
                 const isPendingApproval = ord.status === 'submitted' || ord.status === 'awaiting_verification';
-                const isCashPending = ord.payment_status !== 'paid' && ord.payment_method !== 'online';
+                const isClosed = ord.status === 'cancelled' || ord.status === 'rejected';
+                const isPaid = ord.payment_status === 'paid';
+                const isCashPending = !isPaid && ord.payment_method !== 'online';
                 const st = statusPill(ord.status);
                 const pm = statusPill(ord.payment_status);
                 const items = ord.items ?? [];
                 const anyBusy =
-                  busyId === `kds-${ord.id}` || busyId === `cash-${ord.id}` || busyId === `tr-${ord.id}`;
+                  busyId === `kds-${ord.id}` ||
+                  busyId === `cash-${ord.id}` ||
+                  busyId === `pay-${ord.id}` ||
+                  busyId === `tr-${ord.id}`;
 
                 return (
                   <article
@@ -542,54 +591,82 @@ export function OrdersApprovalTab({ onUpdated }: { onUpdated?: () => void | Prom
                         </div>
                       )}
 
-                      {!isPendingApproval && !['collected', 'completed', 'cancelled', 'rejected'].includes(ord.status) && (
+                      {!isClosed && (
                         <div className="space-y-2">
-                          <div className="flex gap-2">
-                            {ord.status === 'accepted' && (
-                              <button
-                                type="button"
-                                disabled={anyBusy}
-                                onClick={() => void transition(ord, 'preparing')}
-                                className="apple-btn-primary !h-9 flex-1 !text-[12.5px]"
-                              >
-                                <PlayCircle className="h-3.5 w-3.5" />
-                                Start Preparing
-                              </button>
-                            )}
-                            {(ord.status === 'preparing' || ord.status === 'delayed') && (
-                              <button
-                                type="button"
-                                disabled={anyBusy}
-                                onClick={() => void transition(ord, 'ready')}
-                                className="apple-btn-primary !h-9 flex-1 !text-[12.5px]"
-                              >
-                                <Clock className="h-3.5 w-3.5" />
-                                Mark Ready
-                              </button>
-                            )}
-                            {ord.status === 'ready' && (
-                              <button
-                                type="button"
-                                disabled={anyBusy}
-                                onClick={() => void transition(ord, 'collected')}
-                                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[12px] bg-[#c8f03c] px-3 text-[12.5px] font-semibold text-[#16181d] transition hover:brightness-95"
-                              >
-                                <CheckCircle2 className="h-3.5 w-3.5" />
-                                Serve / Collected
-                              </button>
-                            )}
-                          </div>
-                          {isCashPending && (
+                          {!isPendingApproval && !['collected', 'completed'].includes(ord.status) && (
+                            <div className="flex gap-2">
+                              {ord.status === 'accepted' && (
+                                <button
+                                  type="button"
+                                  disabled={anyBusy}
+                                  onClick={() => void transition(ord, 'preparing')}
+                                  className="apple-btn-primary !h-9 flex-1 !text-[12.5px]"
+                                >
+                                  <PlayCircle className="h-3.5 w-3.5" />
+                                  Start Preparing
+                                </button>
+                              )}
+                              {(ord.status === 'preparing' || ord.status === 'delayed') && (
+                                <button
+                                  type="button"
+                                  disabled={anyBusy}
+                                  onClick={() => void transition(ord, 'ready')}
+                                  className="apple-btn-primary !h-9 flex-1 !text-[12.5px]"
+                                >
+                                  <Clock className="h-3.5 w-3.5" />
+                                  Mark Ready
+                                </button>
+                              )}
+                              {ord.status === 'ready' && (
+                                <button
+                                  type="button"
+                                  disabled={anyBusy}
+                                  onClick={() => void transition(ord, 'collected')}
+                                  className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[12px] bg-[#c8f03c] px-3 text-[12.5px] font-semibold text-[#16181d] transition hover:brightness-95"
+                                >
+                                  <CheckCircle2 className="h-3.5 w-3.5" />
+                                  Serve / Collected
+                                </button>
+                              )}
+                            </div>
+                          )}
+
+                          {ord.status === 'collected' && (
                             <button
                               type="button"
                               disabled={anyBusy}
-                              onClick={() => void verifyCashAndSend(ord)}
+                              onClick={() => void transition(ord, 'completed')}
                               className="apple-btn-secondary !h-9 w-full !text-[12px]"
                             >
-                              <Banknote className="h-3.5 w-3.5" />
-                              {busyId === `cash-${ord.id}` ? 'Verifying…' : 'Mark Cash Paid'}
+                              <CheckCircle2 className="h-3.5 w-3.5" />
+                              Complete Order
                             </button>
                           )}
+
+                          {/* Always allow Admin/Manager to toggle Paid / Not Paid (including after meal!) */}
+                          <div className="flex gap-2">
+                            {isPaid ? (
+                              <button
+                                type="button"
+                                disabled={anyBusy}
+                                onClick={() => void setPaymentStatus(ord, 'pending')}
+                                className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-[12px] border border-amber-500/35 bg-amber-500/10 px-3 text-[12px] font-semibold text-amber-700 transition hover:bg-amber-500/20 disabled:opacity-50 dark:text-amber-300"
+                              >
+                                <Banknote className="h-3.5 w-3.5" />
+                                {busyId === `pay-${ord.id}` ? 'Updating…' : 'Mark Unpaid'}
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                disabled={anyBusy}
+                                onClick={() => void setPaymentStatus(ord, 'paid')}
+                                className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-[12px] border border-emerald-500/35 bg-emerald-500/12 px-3 text-[12px] font-semibold text-emerald-700 transition hover:bg-emerald-500/20 disabled:opacity-50 dark:text-emerald-300"
+                              >
+                                <Banknote className="h-3.5 w-3.5" />
+                                {busyId === `pay-${ord.id}` ? 'Updating…' : 'Mark Paid'}
+                              </button>
+                            )}
+                          </div>
                         </div>
                       )}
                     </div>

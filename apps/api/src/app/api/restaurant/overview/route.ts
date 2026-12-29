@@ -75,6 +75,7 @@ export async function GET() {
           today_gross_poisha: string;
           today_paid_poisha: string;
           pending_cash_count: string;
+          after_meal_unpaid_count: string;
           open_requests: string;
         }>(
           `SELECT
@@ -83,7 +84,8 @@ export async function GET() {
              (SELECT COUNT(*) FROM orders WHERE restaurant_id = $1 AND status IN ('submitted','awaiting_verification'))::text AS pending_approval_count,
              (SELECT COALESCE(SUM(total_poisha), 0) FROM orders WHERE restaurant_id = $1 AND business_date = $2 AND status NOT IN ('cancelled','rejected'))::text AS today_gross_poisha,
              (SELECT COALESCE(SUM(amount_poisha), 0) FROM payment_ledger_entries WHERE restaurant_id = $1 AND business_date = $2)::text AS today_paid_poisha,
-             (SELECT COUNT(*) FROM orders WHERE restaurant_id = $1 AND payment_method = 'cash' AND payment_status = 'pending' AND status NOT IN ('cancelled','rejected'))::text AS pending_cash_count,
+             (SELECT COUNT(*) FROM orders WHERE restaurant_id = $1 AND payment_method IN ('cash', 'pay_after_meal') AND payment_status = 'pending' AND status NOT IN ('cancelled','rejected'))::text AS pending_cash_count,
+             (SELECT COUNT(*) FROM orders WHERE restaurant_id = $1 AND status IN ('collected','completed') AND payment_status != 'paid')::text AS after_meal_unpaid_count,
              (SELECT COUNT(*) FROM service_requests WHERE restaurant_id = $1 AND status != 'resolved')::text AS open_requests`,
           [ctx.restaurantId, bDate]
         ),
@@ -94,9 +96,13 @@ export async function GET() {
                   EXISTS (SELECT 1 FROM order_pings p WHERE p.order_id = o.id AND p.status = 'active') AS has_active_ping
            FROM orders o
            LEFT JOIN restaurant_tables t ON t.id = o.table_id
-           WHERE o.restaurant_id = $1 AND o.status IN ('submitted','awaiting_verification','accepted','preparing','delayed','ready')
+           WHERE o.restaurant_id = $1
+             AND (
+               o.status IN ('submitted','awaiting_verification','accepted','preparing','delayed','ready')
+               OR (o.status IN ('collected','completed') AND o.payment_status != 'paid')
+             )
            ORDER BY o.priority DESC, o.created_at ASC
-           LIMIT 30`,
+           LIMIT 50`,
           [ctx.restaurantId]
         ),
         db.query(
@@ -154,6 +160,7 @@ export async function GET() {
           todayGrossPoisha: Number(kpi.today_gross_poisha),
           todayPaidPoisha: Number(kpi.today_paid_poisha),
           pendingCashCount: Number(kpi.pending_cash_count),
+          afterMealUnpaidCount: Number(kpi.after_meal_unpaid_count),
           openServiceRequests: Number(kpi.open_requests),
         },
         activeOrders: enrichedOrders,
