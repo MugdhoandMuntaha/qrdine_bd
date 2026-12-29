@@ -1246,10 +1246,10 @@ export function FreshMarketMenuView({
                   Mini Games · Play While You Wait
                 </p>
                 <p className="truncate text-[14.5px] font-bold text-[#1C1C1C]">
-                  Food Tic-Tac-Toe &amp; UNO
+                  3D Game Arcade
                 </p>
                 <p className="truncate text-[11.5px] text-[#545454]">
-                  108-card UNO &amp; {restaurant.name}&apos;s dishes vs Bots or Friends
+                  UNO 3D · Food Tic-Tac-Toe 3D · Burger Stack 3D
                 </p>
               </div>
             </div>

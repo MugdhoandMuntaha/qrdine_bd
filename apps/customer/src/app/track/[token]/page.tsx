@@ -959,10 +959,10 @@ function OrderTrackingInner() {
                   Play While You Wait
                 </p>
                 <p className="truncate text-[15px] font-extrabold text-[#140905]">
-                  Food Tic-Tac-Toe &amp; UNO
+                  3D Game Arcade
                 </p>
                 <p className="truncate text-[11.5px] text-[#7B716A]">
-                  108-card UNO &amp; {order.restaurant_name}&apos;s dishes vs Bots or Friends
+                  UNO 3D · Food Tic-Tac-Toe 3D · Burger Stack 3D
                 </p>
               </div>
             </div>
@@ -1273,10 +1273,10 @@ function OrderTrackingInner() {
                   Play While You Wait
                 </p>
                 <p className="truncate text-[15px] font-bold text-[#1C1C1C]">
-                  Food Tic-Tac-Toe &amp; UNO
+                  3D Game Arcade
                 </p>
                 <p className="truncate text-[11.5px] text-[#545454]">
-                  108-card UNO &amp; {order.restaurant_name}&apos;s dishes vs Bots or Friends
+                  UNO 3D · Food Tic-Tac-Toe 3D · Burger Stack 3D
                 </p>
               </div>
             </div>
@@ -1569,9 +1569,9 @@ function OrderTrackingInner() {
                 <Gamepad2 className="h-3.5 w-3.5" />
                 Play While You Wait
               </p>
-              <p className="truncate text-[16px] font-bold text-black">Food Tic-Tac-Toe &amp; UNO</p>
+              <p className="truncate text-[16px] font-bold text-black">3D Game Arcade</p>
               <p className="truncate text-[12px] font-medium text-black/75">
-                108-card UNO &amp; menu dishes · Bots or Pass &amp; Play
+                UNO 3D · Food Tic-Tac-Toe 3D · Burger Stack 3D
               </p>
             </div>
           </div>

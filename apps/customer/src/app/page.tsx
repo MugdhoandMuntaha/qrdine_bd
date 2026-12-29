@@ -1,8 +1,9 @@
 import Link from 'next/link';
-import { Camera, User, QrCode, UtensilsCrossed, BellRing } from 'lucide-react';
+import { Camera, User, QrCode, UtensilsCrossed, BellRing, Gamepad2, ArrowRight } from 'lucide-react';
 import { APP_URLS } from '@qrdine/ui/urls';
 import { BrandMark } from '@/components/BrandMark';
 import { QuickQrBar } from '@/components/QuickQrBar';
+import { GAME_CATALOG } from '@/components/games/gameCatalog';
 
 export default function CustomerHomePage() {
   return (
@@ -23,6 +24,15 @@ export default function CustomerHomePage() {
             <span className="h-2 w-2 rounded-full bg-[#953C25]" />
             <span className="h-2 w-2 rounded-full bg-[#953C25]" />
           </div>
+
+          <Link
+            href="/games"
+            aria-label="3D Game Arcade"
+            title="3D Game Arcade"
+            className="fd-icon-btn"
+          >
+            <Gamepad2 className="h-4.5 w-4.5" strokeWidth={2.1} />
+          </Link>
 
           <Link
             href="/customer/orders"
@@ -57,6 +67,13 @@ export default function CustomerHomePage() {
               >
                 <Camera className="h-4.5 w-4.5" strokeWidth={2.3} />
                 Scan Table QR
+              </Link>
+              <Link
+                href="/games"
+                className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full border border-white/25 bg-[#7F2A20] px-6 text-[15px] font-bold text-white transition hover:bg-[#923429]"
+              >
+                <Gamepad2 className="h-4.5 w-4.5 text-[#FF943B]" strokeWidth={2.3} />
+                3D Game Arcade
               </Link>
             </div>
 
@@ -134,9 +151,71 @@ export default function CustomerHomePage() {
           </div>
         </section>
 
+        {/* Play 3D Mini Games — Outside Any Order */}
+        <section aria-labelledby="arcade-heading" className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2
+                id="arcade-heading"
+                className="font-display text-[28px] leading-none text-[#FF943B]"
+              >
+                3D Game Arcade
+              </h2>
+              <p className="mt-1 text-[13.5px] text-white/75">
+                Explore &amp; play our Three.js 3D games anytime — no order needed.
+              </p>
+            </div>
+            <Link
+              href="/games"
+              className="inline-flex items-center gap-1 rounded-full bg-[#7F2A20] px-3.5 py-1.5 text-[12.5px] font-bold text-[#FF943B] transition hover:bg-[#923429]"
+            >
+              All Games
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {GAME_CATALOG.map((game) => (
+              <Link
+                key={game.id}
+                href={game.href}
+                className="group flex flex-col overflow-hidden rounded-[26px] border border-white/14 bg-[#530901]/85 shadow-xl transition hover:-translate-y-1 hover:border-[#FF943B]/60"
+              >
+                <div
+                  className={`relative flex h-[112px] items-center justify-center bg-gradient-to-br ${game.accentGradient}`}
+                >
+                  <span className="text-[46px] drop-shadow-lg transition group-hover:scale-110">
+                    {game.emoji}
+                  </span>
+                  <span className="absolute left-3 top-3 rounded-full bg-black/45 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.04em] text-white backdrop-blur-sm">
+                    {game.engineBadge}
+                  </span>
+                </div>
+                <div className="flex flex-1 flex-col p-4">
+                  <h3 className="text-[16px] font-extrabold leading-tight text-white">
+                    {game.title}
+                  </h3>
+                  <p className="mt-1 text-[12.5px] leading-snug text-white/75">
+                    {game.tagline}
+                  </p>
+                  <div className="mt-auto flex items-center justify-between pt-3 text-[12px] font-bold text-[#FF943B]">
+                    <span>{game.playersLabel}</span>
+                    <span className="inline-flex items-center gap-1">
+                      Play <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+
         {/* Minimal Footer */}
         <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-6 text-[13px] text-white/75">
           <div className="flex flex-wrap gap-5">
+            <Link href="/games" className="font-medium transition hover:text-[#FF943B]">
+              Games Arcade
+            </Link>
             <Link href="/customer/orders" className="font-medium transition hover:text-[#FF943B]">
               My Orders
             </Link>
