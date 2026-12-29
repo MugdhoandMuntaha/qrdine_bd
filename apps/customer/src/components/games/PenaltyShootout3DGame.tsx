@@ -39,6 +39,7 @@ import {
   PenaltyShootout3DScene,
   type PenaltyCameraMode,
 } from './PenaltyShootout3DScene';
+import { Jersey3DPreview } from './Jersey3DPreview';
 
 function KickDots({ kicks, total }: { kicks: KickRecord[]; total: number }) {
   const slots = Math.max(total, kicks.length);
@@ -361,6 +362,11 @@ export function PenaltyShootout3DGame({ theme }: { theme: CustomerThemeKey }) {
             </p>
           </div>
         </div>
+
+        {/* Live 3D Rotating Jersey Turntable */}
+        <Jersey3DPreview
+          teamId={pickingSide === 'player' ? playerTeamId : opponentTeamId}
+        />
 
         {/* Selected Matchup Banner */}
         <div className="grid grid-cols-3 items-center gap-2 rounded-[20px] border border-white/12 bg-black/30 p-3 text-center">

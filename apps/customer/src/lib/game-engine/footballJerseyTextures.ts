@@ -766,6 +766,86 @@ export function getSoccerBallTexture(): THREE.CanvasTexture {
   const existing = texCache.get(key);
   if (existing) return existing;
 
+  const w = 1024;
+  const h = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d')!;
+
+  // Pearl-white stitched synthetic leather base
+  ctx.fillStyle = '#F7F8FA';
+  ctx.fillRect(0, 0, w, h);
+
+  // Fine hexagonal micro-grain dimples
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.035)';
+  for (let y = 0; y < h; y += 16) {
+    for (let x = 0; x < w; x += 16) {
+      ctx.beginPath();
+      ctx.arc(x + ((y / 16) % 2) * 8, y, 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Modern tournament geometric star/pentagon panels
+  const panels = [
+    [128, 128],
+    [384, 128],
+    [640, 128],
+    [896, 128],
+    [0, 384],
+    [256, 384],
+    [512, 384],
+    [768, 384],
+    [1024, 384],
+    [512, 256],
+  ];
+
+  // Connecting metallic gold/slate panel seams
+  ctx.strokeStyle = '#94A3B8';
+  ctx.lineWidth = 5;
+  for (let i = 0; i < panels.length; i += 1) {
+    const [x1, y1] = panels[i];
+    for (let j = i + 1; j < panels.length; j += 1) {
+      const [x2, y2] = panels[j];
+      if (Math.hypot(x2 - x1, y2 - y1) < 340) {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+    }
+  }
+
+  // Dark obsidian pentagon patches with gold championship rim
+  for (const [x, y] of panels) {
+    ctx.beginPath();
+    for (let i = 0; i < 5; i += 1) {
+      const a = (i * Math.PI * 2) / 5 - Math.PI / 2;
+      const px = x + Math.cos(a) * 58;
+      const py = y + Math.sin(a) * 50;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    const g = ctx.createRadialGradient(x - 14, y - 14, 8, x, y, 60);
+    g.addColorStop(0, '#334155');
+    g.addColorStop(1, '#0B0F19');
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#D4AF37';
+    ctx.stroke();
+  }
+
+  return markCached(canvas, key);
+}
+
+export function getSoccerBallBumpTexture(): THREE.CanvasTexture {
+  const key = 'ball:bump';
+  const existing = texCache.get(key);
+  if (existing) return existing;
+
   const w = 512;
   const h = 256;
   const canvas = document.createElement('canvas');
@@ -773,43 +853,318 @@ export function getSoccerBallTexture(): THREE.CanvasTexture {
   canvas.height = h;
   const ctx = canvas.getContext('2d')!;
 
-  ctx.fillStyle = '#F8FAFC';
+  ctx.fillStyle = '#E5E7EB';
   ctx.fillRect(0, 0, w, h);
 
-  // Classic crisp pentagon/panel pattern
-  ctx.fillStyle = '#111827';
-  const spots = [
+  // Subtle leather dimples
+  ctx.fillStyle = '#CFCFD4';
+  for (let y = 0; y < h; y += 8) {
+    for (let x = 0; x < w; x += 8) {
+      ctx.fillRect(x + ((y / 8) % 2) * 4, y, 2, 2);
+    }
+  }
+
+  // Deep seam grooves matching panel layout
+  const panels = [
     [64, 64],
     [192, 64],
     [320, 64],
     [448, 64],
+    [0, 192],
     [128, 192],
     [256, 192],
     [384, 192],
-    [0, 192],
     [512, 192],
     [256, 128],
   ];
-  for (const [x, y] of spots) {
+  ctx.strokeStyle = '#333333';
+  ctx.lineWidth = 4;
+  for (let i = 0; i < panels.length; i += 1) {
+    const [x1, y1] = panels[i];
+    for (let j = i + 1; j < panels.length; j += 1) {
+      const [x2, y2] = panels[j];
+      if (Math.hypot(x2 - x1, y2 - y1) < 170) {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+    }
+  }
+  for (const [x, y] of panels) {
     ctx.beginPath();
     for (let i = 0; i < 5; i += 1) {
       const a = (i * Math.PI * 2) / 5 - Math.PI / 2;
-      const px = x + Math.cos(a) * 28;
-      const py = y + Math.sin(a) * 24;
+      const px = x + Math.cos(a) * 29;
+      const py = y + Math.sin(a) * 25;
       if (i === 0) ctx.moveTo(px, py);
       else ctx.lineTo(px, py);
     }
     ctx.closePath();
+    ctx.strokeStyle = '#18181B';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+  }
+
+  return markCached(canvas, key);
+}
+
+export function getClothBumpTexture(): THREE.CanvasTexture {
+  const key = 'cloth:bump';
+  const existing = texCache.get(key);
+  if (existing) return existing;
+
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#808080';
+  ctx.fillRect(0, 0, size, size);
+
+  // Athletic micro-mesh jersey knit pattern
+  for (let y = 0; y < size; y += 6) {
+    for (let x = 0; x < size; x += 6) {
+      ctx.fillStyle = (x + y) % 12 === 0 ? '#A8A8A8' : '#5E5E5E';
+      ctx.fillRect(x, y, 3, 3);
+    }
+  }
+
+  const tex = markCached(canvas, key);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 2);
+  return tex;
+}
+
+export function getPitchBumpTexture(): THREE.CanvasTexture {
+  const key = 'pitch:bump';
+  const existing = texCache.get(key);
+  if (existing) return existing;
+
+  const size = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#787878';
+  ctx.fillRect(0, 0, size, size);
+
+  for (let i = 0; i < 12000; i += 1) {
+    const shade = 70 + Math.floor(Math.random() * 115);
+    ctx.fillStyle = `rgb(${shade},${shade},${shade})`;
+    ctx.fillRect(Math.random() * size, Math.random() * size, 2, 4);
+  }
+
+  const tex = markCached(canvas, key);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(6, 6);
+  return tex;
+}
+
+export function getGoalNetTexture(): THREE.CanvasTexture {
+  const key = 'goal:net';
+  const existing = texCache.get(key);
+  if (existing) return existing;
+
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.clearRect(0, 0, size, size);
+  ctx.strokeStyle = 'rgba(248, 250, 252, 0.94)';
+  ctx.lineWidth = 5;
+
+  const step = 32;
+  for (let i = 0; i <= size; i += step) {
+    ctx.beginPath();
+    ctx.moveTo(i, 0);
+    ctx.lineTo(i, size);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(0, i);
+    ctx.lineTo(size, i);
+    ctx.stroke();
+  }
+
+  // Knotted cord intersections
+  ctx.fillStyle = 'rgba(255,255,255,0.98)';
+  for (let y = 0; y <= size; y += step) {
+    for (let x = 0; x <= size; x += step) {
+      ctx.beginPath();
+      ctx.arc(x, y, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  const tex = markCached(canvas, key);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(8, 3.5);
+  return tex;
+}
+
+export function getStadiumLedTexture(): THREE.CanvasTexture {
+  const key = 'stadium:led';
+  const existing = texCache.get(key);
+  if (existing) return existing;
+
+  const w = 1024;
+  const h = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d')!;
+
+  const g = ctx.createLinearGradient(0, 0, w, 0);
+  g.addColorStop(0, '#0C4A6E');
+  g.addColorStop(0.28, '#0284C7');
+  g.addColorStop(0.5, '#0F172A');
+  g.addColorStop(0.75, '#D92D20');
+  g.addColorStop(1, '#0C4A6E');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle diagonal speed stripes
+  ctx.fillStyle = 'rgba(255,255,255,0.08)';
+  for (let x = -60; x < w + 60; x += 90) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x + 36, 0);
+    ctx.lineTo(x - 10, h);
+    ctx.lineTo(x - 46, h);
+    ctx.closePath();
     ctx.fill();
   }
 
-  // Subtle gold championship accent lines
-  ctx.strokeStyle = '#D4AF37';
-  ctx.lineWidth = 3;
+  ctx.font = '900 italic 44px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillText('QR DINE CUP 2026  ★  LIVE 3D SHOOTOUT  ★', w * 0.5, h * 0.5);
+
+  // Digital pixel scanlines
+  ctx.fillStyle = 'rgba(0,0,0,0.22)';
+  for (let y = 0; y < h; y += 6) {
+    ctx.fillRect(0, y, w, 2);
+  }
+
+  const tex = markCached(canvas, key);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.repeat.set(2.2, 1);
+  return tex;
+}
+
+export function getPlayerFaceTexture(skinHex: string, hairHex: string): THREE.CanvasTexture {
+  const key = `face:${skinHex}:${hairHex}`;
+  const existing = texCache.get(key);
+  if (existing) return existing;
+
+  const w = 512;
+  const h = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = skinHex;
+  ctx.fillRect(0, 0, w, h);
+
+  // Face features centered on front (+Z mapped at UV x=0.5 -> 256)
+  const cx = 256;
+  const cy = 128;
+
+  // Soft cheek/jaw contour
+  ctx.fillStyle = 'rgba(0,0,0,0.06)';
   ctx.beginPath();
-  ctx.moveTo(0, 128);
-  ctx.lineTo(w, 128);
+  ctx.ellipse(cx - 46, cy + 16, 22, 14, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx + 46, cy + 16, 22, 14, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Eyebrows
+  ctx.strokeStyle = hairHex;
+  ctx.lineWidth = 7;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx - 42, cy - 22);
+  ctx.lineTo(cx - 16, cy - 18);
+  ctx.moveTo(cx + 42, cy - 22);
+  ctx.lineTo(cx + 16, cy - 18);
   ctx.stroke();
+
+  // Eyes
+  for (const ex of [cx - 28, cx + 28]) {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.ellipse(ex, cy - 4, 11, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#1E1B18';
+    ctx.beginPath();
+    ctx.arc(ex, cy - 4, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(ex + 2, cy - 6, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Nose bridge shading
+  ctx.strokeStyle = 'rgba(0,0,0,0.16)';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - 12);
+  ctx.lineTo(cx - 2, cy + 16);
+  ctx.lineTo(cx + 5, cy + 19);
+  ctx.stroke();
+
+  // Confident athletic mouth
+  ctx.strokeStyle = 'rgba(130, 55, 45, 0.72)';
+  ctx.lineWidth = 4.5;
+  ctx.beginPath();
+  ctx.arc(cx, cy + 28, 16, 0.2 * Math.PI, 0.8 * Math.PI);
+  ctx.stroke();
+
+  // Subtle stubble / jawline
+  ctx.fillStyle = 'rgba(0,0,0,0.06)';
+  ctx.fillRect(cx - 38, cy + 52, 76, 26);
+
+  return markCached(canvas, key);
+}
+
+export function getTeamSocksTexture(teamId: FootballTeamId): THREE.CanvasTexture {
+  const key = `socks:${teamId}`;
+  const existing = texCache.get(key);
+  if (existing) return existing;
+
+  const kit = getTeamKit(teamId);
+  const w = 128;
+  const h = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = kit.socksHex;
+  ctx.fillRect(0, 0, w, h);
+
+  // Authentic top turnover stripe bands
+  ctx.fillStyle = kit.accentHex;
+  ctx.fillRect(0, 14, w, 26);
+  ctx.fillStyle = kit.shortsHex === kit.socksHex ? '#FFFFFF' : kit.shortsHex;
+  ctx.fillRect(0, 44, w, 12);
+
+  // Subtle vertical rib knit
+  ctx.fillStyle = 'rgba(0,0,0,0.06)';
+  for (let x = 0; x < w; x += 8) {
+    ctx.fillRect(x, 0, 2, h);
+  }
 
   return markCached(canvas, key);
 }
