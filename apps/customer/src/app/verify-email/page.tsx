@@ -83,13 +83,13 @@ function VerifyEmailContent() {
 
 export default function VerifyEmailPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-[#6D0D02] text-white">
+    <div className="ct-shell ct-themed-surface flex min-h-screen flex-col">
       <CustomerTopBar backHref="/" backLabel="Home" title="Verify Email" />
       <main className="mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-center px-4 py-10">
         <Suspense
           fallback={
             <div className="flex items-center justify-center py-6">
-              <Loader2 className="h-6 w-6 animate-spin text-[#FF943B]" />
+              <Loader2 className="ct-spinner h-6 w-6 animate-spin" />
             </div>
           }
         >

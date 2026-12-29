@@ -18,13 +18,19 @@ const plusJakarta = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   title: 'QR Dine — Scan, Order & Enjoy',
-  description: 'Bold mobile QR ordering: scan your table code, discover signature dishes, customize, and track live.',
+  description:
+    'Mobile QR ordering: scan your table code, discover signature dishes, customize, and track live.',
 };
+
+const THEME_INIT_SCRIPT = `(function(){try{var valid={food_pop_maroon:1,fresh_market_green:1,crispy_flame_cream:1};var t=new URLSearchParams(window.location.search).get('theme');if(!t||!valid[t]){t=localStorage.getItem('qrdine_active_theme');}if(!t||!valid[t]){var last=JSON.parse(localStorage.getItem('qrdine_last_restaurant')||'null');t=last&&last.themePreset;}if(!t||!valid[t]){t='food_pop_maroon';}document.documentElement.dataset.customerTheme=t;}catch(e){document.documentElement.dataset.customerTheme='food_pop_maroon';}})();`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${anton.variable} ${plusJakarta.variable}`}>
-      <body className="min-h-screen bg-[#6D0D02] text-white antialiased selection:bg-[#FF943B] selection:text-black">
+    <html lang="en" className={`${anton.variable} ${plusJakarta.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="ct-body min-h-screen antialiased">
         {children}
       </body>
     </html>

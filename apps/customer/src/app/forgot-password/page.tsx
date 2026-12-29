@@ -34,7 +34,7 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#6D0D02] text-white">
+    <div className="ct-shell ct-themed-surface flex min-h-screen flex-col">
       <CustomerTopBar backHref="/login" backLabel="Sign In" title="Reset Password" />
 
       <main className="mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-center px-4 py-10">

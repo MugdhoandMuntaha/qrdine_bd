@@ -1634,7 +1634,11 @@ export function CrispyFlameMenuView({
             )}
 
             <Link
-              href={signedInUser ? '/customer/orders' : '/login'}
+              href={
+                signedInUser
+                  ? '/customer/orders?theme=crispy_flame_cream'
+                  : '/login?theme=crispy_flame_cream'
+              }
               className="cf-flame-btn flex h-11 w-full items-center justify-center gap-2 rounded-full text-[13.5px] font-bold"
             >
               <span>{signedInUser ? 'My Order History' : 'Sign In / Create Account'}</span>

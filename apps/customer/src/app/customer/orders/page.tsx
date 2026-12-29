@@ -22,6 +22,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { CustomerTopBar } from '@/components/CustomerTopBar';
+import { useCustomerTheme } from '@/lib/theme';
 
 interface CustomerOrder {
   id: string;
@@ -128,6 +129,7 @@ interface LastRestaurant {
   name: string;
   tableId?: string | null;
   tableNumber?: string | null;
+  themePreset?: string | null;
 }
 
 function fmt(poisha: number | string) {
@@ -145,6 +147,7 @@ const TABS: Array<{ id: AccountTab; label: string; icon: React.ComponentType<{ c
 ];
 
 export default function CustomerOrdersPage() {
+  useCustomerTheme();
   const router = useRouter();
   const [tab, setTab] = useState<AccountTab>('orders');
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
@@ -355,8 +358,8 @@ export default function CustomerOrdersPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#6D0D02]">
-        <Loader2 className="h-8 w-8 animate-spin text-[#FF943B]" />
+      <div className="ct-shell flex min-h-screen items-center justify-center">
+        <Loader2 className="ct-spinner h-8 w-8 animate-spin" />
       </div>
     );
   }
@@ -367,13 +370,16 @@ export default function CustomerOrdersPage() {
         const qs = new URLSearchParams();
         if (lastRest.tableId) qs.set('tableId', lastRest.tableId);
         if (lastRest.tableNumber) qs.set('tableNumber', lastRest.tableNumber);
+        if (lastRest.themePreset && lastRest.themePreset !== 'food_pop_maroon') {
+          qs.set('theme', lastRest.themePreset);
+        }
         const q = qs.toString();
         return q ? `/r/${encodeURIComponent(lastRest.slug)}?${q}` : `/r/${encodeURIComponent(lastRest.slug)}`;
       })()
     : null;
 
   return (
-    <div className="min-h-screen bg-[#6D0D02] pb-16 text-white">
+    <div className="ct-shell ct-themed-surface min-h-screen pb-16">
       <CustomerTopBar
         backHref="/"
         backLabel="Home"

@@ -108,7 +108,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#6D0D02] text-white">
+    <div className="ct-shell ct-themed-surface flex min-h-screen flex-col">
       <CustomerTopBar backHref="/" backLabel="Home" title="Create Account" />
 
       <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col justify-center px-4 py-8">

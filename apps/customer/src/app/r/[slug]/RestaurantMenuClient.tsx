@@ -35,6 +35,7 @@ import {
   ShoppingBag,
 } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
+import { rememberCustomerTheme } from '@/lib/theme';
 import { FreshMarketMenuView } from '@/components/FreshMarketMenuView';
 import { CrispyFlameMenuView } from '@/components/CrispyFlameMenuView';
 
@@ -943,6 +944,17 @@ function RestaurantMenuPageInner({ initialTheme }: { initialTheme: CustomerTheme
         setActiveCoupons(data.activeCoupons || []);
         setActiveCategory('all');
         try {
+          const resolvedPreset =
+            themeOverride === 'fresh_market_green' ||
+            themeOverride === 'crispy_flame_cream' ||
+            themeOverride === 'food_pop_maroon'
+              ? themeOverride
+              : data?.settings?.theme_preset === 'fresh_market_green'
+                ? 'fresh_market_green'
+                : data?.settings?.theme_preset === 'crispy_flame_cream'
+                  ? 'crispy_flame_cream'
+                  : 'food_pop_maroon';
+          rememberCustomerTheme(resolvedPreset);
           localStorage.setItem(
             'qrdine_last_restaurant',
             JSON.stringify({
@@ -950,6 +962,7 @@ function RestaurantMenuPageInner({ initialTheme }: { initialTheme: CustomerTheme
               name: data.restaurant.name,
               tableId: tableId || null,
               tableNumber: tableNumber || null,
+              themePreset: resolvedPreset,
             })
           );
         } catch {

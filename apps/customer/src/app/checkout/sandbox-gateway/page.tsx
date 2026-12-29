@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { CreditCard, ShieldCheck, CheckCircle2, XCircle, Loader2, ArrowLeft } from 'lucide-react';
 import { CustomerTopBar } from '@/components/CustomerTopBar';
+import { useCustomerTheme } from '@/lib/theme';
 
 function SandboxGatewayInner() {
   const sp = useSearchParams();
@@ -13,6 +14,8 @@ function SandboxGatewayInner() {
   const restaurantId = sp.get('restaurantId') || '';
   const amountPoisha = Number(sp.get('amount') || '0');
   const accessToken = sp.get('accessToken') || '';
+  const theme = useCustomerTheme(sp.get('theme'));
+  const themeQs = theme !== 'food_pop_maroon' ? `?theme=${theme}` : '';
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -38,7 +41,7 @@ function SandboxGatewayInner() {
         return;
       }
       if (accessToken) {
-        router.push(`/track/${encodeURIComponent(accessToken)}`);
+        router.push(`/track/${encodeURIComponent(accessToken)}${themeQs}`);
       } else {
         router.push('/');
       }
@@ -116,7 +119,7 @@ function SandboxGatewayInner() {
 
         {accessToken && (
           <Link
-            href={`/track/${encodeURIComponent(accessToken)}`}
+            href={`/track/${encodeURIComponent(accessToken)}${themeQs}`}
             className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-bold text-black underline underline-offset-2"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
@@ -130,12 +133,12 @@ function SandboxGatewayInner() {
 
 export default function SandboxGatewayPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-[#6D0D02] text-white">
+    <div className="ct-shell ct-themed-surface flex min-h-screen flex-col">
       <CustomerTopBar backHref="/" backLabel="Home" title="Payment" />
       <Suspense
         fallback={
           <div className="flex flex-1 items-center justify-center">
-            <Loader2 className="h-6 w-6 animate-spin text-[#FF943B]" />
+            <Loader2 className="ct-spinner h-6 w-6 animate-spin" />
           </div>
         }
       >

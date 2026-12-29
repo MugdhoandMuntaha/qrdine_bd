@@ -1441,7 +1441,7 @@ export function FreshMarketMenuView({
         </button>
 
         <Link
-          href="/customer/orders"
+          href="/customer/orders?theme=fresh_market_green"
           aria-label="My Account"
           className="flex h-12 w-12 items-center justify-center rounded-full text-[#2C2C2C] transition hover:bg-[#F2F2F2]"
         >

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { QrCode, AlertTriangle, Loader2 } from 'lucide-react';
+import { rememberCustomerTheme } from '@/lib/theme';
 
 export type CustomerThemeKey = 'fresh_market_green' | 'crispy_flame_cream' | 'food_pop_maroon';
 
@@ -38,6 +39,7 @@ export function QrResolverClient({
         if (data.themePreset) {
           setTheme(resolvedTheme);
         }
+        rememberCustomerTheme(resolvedTheme);
         if (data.restaurantName) {
           setRestaurantName(data.restaurantName);
         }

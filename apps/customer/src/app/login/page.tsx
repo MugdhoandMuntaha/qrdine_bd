@@ -378,12 +378,12 @@ function LoginFormInner() {
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-[#6D0D02] text-white">
+    <div className="ct-shell ct-themed-surface flex min-h-screen flex-col">
       <CustomerTopBar backHref="/" backLabel="Home" title="Sign In" />
       <Suspense
         fallback={
           <div className="flex flex-1 items-center justify-center">
-            <Loader2 className="h-7 w-7 animate-spin text-[#FF943B]" />
+            <Loader2 className="ct-spinner h-7 w-7 animate-spin" />
           </div>
         }
       >
