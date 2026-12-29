@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Geist, Geist_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import { THEME_INIT_SCRIPT } from '@qrdine/ui/ThemeSwitcher';
 import { LiquidGlassRefraction } from '@qrdine/ui/LiquidGlassRefraction';
+import { DialogScrollLock } from '@qrdine/ui/DialogScrollLock';
 import './globals.css';
 
 const geist = Geist({
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="min-h-screen text-[var(--label)] antialiased">
+        <DialogScrollLock />
         <LiquidGlassRefraction />
         {children}
       </body>

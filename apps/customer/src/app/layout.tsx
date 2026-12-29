@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Anton, Plus_Jakarta_Sans } from 'next/font/google';
+import { DialogScrollLock } from '@qrdine/ui/DialogScrollLock';
 import './globals.css';
 
 const anton = Anton({
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="ct-body min-h-screen antialiased">
+        <DialogScrollLock />
         {children}
       </body>
     </html>

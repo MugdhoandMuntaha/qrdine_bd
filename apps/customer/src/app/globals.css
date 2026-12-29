@@ -629,3 +629,21 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Universal modal, bottom-sheet & drawer scroll lock + overscroll containment */
+html[data-scroll-locked="true"],
+html[data-scroll-locked="true"] body {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+
+[role="dialog"][aria-modal="true"] {
+  overscroll-behavior: contain;
+}
+
+[role="dialog"][aria-modal="true"] .overflow-y-auto,
+[role="dialog"][aria-modal="true"] .overflow-auto,
+[role="dialog"][aria-modal="true"] .overflow-y-scroll {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}

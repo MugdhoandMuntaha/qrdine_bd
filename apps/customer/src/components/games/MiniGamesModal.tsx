@@ -67,7 +67,7 @@ export function MiniGamesModal({
       onClick={onClose}
     >
       <div
-        className={`flex max-h-[92vh] w-full max-w-[460px] flex-col overflow-hidden rounded-t-[26px] shadow-2xl sm:rounded-[26px] ${shellCls}`}
+        className={`flex max-h-[92dvh] w-full max-w-[460px] flex-col overflow-hidden rounded-t-[26px] shadow-2xl sm:rounded-[26px] ${shellCls}`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -107,7 +107,7 @@ export function MiniGamesModal({
         </div>
 
         {/* Active Game */}
-        <div className="flex-1 overflow-y-auto px-5 pb-[calc(18px+env(safe-area-inset-bottom))] pt-3">
+        <div className="flex-1 overflow-y-auto overscroll-contain px-5 pb-[calc(18px+env(safe-area-inset-bottom))] pt-3">
           <FoodTicTacToe
             menuFoods={menuFoods}
             theme={theme}

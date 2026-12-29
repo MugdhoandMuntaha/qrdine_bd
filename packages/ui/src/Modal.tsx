@@ -38,7 +38,7 @@ export function Modal({
       onClick={onClose}
     >
       <div
-        className={`w-full ${maxWidth} max-h-[90vh] overflow-y-auto rounded-t-[20px] border border-[var(--separator)] bg-[var(--bg-cell)] p-6 shadow-2xl sm:rounded-[20px]`}
+        className={`w-full ${maxWidth} max-h-[90dvh] overflow-y-auto overscroll-contain rounded-t-[20px] border border-[var(--separator)] bg-[var(--bg-cell)] p-6 shadow-2xl sm:rounded-[20px]`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Sheet grabber on compact viewports */}

@@ -171,7 +171,7 @@ function FeedbackSheet({
         aria-modal="true"
       >
         <div className="absolute inset-0 bg-[#140905]/55 backdrop-blur-[2px]" onClick={onClose} />
-        <div className="relative w-full overflow-hidden rounded-t-[26px] bg-[#FDEFE2] p-5 text-[#140905] shadow-2xl sm:max-w-md sm:rounded-[26px]">
+        <div className="relative max-h-[90dvh] w-full overflow-y-auto overscroll-contain rounded-t-[26px] bg-[#FDEFE2] p-5 text-[#140905] shadow-2xl sm:max-w-md sm:rounded-[26px]">
           <div className="mx-auto mb-3 h-[4px] w-10 rounded-full bg-[#140905]/15 sm:hidden" />
           <div className="flex items-center justify-between pb-3">
             <h2 className="text-[20px] font-extrabold tracking-[-0.02em] text-[#140905]">
@@ -300,7 +300,7 @@ function FeedbackSheet({
         aria-modal="true"
       >
         <div className="absolute inset-0 bg-black/45 backdrop-blur-[2px]" onClick={onClose} />
-        <div className="relative w-full overflow-hidden rounded-t-[28px] bg-[#F6F6F6] p-5 text-[#1C1C1C] shadow-2xl sm:max-w-md sm:rounded-[28px]">
+        <div className="relative max-h-[90dvh] w-full overflow-y-auto overscroll-contain rounded-t-[28px] bg-[#F6F6F6] p-5 text-[#1C1C1C] shadow-2xl sm:max-w-md sm:rounded-[28px]">
           <div className="mx-auto mb-3 h-[4px] w-10 rounded-full bg-black/15 sm:hidden" />
           <div className="flex items-center justify-between pb-3">
             <h2 className="text-[20px] font-bold tracking-[-0.015em] text-[#1C1C1C]">Feedback</h2>
@@ -426,7 +426,7 @@ function FeedbackSheet({
       aria-modal="true"
     >
       <div className="absolute inset-0 bg-black/65 backdrop-blur-[2px]" onClick={onClose} />
-      <div className="relative w-full overflow-hidden rounded-t-[30px] bg-[#6D0D02] p-5 text-white shadow-2xl sm:max-w-md sm:rounded-[30px]">
+      <div className="relative max-h-[90dvh] w-full overflow-y-auto overscroll-contain rounded-t-[30px] bg-[#6D0D02] p-5 text-white shadow-2xl sm:max-w-md sm:rounded-[30px]">
         <div className="mx-auto mb-3 h-[4px] w-10 rounded-full bg-white/25 sm:hidden" />
         <div className="flex items-center justify-between pb-3">
           <h2 className="font-display text-[24px] leading-none text-[#FF943B]">Feedback</h2>

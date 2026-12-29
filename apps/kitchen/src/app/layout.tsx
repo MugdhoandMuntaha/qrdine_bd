@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { THEME_INIT_SCRIPT } from '@qrdine/ui/ThemeSwitcher';
 import { LiquidGlassRefraction } from '@qrdine/ui/LiquidGlassRefraction';
+import { DialogScrollLock } from '@qrdine/ui/DialogScrollLock';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -15,6 +16,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="min-h-screen text-[var(--label)] antialiased">
+        <DialogScrollLock />
         <LiquidGlassRefraction />
         {children}
       </body>

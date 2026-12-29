@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   Menu as MenuIcon,
@@ -146,6 +146,14 @@ function CrispyDetailSheet({
     );
   }
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
   return (
     <div
       role="dialog"
@@ -155,7 +163,7 @@ function CrispyDetailSheet({
       onClick={onClose}
     >
       <div
-        className="flex max-h-[90vh] w-full max-w-[460px] flex-col overflow-hidden rounded-t-[26px] bg-[#FDF9F5] text-[#140905] shadow-2xl sm:rounded-[26px]"
+        className="flex max-h-[90dvh] w-full max-w-[460px] flex-col overflow-hidden rounded-t-[26px] bg-[#FDF9F5] text-[#140905] shadow-2xl sm:rounded-[26px]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Photo Header */}
@@ -195,7 +203,7 @@ function CrispyDetailSheet({
         </div>
 
         {/* Scrollable Details */}
-        <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+        <div className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-4">
           <div>
             <div className="flex items-start justify-between gap-2">
               <h3 className="text-[20px] font-extrabold leading-tight tracking-[-0.02em] text-[#140905]">
@@ -492,6 +500,14 @@ function CrispyCheckoutSheet({
     }
   }
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
   return (
     <div
       role="dialog"
@@ -501,7 +517,7 @@ function CrispyCheckoutSheet({
       onClick={onClose}
     >
       <div
-        className="flex max-h-[92vh] w-full max-w-[460px] flex-col overflow-hidden rounded-t-[26px] bg-[#FDEFE2] text-[#140905] shadow-2xl sm:rounded-[26px]"
+        className="flex max-h-[92dvh] w-full max-w-[460px] flex-col overflow-hidden rounded-t-[26px] bg-[#FDEFE2] text-[#140905] shadow-2xl sm:rounded-[26px]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex shrink-0 items-center justify-between border-b border-[#EEDBC9] bg-[#FDFCFA] px-5 py-3.5">
@@ -523,7 +539,7 @@ function CrispyCheckoutSheet({
         </div>
 
         <form onSubmit={submitOrder} className="flex min-h-0 flex-1 flex-col">
-          <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+          <div className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-4">
             {error && (
               <div className="flex items-start gap-2 rounded-[14px] border border-[#A41305]/25 bg-[#A41305]/10 px-3.5 py-2.5 text-[12.5px] font-medium text-[#A41305]">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -761,6 +777,18 @@ export function CrispyFlameMenuView({
   const [gamesOpen, setGamesOpen] = useState(false);
   const [appliedCoupon, setAppliedCoupon] = useState('');
   const menuSectionRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!drawerOpen && !offersOpen && !serviceOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (drawerOpen) setDrawerOpen(false);
+      if (offersOpen) setOffersOpen(false);
+      if (serviceOpen) setServiceOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [drawerOpen, offersOpen, serviceOpen]);
 
   const totalBagCount = useMemo(() => cart.reduce((s, ci) => s + ci.quantity, 0), [cart]);
 
@@ -1445,7 +1473,7 @@ export function CrispyFlameMenuView({
           onClick={() => setDrawerOpen(false)}
         >
           <div
-            className="flex h-full w-[min(84vw,300px)] flex-col justify-between bg-[#FDEFE2] p-5 text-[#140905] shadow-2xl"
+            className="flex h-full w-[min(84vw,300px)] flex-col justify-between overflow-y-auto overscroll-contain bg-[#FDEFE2] p-5 text-[#140905] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div>
@@ -1540,7 +1568,7 @@ export function CrispyFlameMenuView({
           onClick={() => setOffersOpen(false)}
         >
           <div
-            className="w-full max-w-[440px] rounded-t-[26px] bg-[#FDEFE2] p-5 text-[#140905] shadow-2xl sm:rounded-[26px]"
+            className="max-h-[88dvh] w-full max-w-[440px] overflow-y-auto overscroll-contain rounded-t-[26px] bg-[#FDEFE2] p-5 text-[#140905] shadow-2xl sm:rounded-[26px]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between">
@@ -1598,7 +1626,7 @@ export function CrispyFlameMenuView({
           onClick={() => setServiceOpen(false)}
         >
           <div
-            className="w-full max-w-[440px] space-y-4 rounded-t-[26px] bg-[#FDEFE2] p-5 text-[#140905] shadow-2xl sm:rounded-[26px]"
+            className="max-h-[88dvh] w-full max-w-[440px] space-y-4 overflow-y-auto overscroll-contain rounded-t-[26px] bg-[#FDEFE2] p-5 text-[#140905] shadow-2xl sm:rounded-[26px]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">

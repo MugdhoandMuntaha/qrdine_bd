@@ -8,6 +8,7 @@
     "./helmora-theme.css": "./src/helmora-theme.css",
     "./ThemeSwitcher": "./src/ThemeSwitcher.tsx",
     "./LiquidGlassRefraction": "./src/LiquidGlassRefraction.tsx",
+    "./DialogScrollLock": "./src/DialogScrollLock.tsx",
     "./Badge": "./src/Badge.tsx",
     "./Modal": "./src/Modal.tsx",
     "./urls": "./src/urls.ts",

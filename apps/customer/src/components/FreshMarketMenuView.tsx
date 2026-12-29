@@ -663,7 +663,7 @@ function FreshMarketCheckoutSheet({
       onClick={onClose}
     >
       <div
-        className="flex max-h-[92vh] w-full max-w-[490px] flex-col overflow-hidden rounded-t-[28px] bg-[#F6F6F6] text-[#1C1C1C] shadow-2xl md:rounded-[28px]"
+        className="flex max-h-[92dvh] w-full max-w-[490px] flex-col overflow-hidden rounded-t-[28px] bg-[#F6F6F6] text-[#1C1C1C] shadow-2xl md:rounded-[28px]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[#EAEAEA] bg-white px-5 py-4">
@@ -685,7 +685,7 @@ function FreshMarketCheckoutSheet({
 
         <form
           onSubmit={submitOrder}
-          className="no-scrollbar flex-1 space-y-4 overflow-y-auto px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-4"
+          className="no-scrollbar flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-4"
         >
           {error && (
             <div
@@ -1531,7 +1531,7 @@ export function FreshMarketMenuView({
           onClick={() => setServiceOpen(false)}
         >
           <div
-            className="max-h-[82vh] w-full max-w-[460px] overflow-y-auto rounded-t-[28px] bg-[#F6F6F6] p-5 text-[#1C1C1C] shadow-2xl md:rounded-[28px]"
+            className="max-h-[85dvh] w-full max-w-[460px] overflow-y-auto overscroll-contain rounded-t-[28px] bg-[#F6F6F6] p-5 text-[#1C1C1C] shadow-2xl md:rounded-[28px]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between">
