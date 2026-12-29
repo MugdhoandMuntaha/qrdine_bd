@@ -33,11 +33,13 @@ import {
   ScanLine,
   Home,
   ShoppingBag,
+  Gamepad2,
 } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
 import { rememberCustomerTheme } from '@/lib/theme';
 import { FreshMarketMenuView } from '@/components/FreshMarketMenuView';
 import { CrispyFlameMenuView } from '@/components/CrispyFlameMenuView';
+import { MiniGamesModal } from '@/components/games/MiniGamesModal';
 
 interface Variant {
   id: string;
@@ -891,6 +893,7 @@ function RestaurantMenuPageInner({ initialTheme }: { initialTheme: CustomerTheme
   const [selectedItemInfo, setSelectedItemInfo] = useState<{ item: MenuItem; tone: CardTone } | null>(null);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [gamesOpen, setGamesOpen] = useState(false);
   const [serviceSheetOpen, setServiceSheetOpen] = useState(false);
   const [serviceFeedback, setServiceFeedback] = useState('');
   const [serviceBusy, setServiceBusy] = useState<string | null>(null);
@@ -1594,6 +1597,17 @@ function RestaurantMenuPageInner({ initialTheme }: { initialTheme: CustomerTheme
                   type="button"
                   onClick={() => {
                     setDrawerOpen(false);
+                    setGamesOpen(true);
+                  }}
+                  className="flex min-h-[50px] w-full items-center gap-3 rounded-full bg-[#0C8FDE] px-4 text-left text-[14px] font-bold text-black transition hover:brightness-105"
+                >
+                  <Gamepad2 className="h-4.5 w-4.5 text-black" strokeWidth={2.2} />
+                  <span>Mini Games · Tic-Tac-Toe</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDrawerOpen(false);
                     setServiceSheetOpen(true);
                   }}
                   className="flex min-h-[50px] w-full items-center gap-3 rounded-full bg-[#7F2A20] px-4 text-left text-[14px] font-semibold text-white transition hover:bg-[#923429]"
@@ -1754,6 +1768,14 @@ function RestaurantMenuPageInner({ initialTheme }: { initialTheme: CustomerTheme
           </Link>
         </div>
       </FoodSheet>
+
+      <MiniGamesModal
+        open={gamesOpen}
+        onClose={() => setGamesOpen(false)}
+        theme="food_pop_maroon"
+        restaurantName={restaurant.name}
+        menuFoods={items.map((i) => ({ id: i.id, name: i.name, imageUrl: i.image_url }))}
+      />
     </div>
   );
 }
@@ -1766,13 +1788,17 @@ export function RestaurantMenuClient({
   return (
     <Suspense
       fallback={
-        initialTheme === 'fresh_market_green' ? (
+        initialTheme === 'crispy_flame_cream' ? (
+          <div className="cf-shell flex min-h-screen items-center justify-center">
+            <Loader2 className="h-8 w-8 animate-spin text-[#E3430C]" />
+          </div>
+        ) : initialTheme === 'fresh_market_green' ? (
           <div className="fm-shell flex min-h-screen items-center justify-center">
             <Loader2 className="h-8 w-8 animate-spin text-[#03A601]" />
           </div>
         ) : (
-          <div className="flex min-h-screen items-center justify-center bg-[#6D0D02]">
-            <Loader2 className="h-8 w-8 animate-spin text-[#FF943B]" />
+          <div className="ct-shell flex min-h-screen items-center justify-center">
+            <Loader2 className="ct-spinner h-8 w-8 animate-spin" />
           </div>
         )
       }

@@ -17,7 +17,10 @@ import {
   Star,
   Send,
   ArrowLeft,
+  Gamepad2,
 } from 'lucide-react';
+import { MiniGamesModal } from '@/components/games/MiniGamesModal';
+import type { GameMenuFood } from '@/components/games/FoodTicTacToe';
 import {
   type CustomerThemeKey,
   normalizeCustomerTheme,
@@ -549,6 +552,8 @@ function OrderTrackingInner() {
   const [cancelLoading, setCancelLoading] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [showFeedback, setShowFeedback] = useState(false);
+  const [showGames, setShowGames] = useState(false);
+  const [menuFoods, setMenuFoods] = useState<GameMenuFood[]>([]);
   const [liveConnected, setLiveConnected] = useState(false);
 
   const fetchOrder = useCallback(async () => {
@@ -649,6 +654,36 @@ function OrderTrackingInner() {
       rememberCustomerTheme(normalizeCustomerTheme(order.theme_preset));
     }
   }, [order?.theme_preset]);
+
+  // Fetch restaurant menu dishes in background so Food Tic-Tac-Toe uses real menu foods
+  useEffect(() => {
+    const slug = order?.restaurant_slug;
+    if (!slug) return;
+    let cancelled = false;
+    fetch(`/api/public/restaurants/${encodeURIComponent(slug)}/menu`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (cancelled || !Array.isArray(d?.items)) return;
+        setMenuFoods(
+          d.items.map((it: { id: string; name: string; image_url?: string | null }) => ({
+            id: it.id,
+            name: it.name,
+            imageUrl: it.image_url ?? null,
+          }))
+        );
+      })
+      .catch(() => {
+        // Fallback to ordered items + classic food icons
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [order?.restaurant_slug]);
+
+  const effectiveGameFoods: GameMenuFood[] =
+    menuFoods.length > 0
+      ? menuFoods
+      : items.map((it) => ({ id: it.id, name: it.item_name_snapshot, imageUrl: null }));
 
   const isFreshMarket = resolvedTheme === 'fresh_market_green';
   const isCrispyFlame = resolvedTheme === 'crispy_flame_cream';
@@ -908,6 +943,34 @@ function OrderTrackingInner() {
             )}
           </div>
 
+          {/* Mini Games Launcher Card (Crispy Flame Cream) */}
+          <button
+            type="button"
+            onClick={() => setShowGames(true)}
+            className="cf-promo flex w-full items-center justify-between gap-3 rounded-[20px] p-4 text-left transition hover:translate-y-[-1px]"
+          >
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] bg-[#FEC28E]/80 text-[22px] shadow-xs">
+                🍔
+              </div>
+              <div className="min-w-0">
+                <p className="inline-flex items-center gap-1 text-[10.5px] font-bold uppercase tracking-[0.05em] text-[#733F32]">
+                  <Gamepad2 className="h-3.5 w-3.5 text-[#E3430C]" />
+                  Play While You Wait
+                </p>
+                <p className="truncate text-[15px] font-extrabold text-[#140905]">
+                  Food Tic-Tac-Toe
+                </p>
+                <p className="truncate text-[11.5px] text-[#7B716A]">
+                  Play with {order.restaurant_name}&apos;s dishes vs Chef Bot or a friend
+                </p>
+              </div>
+            </div>
+            <span className="cf-flame-btn shrink-0 rounded-full px-4 py-2 text-[12px] font-bold">
+              Play
+            </span>
+          </button>
+
           {/* Order Summary Card */}
           <section className="cf-card overflow-hidden">
             <div className="border-b border-[#EFE1D4] px-5 py-3.5">
@@ -1010,6 +1073,14 @@ function OrderTrackingInner() {
             onClose={() => setShowFeedback(false)}
           />
         )}
+
+        <MiniGamesModal
+          open={showGames}
+          onClose={() => setShowGames(false)}
+          theme="crispy_flame_cream"
+          restaurantName={order.restaurant_name}
+          menuFoods={effectiveGameFoods}
+        />
       </div>
     );
   }
@@ -1186,6 +1257,34 @@ function OrderTrackingInner() {
             )}
           </section>
 
+          {/* Mini Games Launcher Card (Fresh Market Green) */}
+          <button
+            type="button"
+            onClick={() => setShowGames(true)}
+            className="fm-card flex w-full items-center justify-between gap-3 rounded-[22px] border border-[#DCE9DB] p-4 text-left transition hover:border-[#03A601]"
+          >
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] bg-[#E4F7E3] text-[22px]">
+                🍕
+              </div>
+              <div className="min-w-0">
+                <p className="inline-flex items-center gap-1 text-[10.5px] font-semibold uppercase tracking-[0.05em] text-[#03A601]">
+                  <Gamepad2 className="h-3.5 w-3.5" />
+                  Play While You Wait
+                </p>
+                <p className="truncate text-[15px] font-bold text-[#1C1C1C]">
+                  Food Tic-Tac-Toe
+                </p>
+                <p className="truncate text-[11.5px] text-[#545454]">
+                  Play with {order.restaurant_name}&apos;s dishes vs Chef Bot or a friend
+                </p>
+              </div>
+            </div>
+            <span className="fm-green-grad shrink-0 rounded-full px-4 py-2 text-[12px] font-semibold">
+              Play
+            </span>
+          </button>
+
           {/* Order Summary */}
           <section className="fm-card overflow-hidden rounded-[22px]">
             <div className="border-b border-[#F0F0F0] px-5 py-3.5">
@@ -1281,6 +1380,14 @@ function OrderTrackingInner() {
             onClose={() => setShowFeedback(false)}
           />
         )}
+
+        <MiniGamesModal
+          open={showGames}
+          onClose={() => setShowGames(false)}
+          theme="fresh_market_green"
+          restaurantName={order.restaurant_name}
+          menuFoods={effectiveGameFoods}
+        />
       </div>
     );
   }
@@ -1447,6 +1554,30 @@ function OrderTrackingInner() {
           )}
         </section>
 
+        {/* Mini Games Launcher Card (Bold Food-Pop) */}
+        <button
+          type="button"
+          onClick={() => setShowGames(true)}
+          className="flex w-full items-center justify-between gap-3 rounded-[26px] bg-[#0C8FDE] p-4 text-left text-black transition active:scale-[0.99]"
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-black/14 text-[22px]">
+              🍔
+            </div>
+            <div className="min-w-0">
+              <p className="inline-flex items-center gap-1 text-[10.5px] font-bold uppercase tracking-[0.05em] text-black/70">
+                <Gamepad2 className="h-3.5 w-3.5" />
+                Play While You Wait
+              </p>
+              <p className="truncate text-[16px] font-bold text-black">Food Tic-Tac-Toe</p>
+              <p className="truncate text-[12px] font-medium text-black/75">
+                Pick menu dishes · Solo vs Chef Bot or 2P
+              </p>
+            </div>
+          </div>
+          <span className="fd-pill-white shrink-0 px-4 py-2 text-[12px]">Play</span>
+        </button>
+
         {/* Order Summary */}
         <section className="fd-card-maroon overflow-hidden">
           <div className="border-b border-white/12 px-5 py-3.5">
@@ -1540,6 +1671,14 @@ function OrderTrackingInner() {
           onClose={() => setShowFeedback(false)}
         />
       )}
+
+      <MiniGamesModal
+        open={showGames}
+        onClose={() => setShowGames(false)}
+        theme="food_pop_maroon"
+        restaurantName={order.restaurant_name}
+        menuFoods={effectiveGameFoods}
+      />
     </div>
   );
 }
