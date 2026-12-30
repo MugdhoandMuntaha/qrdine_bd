@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { Modal } from '@qrdine/ui/Modal';
 import { StatusBadge, orderStatusTone } from '@qrdine/ui/Badge';
+import { useLiveSync } from '@qrdine/ui/useLiveSync';
 
 function fmtBdt(poisha: number | string | null | undefined) {
   return '৳' + (Number(poisha ?? 0) / 100).toLocaleString('en-BD', { minimumFractionDigits: 0 });
@@ -155,32 +156,41 @@ export function OrderDetailModal({
   const [notice, setNotice] = useState('');
   const [busyAction, setBusyAction] = useState<string | null>(null);
 
-  const loadDetail = useCallback(async (id: string, signal?: { cancelled: boolean }) => {
-    setLoading(true);
-    setError('');
-    try {
-      const res = await fetch(`/api/restaurant/orders/${id}`, {
-        credentials: 'include',
-        cache: 'no-store',
-      });
-      const data = await res.json().catch(() => ({}));
-      if (signal?.cancelled) return;
-      if (!res.ok) {
-        setError(data.error || 'Could not load order details.');
-        setDetail(null);
-        return;
+  const loadDetail = useCallback(
+    async (id: string, signal?: { cancelled: boolean }, silent = false) => {
+      if (!silent) {
+        setLoading(true);
+        setError('');
       }
-      setDetail(data as OrderDetailPayload);
-    } catch {
-      if (signal?.cancelled) return;
-      setError('Network error while loading order details.');
-      setDetail(null);
-    } finally {
-      if (!signal?.cancelled) {
-        setLoading(false);
+      try {
+        const res = await fetch(`/api/restaurant/orders/${id}`, {
+          credentials: 'include',
+          cache: 'no-store',
+        });
+        const data = await res.json().catch(() => ({}));
+        if (signal?.cancelled) return;
+        if (!res.ok) {
+          if (!silent) {
+            setError(data.error || 'Could not load order details.');
+            setDetail(null);
+          }
+          return;
+        }
+        setDetail(data as OrderDetailPayload);
+      } catch {
+        if (signal?.cancelled) return;
+        if (!silent) {
+          setError('Network error while loading order details.');
+          setDetail(null);
+        }
+      } finally {
+        if (!signal?.cancelled && !silent) {
+          setLoading(false);
+        }
       }
-    }
-  }, []);
+    },
+    []
+  );
 
   useEffect(() => {
     if (!orderId) {
@@ -192,11 +202,19 @@ export function OrderDetailModal({
     }
     const signal = { cancelled: false };
     setNotice('');
-    void loadDetail(orderId, signal);
+    void loadDetail(orderId, signal, false);
     return () => {
       signal.cancelled = true;
     };
   }, [orderId, loadDetail]);
+
+  useLiveSync({
+    onSync: () => (orderId ? loadDetail(orderId, undefined, true) : undefined),
+    intervalMs: 4000,
+    sseUrl: '/api/realtime/staff',
+    sseEvent: 'staff_event',
+    enabled: Boolean(orderId),
+  });
 
   async function runAndRefresh(
     actionKey: string,

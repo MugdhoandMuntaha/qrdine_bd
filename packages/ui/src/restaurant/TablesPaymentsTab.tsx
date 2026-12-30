@@ -8,6 +8,7 @@ import { StatusBadge, orderStatusTone } from '../Badge';
 import { Modal } from '../Modal';
 import { APP_URLS } from '../urls';
 import { printHtmlDocument } from '../printHtml';
+import { useLiveSync } from '../useLiveSync';
 import {
   FloorPlanEditor,
   type FloorZone,
@@ -143,7 +144,7 @@ export function TablesQrPanel() {
   }, [qrBaseMounted, normalizedQrBase, tables, counterQrs, ensureQrPreviews]);
 
   const load = useCallback(async () => {
-    const res = await fetch('/api/restaurant/tables');
+    const res = await fetch('/api/restaurant/tables', { cache: 'no-store' });
     if (res.ok) {
       const d = await res.json();
       setZones(d.zones || []);
@@ -168,6 +169,13 @@ export function TablesQrPanel() {
     }, 0);
     return () => clearTimeout(id);
   }, [load]);
+
+  useLiveSync({
+    onSync: load,
+    intervalMs: 4000,
+    sseUrl: '/api/realtime/staff',
+    sseEvent: 'staff_event',
+  });
 
   async function createTable(e: React.FormEvent) {
     e.preventDefault();
@@ -1003,7 +1011,7 @@ export function PaymentsClosingPanel() {
   const [varianceReason, setVarianceReason] = useState('');
 
   const load = useCallback(async () => {
-    const res = await fetch('/api/restaurant/payments');
+    const res = await fetch('/api/restaurant/payments', { cache: 'no-store' });
     if (res.ok) {
       const d = await res.json();
       setPayments(d.payments || []);
@@ -1021,6 +1029,13 @@ export function PaymentsClosingPanel() {
     }, 0);
     return () => clearTimeout(id);
   }, [load]);
+
+  useLiveSync({
+    onSync: load,
+    intervalMs: 5000,
+    sseUrl: '/api/realtime/staff',
+    sseEvent: 'staff_event',
+  });
 
   async function verifyCash(orderId: string, amountPoisha: number) {
     setErr('');

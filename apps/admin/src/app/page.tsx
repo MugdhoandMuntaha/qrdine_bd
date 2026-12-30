@@ -50,6 +50,7 @@ import { EmailServicesTab } from '@/components/admin/EmailServicesTab';
 import { FeedbackBillingTab } from '@/components/admin/FeedbackBillingTab';
 import { EmployeeManagementTab } from '@/components/admin/EmployeeManagementTab';
 import { APP_URLS } from '@qrdine/ui/urls';
+import { useLiveSync } from '@qrdine/ui/useLiveSync';
 import { ThemeSwitcher, HelmoraThemeToggle } from '@qrdine/ui/ThemeSwitcher';
 
 export type AdminPanelTheme = 'helmora' | 'apple_glass' | 'emerald_bento';
@@ -152,7 +153,10 @@ export default function RestaurantAdminPage() {
 
   const loadOverview = useCallback(async () => {
     try {
-      const res = await fetch('/api/restaurant/overview');
+      const res = await fetch('/api/restaurant/overview', {
+        credentials: 'include',
+        cache: 'no-store',
+      });
       if (res.status === 401) {
         router.replace('/login');
         return;
@@ -185,6 +189,13 @@ export default function RestaurantAdminPage() {
     }, 0);
     return () => clearTimeout(id);
   }, [loadOverview]);
+
+  useLiveSync({
+    onSync: loadOverview,
+    intervalMs: 4000,
+    sseUrl: '/api/realtime/staff',
+    sseEvent: 'staff_event',
+  });
 
   async function switchAdminTheme(next: AdminPanelTheme) {
     setAdminTheme(next);

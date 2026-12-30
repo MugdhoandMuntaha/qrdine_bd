@@ -9,6 +9,7 @@
     "./ThemeSwitcher": "./src/ThemeSwitcher.tsx",
     "./LiquidGlassRefraction": "./src/LiquidGlassRefraction.tsx",
     "./DialogScrollLock": "./src/DialogScrollLock.tsx",
+    "./useLiveSync": "./src/useLiveSync.ts",
     "./Badge": "./src/Badge.tsx",
     "./Modal": "./src/Modal.tsx",
     "./urls": "./src/urls.ts",

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { StatusBadge } from '@qrdine/ui/Badge';
 import { Modal } from '@qrdine/ui/Modal';
+import { useLiveSync } from '@qrdine/ui/useLiveSync';
 
 function fmtBdt(poisha: number | string) {
   return '৳' + (Number(poisha) / 100).toLocaleString('en-BD', { minimumFractionDigits: 0 });
@@ -83,7 +84,7 @@ export function InventoryExpensesTab() {
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch('/api/restaurant/inventory');
+      const res = await fetch('/api/restaurant/inventory', { cache: 'no-store' });
       if (!res.ok) {
         const d = await res.json().catch(() => ({}));
         setLoadErr(d.error || 'Inventory is unavailable for your role.');
@@ -104,6 +105,11 @@ export function InventoryExpensesTab() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useLiveSync({
+    onSync: load,
+    intervalMs: 10000,
+  });
 
   const metrics = useMemo(() => {
     const lowStock = items.filter((i) => Number(i.current_stock) <= Number(i.min_threshold)).length;

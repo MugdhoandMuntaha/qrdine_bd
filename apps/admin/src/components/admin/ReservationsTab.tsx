@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { CalendarClock, Users, Plus, Loader2, RefreshCw, AlertCircle, Check } from 'lucide-react';
 import { StatusBadge } from '@qrdine/ui/Badge';
+import { useLiveSync } from '@qrdine/ui/useLiveSync';
 
 interface ReservationRow {
   id: string;
@@ -88,8 +89,8 @@ export function ReservationsTab() {
   const load = useCallback(async () => {
     try {
       const [rRes, tRes] = await Promise.all([
-        fetch('/api/restaurant/reservations'),
-        fetch('/api/restaurant/tables'),
+        fetch('/api/restaurant/reservations', { cache: 'no-store' }),
+        fetch('/api/restaurant/tables', { cache: 'no-store' }),
       ]);
       if (!rRes.ok) {
         const d = await rRes.json().catch(() => ({}));
@@ -115,6 +116,13 @@ export function ReservationsTab() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useLiveSync({
+    onSync: load,
+    intervalMs: 6000,
+    sseUrl: '/api/realtime/staff',
+    sseEvent: 'staff_event',
+  });
 
   async function createReservation(e: React.FormEvent) {
     e.preventDefault();

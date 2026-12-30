@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { CustomerTopBar } from '@/components/CustomerTopBar';
 import { useCustomerTheme } from '@/lib/theme';
+import { useLiveSync } from '@qrdine/ui/useLiveSync';
 
 interface CustomerOrder {
   id: string;
@@ -232,6 +233,35 @@ export default function CustomerOrdersPage() {
     }
     void loadAll();
   }, [loadAll]);
+
+  const syncLiveData = useCallback(async () => {
+    try {
+      const [ordRes, bkRes, loyRes] = await Promise.all([
+        fetch('/api/public/customer/orders', { cache: 'no-store' }),
+        fetch('/api/public/customer/bookings', { cache: 'no-store' }),
+        fetch('/api/public/customer/loyalty', { cache: 'no-store' }),
+      ]);
+      if (ordRes.ok) {
+        const d = await ordRes.json();
+        setOrders(d.orders || []);
+      }
+      if (bkRes.ok) {
+        const b = await bkRes.json();
+        setBookings(b.bookings || []);
+      }
+      if (loyRes.ok) {
+        setWallet(await loyRes.json());
+      }
+    } catch {
+      // ignore transient network error during background sync
+    }
+  }, []);
+
+  useLiveSync({
+    onSync: syncLiveData,
+    intervalMs: 5000,
+    enabled: !loading,
+  });
 
   async function saveGlobalProfile(e: React.FormEvent) {
     e.preventDefault();

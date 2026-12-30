@@ -20,6 +20,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { APP_URLS } from '@qrdine/ui/urls';
+import { useLiveSync } from '@qrdine/ui/useLiveSync';
 
 interface DirectoryRestaurant {
   id: string;
@@ -189,6 +190,11 @@ export function AllRestaurantsTab({
   useEffect(() => {
     void loadDirectory(false);
   }, [loadDirectory, refreshNonce]);
+
+  useLiveSync({
+    onSync: () => loadDirectory(false),
+    intervalMs: 8000,
+  });
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();

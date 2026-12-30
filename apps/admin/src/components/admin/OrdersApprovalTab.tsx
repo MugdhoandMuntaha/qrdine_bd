@@ -16,6 +16,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { APP_URLS } from '@qrdine/ui/urls';
+import { useLiveSync } from '@qrdine/ui/useLiveSync';
 import { OrderDetailModal } from './OrderDetailModal';
 
 function fmtBdt(poisha: number | string) {
@@ -132,25 +133,21 @@ export function OrdersApprovalTab({ onUpdated }: { onUpdated?: () => void | Prom
     const initId = window.setTimeout(() => {
       void loadOrders(false);
     }, 0);
-
-    const es = new EventSource('/api/realtime/staff');
-    es.addEventListener('connected', () => setLiveConnected(true));
-    es.addEventListener('staff_event', () => {
-      void loadOrders(false);
-    });
-    es.onerror = () => setLiveConnected(false);
-
-    const poll = window.setInterval(() => {
-      void loadOrders(false);
-      setNowMs(Date.now());
-    }, 15000);
-
     return () => {
       window.clearTimeout(initId);
-      window.clearInterval(poll);
-      es.close();
     };
   }, [loadOrders]);
+
+  useLiveSync({
+    onSync: () => {
+      setNowMs(Date.now());
+      return loadOrders(false);
+    },
+    intervalMs: 3000,
+    sseUrl: '/api/realtime/staff',
+    sseEvent: 'staff_event',
+    onSseStatusChange: setLiveConnected,
+  });
 
   async function approveToKds(order: OrderRow, startPreparing = false) {
     setBusyId(`kds-${order.id}`);
@@ -339,7 +336,7 @@ export function OrdersApprovalTab({ onUpdated }: { onUpdated?: () => void | Prom
             <span
               className={`h-2 w-2 rounded-full ${liveConnected ? 'bg-emerald-500' : 'bg-amber-500'}`}
             />
-            {liveConnected ? 'Realtime SSE connected' : 'Polling every 15s'}
+            {liveConnected ? 'Realtime SSE connected' : 'Live sync (3s)'}
           </span>
           <span className="text-[12.5px] text-[var(--label-2)]">
             Approve any incoming order — <strong className="text-[var(--label)]">paid or cash pending</strong> — and dispatch straight to KDS.

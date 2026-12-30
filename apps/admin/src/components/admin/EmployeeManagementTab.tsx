@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { StatusBadge } from '@qrdine/ui/Badge';
 import { Modal } from '@qrdine/ui/Modal';
+import { useLiveSync } from '@qrdine/ui/useLiveSync';
 
 interface StaffRow {
   membership_id: string;
@@ -158,7 +159,7 @@ export function EmployeeManagementTab() {
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch('/api/restaurant/staff');
+      const res = await fetch('/api/restaurant/staff', { cache: 'no-store' });
       if (!res.ok) {
         const d = await res.json().catch(() => ({}));
         setFeedback({ err: d.error || 'Could not load employees.' });
@@ -187,6 +188,11 @@ export function EmployeeManagementTab() {
     }, 0);
     return () => clearTimeout(id);
   }, [load]);
+
+  useLiveSync({
+    onSync: load,
+    intervalMs: 12000,
+  });
 
   const flashOk = (msg: string) => {
     setFeedback({ ok: msg });

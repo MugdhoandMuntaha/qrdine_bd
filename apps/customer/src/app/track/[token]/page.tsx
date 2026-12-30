@@ -19,6 +19,7 @@ import {
   ArrowLeft,
   Gamepad2,
 } from 'lucide-react';
+import { useLiveSync } from '@qrdine/ui/useLiveSync';
 import { MiniGamesModal } from '@/components/games/MiniGamesModal';
 import type { GameMenuFood } from '@/components/games/FoodTicTacToe';
 import {
@@ -559,7 +560,9 @@ function OrderTrackingInner() {
   const fetchOrder = useCallback(async () => {
     if (!token) return;
     try {
-      const res = await fetch(`/api/public/orders/${encodeURIComponent(token)}`);
+      const res = await fetch(`/api/public/orders/${encodeURIComponent(token)}`, {
+        cache: 'no-store',
+      });
       const d = await res.json();
       if (!res.ok) {
         setError(d.error || 'Order not found');
@@ -581,23 +584,19 @@ function OrderTrackingInner() {
     const initId = setTimeout(() => {
       void fetchOrder();
     }, 0);
-
-    const es = new EventSource(`/api/realtime/order?token=${encodeURIComponent(token)}`);
-    es.addEventListener('connected', () => setLiveConnected(true));
-    es.addEventListener('order_event', () => {
-      void fetchOrder();
-    });
-    es.onerror = () => {
-      setLiveConnected(false);
-    };
-
-    const poll = setInterval(() => void fetchOrder(), 15000);
     return () => {
       clearTimeout(initId);
-      clearInterval(poll);
-      es.close();
     };
   }, [token, fetchOrder]);
+
+  useLiveSync({
+    onSync: fetchOrder,
+    intervalMs: 3000,
+    sseUrl: token ? `/api/realtime/order?token=${encodeURIComponent(token)}` : undefined,
+    sseEvent: 'order_event',
+    onSseStatusChange: setLiveConnected,
+    enabled: Boolean(token),
+  });
 
   async function handlePing() {
     if (!token) return;

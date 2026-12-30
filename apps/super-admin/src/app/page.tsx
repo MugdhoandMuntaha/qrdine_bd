@@ -43,6 +43,7 @@ import { PlatformConfigPanel } from '@/components/super-admin/PlatformConfigTab'
 import { SecurityCenterPanel } from '@/components/super-admin/SecurityCenterTab';
 import { PlatformAnalyticsPanel } from '@/components/super-admin/PlatformAnalyticsTab';
 import { EmailCenterTab } from '@/components/super-admin/EmailCenterTab';
+import { useLiveSync } from '@qrdine/ui/useLiveSync';
 import { APP_URLS } from '@qrdine/ui/urls';
 import { HelmoraThemeToggle } from '@qrdine/ui/ThemeSwitcher';
 
@@ -265,7 +266,7 @@ export default function SuperAdminPage() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const loadAll = useCallback(async () => {
+  const loadAll = useCallback(async (silent = false) => {
     try {
       const qs = new URLSearchParams();
       if (tenantSearch.trim()) qs.set('search', tenantSearch.trim());
@@ -286,7 +287,7 @@ export default function SuperAdminPage() {
       }
       if (!ovRes.ok) {
         const ovErr = await ovRes.json().catch(() => ({}));
-        setError(ovErr.error || 'Failed to load platform console');
+        if (!silent) setError(ovErr.error || 'Failed to load platform console');
         return;
       }
       const ov = await ovRes.json();
@@ -307,20 +308,26 @@ export default function SuperAdminPage() {
         setMonitoring(md);
       }
       setError('');
-      setRefreshNonce((n) => n + 1);
+      if (!silent) setRefreshNonce((n) => n + 1);
     } catch {
-      setError('Failed to load platform console');
+      if (!silent) setError('Failed to load platform console');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [router, tenantSearch, tenantStatusFilter]);
 
   useEffect(() => {
     const id = setTimeout(() => {
-      void loadAll();
+      void loadAll(false);
     }, 0);
     return () => clearTimeout(id);
   }, [loadAll]);
+
+  useLiveSync({
+    onSync: () => loadAll(true),
+    intervalMs: 8000,
+    enabled: !loading && !accessDenied,
+  });
 
   async function tenantAction(
     restaurantId: string,

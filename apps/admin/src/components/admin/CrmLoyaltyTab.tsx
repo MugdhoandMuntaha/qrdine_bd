@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Gift, Users, Award, Plus, RefreshCw, Loader2, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { StatusBadge } from '@qrdine/ui/Badge';
+import { useLiveSync } from '@qrdine/ui/useLiveSync';
 
 function fmtBdt(poisha: number | string) {
   return '৳' + (Number(poisha) / 100).toLocaleString('en-BD', { minimumFractionDigits: 0 });
@@ -87,35 +88,42 @@ export function CrmLoyaltyTab() {
   const [rewType, setRewType] = useState<'discount_poisha' | 'discount_percent' | 'free_item'>('discount_poisha');
   const [rewVal, setRewVal] = useState('10000');
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (silent = false) => {
     try {
-      const res = await fetch(`/api/restaurant/loyalty?segment=${segment}`);
+      const res = await fetch(`/api/restaurant/loyalty?segment=${segment}`, { cache: 'no-store' });
       if (res.ok) {
         const j: CrmData = await res.json();
         setData(j);
-        setIsActive(j.program.is_active);
-        setEarnMode(j.program.earn_mode);
-        setPtsPer100(String(j.program.points_per_100_bdt));
-        setPtsPerVisit(String(j.program.points_per_visit));
-        setMinRedeem(String(j.program.min_redeem_points));
-        setExpiryDays(String(j.program.reward_expiry_days));
-        setSilverPts(String(j.program.silver_threshold_points));
-        setGoldPts(String(j.program.gold_threshold_points));
+        if (!silent) {
+          setIsActive(j.program.is_active);
+          setEarnMode(j.program.earn_mode);
+          setPtsPer100(String(j.program.points_per_100_bdt));
+          setPtsPerVisit(String(j.program.points_per_visit));
+          setMinRedeem(String(j.program.min_redeem_points));
+          setExpiryDays(String(j.program.reward_expiry_days));
+          setSilverPts(String(j.program.silver_threshold_points));
+          setGoldPts(String(j.program.gold_threshold_points));
+        }
       }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [segment]);
 
   useEffect(() => {
     let active = true;
     (async () => {
-      if (active) await load();
+      if (active) await load(false);
     })();
     return () => {
       active = false;
     };
   }, [load]);
+
+  useLiveSync({
+    onSync: () => load(true),
+    intervalMs: 12000,
+  });
 
   async function saveProgram(e: React.FormEvent) {
     e.preventDefault();
@@ -234,7 +242,7 @@ export function CrmLoyaltyTab() {
           </button>
           <button
             type="button"
-            onClick={load}
+            onClick={() => void load(false)}
             className="inline-flex min-h-[36px] items-center rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] px-3 text-xs text-[var(--label)]"
           >
             <RefreshCw className="h-3.5 w-3.5" />

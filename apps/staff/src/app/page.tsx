@@ -42,6 +42,7 @@ import { TablesQrPanel, PaymentsClosingPanel } from '@qrdine/ui/restaurant/Table
 import { APP_URLS } from '@qrdine/ui/urls';
 import { HelmoraThemeToggle } from '@qrdine/ui/ThemeSwitcher';
 import { ChangePasswordModal } from '@qrdine/ui/ChangePasswordModal';
+import { useLiveSync } from '@qrdine/ui/useLiveSync';
 
 function fmt(poisha: number | string) {
   return '৳' + (Number(poisha) / 100).toLocaleString('en-BD', { minimumFractionDigits: 0 });
@@ -250,6 +251,8 @@ export default function StaffPortalPage() {
 
   const tabInitializedRef = useRef(false);
   const pwdPromptedRef = useRef(false);
+  const seenReadyIdsRef = useRef<Set<string> | null>(null);
+  const seenRequestIdsRef = useRef<Set<string> | null>(null);
   const soundOnRef = useRef(true);
   soundOnRef.current = soundOn;
   const searchRef = useRef<HTMLInputElement | null>(null);
@@ -304,6 +307,32 @@ export default function StaffPortalPage() {
       }
       setData(d);
       setError('');
+      const readyIds = new Set(
+        (d.activeOrders ?? []).filter((o) => o.status === 'ready').map((o) => o.id)
+      );
+      const reqIds = new Set((d.openServiceRequestsList ?? []).map((sr) => sr.id));
+      if (seenReadyIdsRef.current !== null && seenRequestIdsRef.current !== null) {
+        let hasNewAlert = false;
+        for (const id of readyIds) {
+          if (!seenReadyIdsRef.current.has(id)) {
+            hasNewAlert = true;
+            break;
+          }
+        }
+        if (!hasNewAlert) {
+          for (const id of reqIds) {
+            if (!seenRequestIdsRef.current.has(id)) {
+              hasNewAlert = true;
+              break;
+            }
+          }
+        }
+        if (hasNewAlert && soundOnRef.current) {
+          playAlertChime();
+        }
+      }
+      seenReadyIdsRef.current = readyIds;
+      seenRequestIdsRef.current = reqIds;
       if (!tabInitializedRef.current) {
         tabInitializedRef.current = true;
         setTab(d.roleCode === 'waiter' ? 'orders' : 'pos');
@@ -334,44 +363,26 @@ export default function StaffPortalPage() {
       void loadOverview();
     }, 0);
 
-    const es = new EventSource('/api/realtime/staff');
-    es.addEventListener('connected', () => setLiveConnected(true));
-    es.addEventListener('staff_event', (evt) => {
-      void loadOverview();
-      try {
-        const payload = JSON.parse((evt as MessageEvent).data) as {
-          type?: string;
-          data?: { status?: string; nextStatus?: string };
-        };
-        const isServiceCall = payload.type === 'ServiceRequestCreated';
-        const isReadyOrder =
-          payload.type === 'OrderStatusChanged' &&
-          (payload.data?.status === 'ready' || payload.data?.nextStatus === 'ready');
-        if (soundOnRef.current && (isServiceCall || isReadyOrder)) {
-          playAlertChime();
-        }
-      } catch {
-        // ignore malformed event payload
-      }
-    });
-    es.onerror = () => setLiveConnected(false);
-
-    const pollInterval = setInterval(() => {
-      void loadOverview();
-      setNowMs(Date.now());
-    }, 15000);
-
     const clockInterval = setInterval(() => {
       setNowMs(Date.now());
     }, 30000);
 
     return () => {
       clearTimeout(initId);
-      clearInterval(pollInterval);
       clearInterval(clockInterval);
-      es.close();
     };
   }, [loadOverview]);
+
+  useLiveSync({
+    onSync: () => {
+      setNowMs(Date.now());
+      return loadOverview();
+    },
+    intervalMs: 3000,
+    sseUrl: '/api/realtime/staff',
+    sseEvent: 'staff_event',
+    onSseStatusChange: setLiveConnected,
+  });
 
   async function updateOrderStatus(orderId: string, nextStatus: string) {
     setBusyId(orderId);

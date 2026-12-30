@@ -11,6 +11,7 @@ import {
   Send,
 } from 'lucide-react';
 import { StatusBadge, orderStatusTone } from '@qrdine/ui/Badge';
+import { useLiveSync } from '@qrdine/ui/useLiveSync';
 
 function fmtBdt(poisha: number | string) {
   return '৳' + (Number(poisha) / 100).toLocaleString('en-BD', { minimumFractionDigits: 0 });
@@ -121,8 +122,8 @@ export function FeedbackBillingTab() {
   const loadAll = useCallback(async () => {
     try {
       const [fRes, sRes] = await Promise.all([
-        fetch('/api/restaurant/feedback'),
-        fetch('/api/restaurant/subscription'),
+        fetch('/api/restaurant/feedback', { cache: 'no-store' }),
+        fetch('/api/restaurant/subscription', { cache: 'no-store' }),
       ]);
 
       if (fRes.ok) {
@@ -161,6 +162,11 @@ export function FeedbackBillingTab() {
   useEffect(() => {
     void loadAll();
   }, [loadAll]);
+
+  useLiveSync({
+    onSync: loadAll,
+    intervalMs: 10000,
+  });
 
   async function saveComplaint(complaintId: string) {
     const draft = drafts[complaintId];

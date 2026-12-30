@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   ResponsiveContainer,
   AreaChart,
@@ -13,6 +13,7 @@ import {
   CartesianGrid,
 } from 'recharts';
 import { Download, Printer, Loader2, TrendingUp, AlertCircle } from 'lucide-react';
+import { useLiveSync } from '@qrdine/ui/useLiveSync';
 
 function fmt(poisha: number | string) {
   return '৳' + (Number(poisha) / 100).toLocaleString('en-BD', { minimumFractionDigits: 0 });
@@ -54,21 +55,30 @@ export function SalesReportTab() {
     setMounted(true);
   }, []);
 
+  const loadAnalytics = useCallback(
+    async (silent = false) => {
+      if (!silent) setLoading(true);
+      try {
+        const r = await fetch(`/api/restaurant/analytics?days=${days}`, { cache: 'no-store' });
+        if (r.ok) {
+          const d = await r.json();
+          setData(d);
+        }
+      } finally {
+        if (!silent) setLoading(false);
+      }
+    },
+    [days]
+  );
+
   useEffect(() => {
-    let active = true;
-    setLoading(true);
-    fetch(`/api/restaurant/analytics?days=${days}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (active) setData(d);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [days]);
+    void loadAnalytics(false);
+  }, [loadAnalytics]);
+
+  useLiveSync({
+    onSync: () => loadAnalytics(true),
+    intervalMs: 12000,
+  });
 
   if (loading) {
     return (

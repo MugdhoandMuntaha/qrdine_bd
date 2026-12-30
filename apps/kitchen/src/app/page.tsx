@@ -11,6 +11,7 @@ import { StatusBadge, orderStatusTone } from '@qrdine/ui/Badge';
 import { APP_URLS } from '@qrdine/ui/urls';
 import { ThemeSwitcher } from '@qrdine/ui/ThemeSwitcher';
 import { ChangePasswordModal } from '@qrdine/ui/ChangePasswordModal';
+import { useLiveSync } from '@qrdine/ui/useLiveSync';
 
 interface KdsItem {
   id: string;
@@ -73,7 +74,10 @@ export default function KdsPage() {
   const fetchQueue = useCallback(async () => {
     try {
       const qs = selectedStation ? `?station=${encodeURIComponent(selectedStation)}` : '';
-      const res = await fetch(`/api/restaurant/kds${qs}`);
+      const res = await fetch(`/api/restaurant/kds${qs}`, {
+        credentials: 'include',
+        cache: 'no-store',
+      });
       if (res.status === 401) {
         router.replace('/login');
         return;
@@ -118,23 +122,21 @@ export default function KdsPage() {
         })
         .catch(() => {});
     }, 0);
-    const es = new EventSource('/api/realtime/kds');
-    es.addEventListener('connected', () => setConnected(true));
-    es.addEventListener('kds_event', () => {
-      void fetchQueue();
-    });
-    es.onerror = () => setConnected(false);
-
-    const interval = setInterval(() => {
-      void fetchQueue();
-      setNowMs(Date.now());
-    }, 10000);
     return () => {
       clearTimeout(initId);
-      clearInterval(interval);
-      es.close();
     };
   }, [fetchQueue]);
+
+  useLiveSync({
+    onSync: () => {
+      setNowMs(Date.now());
+      return fetchQueue();
+    },
+    intervalMs: 3000,
+    sseUrl: '/api/realtime/kds',
+    sseEvent: 'kds_event',
+    onSseStatusChange: setConnected,
+  });
 
   async function updateItemStatus(orderId: string, orderItemId: string, itemStatus: 'pending' | 'preparing' | 'ready') {
     setBusyId(orderItemId);
