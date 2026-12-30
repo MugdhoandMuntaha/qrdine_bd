@@ -84,7 +84,13 @@ export default function KdsPage() {
         return;
       }
       setStations(data.stations || []);
-      setOrders(data.orders || []);
+      const sortedOrders = Array.isArray(data.orders)
+        ? [...data.orders].sort(
+            (a: KdsOrder, b: KdsOrder) =>
+              new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+          )
+        : [];
+      setOrders(sortedOrders);
       setActivePings(data.activePings || []);
       setError('');
     } catch {

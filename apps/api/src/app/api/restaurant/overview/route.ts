@@ -101,7 +101,7 @@ export async function GET() {
                o.status IN ('submitted','awaiting_verification','accepted','preparing','delayed','ready')
                OR (o.status IN ('collected','completed') AND o.payment_status != 'paid')
              )
-           ORDER BY o.priority DESC, o.created_at ASC
+           ORDER BY o.created_at DESC
            LIMIT 50`,
           [ctx.restaurantId]
         ),

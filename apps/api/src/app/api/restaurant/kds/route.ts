@@ -41,7 +41,7 @@ export async function GET(req: NextRequest) {
          LEFT JOIN restaurant_tables t ON t.id = o.table_id
          WHERE o.restaurant_id = $1
            AND o.status = ANY($2::text[])
-         ORDER BY o.priority DESC, o.created_at ASC`,
+         ORDER BY o.created_at DESC`,
         [ctx.restaurantId, allowedStatuses]
       );
 

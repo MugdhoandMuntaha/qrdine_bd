@@ -526,7 +526,13 @@ export default function StaffPortalPage() {
 
   const isMoreSection = tab === 'more' || tab === 'tables' || tab === 'payments';
 
-  const allOrders = data?.activeOrders ?? [];
+  const allOrders = useMemo(
+    () =>
+      [...(data?.activeOrders ?? [])].sort(
+        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      ),
+    [data?.activeOrders]
+  );
   const allRequests = data?.openServiceRequestsList ?? [];
 
   const myOrdersCount = useMemo(

@@ -112,7 +112,13 @@ export function OrdersApprovalTab({ onUpdated }: { onUpdated?: () => void | Prom
         return;
       }
       const d = await res.json();
-      setOrders(Array.isArray(d.orders) ? d.orders : []);
+      const sorted = Array.isArray(d.orders)
+        ? [...d.orders].sort(
+            (a: OrderRow, b: OrderRow) =>
+              new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+          )
+        : [];
+      setOrders(sorted);
       setError('');
     } catch {
       setError('Network error loading orders.');

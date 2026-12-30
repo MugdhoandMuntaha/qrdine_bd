@@ -230,6 +230,10 @@ export function OverviewTab({
     />
   );
 
+  const sortedActiveOrders = [...overview.activeOrders].sort(
+    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+  );
+
   /* -------------------------------------------------------------------------
    * HELMORA EDITORIAL (Default) — Dark Hero Revenue + 6 KPIs + Combo & Donut + Active Orders
    * ------------------------------------------------------------------------- */
@@ -268,8 +272,8 @@ export function OverviewTab({
     const circ = 2 * Math.PI * r;
     let accum = 0;
 
-    // Filter active orders for table
-    const filteredOrders = overview.activeOrders.filter((o) => {
+    // Filter active orders for table (newest first)
+    const filteredOrders = sortedActiveOrders.filter((o) => {
       if (orderFilter === 'pending_approval' && o.status !== 'submitted' && o.status !== 'awaiting_verification') return false;
       if (orderFilter === 'preparing' && o.status !== 'preparing' && o.status !== 'accepted') return false;
       if (orderFilter === 'ready' && o.status !== 'ready') return false;
@@ -1268,7 +1272,7 @@ export function OverviewTab({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#EEF1EF]">
-                  {overview.activeOrders.map((o) => {
+                  {sortedActiveOrders.map((o) => {
                     const needsKdsApproval =
                       o.status === 'submitted' || o.status === 'awaiting_verification';
                     return (
@@ -1574,7 +1578,7 @@ export function OverviewTab({
                   </td>
                 </tr>
               ) : (
-                overview.activeOrders.map((o) => {
+                sortedActiveOrders.map((o) => {
                   const needsKdsApproval =
                     o.status === 'submitted' || o.status === 'awaiting_verification';
                   return (
