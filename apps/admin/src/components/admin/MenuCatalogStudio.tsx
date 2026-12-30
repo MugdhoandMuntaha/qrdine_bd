@@ -986,7 +986,7 @@ export function MenuCatalogStudio() {
             onClick={() => setStudioTab('menu')}
             className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold transition ${
               studioTab === 'menu'
-                ? 'bg-[var(--accent-fill)] text-white shadow-xs'
+                ? 'bg-[var(--accent-fill)] text-[var(--accent-fill-text)] shadow-xs'
                 : 'text-[var(--label-2)] hover:text-[var(--label)]'
             }`}
           >
@@ -998,7 +998,7 @@ export function MenuCatalogStudio() {
             onClick={() => setStudioTab('library')}
             className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold transition ${
               studioTab === 'library'
-                ? 'bg-[var(--accent-fill)] text-white shadow-xs'
+                ? 'bg-[var(--accent-fill)] text-[var(--accent-fill-text)] shadow-xs'
                 : 'text-[var(--label-2)] hover:text-[var(--label)]'
             }`}
           >
@@ -1044,11 +1044,11 @@ export function MenuCatalogStudio() {
         </div>
         <div className="rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] px-4 py-3.5">
           <p className="text-[12px] font-medium text-[var(--label-2)]">Live on Menu</p>
-          <p className="mt-0.5 font-mono text-xl font-bold text-emerald-700 tabular-nums">{liveCount}</p>
+          <p className="mt-0.5 font-mono text-xl font-bold text-[var(--green)] tabular-nums">{liveCount}</p>
         </div>
         <div className="rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] px-4 py-3.5">
           <p className="text-[12px] font-medium text-[var(--label-2)]">Low / Sold Out</p>
-          <p className="mt-0.5 font-mono text-xl font-bold text-amber-700 tabular-nums">{alertCount}</p>
+          <p className="mt-0.5 font-mono text-xl font-bold text-[var(--orange)] tabular-nums">{alertCount}</p>
         </div>
         <div className="rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] px-4 py-3.5">
           <p className="text-[12px] font-medium text-[var(--label-2)]">Categories</p>
@@ -1061,8 +1061,8 @@ export function MenuCatalogStudio() {
         <div
           className={`flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium ${
             feedback.err
-              ? 'border-rose-200 bg-rose-50 text-rose-800'
-              : 'border-emerald-200 bg-emerald-50 text-emerald-800'
+              ? 'border-[var(--badge-danger-border)] bg-[var(--badge-danger-bg)] text-[var(--badge-danger-text)]'
+              : 'border-[var(--badge-success-border)] bg-[var(--badge-success-bg)] text-[var(--badge-success-text)]'
           }`}
         >
           {!feedback.err && <Check className="h-3.5 w-3.5" />}
@@ -1129,7 +1129,7 @@ export function MenuCatalogStudio() {
                 onClick={() => setShowPreview((v) => !v)}
                 className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition ${
                   showPreview
-                    ? 'border-zinc-900 bg-zinc-900 text-white'
+                    ? 'border-[var(--accent-fill)] bg-[var(--accent-fill)] text-[var(--accent-fill-text)]'
                     : 'border-[var(--separator)] bg-[var(--bg-cell)] text-[var(--label)] hover:bg-[var(--fill-2)]/55'
                 }`}
               >
@@ -1140,7 +1140,7 @@ export function MenuCatalogStudio() {
               <button
                 type="button"
                 onClick={openCreateDish}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--accent-fill)] px-3.5 text-xs font-semibold text-white transition hover:brightness-105"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--accent-fill)] px-3.5 text-xs font-semibold text-[var(--accent-fill-text)] transition hover:brightness-105"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add Dish
@@ -1155,7 +1155,7 @@ export function MenuCatalogStudio() {
               onClick={() => setActiveCatId('all')}
               className={`h-8 rounded-full border px-3 text-xs font-semibold transition ${
                 activeCatId === 'all'
-                  ? 'border-zinc-900 bg-zinc-900 text-white'
+                  ? 'border-[var(--accent-fill)] bg-[var(--accent-fill)] text-[var(--accent-fill-text)]'
                   : 'border-[var(--separator)] bg-[var(--bg-cell)] text-[var(--label)] hover:bg-[var(--fill-2)]/55'
               }`}
             >
@@ -1175,7 +1175,7 @@ export function MenuCatalogStudio() {
                   }}
                   className={`h-8 rounded-full border px-3 text-xs font-semibold transition ${
                     active
-                      ? 'border-[var(--accent)] bg-[var(--accent-fill)] text-white'
+                      ? 'border-[var(--accent)] bg-[var(--accent-fill)] text-[var(--accent-fill-text)]'
                       : 'border-[var(--separator)] bg-[var(--bg-cell)] text-[var(--label)] hover:bg-[var(--fill-2)]/55'
                   }`}
                 >
@@ -1193,7 +1193,7 @@ export function MenuCatalogStudio() {
                   placeholder="Category name"
                   className="h-8 w-36 rounded-full border border-[var(--separator)] bg-[var(--bg-cell)] px-3 text-xs focus:border-[var(--accent)] focus:outline-none"
                 />
-                <button type="submit" className="h-8 rounded-full bg-zinc-900 px-3 text-xs font-semibold text-white">
+                <button type="submit" className="h-8 rounded-full bg-[var(--accent-fill)] px-3 text-xs font-semibold text-[var(--accent-fill-text)]">
                   Add
                 </button>
                 <button
@@ -1225,7 +1225,7 @@ export function MenuCatalogStudio() {
                       onChange={(e) => setRenameCatName(e.target.value)}
                       className="h-7 w-32 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-2 text-xs"
                     />
-                    <button type="submit" className="h-7 rounded-lg bg-zinc-900 px-2.5 text-[12px] font-semibold text-white">
+                    <button type="submit" className="h-7 rounded-lg bg-[var(--accent-fill)] px-2.5 text-[12px] font-semibold text-[var(--accent-fill-text)]">
                       Save
                     </button>
                     <button type="button" onClick={() => setRenamingCat(false)} className="h-7 px-2 text-[12px] text-[var(--label-2)]">
@@ -1263,7 +1263,7 @@ export function MenuCatalogStudio() {
                       type="button"
                       onClick={() => setConfirmDeleteCat(true)}
                       title="Delete empty category"
-                      className="flex h-7 w-7 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
+                      className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--badge-danger-border)] bg-[var(--badge-danger-bg)] text-[var(--badge-danger-text)] hover:brightness-95"
                     >
                       <Trash2 className="h-3 w-3" />
                     </button>
@@ -1326,7 +1326,7 @@ export function MenuCatalogStudio() {
                               {it.station_code}
                             </span>
                             {(getSpiceTag(it.tags) || it.spicy_level > 0) && (
-                              <span className="inline-flex items-center gap-0.5 rounded bg-rose-50 px-1.5 py-0.5 font-medium text-rose-700">
+                              <span className="inline-flex items-center gap-0.5 rounded bg-[var(--badge-danger-bg)] px-1.5 py-0.5 font-medium text-[var(--badge-danger-text)]">
                                 <Flame className="h-2.5 w-2.5" />
                                 {getSpiceTag(it.tags) || it.spicy_level}
                               </span>
@@ -1342,7 +1342,7 @@ export function MenuCatalogStudio() {
                               </span>
                             )}
                             {margin !== null && (
-                              <span className="rounded bg-emerald-50 px-1.5 py-0.5 font-mono font-semibold text-emerald-800 tabular-nums">
+                              <span className="rounded bg-[var(--badge-success-bg)] px-1.5 py-0.5 font-mono font-semibold text-[var(--badge-success-text)] tabular-nums">
                                 {margin}% margin
                               </span>
                             )}
@@ -1358,7 +1358,7 @@ export function MenuCatalogStudio() {
                             </span>
                           ))}
                           {(it.allergens || []).length > 0 && (
-                            <span className="rounded-full bg-amber-50 px-2 py-0.5 font-medium text-amber-800">
+                            <span className="rounded-full bg-[var(--badge-warning-bg)] px-2 py-0.5 font-medium text-[var(--badge-warning-text)]">
                               Contains: {(it.allergens || []).join(', ')}
                             </span>
                           )}
@@ -1396,7 +1396,7 @@ export function MenuCatalogStudio() {
                           title={it.is_published ? 'Hide from customer menu' : 'Publish to customer menu'}
                           className={`inline-flex h-7 items-center gap-1 rounded-md border px-2 text-[12px] font-semibold transition ${
                             it.is_published
-                              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                              ? 'border-[var(--badge-success-border)] bg-[var(--badge-success-bg)] text-[var(--badge-success-text)]'
                               : 'border-[var(--separator)] bg-[var(--fill-2)] text-[var(--label-2)]'
                           }`}
                         >
@@ -1447,7 +1447,7 @@ export function MenuCatalogStudio() {
                             type="button"
                             onClick={() => setConfirmDeleteItemId(it.id)}
                             title="Remove dish"
-                            className="flex h-7 w-7 items-center justify-center rounded-md border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
+                            className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--badge-danger-border)] bg-[var(--badge-danger-bg)] text-[var(--badge-danger-text)] hover:brightness-95"
                           >
                             <Trash2 className="h-3 w-3" />
                           </button>
@@ -1518,7 +1518,7 @@ export function MenuCatalogStudio() {
                               type="button"
                               onClick={() => void patchQuick(it.id, { isPublished: !it.is_published })}
                               className={`inline-flex h-6 items-center gap-1 rounded px-2 text-[12px] font-semibold ${
-                                it.is_published ? 'bg-emerald-50 text-emerald-800' : 'bg-[var(--fill-2)] text-[var(--label-2)]'
+                                it.is_published ? 'bg-[var(--badge-success-bg)] text-[var(--badge-success-text)]' : 'bg-[var(--fill-2)] text-[var(--label-2)]'
                               }`}
                             >
                               {it.is_published ? 'Live' : 'Hidden'}
@@ -1587,8 +1587,8 @@ export function MenuCatalogStudio() {
             </div>
 
             {/* Phone Bezel */}
-            <div className="mx-auto w-full max-w-[344px] rounded-[28px] border-[6px] border-zinc-900 bg-zinc-900 p-1 shadow-lg">
-              <div className="mx-auto mb-1.5 h-3.5 w-24 rounded-b-xl bg-zinc-900" />
+            <div data-keep-dark="true" className="mx-auto w-full max-w-[344px] rounded-[28px] border-[6px] border-zinc-900 bg-zinc-900 p-1 shadow-lg">
+              <div data-keep-dark="true" className="mx-auto mb-1.5 h-3.5 w-24 rounded-b-xl bg-zinc-900" />
               <div
                 style={{
                   backgroundColor: theme.background_color,
@@ -1812,7 +1812,7 @@ export function MenuCatalogStudio() {
                       {((previewItem.dietary_labels || []).length > 0 || getSpiceTag(previewItem.tags) || previewItem.spicy_level > 0 || (previewItem.allergens || []).length > 0) && (
                         <div className="mt-2 flex flex-wrap gap-1 text-[9px]">
                           {(getSpiceTag(previewItem.tags) || previewItem.spicy_level > 0) && (
-                            <span className="inline-flex items-center gap-0.5 rounded-full bg-rose-50 px-2 py-0.5 font-semibold text-rose-700">
+                            <span className="inline-flex items-center gap-0.5 rounded-full bg-[var(--badge-danger-bg)] px-2 py-0.5 font-semibold text-[var(--badge-danger-text)]">
                               <Flame className="h-2.5 w-2.5" />
                               {getSpiceTag(previewItem.tags) || `Hot ${previewItem.spicy_level}`}
                             </span>
@@ -1823,7 +1823,7 @@ export function MenuCatalogStudio() {
                             </span>
                           ))}
                           {(previewItem.allergens || []).length > 0 && (
-                            <span className="rounded-full bg-amber-50 px-2 py-0.5 font-medium text-amber-800">
+                            <span className="rounded-full bg-[var(--badge-warning-bg)] px-2 py-0.5 font-medium text-[var(--badge-warning-text)]">
                               Allergens: {(previewItem.allergens || []).join(', ')}
                             </span>
                           )}
@@ -1960,7 +1960,7 @@ export function MenuCatalogStudio() {
                     type="button"
                     disabled={modalSavingCat || modalNewCatName.trim().length < 2}
                     onClick={() => void createCategoryInModal()}
-                    className="h-9 rounded-lg bg-zinc-900 px-3 text-xs font-semibold text-white disabled:opacity-50"
+                    className="h-9 rounded-lg bg-[var(--accent-fill)] px-3 text-xs font-semibold text-[var(--accent-fill-text)] disabled:opacity-50"
                   >
                     {modalSavingCat ? '...' : 'Add'}
                   </button>
@@ -2007,7 +2007,7 @@ export function MenuCatalogStudio() {
             </div>
             <div>
               <label className="text-xs font-medium text-[var(--label-2)]">
-                Cost (BDT) {draftMargin !== null && <span className="text-emerald-700">({draftMargin}%)</span>}
+                Cost (BDT) {draftMargin !== null && <span className="text-[var(--green)]">({draftMargin}%)</span>}
               </label>
               <input
                 type="number"
@@ -2060,7 +2060,7 @@ export function MenuCatalogStudio() {
                   <button
                     type="button"
                     onClick={addCustomStation}
-                    className="h-9 rounded-lg bg-zinc-900 px-2.5 text-[12px] font-semibold text-white"
+                    className="h-9 rounded-lg bg-[var(--accent-fill)] px-2.5 text-[12px] font-semibold text-[var(--accent-fill-text)]"
                   >
                     Add
                   </button>
@@ -2142,7 +2142,7 @@ export function MenuCatalogStudio() {
                     }}
                     className={`h-8 rounded-lg border px-3 text-xs font-semibold transition ${
                       active
-                        ? 'border-rose-600 bg-rose-50 text-rose-700'
+                        ? 'border-[var(--badge-danger-border)] bg-[var(--badge-danger-bg)] text-[var(--badge-danger-text)]'
                         : 'border-[var(--separator)] bg-[var(--bg-cell)] text-[var(--label-2)] hover:bg-[var(--fill-2)]/55'
                     }`}
                   >
@@ -2181,7 +2181,7 @@ export function MenuCatalogStudio() {
                 <button
                   type="button"
                   onClick={addCustomSpice}
-                  className="h-8 rounded-lg bg-zinc-900 px-3 text-xs font-semibold text-white"
+                  className="h-8 rounded-lg bg-[var(--accent-fill)] px-3 text-xs font-semibold text-[var(--accent-fill-text)]"
                 >
                   Add
                 </button>
@@ -2201,7 +2201,7 @@ export function MenuCatalogStudio() {
                     key={tag}
                     className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[12px] font-semibold transition ${
                       active
-                        ? 'border-zinc-900 bg-zinc-900 text-white'
+                        ? 'border-[var(--accent-fill)] bg-[var(--accent-fill)] text-[var(--accent-fill-text)]'
                         : 'border-[var(--separator)] bg-[var(--bg-cell)] text-[var(--label-2)] hover:bg-[var(--fill-2)]/55'
                     }`}
                   >
@@ -2265,7 +2265,7 @@ export function MenuCatalogStudio() {
                       key={al}
                       className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[12px] font-semibold ${
                         active
-                          ? 'border-amber-500 bg-amber-50 text-amber-900'
+                          ? 'border-[var(--badge-warning-border)] bg-[var(--badge-warning-bg)] text-[var(--badge-warning-text)]'
                           : 'border-[var(--separator)] bg-[var(--bg-cell)] text-[var(--label-2)]'
                       }`}
                     >
@@ -2347,7 +2347,7 @@ export function MenuCatalogStudio() {
                       setDImageAssetId(null);
                       setDImageDirty(true);
                     }}
-                    className="h-8 rounded-lg px-2 text-xs font-medium text-rose-700 hover:bg-rose-50"
+                    className="h-8 rounded-lg px-2 text-xs font-medium text-[var(--badge-danger-text)] hover:bg-[var(--badge-danger-bg)]"
                   >
                     Remove
                   </button>
@@ -2392,7 +2392,7 @@ export function MenuCatalogStudio() {
               <button
                 type="button"
                 onClick={() => setLibraryPickerOpen(true)}
-                className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-[var(--accent-fill)] px-3 text-xs font-semibold text-white hover:brightness-105"
+                className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-[var(--accent-fill)] px-3 text-xs font-semibold text-[var(--accent-fill-text)] hover:brightness-105"
               >
                 <ImageIcon className="h-3.5 w-3.5" />
                 Browse 1,200+
@@ -2513,7 +2513,7 @@ export function MenuCatalogStudio() {
             <button
               type="submit"
               disabled={dSaving}
-              className="h-9 rounded-lg bg-[var(--accent-fill)] px-5 text-xs font-semibold text-white hover:brightness-105 disabled:opacity-60"
+              className="h-9 rounded-lg bg-[var(--accent-fill)] px-5 text-xs font-semibold text-[var(--accent-fill-text)] hover:brightness-105 disabled:opacity-60"
             >
               {dSaving ? 'Saving...' : editingItemId ? 'Save Dish' : 'Create Dish'}
             </button>

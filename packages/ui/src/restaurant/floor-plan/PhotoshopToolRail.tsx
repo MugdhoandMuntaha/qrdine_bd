@@ -65,7 +65,7 @@ export function PhotoshopToolRail({
   return (
     <nav
       aria-label="Floor plan tools"
-      className="flex w-11 shrink-0 flex-col items-center justify-between border-r border-[#383840] bg-[#242428] py-2 select-none"
+      className="flex w-11 shrink-0 flex-col items-center justify-between border-r border-[var(--fp-border)] bg-[var(--fp-panel)] py-2 select-none"
     >
       <div className="flex flex-col items-center gap-1">
         {TOOL_BUTTONS.map((btn) => {
@@ -84,16 +84,16 @@ export function PhotoshopToolRail({
               aria-pressed={active}
               className={`group relative flex h-8 w-8 items-center justify-center rounded-md transition ${
                 active
-                  ? 'bg-[#0d99ff] text-white shadow-sm'
+                  ? 'bg-[var(--fp-accent)] text-[var(--fp-accent-text)] shadow-sm'
                   : disabled
-                  ? 'cursor-not-allowed text-zinc-600'
-                  : 'text-zinc-300 hover:bg-[#323238] hover:text-white'
+                  ? 'cursor-not-allowed text-[var(--fp-muted)]/70'
+                  : 'text-[var(--fp-ink)]/85 hover:bg-[var(--fp-hover)] hover:text-[var(--fp-ink)]'
               }`}
             >
               <Icon className="h-4 w-4" />
               <span
                 className={`pointer-events-none absolute right-0.5 bottom-0.5 font-mono text-[8px] leading-none font-bold ${
-                  active ? 'text-white/90' : disabled ? 'text-zinc-700' : 'text-zinc-500 group-hover:text-zinc-300'
+                  active ? 'text-[var(--fp-accent-text)]/90' : disabled ? 'text-[var(--fp-muted)]/50' : 'text-[var(--fp-muted)] group-hover:text-[var(--fp-ink)]/85'
                 }`}
               >
                 {meta.shortcut}
@@ -103,14 +103,14 @@ export function PhotoshopToolRail({
         })}
       </div>
 
-      <div className="flex flex-col items-center gap-1 border-t border-[#383840] pt-2">
+      <div className="flex flex-col items-center gap-1 border-t border-[var(--fp-border)] pt-2">
         <button
           type="button"
           onClick={onToggleRulers}
           title="Toggle Rulers (Shift+R)"
           aria-pressed={showRulers}
           className={`flex h-7 w-7 items-center justify-center rounded-md transition ${
-            showRulers ? 'bg-[#32323a] text-[#38bdf8]' : 'text-zinc-400 hover:bg-[#323238] hover:text-zinc-100'
+            showRulers ? 'bg-[var(--fp-hover)] text-sky-600 dark:text-sky-300' : 'text-[var(--fp-muted)] hover:bg-[var(--fp-hover)] hover:text-[var(--fp-ink)]'
           }`}
         >
           <Ruler className="h-3.5 w-3.5" />
@@ -121,7 +121,7 @@ export function PhotoshopToolRail({
           title="Toggle Smart Alignment Guides"
           aria-pressed={smartGuidesEnabled}
           className={`flex h-7 w-7 items-center justify-center rounded-md transition ${
-            smartGuidesEnabled ? 'bg-[#32323a] text-[#f472b6]' : 'text-zinc-400 hover:bg-[#323238] hover:text-zinc-100'
+            smartGuidesEnabled ? 'bg-[var(--fp-hover)] text-pink-600 dark:text-pink-400' : 'text-[var(--fp-muted)] hover:bg-[var(--fp-hover)] hover:text-[var(--fp-ink)]'
           }`}
         >
           <Magnet className="h-3.5 w-3.5" />
@@ -131,7 +131,7 @@ export function PhotoshopToolRail({
           onClick={onCycleSnap}
           title={`Grid Snap: ${snapStep === 0 ? 'Free' : `${snapStep}px`} (click to cycle)`}
           className={`relative flex h-7 w-7 items-center justify-center rounded-md transition ${
-            snapStep > 0 ? 'bg-[#32323a] text-amber-300' : 'text-zinc-400 hover:bg-[#323238] hover:text-zinc-100'
+            snapStep > 0 ? 'bg-[var(--fp-hover)] text-[var(--badge-warning-text)]' : 'text-[var(--fp-muted)] hover:bg-[var(--fp-hover)] hover:text-[var(--fp-ink)]'
           }`}
         >
           <Grid3X3 className="h-3.5 w-3.5" />
@@ -147,7 +147,7 @@ export function PhotoshopToolRail({
           title={isFullscreen ? 'Exit Fullscreen Studio (F)' : 'Fullscreen Studio (F)'}
           aria-pressed={isFullscreen}
           className={`flex h-7 w-7 items-center justify-center rounded-md transition ${
-            isFullscreen ? 'bg-[#0d99ff] text-white' : 'text-zinc-400 hover:bg-[#323238] hover:text-zinc-100'
+            isFullscreen ? 'bg-[var(--fp-accent)] text-[var(--fp-accent-text)]' : 'text-[var(--fp-muted)] hover:bg-[var(--fp-hover)] hover:text-[var(--fp-ink)]'
           }`}
         >
           {isFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}

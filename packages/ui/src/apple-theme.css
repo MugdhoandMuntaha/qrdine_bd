@@ -42,6 +42,7 @@
   /* System accents — Light (contrast-verified >= 4.5:1 pairs) */
   --accent: #007aff;
   --accent-fill: #0071ec;
+  --accent-fill-text: #ffffff;
   --accent-hover: #005ec4;
   --accent-text: #0062ce;
   --accent-soft: rgba(0, 122, 255, 0.1);
@@ -49,6 +50,25 @@
   --green: #1e7e34;
   --orange: #b25000;
   --gray: #636366;
+
+  /* Adaptive Floor Plan Studio tokens — Light */
+  --fp-shell: #ffffff;
+  --fp-bar: #f5f5f7;
+  --fp-bar-2: #fafafb;
+  --fp-panel: #f7f7f9;
+  --fp-panel-2: #efeef2;
+  --fp-input: #ffffff;
+  --fp-hover: #e9e9ee;
+  --fp-border: #d6d6dc;
+  --fp-border-soft: #e5e5ea;
+  --fp-ink: #16181d;
+  --fp-muted: #5f6368;
+  --fp-pasteboard: #e8e6e1;
+  --fp-ruler-bg: #f0f0f3;
+  --fp-ruler-tick: rgba(24, 24, 27, 0.45);
+  --fp-sel: #0d99ff;
+  --fp-accent: #0071ec;
+  --fp-accent-text: #ffffff;
 
   /* Semantic badge tokens — Light */
   --badge-neutral-bg: rgba(120, 120, 128, 0.12);
@@ -151,6 +171,7 @@
 
     --accent: #0a84ff;
     --accent-fill: #0974df;
+    --accent-fill-text: #ffffff;
     --accent-hover: #218bff;
     --accent-text: #409cff;
     --accent-soft: rgba(10, 132, 255, 0.18);
@@ -158,6 +179,25 @@
     --green: #30d158;
     --orange: #ff9f0a;
     --gray: #98989d;
+
+    /* Adaptive Floor Plan Studio tokens — Dark (auto) */
+    --fp-shell: #1e1e22;
+    --fp-bar: #2a2a30;
+    --fp-bar-2: #222227;
+    --fp-panel: #242428;
+    --fp-panel-2: #1e1e22;
+    --fp-input: #16161a;
+    --fp-hover: #35353e;
+    --fp-border: #383840;
+    --fp-border-soft: #2e2e36;
+    --fp-ink: #f4f4f5;
+    --fp-muted: #a1a1aa;
+    --fp-pasteboard: #141418;
+    --fp-ruler-bg: #26262b;
+    --fp-ruler-tick: rgba(212, 212, 216, 0.55);
+    --fp-sel: #0d99ff;
+    --fp-accent: #0d99ff;
+    --fp-accent-text: #ffffff;
 
     --badge-neutral-bg: rgba(142, 142, 147, 0.2);
     --badge-neutral-text: #e5e5ea;
@@ -228,6 +268,7 @@
 
   --accent: #0a84ff;
   --accent-fill: #0974df;
+  --accent-fill-text: #ffffff;
   --accent-hover: #218bff;
   --accent-text: #409cff;
   --accent-soft: rgba(10, 132, 255, 0.18);
@@ -235,6 +276,25 @@
   --green: #30d158;
   --orange: #ff9f0a;
   --gray: #98989d;
+
+  /* Adaptive Floor Plan Studio tokens — Dark (explicit) */
+  --fp-shell: #1e1e22;
+  --fp-bar: #2a2a30;
+  --fp-bar-2: #222227;
+  --fp-panel: #242428;
+  --fp-panel-2: #1e1e22;
+  --fp-input: #16161a;
+  --fp-hover: #35353e;
+  --fp-border: #383840;
+  --fp-border-soft: #2e2e36;
+  --fp-ink: #f4f4f5;
+  --fp-muted: #a1a1aa;
+  --fp-pasteboard: #141418;
+  --fp-ruler-bg: #26262b;
+  --fp-ruler-tick: rgba(212, 212, 216, 0.55);
+  --fp-sel: #0d99ff;
+  --fp-accent: #0d99ff;
+  --fp-accent-text: #ffffff;
 
   --badge-neutral-bg: rgba(142, 142, 147, 0.2);
   --badge-neutral-text: #e5e5ea;

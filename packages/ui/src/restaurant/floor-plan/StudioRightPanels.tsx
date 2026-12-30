@@ -386,24 +386,24 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
   const singleOpacity = Math.round((singleMeta?.opacity ?? 1) * 100);
 
   return (
-    <aside className="flex w-[286px] shrink-0 flex-col border-l border-[#383840] bg-[#242428] text-zinc-100 select-none">
+    <aside className="flex w-[286px] shrink-0 flex-col border-l border-[var(--fp-border)] bg-[var(--fp-panel)] text-[var(--fp-ink)] select-none">
       {/* Collapsible Navigator Mini-Map */}
-      <div className="border-b border-[#383840]">
+      <div className="border-b border-[var(--fp-border)]">
         <button
           type="button"
           onClick={() => setNavOpen((v) => !v)}
-          className="flex w-full items-center justify-between px-3 py-1.5 text-[10px] font-semibold tracking-wider text-zinc-400 uppercase hover:text-zinc-200"
+          className="flex w-full items-center justify-between px-3 py-1.5 text-[10px] font-semibold tracking-wider text-[var(--fp-muted)] uppercase hover:text-[var(--fp-ink)]"
         >
           <span className="inline-flex items-center gap-1">
             {navOpen ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
             Navigator
           </span>
-          <span className="font-mono text-[10px] text-zinc-300 tabular-nums">{Math.round(zoom * 100)}%</span>
+          <span className="font-mono text-[10px] text-[var(--fp-ink)]/85 tabular-nums">{Math.round(zoom * 100)}%</span>
         </button>
         {navOpen && (
           <div className="px-3 pb-2.5">
             <div
-              className="relative mx-auto overflow-hidden rounded border border-[#3f3f48] bg-[#16161a]"
+              className="relative mx-auto overflow-hidden rounded border border-[var(--fp-border)] bg-[var(--fp-input)]"
               style={{ width: 256, height: Math.round((256 * CANVAS_H) / CANVAS_W) }}
             >
               <svg
@@ -485,14 +485,14 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
               <button
                 type="button"
                 onClick={props.onSetZoomFit}
-                className="rounded border border-[#3e3e48] bg-[#2e2e35] px-1.5 py-0.5 text-[10px] font-semibold text-zinc-200 hover:bg-[#3a3a44]"
+                className="rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--fp-ink)] hover:bg-[var(--fp-hover)]"
               >
                 Fit ({Math.round(fitZoom * 100)}%)
               </button>
               <button
                 type="button"
                 onClick={() => props.onSetZoom(1)}
-                className="rounded border border-[#3e3e48] bg-[#2e2e35] px-1.5 py-0.5 text-[10px] font-semibold text-zinc-200 hover:bg-[#3a3a44]"
+                className="rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--fp-ink)] hover:bg-[var(--fp-hover)]"
               >
                 100%
               </button>
@@ -502,7 +502,7 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
       </div>
 
       {/* Panel Tabs */}
-      <div className="grid grid-cols-4 border-b border-[#383840] bg-[#1e1e22] text-[10px] font-semibold">
+      <div className="grid grid-cols-4 border-b border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-[10px] font-semibold">
         {(
           [
             { id: 'props', label: 'Props', icon: SlidersHorizontal },
@@ -520,8 +520,8 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
               onClick={() => onChangeTab(tab.id)}
               className={`inline-flex h-8 items-center justify-center gap-1 border-b-2 transition ${
                 active
-                  ? 'border-[#0d99ff] bg-[#242428] text-white'
-                  : 'border-transparent text-zinc-400 hover:text-zinc-200'
+                  ? 'border-[#0d99ff] bg-[var(--fp-panel)] text-[var(--fp-ink)]'
+                  : 'border-transparent text-[var(--fp-muted)] hover:text-[var(--fp-ink)]'
               }`}
             >
               <Icon className="h-3 w-3" />
@@ -538,18 +538,18 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
             {/* MULTI-SELECTION PANEL */}
             {selection.length > 1 ? (
               <>
-                <div className="flex items-center justify-between border-b border-[#383840] pb-2">
+                <div className="flex items-center justify-between border-b border-[var(--fp-border)] pb-2">
                   <div>
-                    <h3 className="text-xs font-bold text-white">{selection.length} Selected</h3>
-                    <p className="text-[11px] text-zinc-400">Group transform &amp; align</p>
+                    <h3 className="text-xs font-bold text-[var(--fp-ink)]">{selection.length} Selected</h3>
+                    <p className="text-[11px] text-[var(--fp-muted)]">Group transform &amp; align</p>
                   </div>
-                  <span className="rounded bg-[#0d99ff]/20 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#5bb8ff]">
+                  <span className="rounded bg-[#0d99ff]/20 px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent-text)]">
                     MULTI
                   </span>
                 </div>
 
                 <div>
-                  <p className="mb-1.5 text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">Align</p>
+                  <p className="mb-1.5 text-[10px] font-semibold tracking-wider text-[var(--fp-muted)] uppercase">Align</p>
                   <div className="grid grid-cols-6 gap-1">
                     {(['left', 'centerH', 'right', 'top', 'centerV', 'bottom'] as const).map((m) => (
                       <button
@@ -557,7 +557,7 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                         type="button"
                         onClick={() => props.onAlign(m)}
                         title={`Align ${m}`}
-                        className="flex h-7 items-center justify-center rounded border border-[#3e3e48] bg-[#2c2c32] text-zinc-200 hover:border-[#0d99ff] hover:text-white"
+                        className="flex h-7 items-center justify-center rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-[var(--fp-ink)] hover:border-[#0d99ff] hover:text-[var(--fp-ink)]"
                       >
                         <AlignIcon mode={m} />
                       </button>
@@ -566,14 +566,14 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                 </div>
 
                 <div>
-                  <p className="mb-1.5 text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">Distribute &amp; Match</p>
+                  <p className="mb-1.5 text-[10px] font-semibold tracking-wider text-[var(--fp-muted)] uppercase">Distribute &amp; Match</p>
                   <div className="grid grid-cols-5 gap-1">
                     <button
                       type="button"
                       disabled={selection.length < 3}
                       onClick={() => props.onDistribute('h')}
                       title="Distribute Horizontally (3+ items)"
-                      className="flex h-7 items-center justify-center rounded border border-[#3e3e48] bg-[#2c2c32] text-zinc-200 hover:border-[#0d99ff] disabled:opacity-35"
+                      className="flex h-7 items-center justify-center rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-[var(--fp-ink)] hover:border-[#0d99ff] disabled:opacity-35"
                     >
                       <DistributeIcon axis="h" />
                     </button>
@@ -582,7 +582,7 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                       disabled={selection.length < 3}
                       onClick={() => props.onDistribute('v')}
                       title="Distribute Vertically (3+ items)"
-                      className="flex h-7 items-center justify-center rounded border border-[#3e3e48] bg-[#2c2c32] text-zinc-200 hover:border-[#0d99ff] disabled:opacity-35"
+                      className="flex h-7 items-center justify-center rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-[var(--fp-ink)] hover:border-[#0d99ff] disabled:opacity-35"
                     >
                       <DistributeIcon axis="v" />
                     </button>
@@ -590,7 +590,7 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                       type="button"
                       onClick={() => props.onMatchSize('w')}
                       title="Match Width to first selected"
-                      className="h-7 rounded border border-[#3e3e48] bg-[#2c2c32] font-mono text-[10px] font-semibold text-zinc-200 hover:border-[#0d99ff]"
+                      className="h-7 rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] font-mono text-[10px] font-semibold text-[var(--fp-ink)] hover:border-[#0d99ff]"
                     >
                       =W
                     </button>
@@ -598,7 +598,7 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                       type="button"
                       onClick={() => props.onMatchSize('h')}
                       title="Match Height to first selected"
-                      className="h-7 rounded border border-[#3e3e48] bg-[#2c2c32] font-mono text-[10px] font-semibold text-zinc-200 hover:border-[#0d99ff]"
+                      className="h-7 rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] font-mono text-[10px] font-semibold text-[var(--fp-ink)] hover:border-[#0d99ff]"
                     >
                       =H
                     </button>
@@ -606,7 +606,7 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                       type="button"
                       onClick={() => props.onMatchSize('both')}
                       title="Match Size (W & H) to first selected"
-                      className="h-7 rounded border border-[#3e3e48] bg-[#2c2c32] font-mono text-[10px] font-semibold text-zinc-200 hover:border-[#0d99ff]"
+                      className="h-7 rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] font-mono text-[10px] font-semibold text-[var(--fp-ink)] hover:border-[#0d99ff]"
                     >
                       =WH
                     </button>
@@ -614,18 +614,18 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                 </div>
 
                 <div>
-                  <p className="mb-1.5 text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">Arrange &amp; Rotate</p>
+                  <p className="mb-1.5 text-[10px] font-semibold tracking-wider text-[var(--fp-muted)] uppercase">Arrange &amp; Rotate</p>
                   <div className="grid grid-cols-4 gap-1">
-                    <button type="button" onClick={() => props.onReorderZ('front')} title="Bring to Front" className="flex h-7 items-center justify-center rounded border border-[#3e3e48] bg-[#2c2c32] text-zinc-200 hover:border-[#0d99ff]">
+                    <button type="button" onClick={() => props.onReorderZ('front')} title="Bring to Front" className="flex h-7 items-center justify-center rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-[var(--fp-ink)] hover:border-[#0d99ff]">
                       <ArrowUpToLine className="h-3.5 w-3.5" />
                     </button>
-                    <button type="button" onClick={() => props.onReorderZ('back')} title="Send to Back" className="flex h-7 items-center justify-center rounded border border-[#3e3e48] bg-[#2c2c32] text-zinc-200 hover:border-[#0d99ff]">
+                    <button type="button" onClick={() => props.onReorderZ('back')} title="Send to Back" className="flex h-7 items-center justify-center rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-[var(--fp-ink)] hover:border-[#0d99ff]">
                       <ArrowDownToLine className="h-3.5 w-3.5" />
                     </button>
-                    <button type="button" onClick={() => props.onRotateSelection(-45)} title="Rotate -45°" className="flex h-7 items-center justify-center rounded border border-[#3e3e48] bg-[#2c2c32] text-zinc-200 hover:border-[#0d99ff]">
+                    <button type="button" onClick={() => props.onRotateSelection(-45)} title="Rotate -45°" className="flex h-7 items-center justify-center rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-[var(--fp-ink)] hover:border-[#0d99ff]">
                       <RotateCcw className="h-3.5 w-3.5" />
                     </button>
-                    <button type="button" onClick={() => props.onRotateSelection(45)} title="Rotate +45°" className="flex h-7 items-center justify-center rounded border border-[#3e3e48] bg-[#2c2c32] text-zinc-200 hover:border-[#0d99ff]">
+                    <button type="button" onClick={() => props.onRotateSelection(45)} title="Rotate +45°" className="flex h-7 items-center justify-center rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-[var(--fp-ink)] hover:border-[#0d99ff]">
                       <RotateCw className="h-3.5 w-3.5" />
                     </button>
                   </div>
@@ -633,7 +633,7 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
 
                 {selectedTablesCount > 0 && (
                   <div>
-                    <p className="mb-1.5 text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">
+                    <p className="mb-1.5 text-[10px] font-semibold tracking-wider text-[var(--fp-muted)] uppercase">
                       Assign Waiter ({selectedTablesCount} tables)
                     </p>
                     <select
@@ -644,7 +644,7 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                         props.onBatchAssignWaiter(v === '__NONE__' ? null : v);
                         e.target.value = '__PICK__';
                       }}
-                      className="h-8 w-full rounded border border-[#3e3e48] bg-[#1a1a1f] px-2 text-xs text-zinc-100"
+                      className="h-8 w-full rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] px-2 text-xs text-[var(--fp-ink)]"
                     >
                       <option value="__PICK__">Choose waiter to assign...</option>
                       <option value="__NONE__">Unassign waiter</option>
@@ -661,35 +661,35 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                   <button
                     type="button"
                     onClick={() => props.onBatchSetLocked(true)}
-                    className="inline-flex h-7 items-center justify-center gap-1 rounded border border-[#3e3e48] bg-[#2c2c32] text-[11px] font-semibold text-zinc-200 hover:bg-[#383842]"
+                    className="inline-flex h-7 items-center justify-center gap-1 rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-[11px] font-semibold text-[var(--fp-ink)] hover:bg-[var(--fp-hover)]"
                   >
                     <Lock className="h-3 w-3" /> Lock All
                   </button>
                   <button
                     type="button"
                     onClick={() => props.onBatchSetLocked(false)}
-                    className="inline-flex h-7 items-center justify-center gap-1 rounded border border-[#3e3e48] bg-[#2c2c32] text-[11px] font-semibold text-zinc-200 hover:bg-[#383842]"
+                    className="inline-flex h-7 items-center justify-center gap-1 rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-[11px] font-semibold text-[var(--fp-ink)] hover:bg-[var(--fp-hover)]"
                   >
                     <Unlock className="h-3 w-3" /> Unlock All
                   </button>
                   <button
                     type="button"
                     onClick={() => props.onBatchSetHidden(true)}
-                    className="inline-flex h-7 items-center justify-center gap-1 rounded border border-[#3e3e48] bg-[#2c2c32] text-[11px] font-semibold text-zinc-200 hover:bg-[#383842]"
+                    className="inline-flex h-7 items-center justify-center gap-1 rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-[11px] font-semibold text-[var(--fp-ink)] hover:bg-[var(--fp-hover)]"
                   >
                     <EyeOff className="h-3 w-3" /> Hide All
                   </button>
                   <button
                     type="button"
                     onClick={() => props.onBatchSetHidden(false)}
-                    className="inline-flex h-7 items-center justify-center gap-1 rounded border border-[#3e3e48] bg-[#2c2c32] text-[11px] font-semibold text-zinc-200 hover:bg-[#383842]"
+                    className="inline-flex h-7 items-center justify-center gap-1 rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-[11px] font-semibold text-[var(--fp-ink)] hover:bg-[var(--fp-hover)]"
                   >
                     <Eye className="h-3 w-3" /> Show All
                   </button>
                 </div>
 
                 {mode === 'edit' && (
-                  <div className="flex gap-1.5 border-t border-[#383840] pt-2.5">
+                  <div className="flex gap-1.5 border-t border-[var(--fp-border)] pt-2.5">
                     <button
                       type="button"
                       disabled={busyAction}
@@ -702,7 +702,7 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                       type="button"
                       disabled={busyAction}
                       onClick={props.onDeleteSelection}
-                      className="inline-flex h-8 items-center justify-center gap-1 rounded border border-rose-500/40 bg-rose-500/15 px-3 text-xs font-semibold text-rose-300 hover:bg-rose-500/25 disabled:opacity-50"
+                      className="inline-flex h-8 items-center justify-center gap-1 rounded border border-rose-500/40 bg-rose-500/15 px-3 text-xs font-semibold text-[var(--badge-danger-text)] hover:bg-rose-500/25 disabled:opacity-50"
                     >
                       <Trash2 className="h-3.5 w-3.5" /> Delete
                     </button>
@@ -712,51 +712,51 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
             ) : selectedTable ? (
               /* SINGLE TABLE INSPECTOR */
               <>
-                <div className="flex items-start justify-between gap-2 border-b border-[#383840] pb-2">
+                <div className="flex items-start justify-between gap-2 border-b border-[var(--fp-border)] pb-2">
                   <div className="min-w-0">
-                    <h3 className="truncate text-xs font-bold text-white">Table {tNum || selectedTable.table_number}</h3>
-                    <p className="truncate text-[11px] text-zinc-400">{tName || selectedTable.display_name}</p>
+                    <h3 className="truncate text-xs font-bold text-[var(--fp-ink)]">Table {tNum || selectedTable.table_number}</h3>
+                    <p className="truncate text-[11px] text-[var(--fp-muted)]">{tName || selectedTable.display_name}</p>
                   </div>
-                  <span className="rounded bg-[#2f2f38] px-1.5 py-0.5 font-mono text-[10px] capitalize text-zinc-200">
+                  <span className="rounded bg-[var(--fp-hover)] px-1.5 py-0.5 font-mono text-[10px] capitalize text-[var(--fp-ink)]">
                     {selectedTable.status.replace('_', ' ')}
                   </span>
                 </div>
 
                 {/* Transform Matrix */}
                 {selectedTableGeo && (
-                  <div className="space-y-2 rounded-md border border-[#383840] bg-[#1e1e22] p-2">
-                    <div className="flex items-center justify-between text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">
+                  <div className="space-y-2 rounded-md border border-[var(--fp-border)] bg-[var(--fp-panel-2)] p-2">
+                    <div className="flex items-center justify-between text-[10px] font-semibold tracking-wider text-[var(--fp-muted)] uppercase">
                       <span>Transform</span>
                       <button
                         type="button"
                         onClick={() => props.onToggleLayerLocked({ kind: 'table', id: selectedTable.id })}
-                        className="inline-flex items-center gap-1 text-[10px] text-zinc-300 hover:text-white"
+                        className="inline-flex items-center gap-1 text-[10px] text-[var(--fp-ink)]/85 hover:text-[var(--fp-ink)]"
                       >
-                        {singleMeta?.locked ? <Lock className="h-3 w-3 text-amber-400" /> : <Unlock className="h-3 w-3" />}
+                        {singleMeta?.locked ? <Lock className="h-3 w-3 text-[var(--badge-warning-text)]" /> : <Unlock className="h-3 w-3" />}
                         {singleMeta?.locked ? 'Locked' : 'Unlocked'}
                       </button>
                     </div>
                     <div className="grid grid-cols-2 gap-1.5">
-                      <label className="flex items-center gap-1 rounded border border-[#3a3a44] bg-[#16161a] px-1.5 py-0.5">
-                        <span className="w-3 font-mono text-[10px] text-zinc-500">X</span>
+                      <label className="flex items-center gap-1 rounded border border-[var(--fp-border)] bg-[var(--fp-input)] px-1.5 py-0.5">
+                        <span className="w-3 font-mono text-[10px] text-[var(--fp-muted)]">X</span>
                         <input
                           type="number"
                           value={Math.round(selectedTableGeo.x)}
                           onChange={(e) => props.onApplyTableGeo(selectedTable.id, { x: Number(e.target.value) || 0 })}
-                          className="w-full bg-transparent font-mono text-[11px] text-zinc-100 tabular-nums focus:outline-none"
+                          className="w-full bg-transparent font-mono text-[11px] text-[var(--fp-ink)] tabular-nums focus:outline-none"
                         />
                       </label>
-                      <label className="flex items-center gap-1 rounded border border-[#3a3a44] bg-[#16161a] px-1.5 py-0.5">
-                        <span className="w-3 font-mono text-[10px] text-zinc-500">Y</span>
+                      <label className="flex items-center gap-1 rounded border border-[var(--fp-border)] bg-[var(--fp-input)] px-1.5 py-0.5">
+                        <span className="w-3 font-mono text-[10px] text-[var(--fp-muted)]">Y</span>
                         <input
                           type="number"
                           value={Math.round(selectedTableGeo.y)}
                           onChange={(e) => props.onApplyTableGeo(selectedTable.id, { y: Number(e.target.value) || 0 })}
-                          className="w-full bg-transparent font-mono text-[11px] text-zinc-100 tabular-nums focus:outline-none"
+                          className="w-full bg-transparent font-mono text-[11px] text-[var(--fp-ink)] tabular-nums focus:outline-none"
                         />
                       </label>
-                      <label className="flex items-center gap-1 rounded border border-[#3a3a44] bg-[#16161a] px-1.5 py-0.5">
-                        <span className="w-3 font-mono text-[10px] text-zinc-500">W</span>
+                      <label className="flex items-center gap-1 rounded border border-[var(--fp-border)] bg-[var(--fp-input)] px-1.5 py-0.5">
+                        <span className="w-3 font-mono text-[10px] text-[var(--fp-muted)]">W</span>
                         <input
                           type="number"
                           min={48}
@@ -767,11 +767,11 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                             setTW(v);
                             props.onApplyTableGeo(selectedTable.id, { w: v });
                           }}
-                          className="w-full bg-transparent font-mono text-[11px] text-zinc-100 tabular-nums focus:outline-none"
+                          className="w-full bg-transparent font-mono text-[11px] text-[var(--fp-ink)] tabular-nums focus:outline-none"
                         />
                       </label>
-                      <label className="flex items-center gap-1 rounded border border-[#3a3a44] bg-[#16161a] px-1.5 py-0.5">
-                        <span className="w-3 font-mono text-[10px] text-zinc-500">H</span>
+                      <label className="flex items-center gap-1 rounded border border-[var(--fp-border)] bg-[var(--fp-input)] px-1.5 py-0.5">
+                        <span className="w-3 font-mono text-[10px] text-[var(--fp-muted)]">H</span>
                         <input
                           type="number"
                           min={48}
@@ -782,7 +782,7 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                             setTH(v);
                             props.onApplyTableGeo(selectedTable.id, { h: v });
                           }}
-                          className="w-full bg-transparent font-mono text-[11px] text-zinc-100 tabular-nums focus:outline-none"
+                          className="w-full bg-transparent font-mono text-[11px] text-[var(--fp-ink)] tabular-nums focus:outline-none"
                         />
                       </label>
                     </div>
@@ -796,16 +796,16 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                             setTH(sp.h);
                             props.onApplyTableGeo(selectedTable.id, { w: sp.w, h: sp.h });
                           }}
-                          className="h-5 flex-1 rounded bg-[#2c2c34] font-mono text-[10px] font-semibold text-zinc-300 hover:bg-[#3a3a44]"
+                          className="h-5 flex-1 rounded bg-[var(--fp-panel-2)] font-mono text-[10px] font-semibold text-[var(--fp-ink)]/85 hover:bg-[var(--fp-hover)]"
                         >
                           {sp.label}
                         </button>
                       ))}
                     </div>
                     <div>
-                      <div className="flex items-center justify-between text-[10px] text-zinc-400">
+                      <div className="flex items-center justify-between text-[10px] text-[var(--fp-muted)]">
                         <span>Rotation</span>
-                        <span className="font-mono text-zinc-200 tabular-nums">{tR}°</span>
+                        <span className="font-mono text-[var(--fp-ink)] tabular-nums">{tR}°</span>
                       </div>
                       <input
                         type="range"
@@ -822,9 +822,9 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                       />
                     </div>
                     <div>
-                      <div className="flex items-center justify-between text-[10px] text-zinc-400">
+                      <div className="flex items-center justify-between text-[10px] text-[var(--fp-muted)]">
                         <span>Layer Opacity</span>
-                        <span className="font-mono text-zinc-200 tabular-nums">{singleOpacity}%</span>
+                        <span className="font-mono text-[var(--fp-ink)] tabular-nums">{singleOpacity}%</span>
                       </div>
                       <input
                         type="range"
@@ -844,20 +844,20 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                 <form onSubmit={props.onSaveTableDetails} className="space-y-2.5">
                   <div className="grid grid-cols-2 gap-1.5">
                     <div>
-                      <label className="text-[10px] text-zinc-400">Table #</label>
+                      <label className="text-[10px] text-[var(--fp-muted)]">Table #</label>
                       <input
                         required
                         value={tNum}
                         onChange={(e) => setTNum(e.target.value)}
-                        className="mt-0.5 h-7 w-full rounded border border-[#3a3a44] bg-[#16161a] px-2 font-mono text-xs text-white focus:border-[#0d99ff] focus:outline-none"
+                        className="mt-0.5 h-7 w-full rounded border border-[var(--fp-border)] bg-[var(--fp-input)] px-2 font-mono text-xs text-[var(--fp-ink)] focus:border-[#0d99ff] focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] text-zinc-400">Zone</label>
+                      <label className="text-[10px] text-[var(--fp-muted)]">Zone</label>
                       <select
                         value={tZone}
                         onChange={(e) => setTZone(e.target.value)}
-                        className="mt-0.5 h-7 w-full rounded border border-[#3a3a44] bg-[#16161a] px-1.5 text-xs text-white focus:border-[#0d99ff] focus:outline-none"
+                        className="mt-0.5 h-7 w-full rounded border border-[var(--fp-border)] bg-[var(--fp-input)] px-1.5 text-xs text-[var(--fp-ink)] focus:border-[#0d99ff] focus:outline-none"
                       >
                         <option value="">Unassigned</option>
                         {zones.map((z) => (
@@ -870,18 +870,18 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                   </div>
 
                   <div>
-                    <label className="text-[10px] text-zinc-400">Display Name</label>
+                    <label className="text-[10px] text-[var(--fp-muted)]">Display Name</label>
                     <input
                       required
                       value={tName}
                       onChange={(e) => setTName(e.target.value)}
-                      className="mt-0.5 h-7 w-full rounded border border-[#3a3a44] bg-[#16161a] px-2 text-xs text-white focus:border-[#0d99ff] focus:outline-none"
+                      className="mt-0.5 h-7 w-full rounded border border-[var(--fp-border)] bg-[var(--fp-input)] px-2 text-xs text-[var(--fp-ink)] focus:border-[#0d99ff] focus:outline-none"
                     />
                   </div>
 
                   <div>
                     <div className="flex items-center justify-between">
-                      <label className="text-[10px] text-zinc-400">Seats (Chairs)</label>
+                      <label className="text-[10px] text-[var(--fp-muted)]">Seats (Chairs)</label>
                       <div className="flex gap-1">
                         {[2, 4, 6, 8].map((s) => (
                           <button
@@ -889,7 +889,7 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                             type="button"
                             onClick={() => setTSeats(s)}
                             className={`h-4 rounded px-1.5 font-mono text-[10px] font-semibold ${
-                              tSeats === s ? 'bg-[#0d99ff] text-white' : 'bg-[#32323a] text-zinc-300 hover:bg-[#3f3f4a]'
+                              tSeats === s ? 'bg-[var(--fp-accent)] text-[var(--fp-accent-text)]' : 'bg-[var(--fp-hover)] text-[var(--fp-ink)]/85 hover:bg-[var(--fp-hover)]'
                             }`}
                           >
                             {s}
@@ -897,10 +897,10 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                         ))}
                       </div>
                     </div>
-                    <div className="mt-1 flex h-7 items-center justify-between rounded border border-[#3a3a44] bg-[#16161a] px-1">
-                      <button type="button" onClick={() => setTSeats((s) => Math.max(1, s - 1))} className="h-5 w-6 rounded text-zinc-200 hover:bg-[#2c2c34]">-</button>
-                      <span className="font-mono text-[11px] font-bold text-white tabular-nums">{tSeats} chairs</span>
-                      <button type="button" onClick={() => setTSeats((s) => Math.min(20, s + 1))} className="h-5 w-6 rounded text-zinc-200 hover:bg-[#2c2c34]">+</button>
+                    <div className="mt-1 flex h-7 items-center justify-between rounded border border-[var(--fp-border)] bg-[var(--fp-input)] px-1">
+                      <button type="button" onClick={() => setTSeats((s) => Math.max(1, s - 1))} className="h-5 w-6 rounded text-[var(--fp-ink)] hover:bg-[var(--fp-panel-2)]">-</button>
+                      <span className="font-mono text-[11px] font-bold text-[var(--fp-ink)] tabular-nums">{tSeats} chairs</span>
+                      <button type="button" onClick={() => setTSeats((s) => Math.min(20, s + 1))} className="h-5 w-6 rounded text-[var(--fp-ink)] hover:bg-[var(--fp-panel-2)]">+</button>
                     </div>
                   </div>
 
@@ -912,8 +912,8 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                         onClick={() => setTShape(sh)}
                         className={`h-6 rounded border text-[10px] font-semibold capitalize ${
                           tShape === sh
-                            ? 'border-[#0d99ff] bg-[#0d99ff]/20 text-[#5bb8ff]'
-                            : 'border-[#3a3a44] bg-[#2c2c32] text-zinc-300 hover:bg-[#35353e]'
+                            ? 'border-[var(--fp-accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                            : 'border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-[var(--fp-ink)]/85 hover:bg-[var(--fp-hover)]'
                         }`}
                       >
                         {sh}
@@ -922,11 +922,11 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                   </div>
 
                   <div>
-                    <label className="text-[10px] text-zinc-400">Assigned Waiter</label>
+                    <label className="text-[10px] text-[var(--fp-muted)]">Assigned Waiter</label>
                     <select
                       value={tWaiter}
                       onChange={(e) => setTWaiter(e.target.value)}
-                      className="mt-0.5 h-7 w-full rounded border border-[#3a3a44] bg-[#16161a] px-1.5 text-xs text-white focus:border-[#0d99ff] focus:outline-none"
+                      className="mt-0.5 h-7 w-full rounded border border-[var(--fp-border)] bg-[var(--fp-input)] px-1.5 text-xs text-[var(--fp-ink)] focus:border-[#0d99ff] focus:outline-none"
                     >
                       <option value="">Unassigned</option>
                       {staffMembers.map((st) => (
@@ -950,7 +950,7 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                       disabled={busyAction}
                       onClick={() => props.onDuplicateTable(selectedTable)}
                       title="Duplicate (Ctrl+D)"
-                      className="flex h-7 w-7 items-center justify-center rounded border border-[#3a3a44] bg-[#2c2c32] text-zinc-200 hover:bg-[#383842]"
+                      className="flex h-7 w-7 items-center justify-center rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-[var(--fp-ink)] hover:bg-[var(--fp-hover)]"
                     >
                       <Copy className="h-3.5 w-3.5" />
                     </button>
@@ -958,13 +958,13 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                 </form>
 
                 {/* QR Code Section */}
-                <div className="border-t border-[#383840] pt-2.5">
-                  <div className="flex items-center justify-between text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">
+                <div className="border-t border-[var(--fp-border)] pt-2.5">
+                  <div className="flex items-center justify-between text-[10px] font-semibold tracking-wider text-[var(--fp-muted)] uppercase">
                     <span className="inline-flex items-center gap-1"><QrCode className="h-3 w-3" /> QR Code</span>
-                    {selectedTable.token_version && <span className="font-mono text-zinc-500">v{selectedTable.token_version}</span>}
+                    {selectedTable.token_version && <span className="font-mono text-[var(--fp-muted)]">v{selectedTable.token_version}</span>}
                   </div>
                   {selectedTable.opaque_code ? (
-                    <div className="mt-2 flex items-center gap-2 rounded-md border border-[#383840] bg-[#1a1a1f] p-2">
+                    <div className="mt-2 flex items-center gap-2 rounded-md border border-[var(--fp-border)] bg-[var(--fp-panel-2)] p-2">
                       {qrPreviews[selectedTable.opaque_code] && (
                         <img
                           src={qrPreviews[selectedTable.opaque_code]}
@@ -973,15 +973,15 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                         />
                       )}
                       <div className="min-w-0 flex-1 space-y-1">
-                        <p className="truncate font-mono text-[10px] text-zinc-400">{selectedTable.opaque_code}</p>
+                        <p className="truncate font-mono text-[10px] text-[var(--fp-muted)]">{selectedTable.opaque_code}</p>
                         <div className="flex flex-wrap gap-1">
                           <button
                             type="button"
                             onClick={() => props.onCopyQrLink(selectedTable.opaque_code!)}
-                            className="inline-flex h-5 items-center gap-1 rounded border border-[#3e3e48] bg-[#2c2c32] px-1.5 text-[10px] font-semibold text-zinc-200 hover:bg-[#383842]"
+                            className="inline-flex h-5 items-center gap-1 rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] px-1.5 text-[10px] font-semibold text-[var(--fp-ink)] hover:bg-[var(--fp-hover)]"
                           >
                             {copiedCode === selectedTable.opaque_code ? (
-                              <><Check className="h-2.5 w-2.5 text-emerald-400" /> Copied</>
+                              <><Check className="h-2.5 w-2.5 text-[var(--badge-success-text)]" /> Copied</>
                             ) : (
                               <><Copy className="h-2.5 w-2.5" /> Link</>
                             )}
@@ -990,14 +990,14 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                             href={`${props.qrBaseUrl}/q/${selectedTable.opaque_code}`}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex h-5 items-center gap-1 rounded border border-[#3e3e48] bg-[#2c2c32] px-1.5 text-[10px] font-semibold text-zinc-200 hover:bg-[#383842]"
+                            className="inline-flex h-5 items-center gap-1 rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] px-1.5 text-[10px] font-semibold text-[var(--fp-ink)] hover:bg-[var(--fp-hover)]"
                           >
                             <ExternalLink className="h-2.5 w-2.5" /> Test
                           </a>
                           <button
                             type="button"
                             onClick={() => props.onPrintSingleQr(selectedTable)}
-                            className="inline-flex h-5 items-center gap-1 rounded border border-[#3e3e48] bg-[#2c2c32] px-1.5 text-[10px] font-semibold text-zinc-200 hover:bg-[#383842]"
+                            className="inline-flex h-5 items-center gap-1 rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] px-1.5 text-[10px] font-semibold text-[var(--fp-ink)] hover:bg-[var(--fp-hover)]"
                           >
                             <Printer className="h-2.5 w-2.5" /> Tent
                           </button>
@@ -1005,13 +1005,13 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                         {confirmRegenId === selectedTable.id ? (
                           <div className="flex gap-1">
                             <button type="button" onClick={() => props.onRegenerateQr(selectedTable.id)} className="h-5 rounded bg-rose-600 px-2 text-[10px] font-semibold text-white">Confirm</button>
-                            <button type="button" onClick={() => props.onSetConfirmRegenId(null)} className="h-5 rounded border border-[#3e3e48] px-2 text-[10px] text-zinc-300">Cancel</button>
+                            <button type="button" onClick={() => props.onSetConfirmRegenId(null)} className="h-5 rounded border border-[var(--fp-border)] px-2 text-[10px] text-[var(--fp-ink)]/85">Cancel</button>
                           </div>
                         ) : (
                           <button
                             type="button"
                             onClick={() => props.onSetConfirmRegenId(selectedTable.id)}
-                            className="inline-flex items-center gap-1 text-[10px] font-semibold text-rose-400 hover:underline"
+                            className="inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--badge-danger-text)] hover:underline"
                           >
                             <RefreshCw className="h-2.5 w-2.5" /> Regenerate
                           </button>
@@ -1019,12 +1019,12 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                       </div>
                     </div>
                   ) : (
-                    <p className="mt-1 text-[11px] text-zinc-500">No active QR.</p>
+                    <p className="mt-1 text-[11px] text-[var(--fp-muted)]">No active QR.</p>
                   )}
                 </div>
 
                 {/* Status + Close Session + Delete */}
-                <div className="border-t border-[#383840] pt-2.5">
+                <div className="border-t border-[var(--fp-border)] pt-2.5">
                   <div className="grid grid-cols-3 gap-1">
                     {['available', 'occupied', 'ordering', 'needs_service', 'closed'].map((st) => (
                       <button
@@ -1034,8 +1034,8 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                         onClick={() => props.onSetTableStatus(selectedTable.id, st)}
                         className={`h-6 rounded border text-[10px] font-semibold capitalize ${
                           selectedTable.status === st
-                            ? 'border-[#0d99ff] bg-[#0d99ff] text-white'
-                            : 'border-[#3a3a44] bg-[#2c2c32] text-zinc-300 hover:bg-[#36363f]'
+                            ? 'border-[#0d99ff] bg-[var(--fp-accent)] text-[var(--fp-accent-text)]'
+                            : 'border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-[var(--fp-ink)]/85 hover:bg-[var(--fp-hover)]'
                         }`}
                       >
                         {st.replace('_', ' ')}
@@ -1046,7 +1046,7 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                     <button
                       type="button"
                       onClick={() => props.onCloseTableSession(selectedTable.id)}
-                      className="mt-2 inline-flex h-7 w-full items-center justify-center gap-1 rounded border border-[#3a3a44] bg-[#2c2c32] text-[11px] font-semibold text-zinc-200 hover:bg-[#383842]"
+                      className="mt-2 inline-flex h-7 w-full items-center justify-center gap-1 rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-[11px] font-semibold text-[var(--fp-ink)] hover:bg-[var(--fp-hover)]"
                     >
                       <Lock className="h-3 w-3" /> Close Session
                     </button>
@@ -1055,13 +1055,13 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                     {confirmDeleteTableId === selectedTable.id ? (
                       <div className="flex gap-1.5 rounded border border-rose-500/40 bg-rose-500/15 p-1.5">
                         <button type="button" onClick={() => props.onDeleteTable(selectedTable.id)} className="h-6 flex-1 rounded bg-rose-600 text-[10px] font-semibold text-white">Confirm Remove</button>
-                        <button type="button" onClick={() => props.onSetConfirmDeleteTableId(null)} className="h-6 rounded border border-[#3e3e48] px-2 text-[10px] text-zinc-200">Cancel</button>
+                        <button type="button" onClick={() => props.onSetConfirmDeleteTableId(null)} className="h-6 rounded border border-[var(--fp-border)] px-2 text-[10px] text-[var(--fp-ink)]">Cancel</button>
                       </div>
                     ) : (
                       <button
                         type="button"
                         onClick={() => props.onSetConfirmDeleteTableId(selectedTable.id)}
-                        className="inline-flex h-7 w-full items-center justify-center gap-1 rounded border border-rose-500/35 bg-rose-500/10 text-[11px] font-semibold text-rose-300 hover:bg-rose-500/20"
+                        className="inline-flex h-7 w-full items-center justify-center gap-1 rounded border border-rose-500/35 bg-rose-500/10 text-[11px] font-semibold text-[var(--badge-danger-text)] hover:bg-rose-500/20"
                       >
                         <Trash2 className="h-3 w-3" /> Remove Table
                       </button>
@@ -1072,47 +1072,47 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
             ) : selectedFixture ? (
               /* SINGLE FIXTURE INSPECTOR */
               <>
-                <div className="flex items-center justify-between border-b border-[#383840] pb-2">
-                  <h3 className="text-xs font-bold text-white">Fixture Properties</h3>
-                  <span className="rounded bg-[#2f2f38] px-1.5 py-0.5 font-mono text-[10px] uppercase text-zinc-300">
+                <div className="flex items-center justify-between border-b border-[var(--fp-border)] pb-2">
+                  <h3 className="text-xs font-bold text-[var(--fp-ink)]">Fixture Properties</h3>
+                  <span className="rounded bg-[var(--fp-hover)] px-1.5 py-0.5 font-mono text-[10px] uppercase text-[var(--fp-ink)]/85">
                     {fKind}
                   </span>
                 </div>
 
                 {selectedFixtureGeo && (
-                  <div className="space-y-2 rounded-md border border-[#383840] bg-[#1e1e22] p-2">
-                    <div className="flex items-center justify-between text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">
+                  <div className="space-y-2 rounded-md border border-[var(--fp-border)] bg-[var(--fp-panel-2)] p-2">
+                    <div className="flex items-center justify-between text-[10px] font-semibold tracking-wider text-[var(--fp-muted)] uppercase">
                       <span>Transform</span>
                       <button
                         type="button"
                         onClick={() => props.onToggleLayerLocked({ kind: 'fixture', id: selectedFixture.id })}
-                        className="inline-flex items-center gap-1 text-[10px] text-zinc-300 hover:text-white"
+                        className="inline-flex items-center gap-1 text-[10px] text-[var(--fp-ink)]/85 hover:text-[var(--fp-ink)]"
                       >
-                        {singleMeta?.locked ? <Lock className="h-3 w-3 text-amber-400" /> : <Unlock className="h-3 w-3" />}
+                        {singleMeta?.locked ? <Lock className="h-3 w-3 text-[var(--badge-warning-text)]" /> : <Unlock className="h-3 w-3" />}
                         {singleMeta?.locked ? 'Locked' : 'Unlocked'}
                       </button>
                     </div>
                     <div className="grid grid-cols-2 gap-1.5">
-                      <label className="flex items-center gap-1 rounded border border-[#3a3a44] bg-[#16161a] px-1.5 py-0.5">
-                        <span className="w-3 font-mono text-[10px] text-zinc-500">X</span>
+                      <label className="flex items-center gap-1 rounded border border-[var(--fp-border)] bg-[var(--fp-input)] px-1.5 py-0.5">
+                        <span className="w-3 font-mono text-[10px] text-[var(--fp-muted)]">X</span>
                         <input
                           type="number"
                           value={Math.round(selectedFixtureGeo.x)}
                           onChange={(e) => props.onApplyFixtureGeo(selectedFixture.id, { x: Number(e.target.value) || 0 })}
-                          className="w-full bg-transparent font-mono text-[11px] text-zinc-100 tabular-nums focus:outline-none"
+                          className="w-full bg-transparent font-mono text-[11px] text-[var(--fp-ink)] tabular-nums focus:outline-none"
                         />
                       </label>
-                      <label className="flex items-center gap-1 rounded border border-[#3a3a44] bg-[#16161a] px-1.5 py-0.5">
-                        <span className="w-3 font-mono text-[10px] text-zinc-500">Y</span>
+                      <label className="flex items-center gap-1 rounded border border-[var(--fp-border)] bg-[var(--fp-input)] px-1.5 py-0.5">
+                        <span className="w-3 font-mono text-[10px] text-[var(--fp-muted)]">Y</span>
                         <input
                           type="number"
                           value={Math.round(selectedFixtureGeo.y)}
                           onChange={(e) => props.onApplyFixtureGeo(selectedFixture.id, { y: Number(e.target.value) || 0 })}
-                          className="w-full bg-transparent font-mono text-[11px] text-zinc-100 tabular-nums focus:outline-none"
+                          className="w-full bg-transparent font-mono text-[11px] text-[var(--fp-ink)] tabular-nums focus:outline-none"
                         />
                       </label>
-                      <label className="flex items-center gap-1 rounded border border-[#3a3a44] bg-[#16161a] px-1.5 py-0.5">
-                        <span className="w-3 font-mono text-[10px] text-zinc-500">W</span>
+                      <label className="flex items-center gap-1 rounded border border-[var(--fp-border)] bg-[var(--fp-input)] px-1.5 py-0.5">
+                        <span className="w-3 font-mono text-[10px] text-[var(--fp-muted)]">W</span>
                         <input
                           type="number"
                           min={8}
@@ -1123,11 +1123,11 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                             setFW(v);
                             props.onApplyFixtureGeo(selectedFixture.id, { w: v });
                           }}
-                          className="w-full bg-transparent font-mono text-[11px] text-zinc-100 tabular-nums focus:outline-none"
+                          className="w-full bg-transparent font-mono text-[11px] text-[var(--fp-ink)] tabular-nums focus:outline-none"
                         />
                       </label>
-                      <label className="flex items-center gap-1 rounded border border-[#3a3a44] bg-[#16161a] px-1.5 py-0.5">
-                        <span className="w-3 font-mono text-[10px] text-zinc-500">H</span>
+                      <label className="flex items-center gap-1 rounded border border-[var(--fp-border)] bg-[var(--fp-input)] px-1.5 py-0.5">
+                        <span className="w-3 font-mono text-[10px] text-[var(--fp-muted)]">H</span>
                         <input
                           type="number"
                           min={8}
@@ -1138,7 +1138,7 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                             setFH(v);
                             props.onApplyFixtureGeo(selectedFixture.id, { h: v });
                           }}
-                          className="w-full bg-transparent font-mono text-[11px] text-zinc-100 tabular-nums focus:outline-none"
+                          className="w-full bg-transparent font-mono text-[11px] text-[var(--fp-ink)] tabular-nums focus:outline-none"
                         />
                       </label>
                     </div>
@@ -1152,16 +1152,16 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                             setFH(sp.h);
                             props.onApplyFixtureGeo(selectedFixture.id, { w: sp.w, h: sp.h });
                           }}
-                          className="h-5 flex-1 rounded bg-[#2c2c34] font-mono text-[10px] font-semibold text-zinc-300 hover:bg-[#3a3a44]"
+                          className="h-5 flex-1 rounded bg-[var(--fp-panel-2)] font-mono text-[10px] font-semibold text-[var(--fp-ink)]/85 hover:bg-[var(--fp-hover)]"
                         >
                           {sp.label}
                         </button>
                       ))}
                     </div>
                     <div>
-                      <div className="flex items-center justify-between text-[10px] text-zinc-400">
+                      <div className="flex items-center justify-between text-[10px] text-[var(--fp-muted)]">
                         <span>Rotation</span>
-                        <span className="font-mono text-zinc-200 tabular-nums">{fR}°</span>
+                        <span className="font-mono text-[var(--fp-ink)] tabular-nums">{fR}°</span>
                       </div>
                       <input
                         type="range"
@@ -1178,9 +1178,9 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                       />
                     </div>
                     <div>
-                      <div className="flex items-center justify-between text-[10px] text-zinc-400">
+                      <div className="flex items-center justify-between text-[10px] text-[var(--fp-muted)]">
                         <span>Layer Opacity</span>
-                        <span className="font-mono text-zinc-200 tabular-nums">{singleOpacity}%</span>
+                        <span className="font-mono text-[var(--fp-ink)] tabular-nums">{singleOpacity}%</span>
                       </div>
                       <input
                         type="range"
@@ -1199,20 +1199,20 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
 
                 <form onSubmit={props.onSaveFixtureDetails} className="space-y-2.5">
                   <div>
-                    <label className="text-[10px] text-zinc-400">Label</label>
+                    <label className="text-[10px] text-[var(--fp-muted)]">Label</label>
                     <input
                       value={fLabel}
                       onChange={(e) => setFLabel(e.target.value)}
-                      className="mt-0.5 h-7 w-full rounded border border-[#3a3a44] bg-[#16161a] px-2 text-xs text-white focus:border-[#0d99ff] focus:outline-none"
+                      className="mt-0.5 h-7 w-full rounded border border-[var(--fp-border)] bg-[var(--fp-input)] px-2 text-xs text-[var(--fp-ink)] focus:border-[#0d99ff] focus:outline-none"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-1.5">
                     <div>
-                      <label className="text-[10px] text-zinc-400">Type</label>
+                      <label className="text-[10px] text-[var(--fp-muted)]">Type</label>
                       <select
                         value={fKind}
                         onChange={(e) => setFKind(e.target.value as FixtureKind)}
-                        className="mt-0.5 h-7 w-full rounded border border-[#3a3a44] bg-[#16161a] px-1.5 text-xs text-white"
+                        className="mt-0.5 h-7 w-full rounded border border-[var(--fp-border)] bg-[var(--fp-input)] px-1.5 text-xs text-[var(--fp-ink)]"
                       >
                         {FIXTURE_PRESETS.map((fp) => (
                           <option key={fp.kind} value={fp.kind}>{fp.label}</option>
@@ -1220,11 +1220,11 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                       </select>
                     </div>
                     <div>
-                      <label className="text-[10px] text-zinc-400">Zone</label>
+                      <label className="text-[10px] text-[var(--fp-muted)]">Zone</label>
                       <select
                         value={fZone}
                         onChange={(e) => setFZone(e.target.value)}
-                        className="mt-0.5 h-7 w-full rounded border border-[#3a3a44] bg-[#16161a] px-1.5 text-xs text-white"
+                        className="mt-0.5 h-7 w-full rounded border border-[var(--fp-border)] bg-[var(--fp-input)] px-1.5 text-xs text-[var(--fp-ink)]"
                       >
                         <option value="">Unassigned</option>
                         {zones.map((z) => (
@@ -1242,7 +1242,7 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                       disabled={busyAction}
                       onClick={() => props.onDuplicateFixture(selectedFixture)}
                       title="Duplicate"
-                      className="flex h-7 w-7 items-center justify-center rounded border border-[#3a3a44] bg-[#2c2c32] text-zinc-200 hover:bg-[#383842]"
+                      className="flex h-7 w-7 items-center justify-center rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-[var(--fp-ink)] hover:bg-[var(--fp-hover)]"
                     >
                       <Copy className="h-3.5 w-3.5" />
                     </button>
@@ -1251,7 +1251,7 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                     type="button"
                     disabled={busyAction}
                     onClick={() => props.onDeleteFixture(selectedFixture.id)}
-                    className="inline-flex h-7 w-full items-center justify-center gap-1 rounded border border-rose-500/35 bg-rose-500/10 text-[11px] font-semibold text-rose-300 hover:bg-rose-500/20"
+                    className="inline-flex h-7 w-full items-center justify-center gap-1 rounded border border-rose-500/35 bg-rose-500/10 text-[11px] font-semibold text-[var(--badge-danger-text)] hover:bg-rose-500/20"
                   >
                     <Trash2 className="h-3 w-3" /> Delete Fixture
                   </button>
@@ -1260,13 +1260,13 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
             ) : (
               /* DOCUMENT / FLOOR SUMMARY */
               <>
-                <div className="border-b border-[#383840] pb-2">
-                  <h3 className="text-xs font-bold text-white">Artboard &amp; Summary</h3>
-                  <p className="text-[11px] text-zinc-400">Select objects or drag a box on the canvas.</p>
+                <div className="border-b border-[var(--fp-border)] pb-2">
+                  <h3 className="text-xs font-bold text-[var(--fp-ink)]">Artboard &amp; Summary</h3>
+                  <p className="text-[11px] text-[var(--fp-muted)]">Select objects or drag a box on the canvas.</p>
                 </div>
 
                 <div>
-                  <p className="mb-1.5 text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">Backdrop</p>
+                  <p className="mb-1.5 text-[10px] font-semibold tracking-wider text-[var(--fp-muted)] uppercase">Backdrop</p>
                   <div className="grid grid-cols-4 gap-1">
                     {(['paper', 'blueprint', 'dark', 'checker'] as const).map((bp) => (
                       <button
@@ -1275,8 +1275,8 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                         onClick={() => props.onSetBackdrop(bp)}
                         className={`h-7 rounded border text-[10px] font-semibold capitalize ${
                           backdrop === bp
-                            ? 'border-[#0d99ff] bg-[#0d99ff]/20 text-[#5bb8ff]'
-                            : 'border-[#3a3a44] bg-[#2c2c32] text-zinc-300 hover:bg-[#36363f]'
+                            ? 'border-[var(--fp-accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                            : 'border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-[var(--fp-ink)]/85 hover:bg-[var(--fp-hover)]'
                         }`}
                       >
                         {bp}
@@ -1285,35 +1285,35 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                   </div>
                 </div>
 
-                <div className="space-y-2 rounded-md border border-[#383840] bg-[#1e1e22] p-2.5">
+                <div className="space-y-2 rounded-md border border-[var(--fp-border)] bg-[var(--fp-panel-2)] p-2.5">
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-zinc-300">Grid Snap</span>
-                    <div className="inline-flex rounded border border-[#3a3a44] bg-[#16161a] p-0.5 text-[10px] font-semibold">
+                    <span className="text-[var(--fp-ink)]/85">Grid Snap</span>
+                    <div className="inline-flex rounded border border-[var(--fp-border)] bg-[var(--fp-input)] p-0.5 text-[10px] font-semibold">
                       {[0, 8, 16, 24].map((st) => (
                         <button
                           key={st}
                           type="button"
                           onClick={() => props.onSetSnapStep(st)}
-                          className={`rounded px-1.5 py-0.5 ${snapStep === st ? 'bg-[#0d99ff] text-white' : 'text-zinc-400'}`}
+                          className={`rounded px-1.5 py-0.5 ${snapStep === st ? 'bg-[var(--fp-accent)] text-[var(--fp-accent-text)]' : 'text-[var(--fp-muted)]'}`}
                         >
                           {st === 0 ? 'Free' : st}
                         </button>
                       ))}
                     </div>
                   </div>
-                  <label className="flex cursor-pointer items-center justify-between text-[11px] text-zinc-300">
+                  <label className="flex cursor-pointer items-center justify-between text-[11px] text-[var(--fp-ink)]/85">
                     <span>Rulers &amp; Guides</span>
                     <input type="checkbox" checked={showRulers} onChange={props.onToggleRulers} className="h-3.5 w-3.5 accent-[#0d99ff]" />
                   </label>
-                  <label className="flex cursor-pointer items-center justify-between text-[11px] text-zinc-300">
+                  <label className="flex cursor-pointer items-center justify-between text-[11px] text-[var(--fp-ink)]/85">
                     <span>Smart Guides</span>
                     <input type="checkbox" checked={smartGuidesEnabled} onChange={props.onToggleSmartGuides} className="h-3.5 w-3.5 accent-[#0d99ff]" />
                   </label>
-                  <label className="flex cursor-pointer items-center justify-between text-[11px] text-zinc-300">
+                  <label className="flex cursor-pointer items-center justify-between text-[11px] text-[var(--fp-ink)]/85">
                     <span>Show Chairs</span>
                     <input type="checkbox" checked={showChairs} onChange={props.onToggleChairs} className="h-3.5 w-3.5 accent-[#0d99ff]" />
                   </label>
-                  <label className="flex cursor-pointer items-center justify-between text-[11px] text-zinc-300">
+                  <label className="flex cursor-pointer items-center justify-between text-[11px] text-[var(--fp-ink)]/85">
                     <span>Waiter Colors</span>
                     <input type="checkbox" checked={showWaiterColors} onChange={props.onToggleWaiterColors} className="h-3.5 w-3.5 accent-[#0d99ff]" />
                   </label>
@@ -1321,7 +1321,7 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                     <button
                       type="button"
                       onClick={props.onClearGuides}
-                      className="w-full rounded border border-[#00d8ff]/35 bg-[#00d8ff]/10 py-1 text-[10px] font-semibold text-[#67e8f9] hover:bg-[#00d8ff]/20"
+                      className="w-full rounded border border-[#00d8ff]/35 bg-[#00d8ff]/10 py-1 text-[10px] font-semibold text-sky-600 dark:text-sky-300 hover:bg-[#00d8ff]/20"
                     >
                       Clear {customGuidesCount} Custom Guide{customGuidesCount > 1 ? 's' : ''}
                     </button>
@@ -1329,21 +1329,21 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                 </div>
 
                 <div className="grid grid-cols-2 gap-1.5">
-                  <div className="rounded-md border border-[#383840] bg-[#1e1e22] p-2">
-                    <p className="text-[10px] text-zinc-400 uppercase">Tables</p>
-                    <p className="font-mono text-base font-bold text-white tabular-nums">{visibleTables.length}</p>
+                  <div className="rounded-md border border-[var(--fp-border)] bg-[var(--fp-panel-2)] p-2">
+                    <p className="text-[10px] text-[var(--fp-muted)] uppercase">Tables</p>
+                    <p className="font-mono text-base font-bold text-[var(--fp-ink)] tabular-nums">{visibleTables.length}</p>
                   </div>
-                  <div className="rounded-md border border-[#383840] bg-[#1e1e22] p-2">
-                    <p className="text-[10px] text-zinc-400 uppercase">Seats</p>
-                    <p className="font-mono text-base font-bold text-white tabular-nums">{totalSeats}</p>
+                  <div className="rounded-md border border-[var(--fp-border)] bg-[var(--fp-panel-2)] p-2">
+                    <p className="text-[10px] text-[var(--fp-muted)] uppercase">Seats</p>
+                    <p className="font-mono text-base font-bold text-[var(--fp-ink)] tabular-nums">{totalSeats}</p>
                   </div>
-                  <div className="rounded-md border border-[#383840] bg-[#1e1e22] p-2">
-                    <p className="text-[10px] text-zinc-400 uppercase">Assigned</p>
-                    <p className="font-mono text-base font-bold text-emerald-400 tabular-nums">{assignedCount}/{visibleTables.length}</p>
+                  <div className="rounded-md border border-[var(--fp-border)] bg-[var(--fp-panel-2)] p-2">
+                    <p className="text-[10px] text-[var(--fp-muted)] uppercase">Assigned</p>
+                    <p className="font-mono text-base font-bold text-[var(--badge-success-text)] tabular-nums">{assignedCount}/{visibleTables.length}</p>
                   </div>
-                  <div className="rounded-md border border-[#383840] bg-[#1e1e22] p-2">
-                    <p className="text-[10px] text-zinc-400 uppercase">Requests</p>
-                    <p className="font-mono text-base font-bold text-amber-400 tabular-nums">{openRequestsCount}</p>
+                  <div className="rounded-md border border-[var(--fp-border)] bg-[var(--fp-panel-2)] p-2">
+                    <p className="text-[10px] text-[var(--fp-muted)] uppercase">Requests</p>
+                    <p className="font-mono text-base font-bold text-[var(--badge-warning-text)] tabular-nums">{openRequestsCount}</p>
                   </div>
                 </div>
 
@@ -1358,7 +1358,7 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                   <button
                     type="button"
                     onClick={props.onPrintAll}
-                    className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded border border-[#3e3e48] bg-[#2c2c32] text-xs font-semibold text-zinc-200 hover:bg-[#383842]"
+                    className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-xs font-semibold text-[var(--fp-ink)] hover:bg-[var(--fp-hover)]"
                   >
                     <Printer className="h-3.5 w-3.5" /> Print All QR Tents
                   </button>
@@ -1372,27 +1372,27 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
         {activeTab === 'layers' && (
           <div className="space-y-2.5">
             <div className="relative">
-              <Search className="pointer-events-none absolute top-2 left-2 h-3.5 w-3.5 text-zinc-500" />
+              <Search className="pointer-events-none absolute top-2 left-2 h-3.5 w-3.5 text-[var(--fp-muted)]" />
               <input
                 value={layerSearch}
                 onChange={(e) => setLayerSearch(e.target.value)}
                 placeholder="Filter layers..."
-                className="h-7 w-full rounded border border-[#3a3a44] bg-[#16161a] pl-7 pr-2 text-[11px] text-white placeholder:text-zinc-500 focus:border-[#0d99ff] focus:outline-none"
+                className="h-7 w-full rounded border border-[var(--fp-border)] bg-[var(--fp-input)] pl-7 pr-2 text-[11px] text-[var(--fp-ink)] placeholder:text-[var(--fp-muted)] focus:border-[#0d99ff] focus:outline-none"
               />
             </div>
 
             {/* Z-order bar */}
             <div className="grid grid-cols-4 gap-1">
-              <button type="button" disabled={selection.length === 0} onClick={() => props.onReorderZ('front')} title="Bring to Front" className="flex h-6 items-center justify-center rounded border border-[#3a3a44] bg-[#2c2c32] text-zinc-200 hover:bg-[#383842] disabled:opacity-35">
+              <button type="button" disabled={selection.length === 0} onClick={() => props.onReorderZ('front')} title="Bring to Front" className="flex h-6 items-center justify-center rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-[var(--fp-ink)] hover:bg-[var(--fp-hover)] disabled:opacity-35">
                 <ArrowUpToLine className="h-3 w-3" />
               </button>
-              <button type="button" disabled={selection.length === 0} onClick={() => props.onReorderZ('forward')} title="Bring Forward (])" className="flex h-6 items-center justify-center rounded border border-[#3a3a44] bg-[#2c2c32] text-zinc-200 hover:bg-[#383842] disabled:opacity-35">
+              <button type="button" disabled={selection.length === 0} onClick={() => props.onReorderZ('forward')} title="Bring Forward (])" className="flex h-6 items-center justify-center rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-[var(--fp-ink)] hover:bg-[var(--fp-hover)] disabled:opacity-35">
                 <ArrowUp className="h-3 w-3" />
               </button>
-              <button type="button" disabled={selection.length === 0} onClick={() => props.onReorderZ('backward')} title="Send Backward ([)" className="flex h-6 items-center justify-center rounded border border-[#3a3a44] bg-[#2c2c32] text-zinc-200 hover:bg-[#383842] disabled:opacity-35">
+              <button type="button" disabled={selection.length === 0} onClick={() => props.onReorderZ('backward')} title="Send Backward ([)" className="flex h-6 items-center justify-center rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-[var(--fp-ink)] hover:bg-[var(--fp-hover)] disabled:opacity-35">
                 <ArrowDown className="h-3 w-3" />
               </button>
-              <button type="button" disabled={selection.length === 0} onClick={() => props.onReorderZ('back')} title="Send to Back" className="flex h-6 items-center justify-center rounded border border-[#3a3a44] bg-[#2c2c32] text-zinc-200 hover:bg-[#383842] disabled:opacity-35">
+              <button type="button" disabled={selection.length === 0} onClick={() => props.onReorderZ('back')} title="Send to Back" className="flex h-6 items-center justify-center rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-[var(--fp-ink)] hover:bg-[var(--fp-hover)] disabled:opacity-35">
                 <ArrowDownToLine className="h-3 w-3" />
               </button>
             </div>
@@ -1408,8 +1408,8 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                     onClick={(e) => props.onSelectFromLayer(layer.item, e.shiftKey || e.ctrlKey || e.metaKey)}
                     className={`group flex cursor-pointer items-center gap-1.5 rounded px-1.5 py-1.5 transition ${
                       selected
-                        ? 'bg-[#0d99ff]/25 text-white ring-1 ring-[#0d99ff]/60'
-                        : 'text-zinc-300 hover:bg-[#303038]'
+                        ? 'bg-[var(--accent-soft)] text-[var(--fp-ink)] ring-1 ring-[var(--fp-accent)]/60'
+                        : 'text-[var(--fp-ink)]/85 hover:bg-[var(--fp-hover)]'
                     } ${layer.hidden ? 'opacity-50' : ''}`}
                   >
                     <button
@@ -1419,7 +1419,7 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                         props.onToggleLayerHidden(layer.item);
                       }}
                       title={layer.hidden ? 'Show layer' : 'Hide layer'}
-                      className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-zinc-400 hover:bg-[#3f3f4a] hover:text-white"
+                      className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-[var(--fp-muted)] hover:bg-[var(--fp-hover)] hover:text-[var(--fp-ink)]"
                     >
                       {layer.hidden ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
                     </button>
@@ -1430,14 +1430,14 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                         props.onToggleLayerLocked(layer.item);
                       }}
                       title={layer.locked ? 'Unlock layer' : 'Lock layer'}
-                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded hover:bg-[#3f3f4a] ${
-                        layer.locked ? 'text-amber-400' : 'text-zinc-500 hover:text-white'
+                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded hover:bg-[var(--fp-hover)] ${
+                        layer.locked ? 'text-[var(--badge-warning-text)]' : 'text-[var(--fp-muted)] hover:text-[var(--fp-ink)]'
                       }`}
                     >
                       {layer.locked ? <Lock className="h-3 w-3" /> : <Unlock className="h-3 w-3" />}
                     </button>
 
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[#18181c] text-zinc-300">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[var(--fp-input)] text-[var(--fp-ink)]/85">
                       {layer.item.kind === 'table' ? (
                         layer.shape === 'round' ? (
                           <Circle className="h-3 w-3" />
@@ -1447,7 +1447,7 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                           <Square className="h-3 w-3" />
                         )
                       ) : (
-                        <span className="font-mono text-[8px] font-bold uppercase text-amber-300">
+                        <span className="font-mono text-[8px] font-bold uppercase text-[var(--badge-warning-text)]">
                           {(layer.fixtureKind || 'F').slice(0, 2)}
                         </span>
                       )}
@@ -1455,7 +1455,7 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
 
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[11px] font-medium leading-tight">{layer.label}</p>
-                      <p className="truncate text-[9px] capitalize leading-tight text-zinc-500">{layer.sub}</p>
+                      <p className="truncate text-[9px] capitalize leading-tight text-[var(--fp-muted)]">{layer.sub}</p>
                     </div>
 
                     {wc && (
@@ -1469,17 +1469,17 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                 );
               })}
               {orderedLayers.length === 0 && (
-                <p className="py-6 text-center text-[11px] text-zinc-500">No layers match.</p>
+                <p className="py-6 text-center text-[11px] text-[var(--fp-muted)]">No layers match.</p>
               )}
             </div>
 
             {mode === 'edit' && (
-              <div className="grid grid-cols-2 gap-1.5 border-t border-[#383840] pt-2">
+              <div className="grid grid-cols-2 gap-1.5 border-t border-[var(--fp-border)] pt-2">
                 <button
                   type="button"
                   disabled={busyAction}
                   onClick={props.onQuickAddTable}
-                  className="inline-flex h-7 items-center justify-center gap-1 rounded border border-[#3a3a44] bg-[#2c2c32] text-[11px] font-semibold text-zinc-200 hover:bg-[#383842] disabled:opacity-50"
+                  className="inline-flex h-7 items-center justify-center gap-1 rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-[11px] font-semibold text-[var(--fp-ink)] hover:bg-[var(--fp-hover)] disabled:opacity-50"
                 >
                   <Plus className="h-3 w-3" /> Table
                 </button>
@@ -1487,7 +1487,7 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                   type="button"
                   disabled={busyAction}
                   onClick={props.onQuickAddFixture}
-                  className="inline-flex h-7 items-center justify-center gap-1 rounded border border-[#3a3a44] bg-[#2c2c32] text-[11px] font-semibold text-zinc-200 hover:bg-[#383842] disabled:opacity-50"
+                  className="inline-flex h-7 items-center justify-center gap-1 rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-[11px] font-semibold text-[var(--fp-ink)] hover:bg-[var(--fp-hover)] disabled:opacity-50"
                 >
                   <Plus className="h-3 w-3" /> Fixture
                 </button>
@@ -1499,7 +1499,7 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
         {/* HISTORY TIMELINE */}
         {activeTab === 'history' && (
           <div className="space-y-1">
-            <p className="mb-2 text-[10px] text-zinc-400">
+            <p className="mb-2 text-[10px] text-[var(--fp-muted)]">
               Click any state to jump instantly ({history.length} state{history.length === 1 ? '' : 's'}).
             </p>
             {history.map((entry, idx) => {
@@ -1514,12 +1514,12 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                     isCurrent
                       ? 'bg-[#0d99ff] font-semibold text-white'
                       : isFuture
-                      ? 'text-zinc-500 hover:bg-[#2f2f38] hover:text-zinc-300'
-                      : 'text-zinc-200 hover:bg-[#303038]'
+                      ? 'text-[var(--fp-muted)] hover:bg-[var(--fp-hover)] hover:text-[var(--fp-ink)]/85'
+                      : 'text-[var(--fp-ink)] hover:bg-[var(--fp-hover)]'
                   }`}
                 >
                   <span className="truncate text-[11px]">{entry.label}</span>
-                  <span className={`ml-2 shrink-0 font-mono text-[9px] tabular-nums ${isCurrent ? 'text-white/80' : 'text-zinc-500'}`}>
+                  <span className={`ml-2 shrink-0 font-mono text-[9px] tabular-nums ${isCurrent ? 'text-[var(--fp-accent-text)]/80' : 'text-[var(--fp-muted)]'}`}>
                     {new Date(entry.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                   </span>
                 </button>
@@ -1535,7 +1535,7 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
               <button
                 type="button"
                 onClick={() => props.onHighlightWaiter(null)}
-                className="text-[11px] font-semibold text-[#5bb8ff] hover:underline"
+                className="text-[11px] font-semibold text-[var(--accent-text)] hover:underline"
               >
                 Clear highlight
               </button>
@@ -1550,8 +1550,8 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                   key={st.user_id}
                   className={`rounded-md border p-2 transition ${
                     highlighted
-                      ? 'border-[#0d99ff] bg-[#0d99ff]/15'
-                      : 'border-[#383840] bg-[#1e1e22] hover:border-[#4b4b58]'
+                      ? 'border-[var(--fp-accent)] bg-[var(--accent-soft)]'
+                      : 'border-[var(--fp-border)] bg-[var(--fp-panel-2)] hover:border-[var(--fp-ink)]/30'
                   }`}
                 >
                   <button
@@ -1567,13 +1567,13 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                         {getInitials(st.full_name, st.email)}
                       </span>
                       <span className="min-w-0">
-                        <span className="block truncate text-[11px] font-semibold text-white">
+                        <span className="block truncate text-[11px] font-semibold text-[var(--fp-ink)]">
                           {st.full_name || st.email.split('@')[0]}
                         </span>
-                        <span className="block text-[10px] capitalize text-zinc-400">{st.role_code}</span>
+                        <span className="block text-[10px] capitalize text-[var(--fp-muted)]">{st.role_code}</span>
                       </span>
                     </span>
-                    <span className="shrink-0 font-mono text-[10px] text-zinc-300 tabular-nums">
+                    <span className="shrink-0 font-mono text-[10px] text-[var(--fp-ink)]/85 tabular-nums">
                       {stats.tables}t · {stats.seats}p
                     </span>
                   </button>
@@ -1585,8 +1585,8 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                         onClick={() => props.onActivateWaiterPaint(st.user_id)}
                         className={`inline-flex h-6 flex-1 items-center justify-center gap-1 rounded text-[10px] font-semibold transition ${
                           painting
-                            ? 'bg-[#0d99ff] text-white'
-                            : 'border border-[#3a3a44] bg-[#2c2c32] text-zinc-200 hover:bg-[#383842]'
+                            ? 'bg-[var(--fp-accent)] text-[var(--fp-accent-text)]'
+                            : 'border border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-[var(--fp-ink)] hover:bg-[var(--fp-hover)]'
                         }`}
                       >
                         <Pipette className="h-2.5 w-2.5" /> {painting ? 'Painting...' : 'Paint (I)'}
@@ -1602,7 +1602,7 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
                               props.onBatchAssignWaiter(st.user_id);
                             }
                           }}
-                          className="h-6 rounded border border-[#3a3a44] bg-[#2c2c32] px-2 text-[10px] font-semibold text-[#5bb8ff] hover:bg-[#383842]"
+                          className="h-6 rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] px-2 text-[10px] font-semibold text-[var(--accent-text)] hover:bg-[var(--fp-hover)]"
                         >
                           Assign ({selectedTablesCount})
                         </button>
@@ -1613,7 +1613,7 @@ export function StudioRightPanels(props: StudioRightPanelsProps) {
               );
             })}
             {staffMembers.length === 0 && (
-              <p className="py-6 text-center text-[11px] text-zinc-500">No active staff members.</p>
+              <p className="py-6 text-center text-[11px] text-[var(--fp-muted)]">No active staff members.</p>
             )}
           </div>
         )}

@@ -221,7 +221,7 @@ export function MenuImageLibrary({
             }}
             className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition ${
               halalOnly
-                ? 'border-emerald-600 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300'
+                ? 'border-emerald-600 bg-[var(--badge-success-bg)] text-[var(--badge-success-text)] dark:bg-emerald-950/50 dark:text-emerald-300'
                 : 'border-[var(--separator)] bg-[var(--bg-cell)] text-[var(--label-2)] hover:text-[var(--label)]'
             }`}
           >
@@ -245,7 +245,7 @@ export function MenuImageLibrary({
             }}
             className={`h-7 shrink-0 rounded-full px-3 text-[11.5px] font-semibold transition ${
               category === 'all'
-                ? 'bg-[var(--accent-fill)] text-white'
+                ? 'bg-[var(--accent-fill)] text-[var(--accent-fill-text)]'
                 : 'bg-[var(--fill-2)] text-[var(--label-2)] hover:text-[var(--label)]'
             }`}
           >
@@ -263,7 +263,7 @@ export function MenuImageLibrary({
                 }}
                 className={`h-7 shrink-0 rounded-full px-3 text-[11.5px] font-semibold transition ${
                   active
-                    ? 'bg-[var(--accent-fill)] text-white'
+                    ? 'bg-[var(--accent-fill)] text-[var(--accent-fill-text)]'
                     : 'bg-[var(--fill-2)] text-[var(--label-2)] hover:text-[var(--label)]'
                 }`}
               >
@@ -276,14 +276,14 @@ export function MenuImageLibrary({
       </div>
 
       {toast && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+        <div className="flex items-center gap-2 rounded-xl border border-[var(--badge-success-border)] bg-[var(--badge-success-bg)] px-3.5 py-2 text-xs font-semibold text-[var(--badge-success-text)]">
           <Check className="h-3.5 w-3.5" />
           {toast}
         </div>
       )}
 
       {error && (
-        <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:text-rose-300">
+        <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-[var(--badge-danger-text)] dark:text-rose-300">
           {error}
         </div>
       )}
@@ -309,7 +309,7 @@ export function MenuImageLibrary({
               setCuisine('all');
               setHalalOnly(false);
             }}
-            className="mt-3 h-8 rounded-lg bg-[var(--accent-fill)] px-3.5 text-xs font-semibold text-white"
+            className="mt-3 h-8 rounded-lg bg-[var(--accent-fill)] px-3.5 text-xs font-semibold text-[var(--accent-fill-text)]"
           >
             Reset Filters
           </button>
@@ -399,7 +399,7 @@ export function MenuImageLibrary({
                       <button
                         type="button"
                         onClick={() => onCreateDishWithImage(item)}
-                        className="inline-flex h-7 flex-1 items-center justify-center gap-1 rounded-lg bg-[var(--accent-fill)] px-2 text-[11px] font-semibold text-white hover:brightness-105"
+                        className="inline-flex h-7 flex-1 items-center justify-center gap-1 rounded-lg bg-[var(--accent-fill)] px-2 text-[11px] font-semibold text-[var(--accent-fill-text)] hover:brightness-105"
                       >
                         <Plus className="h-3 w-3" />
                         New Dish
@@ -441,7 +441,7 @@ export function MenuImageLibrary({
                   setPage(next);
                   void fetchLibrary(next, true);
                 }}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--accent-fill)] px-3.5 font-semibold text-white hover:brightness-105 disabled:opacity-60"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--accent-fill)] px-3.5 font-semibold text-[var(--accent-fill-text)] hover:brightness-105 disabled:opacity-60"
               >
                 {loadingMore && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 Load More ({Math.min(PAGE_SIZE, total - items.length)})

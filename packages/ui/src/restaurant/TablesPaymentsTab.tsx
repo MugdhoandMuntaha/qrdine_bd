@@ -427,10 +427,10 @@ export function TablesQrPanel() {
 
   return (
     <div className="space-y-6">
-      {err && <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-800">{err}</div>}
+      {err && <div className="rounded-xl border border-[var(--badge-danger-border)] bg-[var(--badge-danger-bg)] px-4 py-2.5 text-sm text-[var(--badge-danger-text)]">{err}</div>}
 
       {requests.length > 0 && (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+        <div className="rounded-2xl border border-[var(--badge-warning-border)] bg-[var(--badge-warning-bg)] p-4">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-900">
             <Bell className="h-4 w-4" />
             Open Guest Service Requests ({requests.length})
@@ -446,7 +446,7 @@ export function TablesQrPanel() {
                 </div>
                 <button
                   onClick={() => resolveRequest(r.id)}
-                  className="rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-white"
+                  className="rounded-lg bg-[var(--accent-fill)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-fill-text)]"
                 >
                   Resolve
                 </button>
@@ -492,7 +492,7 @@ export function TablesQrPanel() {
             type="button"
             onClick={() => setViewMode('floor')}
             className={`inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-semibold transition ${
-              viewMode === 'floor' ? 'bg-zinc-900 text-white' : 'text-[var(--label-2)] hover:text-[var(--label)]'
+              viewMode === 'floor' ? 'bg-[var(--accent-fill)] text-[var(--accent-fill-text)]' : 'text-[var(--label-2)] hover:text-[var(--label)]'
             }`}
           >
             <LayoutGrid className="h-3.5 w-3.5" />
@@ -502,7 +502,7 @@ export function TablesQrPanel() {
             type="button"
             onClick={() => setViewMode('list')}
             className={`inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-semibold transition ${
-              viewMode === 'list' ? 'bg-zinc-900 text-white' : 'text-[var(--label-2)] hover:text-[var(--label)]'
+              viewMode === 'list' ? 'bg-[var(--accent-fill)] text-[var(--accent-fill-text)]' : 'text-[var(--label-2)] hover:text-[var(--label)]'
             }`}
           >
             <List className="h-3.5 w-3.5" />
@@ -609,7 +609,7 @@ export function TablesQrPanel() {
         <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-7">
           <button
             type="submit"
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[var(--accent-fill)] px-4 text-xs font-semibold text-white hover:brightness-105"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[var(--accent-fill)] px-4 text-xs font-semibold text-[var(--accent-fill-text)] hover:brightness-105"
           >
             <Plus className="h-4 w-4" />
             Add Table + QR
@@ -712,7 +712,7 @@ export function TablesQrPanel() {
 
             <div className="space-y-2">
               {confirmDeleteId === t.id ? (
-                <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-2">
+                <div className="flex items-center gap-2 rounded-xl border border-[var(--badge-danger-border)] bg-[var(--badge-danger-bg)] p-2">
                   <button
                     type="button"
                     onClick={() => void deleteTable(t.id)}
@@ -729,7 +729,7 @@ export function TablesQrPanel() {
                   </button>
                 </div>
               ) : confirmRegenId === t.id ? (
-                <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 p-2">
+                <div className="flex items-center gap-2 rounded-xl border border-[var(--badge-warning-border)] bg-[var(--badge-warning-bg)] p-2">
                   <button
                     type="button"
                     onClick={() => void regenerateQr(t.id)}
@@ -767,7 +767,7 @@ export function TablesQrPanel() {
                     type="button"
                     onClick={() => setConfirmDeleteId(t.id)}
                     aria-label={`Remove table ${t.table_number}`}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--badge-danger-border)] bg-[var(--badge-danger-bg)] text-[var(--badge-danger-text)] hover:brightness-95"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -805,7 +805,7 @@ export function TablesQrPanel() {
           </select>
           <button
             type="submit"
-            className="inline-flex h-9 items-center gap-1 rounded-lg bg-zinc-900 px-3 text-xs font-semibold text-white hover:bg-zinc-800"
+            className="inline-flex h-9 items-center gap-1 rounded-lg bg-[var(--accent-fill)] px-3 text-xs font-semibold text-[var(--accent-fill-text)] hover:bg-zinc-800"
           >
             <Plus className="h-3.5 w-3.5" />
             Add QR
@@ -831,7 +831,7 @@ export function TablesQrPanel() {
                   type="button"
                   onClick={() => void deleteCounterQr(cq.id)}
                   aria-label={`Remove ${cq.label}`}
-                  className="ml-1 rounded p-0.5 text-[var(--label-3)] hover:bg-rose-50 hover:text-rose-700"
+                  className="ml-1 rounded p-0.5 text-[var(--label-3)] hover:bg-[var(--badge-danger-bg)] hover:text-[var(--badge-danger-text)]"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -950,7 +950,7 @@ export function TablesQrPanel() {
             <button
               type="submit"
               disabled={editSaving}
-              className="h-9 rounded-lg bg-[var(--accent-fill)] px-4 text-xs font-semibold text-white hover:brightness-105 disabled:opacity-60"
+              className="h-9 rounded-lg bg-[var(--accent-fill)] px-4 text-xs font-semibold text-[var(--accent-fill-text)] hover:brightness-105 disabled:opacity-60"
             >
               {editSaving ? 'Saving...' : 'Save Changes'}
             </button>
@@ -1149,7 +1149,7 @@ export function PaymentsClosingPanel() {
 
   return (
     <div className="space-y-6">
-      {err && <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-800">{err}</div>}
+      {err && <div className="rounded-xl border border-[var(--badge-danger-border)] bg-[var(--badge-danger-bg)] px-4 py-2.5 text-sm text-[var(--badge-danger-text)]">{err}</div>}
       {msg && <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800">{msg}</div>}
 
       {summary && (
@@ -1168,7 +1168,7 @@ export function PaymentsClosingPanel() {
           </div>
           <div className="rounded-2xl border border-[var(--separator)] bg-[var(--bg-cell)] p-4">
             <p className="text-xs text-[var(--label-2)]">Refunds</p>
-            <p className="mt-1 font-mono text-xl font-bold text-rose-700">{fmt(summary.refundsPoisha)}</p>
+            <p className="mt-1 font-mono text-xl font-bold text-[var(--badge-danger-text)]">{fmt(summary.refundsPoisha)}</p>
           </div>
         </div>
       )}
@@ -1219,7 +1219,7 @@ export function PaymentsClosingPanel() {
                         </button>
                         <button
                           onClick={() => requestRefund(p.order_id, Number(p.amount_poisha))}
-                          className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50"
+                          className="rounded-lg border border-[var(--badge-danger-border)] px-3 py-1.5 text-xs font-semibold text-[var(--badge-danger-text)] hover:bg-[var(--badge-danger-bg)]"
                         >
                           Request Refund
                         </button>
@@ -1305,7 +1305,7 @@ export function PaymentsClosingPanel() {
           />
           <button
             type="submit"
-            className="mt-4 min-h-[42px] w-full rounded-xl bg-zinc-900 text-xs font-semibold text-white hover:bg-zinc-800"
+            className="mt-4 min-h-[42px] w-full rounded-xl bg-[var(--accent-fill)] text-xs font-semibold text-[var(--accent-fill-text)] hover:bg-zinc-800"
           >
             Lock Daily Closing Ledger
           </button>
@@ -1327,7 +1327,7 @@ export function PaymentsClosingPanel() {
                   </div>
                   <div className="text-right font-mono">
                     <p className="font-semibold text-[var(--label)]">Net {fmt(c.net_sales_poisha)}</p>
-                    <p className={Number(c.variance_poisha) === 0 ? 'text-emerald-700' : 'text-amber-700'}>
+                    <p className={Number(c.variance_poisha) === 0 ? 'text-[var(--green)]' : 'text-[var(--orange)]'}>
                       Var {fmt(c.variance_poisha)}
                     </p>
                   </div>

@@ -334,18 +334,30 @@ export function FloorPlanEditor({
 
   // Load persisted studio preferences & layer metadata
   useEffect(() => {
+    const syncAutoBackdrop = () => {
+      const isDark =
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        (!document.documentElement.getAttribute('data-theme') &&
+          window.matchMedia?.('(prefers-color-scheme: dark)').matches);
+      setBackdrop((prev) => (prev === 'blueprint' || prev === 'checker' ? prev : isDark ? 'dark' : 'paper'));
+    };
+
     try {
       const rawPrefs = localStorage.getItem(STORAGE_PREFS_KEY);
       if (rawPrefs) {
         const p = JSON.parse(rawPrefs);
-        if (p.backdrop && ['paper', 'blueprint', 'dark', 'checker'].includes(p.backdrop)) {
+        if (p.backdrop && ['blueprint', 'checker'].includes(p.backdrop)) {
           setBackdrop(p.backdrop);
+        } else {
+          syncAutoBackdrop();
         }
         if (typeof p.showRulers === 'boolean') setShowRulers(p.showRulers);
         if (typeof p.snapStep === 'number') setSnapStep(p.snapStep);
         if (typeof p.smartGuidesEnabled === 'boolean') setSmartGuidesEnabled(p.smartGuidesEnabled);
         if (typeof p.showChairs === 'boolean') setShowChairs(p.showChairs);
         if (typeof p.showWaiterColors === 'boolean') setShowWaiterColors(p.showWaiterColors);
+      } else {
+        syncAutoBackdrop();
       }
       const rawLayers = localStorage.getItem(STORAGE_LAYERS_KEY);
       if (rawLayers) {
@@ -353,8 +365,12 @@ export function FloorPlanEditor({
         if (parsed && typeof parsed === 'object') setLayerMeta(parsed);
       }
     } catch {
-      // ignore storage errors
+      syncAutoBackdrop();
     }
+
+    const observer = new MutationObserver(() => syncAutoBackdrop());
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -2104,21 +2120,21 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
     <div
       onClick={() => contextMenu && setContextMenu(null)}
       onContextMenu={(e) => e.preventDefault()}
-      className={`flex flex-col overflow-hidden border border-[#383840] bg-[#1e1e22] text-zinc-100 shadow-lg ${
+      className={`flex flex-col overflow-hidden border border-[var(--fp-border)] bg-[var(--fp-shell)] text-[var(--fp-ink)] shadow-sm ${
         isFullscreen ? 'fixed inset-0 z-[60] rounded-none' : 'h-[760px] rounded-xl'
       }`}
     >
       {/* 1. TOP STUDIO MENU & DOCUMENT TAB BAR */}
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#383840] bg-[#2a2a30] px-2.5 py-1.5">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--fp-border)] bg-[var(--fp-bar)] px-2.5 py-1.5">
         <div className="flex flex-wrap items-center gap-1">
-          <span className="mr-1.5 inline-flex items-center gap-1 rounded bg-[#0d99ff]/20 px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#5bb8ff] uppercase">
+          <span className="mr-1.5 inline-flex items-center gap-1 rounded bg-[#0d99ff]/20 px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[var(--accent-text)] uppercase">
             Studio
           </span>
           <button
             type="button"
             onClick={() => setActiveZoneId('all')}
             className={`h-6 rounded px-2 text-[11px] font-semibold transition ${
-              activeZoneId === 'all' ? 'bg-[#0d99ff] text-white' : 'text-zinc-300 hover:bg-[#383842]'
+              activeZoneId === 'all' ? 'bg-[var(--fp-accent)] text-[var(--fp-accent-text)]' : 'text-[var(--fp-ink)]/85 hover:bg-[var(--fp-hover)]'
             }`}
           >
             All Zones
@@ -2129,7 +2145,7 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
               type="button"
               onClick={() => setActiveZoneId(z.id)}
               className={`h-6 rounded px-2 text-[11px] font-semibold transition ${
-                activeZoneId === z.id ? 'bg-[#0d99ff] text-white' : 'text-zinc-300 hover:bg-[#383842]'
+                activeZoneId === z.id ? 'bg-[var(--fp-accent)] text-[var(--fp-accent-text)]' : 'text-[var(--fp-ink)]/85 hover:bg-[var(--fp-hover)]'
               }`}
             >
               {z.name}
@@ -2142,32 +2158,32 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
                 value={newZoneName}
                 onChange={(e) => setNewZoneName(e.target.value)}
                 placeholder="Zone name"
-                className="h-6 w-28 rounded border border-[#4a4a56] bg-[#16161a] px-2 text-[11px] text-white focus:border-[#0d99ff] focus:outline-none"
+                className="h-6 w-28 rounded border border-[var(--fp-border)] bg-[var(--fp-input)] px-2 text-[11px] text-[var(--fp-ink)] focus:border-[#0d99ff] focus:outline-none"
               />
               <button type="submit" disabled={busyAction} className="h-6 rounded bg-[#0d99ff] px-2 text-[11px] font-semibold text-white">Add</button>
-              <button type="button" onClick={() => setAddingZone(false)} className="h-6 px-1 text-[11px] text-zinc-400">×</button>
+              <button type="button" onClick={() => setAddingZone(false)} className="h-6 px-1 text-[11px] text-[var(--fp-muted)]">×</button>
             </form>
           ) : (
             <button
               type="button"
               onClick={() => setAddingZone(true)}
-              className="inline-flex h-6 items-center gap-0.5 rounded border border-dashed border-[#4a4a56] px-1.5 text-[11px] text-zinc-300 hover:border-zinc-300 hover:text-white"
+              className="inline-flex h-6 items-center gap-0.5 rounded border border-dashed border-[var(--fp-border)] px-1.5 text-[11px] text-[var(--fp-ink)]/85 hover:border-[var(--fp-ink)]/40 hover:text-[var(--fp-ink)]"
             >
               <Plus className="h-3 w-3" /> Zone
             </button>
           )}
           {mode === 'edit' && activeZoneId !== 'all' && !addingZone && (
-            <div className="ml-1 inline-flex items-center gap-0.5 border-l border-[#3e3e48] pl-1.5">
+            <div className="ml-1 inline-flex items-center gap-0.5 border-l border-[var(--fp-border)] pl-1.5">
               {renamingZone ? (
                 <form onSubmit={renameActiveZone} className="inline-flex items-center gap-1">
-                  <input autoFocus value={renameZoneName} onChange={(e) => setRenameZoneName(e.target.value)} className="h-6 w-24 rounded border border-[#4a4a56] bg-[#16161a] px-2 text-[11px] text-white" />
+                  <input autoFocus value={renameZoneName} onChange={(e) => setRenameZoneName(e.target.value)} className="h-6 w-24 rounded border border-[var(--fp-border)] bg-[var(--fp-input)] px-2 text-[11px] text-[var(--fp-ink)]" />
                   <button type="submit" className="h-6 rounded bg-[#0d99ff] px-2 text-[11px] font-semibold text-white">Save</button>
-                  <button type="button" onClick={() => setRenamingZone(false)} className="h-6 px-1 text-zinc-400">×</button>
+                  <button type="button" onClick={() => setRenamingZone(false)} className="h-6 px-1 text-[var(--fp-muted)]">×</button>
                 </form>
               ) : confirmDeleteZone ? (
                 <div className="inline-flex items-center gap-1">
                   <button type="button" onClick={() => void deleteActiveZone()} className="h-6 rounded bg-rose-600 px-2 text-[11px] font-semibold text-white">Delete</button>
-                  <button type="button" onClick={() => setConfirmDeleteZone(false)} className="h-6 px-1 text-[11px] text-zinc-400">Cancel</button>
+                  <button type="button" onClick={() => setConfirmDeleteZone(false)} className="h-6 px-1 text-[11px] text-[var(--fp-muted)]">Cancel</button>
                 </div>
               ) : (
                 <>
@@ -2178,7 +2194,7 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
                       setRenamingZone(true);
                     }}
                     title="Rename zone"
-                    className="flex h-6 w-6 items-center justify-center rounded text-zinc-300 hover:bg-[#383842] hover:text-white"
+                    className="flex h-6 w-6 items-center justify-center rounded text-[var(--fp-ink)]/85 hover:bg-[var(--fp-hover)] hover:text-[var(--fp-ink)]"
                   >
                     <Pencil className="h-3 w-3" />
                   </button>
@@ -2186,7 +2202,7 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
                     type="button"
                     onClick={() => setConfirmDeleteZone(true)}
                     title="Delete zone"
-                    className="flex h-6 w-6 items-center justify-center rounded text-rose-400 hover:bg-rose-500/20"
+                    className="flex h-6 w-6 items-center justify-center rounded text-[var(--badge-danger-text)] hover:bg-rose-500/20"
                   >
                     <Trash2 className="h-3 w-3" />
                   </button>
@@ -2197,12 +2213,12 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          <div className="inline-flex rounded border border-[#3e3e48] bg-[#1a1a1f] p-0.5">
+          <div className="inline-flex rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] p-0.5">
             <button
               type="button"
               onClick={() => setMode('live')}
               className={`inline-flex h-5 items-center gap-1 rounded px-2 text-[10px] font-semibold transition ${
-                mode === 'live' ? 'bg-[#383842] text-white' : 'text-zinc-400 hover:text-zinc-200'
+                mode === 'live' ? 'bg-[var(--fp-hover)] text-[var(--fp-ink)]' : 'text-[var(--fp-muted)] hover:text-[var(--fp-ink)]'
               }`}
             >
               <Eye className="h-3 w-3" /> Live
@@ -2211,7 +2227,7 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
               type="button"
               onClick={() => setMode('edit')}
               className={`inline-flex h-5 items-center gap-1 rounded px-2 text-[10px] font-semibold transition ${
-                mode === 'edit' ? 'bg-[#0d99ff] text-white' : 'text-zinc-400 hover:text-zinc-200'
+                mode === 'edit' ? 'bg-[var(--fp-accent)] text-[var(--fp-accent-text)]' : 'text-[var(--fp-muted)] hover:text-[var(--fp-ink)]'
               }`}
             >
               <PencilRuler className="h-3 w-3" /> Edit
@@ -2223,7 +2239,7 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
             onClick={handleUndo}
             disabled={historyIndex <= 0}
             title="Undo (Ctrl+Z)"
-            className="flex h-6 w-6 items-center justify-center rounded border border-[#3e3e48] bg-[#242428] text-zinc-200 hover:bg-[#34343c] disabled:opacity-35"
+            className="flex h-6 w-6 items-center justify-center rounded border border-[var(--fp-border)] bg-[var(--fp-panel)] text-[var(--fp-ink)] hover:bg-[var(--fp-hover)] disabled:opacity-35"
           >
             <Undo2 className="h-3.5 w-3.5" />
           </button>
@@ -2232,7 +2248,7 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
             onClick={handleRedo}
             disabled={historyIndex >= history.length - 1}
             title="Redo (Ctrl+Y / Ctrl+Shift+Z)"
-            className="flex h-6 w-6 items-center justify-center rounded border border-[#3e3e48] bg-[#242428] text-zinc-200 hover:bg-[#34343c] disabled:opacity-35"
+            className="flex h-6 w-6 items-center justify-center rounded border border-[var(--fp-border)] bg-[var(--fp-panel)] text-[var(--fp-ink)] hover:bg-[var(--fp-hover)] disabled:opacity-35"
           >
             <Redo2 className="h-3.5 w-3.5" />
           </button>
@@ -2241,7 +2257,7 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
             type="button"
             onClick={handleExportPng}
             title="Export high-DPI PNG"
-            className="inline-flex h-6 items-center gap-1 rounded border border-[#3e3e48] bg-[#242428] px-2 text-[11px] font-semibold text-zinc-200 hover:bg-[#34343c]"
+            className="inline-flex h-6 items-center gap-1 rounded border border-[var(--fp-border)] bg-[var(--fp-panel)] px-2 text-[11px] font-semibold text-[var(--fp-ink)] hover:bg-[var(--fp-hover)]"
           >
             <Download className="h-3 w-3" /> PNG
           </button>
@@ -2249,7 +2265,7 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
             type="button"
             onClick={() => setIsFullscreen((v) => !v)}
             title={isFullscreen ? 'Exit Fullscreen (F)' : 'Fullscreen Studio (F)'}
-            className="flex h-6 w-6 items-center justify-center rounded border border-[#3e3e48] bg-[#242428] text-zinc-200 hover:bg-[#34343c]"
+            className="flex h-6 w-6 items-center justify-center rounded border border-[var(--fp-border)] bg-[var(--fp-panel)] text-[var(--fp-ink)] hover:bg-[var(--fp-hover)]"
           >
             {isFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
           </button>
@@ -2260,7 +2276,7 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
               onClick={() => void saveLayout()}
               disabled={savingLayout || !dirty}
               className={`inline-flex h-6 items-center gap-1 rounded px-2.5 text-[11px] font-semibold transition ${
-                dirty ? 'bg-[#0d99ff] text-white hover:brightness-110' : 'border border-[#3e3e48] bg-[#242428] text-zinc-500'
+                dirty ? 'bg-[var(--fp-accent)] text-[var(--fp-accent-text)] hover:brightness-110' : 'border border-[var(--fp-border)] bg-[var(--fp-panel)] text-[var(--fp-muted)]'
               }`}
             >
               <Save className="h-3 w-3" />
@@ -2271,10 +2287,10 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
       </header>
 
       {/* 2. CONTEXTUAL TOOL OPTIONS BAR */}
-      <div className="flex min-h-[34px] flex-wrap items-center justify-between gap-2 border-b border-[#383840] bg-[#222227] px-3 py-1 text-[11px]">
+      <div className="flex min-h-[34px] flex-wrap items-center justify-between gap-2 border-b border-[var(--fp-border)] bg-[var(--fp-bar-2)] px-3 py-1 text-[11px]">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-semibold text-zinc-300">{activeToolMeta.label}</span>
-          <span className="text-zinc-600">|</span>
+          <span className="font-semibold text-[var(--fp-ink)]/85">{activeToolMeta.label}</span>
+          <span className="text-[var(--fp-muted)]/70">|</span>
 
           {activeTool === 'table' && mode === 'edit' ? (
             <div className="flex flex-wrap items-center gap-1">
@@ -2285,8 +2301,8 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
                   onClick={() => setActiveTablePresetIdx(idx)}
                   className={`h-6 rounded border px-2 text-[10px] font-semibold ${
                     activeTablePresetIdx === idx
-                      ? 'border-[#0d99ff] bg-[#0d99ff]/20 text-[#5bb8ff]'
-                      : 'border-[#3a3a44] bg-[#2c2c32] text-zinc-300 hover:bg-[#36363f]'
+                      ? 'border-[var(--fp-accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                      : 'border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-[var(--fp-ink)]/85 hover:bg-[var(--fp-hover)]'
                   }`}
                 >
                   {p.short}
@@ -2312,23 +2328,23 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
                     onClick={() => setActiveWallKind(fp.kind)}
                     className={`inline-flex h-6 items-center gap-1 rounded border px-2 text-[10px] font-semibold ${
                       activeWallKind === fp.kind
-                        ? 'border-[#0d99ff] bg-[#0d99ff]/20 text-[#5bb8ff]'
-                        : 'border-[#3a3a44] bg-[#2c2c32] text-zinc-300 hover:bg-[#36363f]'
+                        ? 'border-[var(--fp-accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                        : 'border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-[var(--fp-ink)]/85 hover:bg-[var(--fp-hover)]'
                     }`}
                   >
                     <Icon className="h-3 w-3" /> {fp.label.split(' ')[0]}
                   </button>
                 );
               })}
-              <span className="ml-1 text-[10px] text-zinc-400">Drag on artboard · Shift = 45°</span>
+              <span className="ml-1 text-[10px] text-[var(--fp-muted)]">Drag on artboard · Shift = 45°</span>
             </div>
           ) : activeTool === 'eyedropper' && mode === 'edit' ? (
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] text-zinc-400">Paint Waiter:</span>
+              <span className="text-[10px] text-[var(--fp-muted)]">Paint Waiter:</span>
               <select
                 value={paintWaiterId || ''}
                 onChange={(e) => setPaintWaiterId(e.target.value || null)}
-                className="h-6 rounded border border-[#3a3a44] bg-[#16161a] px-2 text-[11px] text-white"
+                className="h-6 rounded border border-[var(--fp-border)] bg-[var(--fp-input)] px-2 text-[11px] text-[var(--fp-ink)]"
               >
                 <option value="">Unassign Waiter</option>
                 {staffMembers.map((st) => (
@@ -2337,7 +2353,7 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
                   </option>
                 ))}
               </select>
-              <span className="text-[10px] text-zinc-400">Click table to paint · Alt+click to sample</span>
+              <span className="text-[10px] text-[var(--fp-muted)]">Click table to paint · Alt+click to sample</span>
             </div>
           ) : activeTool === 'hand' || activeTool === 'zoom' || spacePanActive ? (
             <div className="flex items-center gap-1">
@@ -2351,8 +2367,8 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
                   }}
                   className={`h-6 rounded border px-1.5 font-mono text-[10px] font-semibold ${
                     zoomMode === 'manual' && Math.abs(manualZoom - z) < 0.02
-                      ? 'border-[#0d99ff] bg-[#0d99ff]/20 text-[#5bb8ff]'
-                      : 'border-[#3a3a44] bg-[#2c2c32] text-zinc-300'
+                      ? 'border-[var(--fp-accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                      : 'border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-[var(--fp-ink)]/85'
                   }`}
                 >
                   {Math.round(z * 100)}%
@@ -2364,7 +2380,7 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
                   setZoomMode('fit');
                   viewportRef.current?.scrollTo({ top: 0, left: 0 });
                 }}
-                className="h-6 rounded border border-[#3a3a44] bg-[#2c2c32] px-2 text-[10px] font-semibold text-zinc-200 hover:bg-[#383842]"
+                className="h-6 rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] px-2 text-[10px] font-semibold text-[var(--fp-ink)] hover:bg-[var(--fp-hover)]"
               >
                 Fit Screen
               </button>
@@ -2378,18 +2394,18 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
                   disabled={selection.length === 0}
                   onClick={() => handleAlign(m)}
                   title={`Align ${m}${selection.length === 1 ? ' to artboard' : ''}`}
-                  className="flex h-6 w-6 items-center justify-center rounded border border-[#3a3a44] bg-[#2c2c32] text-zinc-200 hover:border-[#0d99ff] disabled:opacity-35"
+                  className="flex h-6 w-6 items-center justify-center rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-[var(--fp-ink)] hover:border-[#0d99ff] disabled:opacity-35"
                 >
                   <AlignIcon mode={m} />
                 </button>
               ))}
-              <span className="mx-0.5 text-zinc-600">·</span>
+              <span className="mx-0.5 text-[var(--fp-muted)]/70">·</span>
               <button
                 type="button"
                 disabled={selection.length < 3}
                 onClick={() => handleDistribute('h')}
                 title="Distribute Horizontally (3+)"
-                className="flex h-6 w-6 items-center justify-center rounded border border-[#3a3a44] bg-[#2c2c32] text-zinc-200 hover:border-[#0d99ff] disabled:opacity-35"
+                className="flex h-6 w-6 items-center justify-center rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-[var(--fp-ink)] hover:border-[#0d99ff] disabled:opacity-35"
               >
                 <DistributeIcon axis="h" />
               </button>
@@ -2398,16 +2414,16 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
                 disabled={selection.length < 3}
                 onClick={() => handleDistribute('v')}
                 title="Distribute Vertically (3+)"
-                className="flex h-6 w-6 items-center justify-center rounded border border-[#3a3a44] bg-[#2c2c32] text-zinc-200 hover:border-[#0d99ff] disabled:opacity-35"
+                className="flex h-6 w-6 items-center justify-center rounded border border-[var(--fp-border)] bg-[var(--fp-panel-2)] text-[var(--fp-ink)] hover:border-[#0d99ff] disabled:opacity-35"
               >
                 <DistributeIcon axis="v" />
               </button>
-              <span className="mx-0.5 text-zinc-600">·</span>
+              <span className="mx-0.5 text-[var(--fp-muted)]/70">·</span>
               <select
                 value={backdrop}
                 onChange={(e) => setBackdrop(e.target.value as CanvasBackdrop)}
                 aria-label="Artboard backdrop"
-                className="h-6 rounded border border-[#3a3a44] bg-[#16161a] px-1.5 text-[10px] text-zinc-200"
+                className="h-6 rounded border border-[var(--fp-border)] bg-[var(--fp-input)] px-1.5 text-[10px] text-[var(--fp-ink)]"
               >
                 <option value="paper">Paper Grid</option>
                 <option value="blueprint">Blueprint</option>
@@ -2419,9 +2435,9 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
         </div>
 
         <div className="flex items-center gap-2 text-[10px]">
-          {feedback.err && <span className="font-semibold text-rose-400">{feedback.err}</span>}
+          {feedback.err && <span className="font-semibold text-[var(--badge-danger-text)]">{feedback.err}</span>}
           {!feedback.err && feedback.ok && (
-            <span className="inline-flex items-center gap-1 font-semibold text-emerald-400">
+            <span className="inline-flex items-center gap-1 font-semibold text-[var(--badge-success-text)]">
               <Check className="h-3 w-3" /> {feedback.ok}
             </span>
           )}
@@ -2450,7 +2466,7 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
           ref={viewportRef}
           onPointerDown={handleArtboardPointerDown}
           style={{ cursor: effectiveCursor }}
-          className="relative min-w-0 flex-1 overflow-auto bg-[#16161a] p-5"
+          className="relative min-w-0 flex-1 overflow-auto bg-[var(--fp-pasteboard)] p-5"
         >
           <div
             style={{
@@ -2477,7 +2493,7 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
                 width: CANVAS_W * zoom,
                 height: CANVAS_H * zoom,
               }}
-              className="absolute overflow-hidden shadow-[0_12px_40px_rgba(0,0,0,0.55)] ring-1 ring-black/60"
+              className="absolute overflow-hidden shadow-xl ring-1 ring-[var(--fp-border)]"
             >
               <div
                 ref={artboardRef}
@@ -2522,7 +2538,7 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
                 {marqueeRect && marqueeRect.w > 2 && marqueeRect.h > 2 && (
                   <div
                     style={{ left: marqueeRect.x, top: marqueeRect.y, width: marqueeRect.w, height: marqueeRect.h }}
-                    className="pointer-events-none absolute z-40 border border-dashed border-[#0d99ff] bg-[#0d99ff]/15"
+                    className="pointer-events-none absolute z-40 border border-dashed border-[var(--fp-accent)] bg-[var(--accent-soft)]"
                   />
                 )}
 
@@ -2536,7 +2552,7 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
                       height: wallPreview.h,
                       transform: `rotate(${wallPreview.r}deg)`,
                     }}
-                    className="pointer-events-none absolute z-40 flex items-center justify-center rounded border-2 border-dashed border-[#0d99ff] bg-[#0d99ff]/20 text-[10px] font-bold text-[#0d99ff]"
+                    className="pointer-events-none absolute z-40 flex items-center justify-center rounded border-2 border-dashed border-[var(--fp-accent)] bg-[var(--accent-soft)] text-[10px] font-bold text-[#0d99ff]"
                   >
                     {activeWallKind.toUpperCase()}
                   </div>
@@ -2659,7 +2675,7 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
                         }`}
                       >
                         <span className="font-mono text-sm leading-none font-bold text-zinc-900">{liveNumber}</span>
-                        <span className="mt-1 inline-flex items-center gap-1 text-[11px] leading-none font-medium text-zinc-600 tabular-nums">
+                        <span className="mt-1 inline-flex items-center gap-1 text-[11px] leading-none font-medium text-[var(--fp-muted)]/70 tabular-nums">
                           <span
                             title={t.opaque_code ? 'QR Active' : 'No QR'}
                             className={`h-1.5 w-1.5 rounded-full ${t.opaque_code ? 'bg-emerald-500' : 'bg-zinc-300'}`}
@@ -2683,7 +2699,7 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
                 })}
 
                 {visibleTables.length === 0 && visibleFixtures.length === 0 && (
-                  <div className="pointer-events-none flex h-full flex-col items-center justify-center text-zinc-500">
+                  <div className="pointer-events-none flex h-full flex-col items-center justify-center text-[var(--fp-muted)]">
                     <p className="text-sm font-semibold">Empty Floor Zone</p>
                     <p className="mt-1 text-xs">Use Table (T) or Wall (W) tools from the left rail to start designing.</p>
                   </div>
@@ -2826,19 +2842,19 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
       </div>
 
       {/* 4. BOTTOM STATUS BAR */}
-      <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-[#383840] bg-[#1e1e22] px-3 py-1 font-mono text-[10px] text-zinc-400">
+      <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--fp-border)] bg-[var(--fp-panel-2)] px-3 py-1 font-mono text-[10px] text-[var(--fp-muted)]">
         <div className="flex items-center gap-3">
-          <span className="text-zinc-200 tabular-nums">{Math.round(zoom * 100)}%</span>
+          <span className="text-[var(--fp-ink)] tabular-nums">{Math.round(zoom * 100)}%</span>
           <span>{CANVAS_W} × {CANVAS_H} px</span>
           <span className="tabular-nums">
             {cursorArt && cursorArt.x >= 0 && cursorArt.x <= CANVAS_W && cursorArt.y >= 0 && cursorArt.y <= CANVAS_H
               ? `X:${cursorArt.x} Y:${cursorArt.y}`
               : 'X:— Y:—'}
           </span>
-          <span className="text-zinc-300">{selection.length > 0 ? `${selection.length} selected` : 'No selection'}</span>
+          <span className="text-[var(--fp-ink)]/85">{selection.length > 0 ? `${selection.length} selected` : 'No selection'}</span>
         </div>
 
-        <div className="hidden items-center gap-2 font-sans text-[10px] text-zinc-400 lg:flex">
+        <div className="hidden items-center gap-2 font-sans text-[10px] text-[var(--fp-muted)] lg:flex">
           <span>{activeToolMeta.hint}</span>
         </div>
 
@@ -2847,7 +2863,7 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
           <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-amber-300" /> Occupied</span>
           <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-sky-300" /> Ordering</span>
           <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-rose-300" /> Alert</span>
-          {dirty && <span className="ml-1 font-semibold text-amber-400">● Unsaved</span>}
+          {dirty && <span className="ml-1 font-semibold text-[var(--badge-warning-text)]">● Unsaved</span>}
         </div>
       </footer>
 
@@ -2856,7 +2872,7 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
         <div
           style={{ left: Math.min(contextMenu.x, (typeof window !== 'undefined' ? window.innerWidth : 1200) - 200), top: Math.min(contextMenu.y, (typeof window !== 'undefined' ? window.innerHeight : 800) - 260) }}
           onClick={(e) => e.stopPropagation()}
-          className="fixed z-[80] w-48 rounded-lg border border-[#444450] bg-[#26262d] p-1 text-xs text-zinc-100 shadow-2xl"
+          className="fixed z-[80] w-48 rounded-lg border border-[var(--fp-border)] bg-[var(--fp-panel)] p-1 text-xs text-[var(--fp-ink)] shadow-2xl"
         >
           {selection.length > 0 && mode === 'edit' && (
             <>
@@ -2866,7 +2882,7 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
                   void duplicateSelection();
                   setContextMenu(null);
                 }}
-                className="flex w-full items-center justify-between rounded px-2 py-1.5 hover:bg-[#0d99ff]"
+                className="flex w-full items-center justify-between rounded px-2 py-1.5 hover:bg-[var(--fp-sel)] hover:text-white"
               >
                 <span className="inline-flex items-center gap-2"><Copy className="h-3.5 w-3.5" /> Duplicate</span>
                 <span className="font-mono text-[10px] opacity-70">Ctrl+D</span>
@@ -2877,7 +2893,7 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
                   copySelectionToClipboard();
                   setContextMenu(null);
                 }}
-                className="flex w-full items-center justify-between rounded px-2 py-1.5 hover:bg-[#0d99ff]"
+                className="flex w-full items-center justify-between rounded px-2 py-1.5 hover:bg-[var(--fp-sel)] hover:text-white"
               >
                 <span className="inline-flex items-center gap-2"><Copy className="h-3.5 w-3.5" /> Copy</span>
                 <span className="font-mono text-[10px] opacity-70">Ctrl+C</span>
@@ -2888,19 +2904,19 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
                   handleRotateSelection(45);
                   setContextMenu(null);
                 }}
-                className="flex w-full items-center justify-between rounded px-2 py-1.5 hover:bg-[#0d99ff]"
+                className="flex w-full items-center justify-between rounded px-2 py-1.5 hover:bg-[var(--fp-sel)] hover:text-white"
               >
                 <span className="inline-flex items-center gap-2"><RotateCw className="h-3.5 w-3.5" /> Rotate +45°</span>
                 <span className="font-mono text-[10px] opacity-70">R</span>
               </button>
-              <div className="my-1 border-t border-[#3b3b45]" />
+              <div className="my-1 border-t border-[var(--fp-border)]" />
               <button
                 type="button"
                 onClick={() => {
                   reorderZ('front');
                   setContextMenu(null);
                 }}
-                className="flex w-full items-center gap-2 rounded px-2 py-1.5 hover:bg-[#0d99ff]"
+                className="flex w-full items-center gap-2 rounded px-2 py-1.5 hover:bg-[var(--fp-sel)] hover:text-white"
               >
                 <ArrowUpToLine className="h-3.5 w-3.5" /> Bring to Front
               </button>
@@ -2910,7 +2926,7 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
                   reorderZ('back');
                   setContextMenu(null);
                 }}
-                className="flex w-full items-center gap-2 rounded px-2 py-1.5 hover:bg-[#0d99ff]"
+                className="flex w-full items-center gap-2 rounded px-2 py-1.5 hover:bg-[var(--fp-sel)] hover:text-white"
               >
                 <ArrowDownToLine className="h-3.5 w-3.5" /> Send to Back
               </button>
@@ -2921,7 +2937,7 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
                   batchSetLocked(anyUnlocked);
                   setContextMenu(null);
                 }}
-                className="flex w-full items-center gap-2 rounded px-2 py-1.5 hover:bg-[#0d99ff]"
+                className="flex w-full items-center gap-2 rounded px-2 py-1.5 hover:bg-[var(--fp-sel)] hover:text-white"
               >
                 {selection.some((s) => !layerMeta[selectionKey(s)]?.locked) ? (
                   <><Lock className="h-3.5 w-3.5" /> Lock Layer</>
@@ -2935,18 +2951,18 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
                   batchSetHidden(true);
                   setContextMenu(null);
                 }}
-                className="flex w-full items-center gap-2 rounded px-2 py-1.5 hover:bg-[#0d99ff]"
+                className="flex w-full items-center gap-2 rounded px-2 py-1.5 hover:bg-[var(--fp-sel)] hover:text-white"
               >
                 <EyeOff className="h-3.5 w-3.5" /> Hide Layer
               </button>
-              <div className="my-1 border-t border-[#3b3b45]" />
+              <div className="my-1 border-t border-[var(--fp-border)]" />
               <button
                 type="button"
                 onClick={() => {
                   void deleteSelection();
                   setContextMenu(null);
                 }}
-                className="flex w-full items-center justify-between rounded px-2 py-1.5 text-rose-300 hover:bg-rose-600 hover:text-white"
+                className="flex w-full items-center justify-between rounded px-2 py-1.5 text-[var(--badge-danger-text)] hover:bg-rose-600 hover:text-white"
               >
                 <span className="inline-flex items-center gap-2"><Trash2 className="h-3.5 w-3.5" /> Delete</span>
                 <span className="font-mono text-[10px] opacity-70">Del</span>
@@ -2961,7 +2977,7 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
                 void pasteClipboard();
                 setContextMenu(null);
               }}
-              className="flex w-full items-center justify-between rounded px-2 py-1.5 hover:bg-[#0d99ff] disabled:opacity-35"
+              className="flex w-full items-center justify-between rounded px-2 py-1.5 hover:bg-[var(--fp-sel)] hover:text-white disabled:opacity-35"
             >
               <span className="inline-flex items-center gap-2"><ClipboardPaste className="h-3.5 w-3.5" /> Paste</span>
               <span className="font-mono text-[10px] opacity-70">Ctrl+V</span>
@@ -2969,14 +2985,14 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
           )}
           {mode === 'edit' && selection.length === 0 && (
             <>
-              <div className="my-1 border-t border-[#3b3b45]" />
+              <div className="my-1 border-t border-[var(--fp-border)]" />
               <button
                 type="button"
                 onClick={() => {
                   void createTableAt(TABLE_PRESETS[activeTablePresetIdx]);
                   setContextMenu(null);
                 }}
-                className="flex w-full items-center gap-2 rounded px-2 py-1.5 hover:bg-[#0d99ff]"
+                className="flex w-full items-center gap-2 rounded px-2 py-1.5 hover:bg-[var(--fp-sel)] hover:text-white"
               >
                 <Plus className="h-3.5 w-3.5" /> Add Table Here
               </button>
@@ -2987,7 +3003,7 @@ img{width:200px;height:200px;display:block;margin:0 auto}.code{font-family:monos
                   void createFixtureFromGeo(p.kind, { x: 180, y: 100, w: p.w, h: p.h, r: 0 });
                   setContextMenu(null);
                 }}
-                className="flex w-full items-center gap-2 rounded px-2 py-1.5 hover:bg-[#0d99ff]"
+                className="flex w-full items-center gap-2 rounded px-2 py-1.5 hover:bg-[var(--fp-sel)] hover:text-white"
               >
                 <Plus className="h-3.5 w-3.5" /> Add {activeWallKind}
               </button>

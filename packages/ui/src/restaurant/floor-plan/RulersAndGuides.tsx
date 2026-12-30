@@ -51,8 +51,8 @@ export function ArtboardRulers({
         }}
         title={guidesCount > 0 ? `Clear ${guidesCount} custom guide(s)` : 'Ruler units: px (drag from rulers to add guides)'}
         style={{ width: RULER_SIZE, height: RULER_SIZE }}
-        className={`absolute top-0 left-0 z-30 flex items-center justify-center border-r border-b border-[#3a3a44] bg-[#242428] font-mono text-[8px] font-bold select-none ${
-          guidesCount > 0 ? 'cursor-pointer text-[#38bdf8] hover:bg-[#32323a]' : 'cursor-default text-zinc-500'
+        className={`absolute top-0 left-0 z-30 flex items-center justify-center border-r border-b border-[var(--fp-border)] bg-[var(--fp-panel)] font-mono text-[8px] font-bold select-none ${
+          guidesCount > 0 ? 'cursor-pointer text-sky-600 dark:text-sky-300 hover:bg-[var(--fp-hover)]' : 'cursor-default text-[var(--fp-muted)]'
         }`}
       >
         {guidesCount > 0 ? '×' : 'px'}
@@ -63,18 +63,18 @@ export function ArtboardRulers({
         onPointerDown={(e) => onStartCreateGuide('h', e)}
         title="Drag down to add a horizontal guide"
         style={{ left: RULER_SIZE, top: 0, width: scaledW, height: RULER_SIZE }}
-        className="absolute z-20 cursor-row-resize overflow-hidden border-b border-[#3a3a44] bg-[#26262b] select-none"
+        className="absolute z-20 cursor-row-resize overflow-hidden border-b border-[var(--fp-border)] bg-[var(--fp-ruler-bg)] select-none"
       >
         {hTicks.map((t) => (
           <div
             key={t.pos}
             style={{ left: t.pos * zoom }}
             className={`absolute bottom-0 border-l ${
-              t.major ? 'h-3 border-zinc-400/70' : 'h-1.5 border-zinc-500/45'
+              t.major ? 'h-3 border-[var(--fp-ruler-tick)]' : 'h-1.5 border-[var(--fp-ruler-tick)]/50'
             }`}
           >
             {t.major && (
-              <span className="absolute -top-2.5 left-0.5 font-mono text-[8px] leading-none text-zinc-400 tabular-nums">
+              <span className="absolute -top-2.5 left-0.5 font-mono text-[8px] leading-none text-[var(--fp-muted)] tabular-nums">
                 {t.pos}
               </span>
             )}
@@ -93,20 +93,20 @@ export function ArtboardRulers({
         onPointerDown={(e) => onStartCreateGuide('v', e)}
         title="Drag right to add a vertical guide"
         style={{ left: 0, top: RULER_SIZE, width: RULER_SIZE, height: scaledH }}
-        className="absolute z-20 cursor-col-resize overflow-hidden border-r border-[#3a3a44] bg-[#26262b] select-none"
+        className="absolute z-20 cursor-col-resize overflow-hidden border-r border-[var(--fp-border)] bg-[var(--fp-ruler-bg)] select-none"
       >
         {vTicks.map((t) => (
           <div
             key={t.pos}
             style={{ top: t.pos * zoom }}
             className={`absolute right-0 border-t ${
-              t.major ? 'w-3 border-zinc-400/70' : 'w-1.5 border-zinc-500/45'
+              t.major ? 'w-3 border-[var(--fp-ruler-tick)]' : 'w-1.5 border-[var(--fp-ruler-tick)]/50'
             }`}
           >
             {t.major && (
               <span
                 style={{ writingMode: 'vertical-rl' }}
-                className="absolute -left-2.5 top-0.5 rotate-180 font-mono text-[8px] leading-none text-zinc-400 tabular-nums"
+                className="absolute -left-2.5 top-0.5 rotate-180 font-mono text-[8px] leading-none text-[var(--fp-muted)] tabular-nums"
               >
                 {t.pos}
               </span>
