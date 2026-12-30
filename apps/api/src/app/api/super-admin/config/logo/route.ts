@@ -6,35 +6,13 @@ import { requireSuperAdmin } from '@/lib/auth/session';
 import { withPlatformContext } from '@/lib/db';
 import { DomainError, handleApiError } from '@/lib/api-helpers';
 import { checkRateLimit, getClientIp } from '@/lib/security';
-import { env } from '@/lib/env';
 import { writeAuditLog } from '@/lib/audit';
 import { PLATFORM_ASSET_TENANT_ID, getPlatformSettings } from '@/lib/platform-config';
-
-function detectImageType(buf: Buffer): { ext: 'png' | 'jpg' | 'webp'; mime: string } | null {
-  if (buf.length < 12) return null;
-  if (
-    buf[0] === 0x89 &&
-    buf[1] === 0x50 &&
-    buf[2] === 0x4e &&
-    buf[3] === 0x47 &&
-    buf[4] === 0x0d &&
-    buf[5] === 0x0a &&
-    buf[6] === 0x1a &&
-    buf[7] === 0x0a
-  ) {
-    return { ext: 'png', mime: 'image/png' };
-  }
-  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
-    return { ext: 'jpg', mime: 'image/jpeg' };
-  }
-  if (
-    buf.subarray(0, 4).toString('ascii') === 'RIFF' &&
-    buf.subarray(8, 12).toString('ascii') === 'WEBP'
-  ) {
-    return { ext: 'webp', mime: 'image/webp' };
-  }
-  return null;
-}
+import {
+  detectImageType,
+  isSupabaseStorageConfigured,
+  uploadImageToSupabaseBucket,
+} from '@/lib/storage';
 
 export async function POST(req: NextRequest) {
   try {
@@ -43,7 +21,7 @@ export async function POST(req: NextRequest) {
     checkRateLimit(`sa-logo-upload:${ctx.userId}`, 15, 300_000, 'Upload rate limit exceeded');
 
     const settings = await getPlatformSettings();
-    const maxBytes = (settings.max_upload_size_mb || 2) * 1024 * 1024;
+    const maxBytes = Math.min(5, settings.max_upload_size_mb || 2) * 1024 * 1024;
 
     const formData = await req.formData();
     const file = formData.get('file');
@@ -52,7 +30,7 @@ export async function POST(req: NextRequest) {
     }
     if (file.size === 0 || file.size > maxBytes) {
       throw new DomainError(
-        `Logo file must be between 1 byte and ${settings.max_upload_size_mb}MB`,
+        `Logo file must be between 1 byte and ${Math.round(maxBytes / (1024 * 1024))}MB`,
         400,
         'INVALID_FILE_SIZE'
       );
@@ -68,23 +46,14 @@ export async function POST(req: NextRequest) {
     let logoUrl = `/api/uploads/${PLATFORM_ASSET_TENANT_ID}/${filename}`;
     let storage = 'local_disk';
 
-    const { url: sbUrl, serviceRoleKey, imageBucket } = env.supabase;
-    if (sbUrl && serviceRoleKey) {
-      const objectPath = `platform/${filename}`;
-      const resp = await fetch(`${sbUrl}/storage/v1/object/${imageBucket}/${objectPath}`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${serviceRoleKey}`,
-          apikey: serviceRoleKey,
-          'Content-Type': detected.mime,
-          'x-upsert': 'false',
-        },
-        body: new Uint8Array(buffer),
+    if (isSupabaseStorageConfigured()) {
+      const uploaded = await uploadImageToSupabaseBucket({
+        objectPath: `platform/${filename}`,
+        buffer,
+        contentType: detected.mime,
+        upsert: false,
       });
-      if (!resp.ok) {
-        throw new DomainError('Supabase Storage upload failed', 502, 'STORAGE_UPLOAD_FAILED');
-      }
-      logoUrl = `${sbUrl}/storage/v1/object/public/${imageBucket}/${objectPath}`;
+      logoUrl = uploaded.publicUrl;
       storage = 'supabase_storage';
     } else {
       const uploadDir = path.resolve(/*turbopackIgnore: true*/ process.cwd(), '.data', 'uploads', PLATFORM_ASSET_TENANT_ID);

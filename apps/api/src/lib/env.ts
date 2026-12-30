@@ -33,13 +33,18 @@ export const env = {
     sandbox: (process.env.SSLCOMMERZ_SANDBOX ?? 'true') !== 'false',
   },
   supabase: {
-    url: (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').replace(/\/+$/, ''),
-    publishableKey:
+    url: (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').trim().replace(/\/+$/, ''),
+    publishableKey: (
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-      '',
-    serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? '',
-    imageBucket: process.env.SUPABASE_IMAGE_BUCKET ?? 'menu-images',
+      ''
+    ).trim(),
+    serviceRoleKey: (
+      process.env.SUPABASE_SERVICE_ROLE_KEY ||
+      process.env.SUPABASE_SECRET_KEY ||
+      ''
+    ).trim(),
+    imageBucket: (process.env.SUPABASE_IMAGE_BUCKET ?? 'menu-images').trim() || 'menu-images',
   },
   email: {
     from: process.env.EMAIL_FROM ?? 'QR Dine <no-reply@qrdine.app>',

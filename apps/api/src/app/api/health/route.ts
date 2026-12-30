@@ -8,6 +8,7 @@ import {
 import { env } from '@/lib/env';
 import { getEmailProviderStatus } from '@/lib/email/mailer';
 import { realtimeBus } from '@/lib/realtime/bus';
+import { isSupabaseStorageConfigured } from '@/lib/storage';
 
 export async function GET() {
   const started = Date.now();
@@ -33,6 +34,8 @@ export async function GET() {
       emailConfigured: emailStatus.configured,
       paymentGatewayMode: env.sslcommerz.sandbox ? 'sandbox' : 'live',
       paymentCredentialsConfigured: sslCredsConfigured,
+      storageConfigured: isSupabaseStorageConfigured(),
+      storageBucket: env.supabase.imageBucket,
       realtime: realtimeBus.getStats(),
       latencyMs: Date.now() - started,
       uptimeSeconds: Math.round(process.uptime()),

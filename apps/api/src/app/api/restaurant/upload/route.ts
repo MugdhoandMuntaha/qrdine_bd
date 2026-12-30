@@ -3,40 +3,16 @@ import fs from 'fs/promises';
 import path from 'path';
 import crypto from 'crypto';
 import { requireTenantAuth } from '@/lib/auth/session';
+import { withTenantContext } from '@/lib/db';
 import { DomainError, handleApiError } from '@/lib/api-helpers';
 import { checkRateLimit } from '@/lib/security';
 import { env } from '@/lib/env';
-
-const MAX_BYTES = 2 * 1024 * 1024; // 2MB
-
-function detectImageType(buf: Buffer): { ext: 'png' | 'jpg' | 'webp'; mime: string } | null {
-  if (buf.length < 12) return null;
-  // PNG: 89 50 4E 47 0D 0A 1A 0A
-  if (
-    buf[0] === 0x89 &&
-    buf[1] === 0x50 &&
-    buf[2] === 0x4e &&
-    buf[3] === 0x47 &&
-    buf[4] === 0x0d &&
-    buf[5] === 0x0a &&
-    buf[6] === 0x1a &&
-    buf[7] === 0x0a
-  ) {
-    return { ext: 'png', mime: 'image/png' };
-  }
-  // JPEG: FF D8 FF
-  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
-    return { ext: 'jpg', mime: 'image/jpeg' };
-  }
-  // WEBP: RIFF....WEBP
-  if (
-    buf.subarray(0, 4).toString('ascii') === 'RIFF' &&
-    buf.subarray(8, 12).toString('ascii') === 'WEBP'
-  ) {
-    return { ext: 'webp', mime: 'image/webp' };
-  }
-  return null;
-}
+import {
+  MAX_IMAGE_UPLOAD_BYTES,
+  detectImageType,
+  isSupabaseStorageConfigured,
+  uploadImageToSupabaseBucket,
+} from '@/lib/storage';
 
 export async function POST(req: NextRequest) {
   try {
@@ -48,8 +24,8 @@ export async function POST(req: NextRequest) {
     if (!(file instanceof File)) {
       throw new DomainError('Missing image file field', 400, 'MISSING_FILE');
     }
-    if (file.size === 0 || file.size > MAX_BYTES) {
-      throw new DomainError('Image file must be between 1 byte and 2MB', 400, 'INVALID_FILE_SIZE');
+    if (file.size === 0 || file.size > MAX_IMAGE_UPLOAD_BYTES) {
+      throw new DomainError('Image file must be between 1 byte and 5MB', 400, 'INVALID_FILE_SIZE');
     }
 
     const arrayBuf = await file.arrayBuffer();
@@ -64,37 +40,31 @@ export async function POST(req: NextRequest) {
     }
 
     const filename = `${crypto.randomUUID()}.${detected.ext}`;
+    const rawName = (file.name || 'Uploaded Photo').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+    const assetTitle = (rawName || 'Restaurant Photo').slice(0, 80);
 
-    // Preferred: Supabase Storage (persistent, CDN-backed) when configured server-side.
-    const { url: sbUrl, serviceRoleKey, imageBucket } = env.supabase;
-    if (sbUrl && serviceRoleKey) {
+    let url: string;
+    let storage: 'supabase' | 'local';
+    let bucket: string | undefined;
+
+    if (isSupabaseStorageConfigured()) {
       const objectPath = `${ctx.restaurantId}/${filename}`;
-      const resp = await fetch(`${sbUrl}/storage/v1/object/${imageBucket}/${objectPath}`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${serviceRoleKey}`,
-          apikey: serviceRoleKey,
-          'Content-Type': detected.mime,
-          'x-upsert': 'false',
-        },
-        body: new Uint8Array(buffer),
+      const uploaded = await uploadImageToSupabaseBucket({
+        objectPath,
+        buffer,
+        contentType: detected.mime,
+        upsert: false,
       });
-      if (!resp.ok) {
-        throw new DomainError('Image storage upload failed. Please try again.', 502, 'STORAGE_UPLOAD_FAILED');
-      }
-      return NextResponse.json(
-        {
-          ok: true,
-          url: `${sbUrl}/storage/v1/object/public/${imageBucket}/${objectPath}`,
-          mime: detected.mime,
-          sizeBytes: buffer.length,
-          storage: 'supabase',
-        },
-        { status: 201 }
-      );
-    }
-
-    if (env.nodeEnv === 'production' && process.env.ALLOW_LOCAL_UPLOADS !== 'true') {
+      url = uploaded.publicUrl;
+      bucket = uploaded.bucket;
+      storage = 'supabase';
+    } else if (env.nodeEnv !== 'production' || process.env.ALLOW_LOCAL_UPLOADS === 'true') {
+      const uploadDir = path.resolve(/*turbopackIgnore: true*/ process.cwd(), '.data', 'uploads', ctx.restaurantId);
+      await fs.mkdir(uploadDir, { recursive: true });
+      await fs.writeFile(path.join(/*turbopackIgnore: true*/ uploadDir, filename), buffer);
+      url = `/api/uploads/${ctx.restaurantId}/${filename}`;
+      storage = 'local';
+    } else {
       throw new DomainError(
         'Image storage is not configured (set NEXT_PUBLIC_SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY).',
         503,
@@ -102,17 +72,48 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const uploadDir = path.resolve(/*turbopackIgnore: true*/ process.cwd(), '.data', 'uploads', ctx.restaurantId);
-    await fs.mkdir(uploadDir, { recursive: true });
-    await fs.writeFile(path.join(/*turbopackIgnore: true*/ uploadDir, filename), buffer);
+    // Best-effort index in food_image_assets so uploads appear inside the Menu Image Library too
+    let assetId: string | null = null;
+    try {
+      const keywords = Array.from(
+        new Set(
+          assetTitle
+            .toLowerCase()
+            .replace(/[^a-z0-9\s]/g, ' ')
+            .split(/\s+/)
+            .filter((t) => t.length >= 2)
+        )
+      ).slice(0, 10);
+      assetId = await withTenantContext(ctx.restaurantId, async (db) => {
+        const { rows } = await db.query<{ id: string }>(
+          `INSERT INTO food_image_assets (
+             restaurant_id, title, normalized_keywords, category_hint,
+             image_url, source_name, license_type, alt_text, is_approved
+           ) VALUES ($1, $2, $3, 'Restaurant Uploads', $4, $5, 'merchant_uploaded', $2, TRUE)
+           RETURNING id`,
+          [
+            ctx.restaurantId,
+            assetTitle,
+            keywords,
+            url,
+            storage === 'supabase' ? `Supabase Storage (${bucket})` : 'Local Upload',
+          ]
+        );
+        return rows[0]?.id ?? null;
+      });
+    } catch {
+      // Non-fatal: the image upload itself already succeeded
+    }
 
     return NextResponse.json(
       {
         ok: true,
-        url: `/api/uploads/${ctx.restaurantId}/${filename}`,
+        url,
+        assetId,
+        bucket,
         mime: detected.mime,
         sizeBytes: buffer.length,
-        storage: 'local',
+        storage,
       },
       { status: 201 }
     );
