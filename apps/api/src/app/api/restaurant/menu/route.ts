@@ -6,6 +6,7 @@ import { handleApiError, DomainError } from '@/lib/api-helpers';
 import { assertMenuItemLimit } from '@/lib/entitlements';
 import { slugify } from '@/lib/utils';
 import { sanitizeImageUrl } from '@/lib/security';
+import { queryMenuImageLibrary } from '@/lib/menu-library';
 
 export async function GET(req: NextRequest) {
   try {
@@ -15,7 +16,15 @@ export async function GET(req: NextRequest) {
     const data = await withTenantContext(ctx.restaurantId, async (db) => {
       if (suggestQuery !== null) {
         const kw = suggestQuery.trim().toLowerCase();
-        const { rows: images } = await db.query(
+        const { rows: dbImages } = await db.query<{
+          id: string;
+          title: string;
+          category_hint: string | null;
+          image_url: string;
+          source_name: string | null;
+          license_type: string | null;
+          alt_text: string | null;
+        }>(
           `SELECT id, title, category_hint, image_url, source_name, license_type, alt_text
            FROM food_image_assets
            WHERE (restaurant_id IS NULL OR restaurant_id = $1) AND is_approved = TRUE
@@ -25,7 +34,25 @@ export async function GET(req: NextRequest) {
            ORDER BY created_at DESC LIMIT 12`,
           [ctx.restaurantId, kw]
         );
-        return { suggestions: images };
+        const libMatches = queryMenuImageLibrary({ q: kw, halalOnly: false, limit: 24 }).items;
+        const seen = new Set(dbImages.map((img) => img.image_url));
+        const merged = [
+          ...dbImages,
+          ...libMatches
+            .filter((it) => !seen.has(it.imageUrl))
+            .slice(0, 24)
+            .map((it) => ({
+              id: it.id,
+              title: it.title,
+              category_hint: it.category,
+              image_url: it.imageUrl,
+              thumb_url: it.thumbUrl,
+              source_name: it.source,
+              license_type: 'public_api_catalog',
+              alt_text: it.title,
+            })),
+        ];
+        return { suggestions: merged };
       }
 
       const canSeeCost = ctx.permissions.has('reports.cost_view') || ctx.roleCode === 'owner' || ctx.roleCode === 'manager';

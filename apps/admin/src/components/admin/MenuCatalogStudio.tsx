@@ -26,6 +26,9 @@ import {
 import { StatusBadge, orderStatusTone } from '@qrdine/ui/Badge';
 import { Modal } from '@qrdine/ui/Modal';
 import { APP_URLS } from '@qrdine/ui/urls';
+import { MenuImageLibrary, type MenuLibraryItem } from './MenuImageLibrary';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function fmt(poisha: number | string) {
   return '৳' + (Number(poisha) / 100).toLocaleString('en-BD', { minimumFractionDigits: 0 });
@@ -179,6 +182,8 @@ export function MenuCatalogStudio() {
   const [feedback, setFeedback] = useState<{ ok?: string; err?: string }>({});
 
   // View & Filter state
+  const [studioTab, setStudioTab] = useState<'menu' | 'library'>('menu');
+  const [libraryPickerOpen, setLibraryPickerOpen] = useState(false);
   const [activeCatId, setActiveCatId] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'in_stock' | 'low_stock' | 'sold_out' | 'hidden'>('all');
@@ -386,6 +391,66 @@ export function MenuCatalogStudio() {
     setNewSpiceLevel(1);
     setNewBadgeInput('');
     setNewAllergenInput('');
+  }
+
+  function openCreateDishWithLibraryImage(item: MenuLibraryItem) {
+    setEditingItemId(null);
+    setDName(item.title);
+    const matchCat = categories.find(
+      (c) =>
+        c.name.toLowerCase() === item.category.toLowerCase() ||
+        c.name.toLowerCase().includes(item.category.toLowerCase()) ||
+        item.category.toLowerCase().includes(c.name.toLowerCase())
+    );
+    setDCatId(matchCat?.id || (activeCatId !== 'all' ? activeCatId : categories[0]?.id || ''));
+    setDDesc(`${item.cuisine} · ${item.category}`);
+    setDPriceBdt('250');
+    setDCostBdt('');
+    setDPrepMins('15');
+    setDStation(item.category === 'Coffee & Tea' || item.category === 'Shakes' || item.category === 'Soft Drinks & Mocktails' || item.category === 'Cocktails & Spirits' ? 'bar' : item.category === 'Desserts' ? 'dessert' : 'kitchen');
+    setDSpicy(0);
+    setDSpiceLabel('');
+    setDDietary(item.isHalalFriendly ? ['Halal'] : []);
+    setDAllergens([]);
+    setDCustomTag(item.cuisine);
+    setDAvailability('in_stock');
+    setDSku('');
+    setDTaxExempt(false);
+    setDImageUrl(item.imageUrl);
+    setDImageUrlInput(item.imageUrl);
+    setDImageAssetId(item.assetId && UUID_RE.test(item.assetId) ? item.assetId : null);
+    setDImageDirty(true);
+    setDVariants([]);
+    setDAddons([]);
+    setImgSuggestions([]);
+    setImgQuery(item.title);
+    resetInlineCreators();
+    setStudioTab('menu');
+    setModalOpen(true);
+  }
+
+  async function assignLibraryImageToDish(dishId: string, item: MenuLibraryItem): Promise<boolean> {
+    setFeedback({});
+    const res = await fetch('/api/restaurant/menu', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id: dishId,
+        imageUrl: item.imageUrl,
+        imageAssetId: item.assetId && UUID_RE.test(item.assetId) ? item.assetId : null,
+        approveImage: true,
+      }),
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      setFeedback({ err: d.error || 'Could not apply image to dish.' });
+      return false;
+    }
+    setItems((prev) =>
+      prev.map((it) => (it.id === dishId ? { ...it, image_url: item.imageUrl } : it))
+    );
+    flashOk('Applied real photo to dish.');
+    return true;
   }
 
   function openCreateDish() {
@@ -913,6 +978,64 @@ export function MenuCatalogStudio() {
 
   return (
     <div className="space-y-5">
+      {/* Studio Mode Switch: My Menu | 1,200+ Real Image Library */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] p-1">
+          <button
+            type="button"
+            onClick={() => setStudioTab('menu')}
+            className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold transition ${
+              studioTab === 'menu'
+                ? 'bg-[var(--accent-fill)] text-white shadow-xs'
+                : 'text-[var(--label-2)] hover:text-[var(--label)]'
+            }`}
+          >
+            <UtensilsCrossed className="h-3.5 w-3.5" />
+            My Menu ({items.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setStudioTab('library')}
+            className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold transition ${
+              studioTab === 'library'
+                ? 'bg-[var(--accent-fill)] text-white shadow-xs'
+                : 'text-[var(--label-2)] hover:text-[var(--label)]'
+            }`}
+          >
+            <ImageIcon className="h-3.5 w-3.5" />
+            Menu Image Library (1,200+)
+          </button>
+        </div>
+
+        {studioTab === 'library' && (
+          <button
+            type="button"
+            onClick={() => {
+              setStudioTab('menu');
+              openCreateDish();
+            }}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-3.5 text-xs font-semibold text-[var(--label)] hover:bg-[var(--fill-2)]/55"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Blank Dish
+          </button>
+        )}
+      </div>
+
+      {studioTab === 'library' ? (
+        <MenuImageLibrary
+          mode="browse"
+          dishes={items.map((it) => ({
+            id: it.id,
+            name: it.name,
+            category_id: it.category_id,
+            image_url: it.image_url,
+          }))}
+          onCreateDishWithImage={openCreateDishWithLibraryImage}
+          onAssignToDish={assignLibraryImageToDish}
+        />
+      ) : (
+      <>
       {/* Compact KPI Strip */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="rounded-xl border border-[var(--separator)] bg-[var(--bg-cell)] px-4 py-3.5">
@@ -2256,7 +2379,7 @@ export function MenuCatalogStudio() {
               <input
                 value={imgQuery}
                 onChange={(e) => setImgQuery(e.target.value)}
-                placeholder="Search approved photo library..."
+                placeholder="Search 1,200+ real food & drink photos..."
                 className="h-8 flex-1 rounded-lg border border-[var(--separator)] bg-[var(--bg-cell)] px-2.5 text-xs"
               />
               <button
@@ -2266,6 +2389,14 @@ export function MenuCatalogStudio() {
               >
                 Suggest
               </button>
+              <button
+                type="button"
+                onClick={() => setLibraryPickerOpen(true)}
+                className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-[var(--accent-fill)] px-3 text-xs font-semibold text-white hover:brightness-105"
+              >
+                <ImageIcon className="h-3.5 w-3.5" />
+                Browse 1,200+
+              </button>
             </div>
             {imgSuggestions.length > 0 && (
               <div className="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-6">
@@ -2273,16 +2404,18 @@ export function MenuCatalogStudio() {
                   <button
                     key={sg.id}
                     type="button"
+                    title={sg.title}
                     onClick={() => {
                       setDImageUrl(sg.image_url);
-                      setDImageAssetId(sg.id);
+                      setDImageUrlInput(sg.image_url);
+                      setDImageAssetId(UUID_RE.test(sg.id) ? sg.id : null);
                       setDImageDirty(true);
                     }}
                     className={`overflow-hidden rounded-lg border-2 ${
                       dImageUrl === sg.image_url ? 'border-[var(--accent)]' : 'border-transparent'
                     }`}
                   >
-                    <img src={sg.image_url} alt={sg.alt_text} className="h-12 w-full object-cover" />
+                    <img src={sg.image_url} alt={sg.alt_text} loading="lazy" className="h-12 w-full object-cover" />
                   </button>
                 ))}
               </div>
@@ -2386,6 +2519,30 @@ export function MenuCatalogStudio() {
             </button>
           </div>
         </form>
+      </Modal>
+      </>
+      )}
+
+      {/* 1,200+ Real Menu Photo Picker Modal */}
+      <Modal
+        open={libraryPickerOpen}
+        onClose={() => setLibraryPickerOpen(false)}
+        title="Menu Image Library (1,200+ Real Photos)"
+        subtitle="Click any real dish or drink photo to apply it to this menu item."
+        maxWidth="max-w-5xl"
+      >
+        <MenuImageLibrary
+          mode="picker"
+          initialQuery={dName.trim()}
+          selectedImageUrl={dImageUrl}
+          onPickImage={(item) => {
+            setDImageUrl(item.imageUrl);
+            setDImageUrlInput(item.imageUrl);
+            setDImageAssetId(item.assetId && UUID_RE.test(item.assetId) ? item.assetId : null);
+            setDImageDirty(true);
+            setLibraryPickerOpen(false);
+          }}
+        />
       </Modal>
     </div>
   );
