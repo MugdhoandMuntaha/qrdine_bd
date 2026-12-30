@@ -450,10 +450,12 @@ export class ThreeGameEngine {
 
     this.scene.traverse((obj) => {
       if (obj instanceof THREE.Mesh) {
-        obj.geometry?.dispose();
+        if (obj.geometry && !obj.geometry.userData?.cached) {
+          obj.geometry.dispose();
+        }
         const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
         for (const mat of mats) {
-          if (!mat) continue;
+          if (!mat || mat.userData?.cached) continue;
           const std = mat as THREE.MeshStandardMaterial;
           if (std.map && !std.map.userData?.cached) {
             std.map.dispose();

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {
   getClothBumpTexture,
   getGoalkeeperJerseyTexture,
@@ -52,25 +53,30 @@ export function buildRealisticPlayerRig(): RealisticPlayerRig {
 
   const clothBump = getClothBumpTexture();
 
-  const torsoMat = new THREE.MeshStandardMaterial({
-    roughness: 0.68,
-    metalness: 0.04,
+  const torsoMat = new THREE.MeshPhysicalMaterial({
+    roughness: 0.72,
+    metalness: 0.02,
+    sheen: 0.45,
+    sheenRoughness: 0.75,
+    bumpMap: clothBump,
+    bumpScale: 0.014,
+  });
+  const sleeveMat = new THREE.MeshPhysicalMaterial({
+    roughness: 0.72,
+    metalness: 0.02,
+    sheen: 0.45,
+    sheenRoughness: 0.75,
     bumpMap: clothBump,
     bumpScale: 0.012,
   });
-  const sleeveMat = new THREE.MeshStandardMaterial({
-    roughness: 0.68,
-    metalness: 0.04,
-    bumpMap: clothBump,
-    bumpScale: 0.01,
-  });
   const cuffMat = new THREE.MeshStandardMaterial({ roughness: 0.65, metalness: 0.05 });
   const collarMat = new THREE.MeshStandardMaterial({ roughness: 0.58, metalness: 0.06 });
-  const shortsMat = new THREE.MeshStandardMaterial({
-    roughness: 0.7,
-    metalness: 0.04,
+  const shortsMat = new THREE.MeshPhysicalMaterial({
+    roughness: 0.74,
+    metalness: 0.02,
+    sheen: 0.35,
     bumpMap: clothBump,
-    bumpScale: 0.01,
+    bumpScale: 0.012,
   });
   const socksMat = new THREE.MeshStandardMaterial({
     roughness: 0.78,
@@ -81,7 +87,12 @@ export function buildRealisticPlayerRig(): RealisticPlayerRig {
   const skinMat = new THREE.MeshStandardMaterial({ roughness: 0.52, metalness: 0.02 });
   const headMat = new THREE.MeshStandardMaterial({ roughness: 0.52, metalness: 0.02 });
   const hairMat = new THREE.MeshStandardMaterial({ roughness: 0.82, metalness: 0.03 });
-  const cleatsMat = new THREE.MeshStandardMaterial({ roughness: 0.28, metalness: 0.35 });
+  const cleatsMat = new THREE.MeshPhysicalMaterial({
+    roughness: 0.24,
+    metalness: 0.28,
+    clearcoat: 0.58,
+    clearcoatRoughness: 0.22,
+  });
   const soleMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3, metalness: 0.6 });
   const studMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.25, metalness: 0.8 });
 
@@ -218,7 +229,7 @@ export function buildRealisticPlayerRig(): RealisticPlayerRig {
       metalness: 0.08,
     });
     gloveMats.push(gMat);
-    const glove = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.145, 0.065), gMat);
+    const glove = new THREE.Mesh(new RoundedBoxGeometry(0.118, 0.15, 0.068, 3, 0.022), gMat);
     glove.position.set(0, -0.33, 0);
     glove.visible = false;
     glove.castShadow = true;
@@ -299,7 +310,7 @@ export function buildRealisticPlayerRig(): RealisticPlayerRig {
     bootGroup.position.set(0, -0.42, 0.045);
     kneePivot.add(bootGroup);
 
-    const bootUpper = new THREE.Mesh(new THREE.BoxGeometry(0.108, 0.082, 0.23), cleatsMat);
+    const bootUpper = new THREE.Mesh(new RoundedBoxGeometry(0.11, 0.086, 0.235, 3, 0.024), cleatsMat);
     bootUpper.castShadow = true;
     const toeBox = new THREE.Mesh(new THREE.SphereGeometry(0.056, 12, 8), cleatsMat);
     toeBox.scale.set(0.95, 0.7, 1.25);
