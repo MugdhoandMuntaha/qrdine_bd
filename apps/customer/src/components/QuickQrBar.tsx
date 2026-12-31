@@ -80,23 +80,23 @@ export function QuickQrBar() {
       {lastRest && lastHref && (
         <Link
           href={lastHref}
-          className="flex min-h-[72px] items-center justify-between gap-3 rounded-[26px] border border-white/14 bg-[#530901] px-5 py-3.5 text-white transition hover:bg-[#5e0b02] active:scale-[0.99]"
+          className="flex min-h-[72px] items-center justify-between gap-3 rounded-[26px] bg-[#DE950C] px-5 py-3.5 text-black transition active:scale-[0.99]"
         >
           <div className="flex min-w-0 items-center gap-3.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FF943B]/18 text-[#FF943B]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black/12 text-black">
               <UtensilsCrossed className="h-4.5 w-4.5" strokeWidth={2.2} />
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-white/65">
+              <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-black/65">
                 Continue Ordering
               </p>
-              <p className="truncate text-[16px] font-bold leading-tight text-white">
+              <p className="truncate text-[16px] font-bold leading-tight text-black">
                 {lastRest.name}
                 {lastRest.tableNumber ? ` · Table ${lastRest.tableNumber}` : ''}
               </p>
             </div>
           </div>
-          <span className="fd-pill-orange shrink-0 px-4 py-2 text-[13px]">
+          <span className="fd-pill-white shrink-0 px-4 py-2 text-[13px]">
             Resume
             <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.4} />
           </span>

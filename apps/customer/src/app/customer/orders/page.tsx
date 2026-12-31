@@ -653,28 +653,28 @@ export default function CustomerOrdersPage() {
       />
 
       <main className="mx-auto max-w-[520px] space-y-5 px-4 pt-2 md:max-w-[720px]">
-        {/* 30% Secondary Identity Summary Card + 10% Accent Badge */}
-        <section className="fd-card-maroon flex flex-wrap items-center justify-between gap-3 p-5">
+        {/* Mustard Gold Identity Summary Card */}
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-[30px] bg-[#DE950C] p-5 text-black">
           <div className="flex min-w-0 items-center gap-3.5">
-            <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-full bg-[#FF943B] font-display text-[24px] leading-none text-black">
+            <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-full bg-black font-display text-[24px] leading-none text-[#FF943B]">
               {(fullName || profile?.identity?.email || 'U').charAt(0).toUpperCase()}
             </div>
             <div className="min-w-0">
-              <p className="truncate text-[19px] font-bold leading-tight text-white">
+              <p className="truncate text-[19px] font-bold leading-tight text-black">
                 {fullName || 'QR Dine Guest'}
               </p>
-              <div className="truncate text-[13px] font-medium text-white/75">
+              <div className="truncate text-[13px] font-medium text-black/75">
                 {profile?.identity?.email ? (
                   <a
                     href={`mailto:${profile.identity.email}`}
-                    className="underline-offset-2 hover:text-[#FF943B] hover:underline"
+                    className="underline-offset-2 hover:underline"
                   >
                     {profile.identity.email}
                   </a>
                 ) : profile?.identity?.phone ? (
                   <a
                     href={`tel:${profile.identity.phone.replace(/\s+/g, '')}`}
-                    className="underline-offset-2 hover:text-[#FF943B] hover:underline"
+                    className="underline-offset-2 hover:underline"
                   >
                     {profile.identity.phone}
                   </a>
@@ -684,34 +684,34 @@ export default function CustomerOrdersPage() {
           </div>
           <span
             className={`rounded-full px-3 py-1 text-[12px] font-bold ${
-              verified ? 'bg-[#FF943B] text-black' : 'border border-white/20 bg-white/10 text-white'
+              verified ? 'bg-black text-white' : 'bg-white text-black'
             }`}
           >
             {verified ? 'Verified' : 'Unverified Email'}
           </span>
         </section>
 
-        {/* 30% Secondary Shortcut Card to Last Restaurant + 10% Accent Action */}
+        {/* Cobalt Blue Shortcut to Last Restaurant */}
         {lastRest && lastHref && (
           <Link
             href={lastHref}
-            className="fd-card-maroon flex min-h-[68px] items-center justify-between gap-3 px-5 py-3 transition hover:bg-white/[0.04] active:scale-[0.99]"
+            className="flex min-h-[68px] items-center justify-between gap-3 rounded-[26px] bg-[#0C8FDE] px-5 py-3 text-black transition active:scale-[0.99]"
           >
             <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FF943B]/18 text-[#FF943B]">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black/14 text-black">
                 <UtensilsCrossed className="h-4.5 w-4.5" strokeWidth={2.2} />
               </div>
               <div className="min-w-0">
-                <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-white/65">
+                <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-black/65">
                   Return To Menu
                 </p>
-                <p className="truncate text-[15px] font-bold text-white">
+                <p className="truncate text-[15px] font-bold text-black">
                   {lastRest.name}
                   {lastRest.tableNumber ? ` · Table ${lastRest.tableNumber}` : ''}
                 </p>
               </div>
             </div>
-            <span className="fd-pill-orange shrink-0 px-4 py-2 text-[12px]">
+            <span className="fd-pill-white shrink-0 px-4 py-2 text-[12px]">
               Open
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.4} />
             </span>

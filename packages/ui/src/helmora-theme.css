@@ -88,12 +88,6 @@
   --accent: #3d6b12;
   --accent-fill: #16181d;
   --accent-fill-text: #ffffff;
-
-  /* 60-30-10 Color Rule tokens (Helmora Light) */
-  --color-60: var(--hm-bg);
-  --color-30: var(--hm-surface);
-  --color-10: var(--hm-brand);
-  --color-10-ink: #ffffff;
   --accent-hover: #26282d;
   --accent-text: #32580f;
   --accent-soft: #ecfabd;
@@ -214,12 +208,6 @@
   --label-4: #24262c;
   --placeholder: #858990;
   --separator: #24262c;
-
-  /* 60-30-10 Color Rule tokens (Helmora Dark) */
-  --color-60: var(--hm-bg);
-  --color-30: var(--hm-surface);
-  --color-10: var(--hm-brand);
-  --color-10-ink: #ffffff;
 
   --fill: #202125;
   --fill-2: #16181d;

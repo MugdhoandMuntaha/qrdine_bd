@@ -92,32 +92,32 @@ export default function CustomerHomePage() {
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="flex flex-col justify-between rounded-[28px] border border-white/14 bg-[#530901]/90 p-5 text-white">
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FF943B]/18 text-[#FF943B]">
+            <div className="flex flex-col justify-between rounded-[28px] bg-[#DE950C] p-5 text-black">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-black/14">
                 <QrCode className="h-5 w-5" strokeWidth={2.3} />
               </div>
               <div className="mt-5">
                 <h3 className="text-[19px] font-bold leading-tight">Scan Table QR</h3>
-                <p className="mt-1.5 text-[13.5px] font-medium leading-snug text-white/80">
+                <p className="mt-1.5 text-[13.5px] font-medium leading-snug text-black/80">
                   Point your phone camera or our scanner at the QR code placed on your restaurant table.
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-col justify-between rounded-[28px] border border-white/14 bg-[#530901]/90 p-5 text-white">
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FF943B]/18 text-[#FF943B]">
+            <div className="flex flex-col justify-between rounded-[28px] bg-[#0C8FDE] p-5 text-black">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-black/14">
                 <UtensilsCrossed className="h-5 w-5" strokeWidth={2.3} />
               </div>
               <div className="mt-5">
                 <h3 className="text-[19px] font-bold leading-tight">Explore Their Menu</h3>
-                <p className="mt-1.5 text-[13.5px] font-medium leading-snug text-white/80">
+                <p className="mt-1.5 text-[13.5px] font-medium leading-snug text-black/80">
                   That restaurant&apos;s own menu, dishes, prices, and selected storefront theme load automatically.
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-col justify-between rounded-[28px] border border-white/14 bg-[#530901]/90 p-5 text-white">
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FF943B]/18 text-[#FF943B]">
+            <div className="flex flex-col justify-between rounded-[28px] bg-[#7F2A20] p-5 text-white">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FF943B] text-black">
                 <BellRing className="h-5 w-5" strokeWidth={2.3} />
               </div>
               <div className="mt-5">
@@ -160,8 +160,10 @@ export default function CustomerHomePage() {
                 href={game.href}
                 className="group flex flex-col overflow-hidden rounded-[26px] border border-white/14 bg-[#530901]/85 shadow-xl transition hover:-translate-y-1 hover:border-[#FF943B]/60"
               >
-                <div className="relative flex h-[112px] items-center justify-center border-b border-white/10 bg-[#7F2A20]/55">
-                  <span className="text-[46px] drop-shadow-sm transition group-hover:scale-110">
+                <div
+                  className={`relative flex h-[112px] items-center justify-center bg-gradient-to-br ${game.accentGradient}`}
+                >
+                  <span className="text-[46px] drop-shadow-lg transition group-hover:scale-110">
                     {game.emoji}
                   </span>
                   <span className="absolute left-3 top-3 rounded-full bg-black/45 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.04em] text-white backdrop-blur-sm">
