@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
+import { readLastRestaurantMenuHref } from '@/lib/lastRestaurant';
 import { useCustomerTheme, type CustomerThemeKey } from '@/lib/theme';
 
 export function MobileMenuButton({
@@ -27,6 +28,12 @@ export function MobileMenuButton({
 }) {
   const activeTheme = useCustomerTheme(theme);
   const [open, setOpen] = useState(false);
+  const [brandHref, setBrandHref] = useState('/');
+
+  useEffect(() => {
+    const href = readLastRestaurantMenuHref('');
+    setBrandHref(href || '/');
+  }, [open]);
 
   const isCrispy = activeTheme === 'crispy_flame_cream';
   const isFresh = activeTheme === 'fresh_market_green';
@@ -97,10 +104,10 @@ export function MobileMenuButton({
             <div className="space-y-5">
               <div className="flex items-center justify-between border-b border-current/12 pb-4">
                 <Link
-                  href="/"
+                  href={brandHref}
                   onClick={() => setOpen(false)}
                   className="flex items-center gap-2.5"
-                  aria-label="QR Dine Home"
+                  aria-label={brandHref !== '/' ? 'Back to Restaurant Menu' : 'QR Dine Home'}
                 >
                   <BrandMark
                     className={`h-8 w-8 ${

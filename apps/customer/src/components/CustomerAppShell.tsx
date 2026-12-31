@@ -17,11 +17,13 @@ import {
 import { BrandMark } from '@/components/BrandMark';
 import { TierBadge } from '@/components/TierBadge';
 import { useCustomerTheme } from '@/lib/theme';
+import { readLastRestaurantMenuHref } from '@/lib/lastRestaurant';
 import { throttle } from '@/lib/hooks';
 
 const SCROLL_STORAGE_KEY = 'qrdine_scroll_positions_v1';
 
 const CHROMELESS_PREFIXES = [
+  '/q/',
   '/login',
   '/register',
   '/forgot-password',
@@ -76,7 +78,7 @@ export function CustomerAppShell({ children }: { children: React.ReactNode }) {
   const searchParams = useSearchParams();
   const theme = useCustomerTheme();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [lastSlug, setLastSlug] = useState<string | null>(null);
+  const [menuHref, setMenuHref] = useState('/scan');
   const [bagCount, setBagCount] = useState(0);
   const [memberPoints, setMemberPoints] = useState(0);
   const isPopNavigationRef = useRef(false);
@@ -147,13 +149,14 @@ export function CustomerAppShell({ children }: { children: React.ReactNode }) {
     if (typeof window === 'undefined') return;
     const syncLocalContext = () => {
       try {
-        const last = JSON.parse(window.localStorage.getItem('qrdine_last_restaurant') || 'null') as {
-          slug?: string;
-        } | null;
-        if (last?.slug) setLastSlug(last.slug);
-        else if (pathname.startsWith('/r/')) {
+        const storedHref = readLastRestaurantMenuHref('');
+        if (storedHref) {
+          setMenuHref(storedHref);
+        } else if (pathname.startsWith('/r/')) {
           const seg = pathname.split('/')[2];
-          if (seg) setLastSlug(seg);
+          if (seg) setMenuHref(`/r/${encodeURIComponent(seg)}`);
+        } else {
+          setMenuHref('/scan');
         }
 
         const cartRaw = window.localStorage.getItem('qrdine_active_bag_count');
@@ -176,7 +179,6 @@ export function CustomerAppShell({ children }: { children: React.ReactNode }) {
   }, [pathname]);
 
   const showNav = shouldShowPersistentNav(pathname);
-  const menuHref = lastSlug ? `/r/${encodeURIComponent(lastSlug)}` : '/scan';
 
   const isCrispy = theme === 'crispy_flame_cream';
   const isFresh = theme === 'fresh_market_green';
@@ -193,19 +195,19 @@ export function CustomerAppShell({ children }: { children: React.ReactNode }) {
   const navItems: NavItem[] = useMemo(
     () => [
       {
-        id: 'home',
-        label: 'Home',
-        href: '/',
-        icon: Home,
-        active: pathname === '/',
-      },
-      {
         id: 'menu',
         label: 'Menu',
         href: menuHref,
         icon: UtensilsCrossed,
         active: pathname.startsWith('/r/'),
         badge: bagCount > 0 ? bagCount : undefined,
+      },
+      {
+        id: 'games',
+        label: 'Games',
+        href: '/games',
+        icon: Gamepad2,
+        active: pathname.startsWith('/games'),
       },
       {
         id: 'scan',
@@ -234,13 +236,17 @@ export function CustomerAppShell({ children }: { children: React.ReactNode }) {
 
   const sideExtraItems: NavItem[] = useMemo(
     () => [
-      {
-        id: 'games',
-        label: '3D Arcade',
-        href: '/games',
-        icon: Gamepad2,
-        active: pathname.startsWith('/games'),
-      },
+      ...(menuHref === '/scan'
+        ? [
+            {
+              id: 'home',
+              label: 'Home',
+              href: '/',
+              icon: Home,
+              active: pathname === '/',
+            },
+          ]
+        : []),
       {
         id: 'onboarding',
         label: 'Preferences',
@@ -249,7 +255,7 @@ export function CustomerAppShell({ children }: { children: React.ReactNode }) {
         active: pathname.startsWith('/onboarding'),
       },
     ],
-    [pathname]
+    [pathname, menuHref]
   );
 
   if (!showNav) {
@@ -321,7 +327,7 @@ export function CustomerAppShell({ children }: { children: React.ReactNode }) {
       >
         <div className="flex flex-col gap-5 p-3">
           <div className="flex items-center justify-between gap-2 px-1 pt-1">
-            <Link href="/" className="flex items-center gap-2.5 overflow-hidden">
+            <Link href={menuHref !== '/scan' ? menuHref : '/'} className="flex items-center gap-2.5 overflow-hidden">
               <BrandMark className={`${brandIconCls} shrink-0`} />
               {!sidebarCollapsed && (
                 <span className="truncate font-display text-[19px] tracking-[0.02em]">

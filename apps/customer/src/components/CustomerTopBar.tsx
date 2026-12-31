@@ -1,10 +1,11 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
 import { MobileMenuButton } from '@/components/MobileMenuDrawer';
+import { readLastRestaurantMenuHref } from '@/lib/lastRestaurant';
 import { useCustomerTheme, type CustomerThemeKey } from '@/lib/theme';
 
 export function CustomerTopBar({
@@ -21,6 +22,17 @@ export function CustomerTopBar({
   theme?: CustomerThemeKey;
 }) {
   const activeTheme = useCustomerTheme(theme);
+  const [activeMenuHref, setActiveMenuHref] = useState<string | null>(null);
+
+  useEffect(() => {
+    const href = readLastRestaurantMenuHref('');
+    setActiveMenuHref(href || null);
+  }, []);
+
+  const resolvedBackHref = backHref === '/' && activeMenuHref ? activeMenuHref : backHref;
+  const resolvedBackLabel =
+    backHref === '/' && activeMenuHref ? 'Back to Menu' : backLabel;
+  const resolvedLogoHref = activeMenuHref || '/';
   const isCrispy = activeTheme === 'crispy_flame_cream';
   const isFresh = activeTheme === 'fresh_market_green';
 
@@ -52,12 +64,16 @@ export function CustomerTopBar({
     <header className={headerCls}>
       <div className="mx-auto flex h-[64px] max-w-[520px] items-center justify-between gap-3 px-4 md:max-w-[920px]">
         <div className="flex shrink-0 items-center">
-          {backHref ? (
-            <Link href={backHref} aria-label={backLabel} className={iconCls}>
+          {resolvedBackHref ? (
+            <Link href={resolvedBackHref} aria-label={resolvedBackLabel} className={iconCls}>
               <ArrowLeft className="h-5 w-5" strokeWidth={2.2} />
             </Link>
           ) : (
-            <Link href="/" className="flex items-center gap-2" aria-label="QR Dine Home">
+            <Link
+              href={resolvedLogoHref}
+              className="flex items-center gap-2"
+              aria-label={activeMenuHref ? 'Back to Restaurant Menu' : 'QR Dine Home'}
+            >
               <BrandMark className={brandTint} />
             </Link>
           )}
