@@ -32,7 +32,7 @@ export default async function MaintenancePage() {
   const state = await fetchMaintenanceState();
 
   return (
-    <div className="ct-shell ct-themed-surface flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col bg-[#6D0D02] text-white">
       <CustomerTopBar backHref="/" backLabel="Home" title="Service Status" />
 
       <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col justify-center px-4 py-10">

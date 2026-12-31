@@ -7,7 +7,7 @@ import { GAME_CATALOG } from '@/components/games/gameCatalog';
 
 export default function CustomerHomePage() {
   return (
-    <div className="ct-shell ct-themed-surface min-h-screen overflow-x-clip pb-16">
+    <div className="min-h-screen overflow-x-clip bg-[#6D0D02] pb-28 text-white">
       {/* Top Brand & Account Bar */}
       <header className="mx-auto flex h-[68px] max-w-[520px] items-center justify-between px-5 pt-2 md:max-w-[980px]">
         <Link href="/" className="flex items-center gap-2.5" aria-label="QR Dine Home">
@@ -18,7 +18,7 @@ export default function CustomerHomePage() {
         </Link>
 
         <div className="flex items-center gap-2.5">
-          <MobileMenuButton />
+          <MobileMenuButton theme="food_pop_maroon" />
         </div>
       </header>
 
