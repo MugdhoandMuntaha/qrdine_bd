@@ -576,35 +576,106 @@ body {
     color: var(--ct-accent);
   }
 
-  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .text-white:not(.bg-\[\#E3430C\]):not(.fd-pill-white):not(.bg-\[\#DE950C\] *),
-  [data-customer-theme='fresh_market_green'] .ct-themed-surface .text-white:not(.bg-\[\#03A601\]):not(.fd-pill-white):not(.bg-\[\#DE950C\] *) {
+  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .bg-\[\#FF943B\],
+  [data-customer-theme='fresh_market_green'] .ct-themed-surface .bg-\[\#FF943B\] {
+    background-color: var(--ct-accent);
+    color: var(--ct-accent-ink);
+  }
+
+  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .bg-\[\#dc2626\],
+  [data-customer-theme='fresh_market_green'] .ct-themed-surface .bg-\[\#dc2626\],
+  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .bg-red-600,
+  [data-customer-theme='fresh_market_green'] .ct-themed-surface .bg-red-600 {
+    color: #ffffff;
+  }
+
+  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .text-white:not(.bg-\[\#E3430C\]):not(.bg-\[\#dc2626\]):not(.bg-red-600):not(.fd-pill-white):not(.bg-\[\#DE950C\] *):not(.bg-\[\#FF943B\]),
+  [data-customer-theme='fresh_market_green'] .ct-themed-surface .text-white:not(.bg-\[\#03A601\]):not(.bg-\[\#dc2626\]):not(.bg-red-600):not(.fd-pill-white):not(.bg-\[\#DE950C\] *):not(.bg-\[\#FF943B\]) {
     color: var(--ct-text);
   }
 
-  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .text-white\/75,
-  [data-customer-theme='fresh_market_green'] .ct-themed-surface .text-white\/75,
-  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .text-white\/70,
-  [data-customer-theme='fresh_market_green'] .ct-themed-surface .text-white\/70,
-  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .text-white\/65,
-  [data-customer-theme='fresh_market_green'] .ct-themed-surface .text-white\/65,
-  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .text-white\/60,
-  [data-customer-theme='fresh_market_green'] .ct-themed-surface .text-white\/60 {
+  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .text-white\/95:not(.bg-\[\#DE950C\] *),
+  [data-customer-theme='fresh_market_green'] .ct-themed-surface .text-white\/95:not(.bg-\[\#DE950C\] *),
+  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .text-white\/90:not(.bg-\[\#DE950C\] *),
+  [data-customer-theme='fresh_market_green'] .ct-themed-surface .text-white\/90:not(.bg-\[\#DE950C\] *),
+  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .text-white\/85:not(.bg-\[\#DE950C\] *),
+  [data-customer-theme='fresh_market_green'] .ct-themed-surface .text-white\/85:not(.bg-\[\#DE950C\] *),
+  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .text-white\/80:not(.bg-\[\#DE950C\] *),
+  [data-customer-theme='fresh_market_green'] .ct-themed-surface .text-white\/80:not(.bg-\[\#DE950C\] *) {
+    color: var(--ct-text);
+  }
+
+  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .text-white\/75:not(.bg-\[\#DE950C\] *),
+  [data-customer-theme='fresh_market_green'] .ct-themed-surface .text-white\/75:not(.bg-\[\#DE950C\] *),
+  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .text-white\/70:not(.bg-\[\#DE950C\] *),
+  [data-customer-theme='fresh_market_green'] .ct-themed-surface .text-white\/70:not(.bg-\[\#DE950C\] *),
+  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .text-white\/65:not(.bg-\[\#DE950C\] *),
+  [data-customer-theme='fresh_market_green'] .ct-themed-surface .text-white\/65:not(.bg-\[\#DE950C\] *),
+  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .text-white\/60:not(.bg-\[\#DE950C\] *),
+  [data-customer-theme='fresh_market_green'] .ct-themed-surface .text-white\/60:not(.bg-\[\#DE950C\] *),
+  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .text-white\/55:not(.bg-\[\#DE950C\] *),
+  [data-customer-theme='fresh_market_green'] .ct-themed-surface .text-white\/55:not(.bg-\[\#DE950C\] *),
+  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .text-white\/50:not(.bg-\[\#DE950C\] *),
+  [data-customer-theme='fresh_market_green'] .ct-themed-surface .text-white\/50:not(.bg-\[\#DE950C\] *),
+  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .text-white\/45:not(.bg-\[\#DE950C\] *),
+  [data-customer-theme='fresh_market_green'] .ct-themed-surface .text-white\/45:not(.bg-\[\#DE950C\] *),
+  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .text-white\/40:not(.bg-\[\#DE950C\] *),
+  [data-customer-theme='fresh_market_green'] .ct-themed-surface .text-white\/40:not(.bg-\[\#DE950C\] *) {
     color: var(--ct-muted);
   }
 
+  /* High-contrast status text overrides on light themes */
+  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .text-red-200,
+  [data-customer-theme='fresh_market_green'] .ct-themed-surface .text-red-200,
+  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .text-red-300,
+  [data-customer-theme='fresh_market_green'] .ct-themed-surface .text-red-300,
+  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .text-red-400,
+  [data-customer-theme='fresh_market_green'] .ct-themed-surface .text-red-400 {
+    color: #b91c1c;
+  }
+
+  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .text-emerald-300,
+  [data-customer-theme='fresh_market_green'] .ct-themed-surface .text-emerald-300,
+  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .text-emerald-400,
+  [data-customer-theme='fresh_market_green'] .ct-themed-surface .text-emerald-400 {
+    color: #15803d;
+  }
+
+  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .text-amber-300,
+  [data-customer-theme='fresh_market_green'] .ct-themed-surface .text-amber-300 {
+    color: #b45309;
+  }
+
+  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .text-sky-300,
+  [data-customer-theme='fresh_market_green'] .ct-themed-surface .text-sky-300 {
+    color: #0369a1;
+  }
+
+  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .border-white\/10,
+  [data-customer-theme='fresh_market_green'] .ct-themed-surface .border-white\/10,
   [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .border-white\/12,
   [data-customer-theme='fresh_market_green'] .ct-themed-surface .border-white\/12,
   [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .border-white\/14,
   [data-customer-theme='fresh_market_green'] .ct-themed-surface .border-white\/14,
   [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .border-white\/15,
   [data-customer-theme='fresh_market_green'] .ct-themed-surface .border-white\/15,
+  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .border-white\/20,
+  [data-customer-theme='fresh_market_green'] .ct-themed-surface .border-white\/20,
+  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .border-white\/25,
+  [data-customer-theme='fresh_market_green'] .ct-themed-surface .border-white\/25,
   [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .divide-white\/12 > :not(:first-child),
   [data-customer-theme='fresh_market_green'] .ct-themed-surface .divide-white\/12 > :not(:first-child) {
     border-color: var(--ct-border);
   }
 
+  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .bg-white\/5,
+  [data-customer-theme='fresh_market_green'] .ct-themed-surface .bg-white\/5,
   [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .bg-white\/10,
-  [data-customer-theme='fresh_market_green'] .ct-themed-surface .bg-white\/10 {
+  [data-customer-theme='fresh_market_green'] .ct-themed-surface .bg-white\/10,
+  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .bg-white\/15,
+  [data-customer-theme='fresh_market_green'] .ct-themed-surface .bg-white\/15,
+  [data-customer-theme='crispy_flame_cream'] .ct-themed-surface .bg-white\/20,
+  [data-customer-theme='fresh_market_green'] .ct-themed-surface .bg-white\/20 {
     background-color: var(--ct-surface-2);
   }
 

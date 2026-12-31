@@ -204,14 +204,22 @@ export default function CustomerOnboardingPage() {
         </section>
 
         {errorMsg && (
-          <div className="rounded-2xl border border-red-400/40 bg-red-500/15 px-4 py-3 text-[13px] font-medium text-red-200">
+          <div
+            className={`rounded-2xl border px-4 py-3 text-[13px] font-medium ${
+              isCrispy || isFresh
+                ? 'border-red-300 bg-red-50 text-red-800'
+                : 'border-red-400/40 bg-red-500/15 text-red-200'
+            }`}
+          >
             {errorMsg}
           </div>
         )}
 
         {doneMessage ? (
           <section className={`rounded-[24px] p-6 text-center sm:p-8 ${cardCls}`}>
-            <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-400" />
+            <CheckCircle2
+              className={`mx-auto h-12 w-12 ${isCrispy || isFresh ? 'text-emerald-600' : 'text-emerald-400'}`}
+            />
             <h2 className="mt-3 text-[22px] font-bold">You&apos;re All Set!</h2>
             <p className="mt-1.5 text-[14px] opacity-80">{doneMessage}</p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -251,7 +259,7 @@ export default function CustomerOnboardingPage() {
                     className={`min-h-[46px] w-full rounded-xl px-3.5 text-[14px] focus:outline-none ${inputCls}`}
                   />
                   {touched.fullName && nameError && (
-                    <p className="text-[12px] font-medium text-red-400">{nameError}</p>
+                    <p className={`text-[12px] font-medium ${isCrispy || isFresh ? 'text-red-600' : 'text-red-300'}`}>{nameError}</p>
                   )}
                 </div>
 
@@ -266,7 +274,7 @@ export default function CustomerOnboardingPage() {
                     className={`min-h-[46px] w-full rounded-xl px-3.5 text-[14px] focus:outline-none ${inputCls}`}
                   />
                   {touched.whatsapp && phoneError && (
-                    <p className="text-[12px] font-medium text-red-400">{phoneError}</p>
+                    <p className={`text-[12px] font-medium ${isCrispy || isFresh ? 'text-red-600' : 'text-red-300'}`}>{phoneError}</p>
                   )}
                 </div>
 

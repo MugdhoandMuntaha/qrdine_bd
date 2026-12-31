@@ -506,7 +506,7 @@ export default function CustomerOrdersPage() {
       sortValue: (o) => o.token_number,
       render: (o) => (
         <Link href={`/r/${encodeURIComponent(o.restaurant_slug)}`} className="block">
-          <span className="font-mono text-[13.5px] font-bold text-[#FF943B]">
+          <span className="font-mono text-[13.5px] font-bold text-[var(--ct-accent)]">
             #{o.token_number}
           </span>
           <p className="text-[13px] font-semibold">{o.restaurant_name}</p>
@@ -519,7 +519,11 @@ export default function CustomerOrdersPage() {
       sortable: true,
       sortValue: (o) => o.status,
       render: (o) => (
-        <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold capitalize">
+        <span
+          className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold capitalize ${
+            isLightTheme ? 'bg-black/[0.07] text-[#1C1C1C]' : 'bg-white/15 text-white'
+          }`}
+        >
           {o.status.replace(/_/g, ' ')}
         </span>
       ),
@@ -955,21 +959,21 @@ export default function CustomerOrdersPage() {
                   <label className="mb-1.5 block text-[12px] font-semibold text-white/75">Full Name *</label>
                   <input value={fullName} onChange={(e) => setFullName(e.target.value)} className="fd-input-dark" />
                   {nameValidationError && (
-                    <p className="mt-1 text-[11.5px] text-red-300">{nameValidationError}</p>
+                    <p className={`mt-1 text-[11.5px] ${isLightTheme ? 'text-red-600' : 'text-red-300'}`}>{nameValidationError}</p>
                   )}
                 </div>
                 <div>
                   <label className="mb-1.5 block text-[12px] font-semibold text-white/75">Phone</label>
                   <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="fd-input-dark" />
                   {phoneValidationError && (
-                    <p className="mt-1 text-[11.5px] text-red-300">{phoneValidationError}</p>
+                    <p className={`mt-1 text-[11.5px] ${isLightTheme ? 'text-red-600' : 'text-red-300'}`}>{phoneValidationError}</p>
                   )}
                 </div>
                 <div>
                   <label className="mb-1.5 block text-[12px] font-semibold text-white/75">WhatsApp</label>
                   <input type="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} className="fd-input-dark" />
                   {whatsappValidationError && (
-                    <p className="mt-1 text-[11.5px] text-red-300">{whatsappValidationError}</p>
+                    <p className={`mt-1 text-[11.5px] ${isLightTheme ? 'text-red-600' : 'text-red-300'}`}>{whatsappValidationError}</p>
                   )}
                 </div>
                 <div>

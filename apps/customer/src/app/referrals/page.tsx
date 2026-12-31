@@ -175,10 +175,16 @@ export default function CustomerReferralsPage() {
         <span
           className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${
             r.status === 'rewarded'
-              ? 'bg-emerald-500/20 text-emerald-300'
+              ? lightSurface
+                ? 'bg-emerald-100 text-emerald-800'
+                : 'bg-emerald-500/20 text-emerald-300'
               : r.status === 'completed'
-                ? 'bg-sky-500/20 text-sky-300'
-                : 'bg-amber-500/20 text-amber-300'
+                ? lightSurface
+                  ? 'bg-sky-100 text-sky-800'
+                  : 'bg-sky-500/20 text-sky-300'
+                : lightSurface
+                  ? 'bg-amber-100 text-amber-900'
+                  : 'bg-amber-500/20 text-amber-300'
           }`}
         >
           {r.status}
@@ -264,15 +270,23 @@ export default function CustomerReferralsPage() {
             role="status"
             className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-[13px] font-semibold ${
               toast.type === 'success'
-                ? 'border-emerald-400/40 bg-emerald-500/15'
-                : 'border-red-400/45 bg-red-500/20'
+                ? lightSurface
+                  ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                  : 'border-emerald-400/40 bg-emerald-500/15 text-emerald-100'
+                : lightSurface
+                  ? 'border-red-300 bg-red-50 text-red-900'
+                  : 'border-red-400/45 bg-red-500/20 text-red-100'
             }`}
           >
             <span className="inline-flex items-center gap-2">
               {toast.type === 'success' ? (
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                <CheckCircle2
+                  className={`h-4 w-4 shrink-0 ${lightSurface ? 'text-emerald-600' : 'text-emerald-400'}`}
+                />
               ) : (
-                <AlertCircle className="h-4 w-4 shrink-0 text-red-300" />
+                <AlertCircle
+                  className={`h-4 w-4 shrink-0 ${lightSurface ? 'text-red-600' : 'text-red-300'}`}
+                />
               )}
               <span>{toast.text}</span>
             </span>
