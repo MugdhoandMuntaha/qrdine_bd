@@ -397,7 +397,7 @@ export function CustomerAppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main Content Area with Follow-Through Page Transition */}
-      <div className="min-w-0 max-w-full flex-1 overflow-x-clip pb-[112px] md:pb-0">
+      <div className="ct-shell min-w-0 max-w-full flex-1 overflow-x-clip pb-[112px] md:pb-0">
         <div key={pathname} className="ct-page-transition min-h-screen">
           {children}
         </div>
