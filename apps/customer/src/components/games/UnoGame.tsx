@@ -121,7 +121,7 @@ function cornerSymbol(value: UnoCard['value']): string {
   if (value === 'skip') return '⊘';
   if (value === 'reverse') return '⇄';
   if (value === 'draw2') return '+2';
-  if (value === 'wild') return '★';
+  if (value === 'wild') return '*';
   if (value === 'wild4') return '+4';
   return value;
 }

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Gamepad2, Users, Sparkles, Box } from 'lucide-react';
 import { CustomerTopBar } from '@/components/CustomerTopBar';
+import { GameBadgeIcon } from '@/components/FoodCategoryIcon';
 import {
   GAME_CATALOG,
   readGameLaunchContext,
@@ -140,9 +141,10 @@ export default function GamesArcadePage() {
               <div
                 className={`relative flex h-[156px] items-center justify-center bg-gradient-to-br ${game.accentGradient} p-5 text-white`}
               >
-                <span className="select-none text-[64px] drop-shadow-[0_12px_20px_rgba(0,0,0,0.35)]">
-                  {game.emoji}
-                </span>
+                <GameBadgeIcon
+                  id={game.id}
+                  className="h-14 w-14 text-white drop-shadow-[0_12px_20px_rgba(0,0,0,0.35)]"
+                />
                 <span className="absolute left-3.5 top-3.5 inline-flex items-center gap-1 rounded-full bg-black/45 px-2.5 py-1 text-[10.5px] font-extrabold uppercase tracking-[0.04em] backdrop-blur-md">
                   <Gamepad2 className="h-3 w-3 text-[#FDE047]" />
                   {game.engineBadge}

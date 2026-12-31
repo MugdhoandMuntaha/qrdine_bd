@@ -23,31 +23,31 @@ const WIN_LINES: ReadonlyArray<[number, number, number]> = [
 ];
 
 const CLASSIC_TOKENS: TicTacToeTokenVisual[] = [
-  { id: 'classic-burger', name: 'Burger', emoji: '🍔' },
-  { id: 'classic-pizza', name: 'Pizza', emoji: '🍕' },
-  { id: 'classic-chicken', name: 'Crispy Chicken', emoji: '🍗' },
-  { id: 'classic-fries', name: 'Loaded Fries', emoji: '🍟' },
-  { id: 'classic-taco', name: 'Taco', emoji: '🌮' },
-  { id: 'classic-donut', name: 'Donut', emoji: '🍩' },
-  { id: 'classic-boba', name: 'Boba Tea', emoji: '🧋' },
-  { id: 'classic-cake', name: 'Cake', emoji: '🍰' },
+  { id: 'classic-burger', name: 'Burger', emoji: 'BG' },
+  { id: 'classic-pizza', name: 'Pizza', emoji: 'PZ' },
+  { id: 'classic-chicken', name: 'Crispy Chicken', emoji: 'CK' },
+  { id: 'classic-fries', name: 'Loaded Fries', emoji: 'FR' },
+  { id: 'classic-taco', name: 'Taco', emoji: 'TC' },
+  { id: 'classic-donut', name: 'Donut', emoji: 'DN' },
+  { id: 'classic-boba', name: 'Boba Tea', emoji: 'BB' },
+  { id: 'classic-cake', name: 'Cake', emoji: 'CA' },
 ];
 
 function inferEmoji(name: string): string {
   const n = name.toLowerCase();
-  if (/burger|slider/.test(n)) return '🍔';
-  if (/pizza|flatbread/.test(n)) return '🍕';
-  if (/fries|fry|chips/.test(n)) return '🍟';
-  if (/chicken|wing|crispy|roast|broast/.test(n)) return '🍗';
-  if (/taco|burrito/.test(n)) return '🌮';
-  if (/pasta|spaghetti/.test(n)) return '🍝';
-  if (/noodle|ramen/.test(n)) return '🍜';
-  if (/biryani|rice|kacchi|curry/.test(n)) return '🍛';
-  if (/coffee|latte|mocha/.test(n)) return '☕';
-  if (/tea|boba|chai/.test(n)) return '🧋';
-  if (/cake|brownie|dessert/.test(n)) return '🍰';
-  if (/donut/.test(n)) return '🍩';
-  return '🍽️';
+  if (/burger|slider/.test(n)) return 'BG';
+  if (/pizza|flatbread/.test(n)) return 'PZ';
+  if (/fries|fry|chips/.test(n)) return 'FR';
+  if (/chicken|wing|crispy|roast|broast/.test(n)) return 'CK';
+  if (/taco|burrito/.test(n)) return 'TC';
+  if (/pasta|spaghetti/.test(n)) return 'PS';
+  if (/noodle|ramen/.test(n)) return 'ND';
+  if (/biryani|rice|kacchi|curry/.test(n)) return 'RC';
+  if (/coffee|latte|mocha/.test(n)) return 'CF';
+  if (/tea|boba|chai/.test(n)) return 'BB';
+  if (/cake|brownie|dessert/.test(n)) return 'CA';
+  if (/donut/.test(n)) return 'DN';
+  return 'FD';
 }
 
 function checkWinner(board: CellValue[]): { winner: 0 | 1 | null; line: number[] | null; isDraw: boolean } {
@@ -415,7 +415,7 @@ export function FoodTicTacToe3D({
               : result.winner === 1
                 ? `${p2Token.emoji} ${mode === 'bot' ? 'Chef Bot' : 'Player 2'} wins!`
                 : result.isDraw
-                  ? '🤝 It’s a delicious draw!'
+                  ? 'It’s a delicious draw!'
                   : isHumanTurn
                     ? `Tap any 3D tile to drop ${turn === 0 ? p1Token.emoji : p2Token.emoji}`
                     : `${p2Token.emoji} Chef Bot is thinking…`}

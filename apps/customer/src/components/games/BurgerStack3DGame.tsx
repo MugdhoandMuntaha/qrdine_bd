@@ -61,7 +61,7 @@ export function BurgerStack3DGame({ theme }: { theme: CustomerThemeKey }) {
         setStatus('playing');
         setFlashMsg('');
       } else if (ev.type === 'perfect') {
-        setFlashMsg(ev.streak >= 2 ? `PERFECT x${ev.streak}! ✨` : 'PERFECT! ✨');
+        setFlashMsg(ev.streak >= 2 ? `PERFECT x${ev.streak}!` : 'PERFECT!');
         playGameSfx('perfect', soundRef.current);
       } else if (ev.type === 'score') {
         setFlashMsg('');

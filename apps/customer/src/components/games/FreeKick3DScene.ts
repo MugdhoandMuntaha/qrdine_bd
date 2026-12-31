@@ -992,7 +992,7 @@ export class FreeKick3DScene {
       }
     }
 
-    // Luminous or 🔥 Fireball trail
+    // Luminous or Fireball trail
     if (this.phase === 'flight' && this.flightTime > this.trailTimer + 0.03) {
       this.trailTimer = this.flightTime;
       const dotColor = this.onFire

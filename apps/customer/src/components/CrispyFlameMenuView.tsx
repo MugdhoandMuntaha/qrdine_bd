@@ -38,6 +38,7 @@ import {
 } from 'lucide-react';
 import { LazyImage } from '@/components/LazyImage';
 import { ModalPortal } from '@/components/ModalPortal';
+import { FoodCategoryIcon } from '@/components/FoodCategoryIcon';
 import { MiniGamesModal } from '@/components/games/MiniGamesModal';
 import type {
   FreshMarketMenuProps,
@@ -73,19 +74,8 @@ function makeIdempotencyKey() {
   return `cf-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-function getCategoryEmoji(name: string): string {
-  const n = name.toLowerCase();
-  if (/burger|slider/.test(n)) return '🍔';
-  if (/pizza|flatbread/.test(n)) return '🍕';
-  if (/sandwich|wrap|sub|roll|panini/.test(n)) return '🥪';
-  if (/pasta|noodle|spaghetti|ramen/.test(n)) return '🍝';
-  if (/bucket|chicken|tender|wing|crispy|fry|fries/.test(n)) return '🍗';
-  if (/grill|kebab|bbq|steak|roast|tikka/.test(n)) return '🍢';
-  if (/starter|salad|appetizer|side|soup/.test(n)) return '🥗';
-  if (/drink|beverage|coffee|tea|juice|shake|smoothie|mocktail|cola/.test(n)) return '🥤';
-  if (/dessert|cake|sweet|ice cream|pastry|bakery/.test(n)) return '🍰';
-  if (/biryani|rice|polao|curry|main|signature|combo|feast/.test(n)) return '🍛';
-  return '🍽️';
+function getCategoryEmoji(name: string): React.ReactNode {
+  return <FoodCategoryIcon name={name} className="h-7 w-7 text-[#733F32]" />;
 }
 
 function pseudoRating(id: string): string {
@@ -1004,7 +994,7 @@ export function CrispyFlameMenuView({
             </button>
             <div className="min-w-0">
               <p className="truncate text-[12px] font-medium text-[#7B716A]">
-                Hi, {greetingName}! 👋
+                Hi, {greetingName}
               </p>
               <h1 className="truncate text-[18px] font-extrabold leading-[1.15] tracking-[-0.025em] text-[#140905]">
                 {restaurant.name}
@@ -1086,8 +1076,8 @@ export function CrispyFlameMenuView({
           <div className="mt-2.5 flex flex-wrap gap-2">
             {([
               { id: 'all', label: 'All Dishes' },
-              { id: 'spicy', label: '🌶️ Spicy Only' },
-              { id: 'favorites', label: `❤️ Favorites (${favorites.size})` },
+              { id: 'spicy', label: 'Spicy Only' },
+              { id: 'favorites', label: `Favorites (${favorites.size})` },
             ] as const).map((opt) => (
               <button
                 key={opt.id}
@@ -1215,7 +1205,7 @@ export function CrispyFlameMenuView({
                           className="h-11 w-11 rounded-full object-cover"
                         />
                       ) : (
-                        <span className="text-[22px]">{getCategoryEmoji(cat.name)}</span>
+                        <FoodCategoryIcon name={cat.name} className="h-5 w-5 text-[#733F32]" />
                       )}
                     </div>
                     <span
@@ -1259,7 +1249,7 @@ export function CrispyFlameMenuView({
           <div className="flex items-center justify-between gap-3">
             <div className="relative z-10 max-w-[58%]">
               <p className="text-[12.5px] font-semibold text-[#733F32]">
-                {topCoupon ? `${topCoupon.code} Deal 🔥` : 'Spicy Deals 🔥'}
+                {topCoupon ? `${topCoupon.code} Deal` : 'Spicy Deals'}
               </p>
               <h3 className="mt-1 text-[22px] font-extrabold leading-[1.1] tracking-[-0.025em] text-[#140905]">
                 {topCoupon ? `Save ${promoStickerText}` : 'Up to 30% OFF'}
@@ -1296,8 +1286,8 @@ export function CrispyFlameMenuView({
                   className="h-full w-full rounded-[18px] object-cover shadow-md"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center rounded-[18px] bg-[#FEC28E]/50 text-5xl">
-                  🍔
+                <div className="flex h-full w-full items-center justify-center rounded-[18px] bg-[#FEC28E]/50 text-[#733F32]">
+                  <FoodCategoryIcon name="burger" className="h-10 w-10" />
                 </div>
               )}
               <div className="absolute -right-2 -top-2 flex h-[52px] w-[52px] flex-col items-center justify-center rounded-full bg-[#BB1D03] text-white shadow-lg">
@@ -1315,8 +1305,8 @@ export function CrispyFlameMenuView({
           className="cf-card mt-4 flex w-full items-center justify-between gap-3 p-3.5 text-left transition hover:border-[#E3430C]/50 hover:translate-y-[-1px]"
         >
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-[#FEC28E]/65 text-[22px]">
-              🍔
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-[#FEC28E]/65 text-[#E3430C]">
+              <Gamepad2 className="h-6 w-6" strokeWidth={2.1} />
             </div>
             <div className="min-w-0">
               <p className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.05em] text-[#733F32]">

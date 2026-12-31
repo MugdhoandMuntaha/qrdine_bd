@@ -949,8 +949,8 @@ function OrderTrackingInner() {
             className="cf-promo flex w-full items-center justify-between gap-3 rounded-[20px] p-4 text-left transition hover:translate-y-[-1px]"
           >
             <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] bg-[#FEC28E]/80 text-[22px] shadow-xs">
-                🍔
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] bg-[#FEC28E]/80 text-[#E3430C] shadow-xs">
+                <Gamepad2 className="h-6 w-6" strokeWidth={2.1} />
               </div>
               <div className="min-w-0">
                 <p className="inline-flex items-center gap-1 text-[10.5px] font-bold uppercase tracking-[0.05em] text-[#733F32]">
@@ -1263,8 +1263,8 @@ function OrderTrackingInner() {
             className="fm-card flex w-full items-center justify-between gap-3 rounded-[22px] border border-[#DCE9DB] p-4 text-left transition hover:border-[#03A601]"
           >
             <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] bg-[#E4F7E3] text-[22px]">
-                🍕
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] bg-[#E4F7E3] text-[#03A601]">
+                <Gamepad2 className="h-6 w-6" strokeWidth={2.1} />
               </div>
               <div className="min-w-0">
                 <p className="inline-flex items-center gap-1 text-[10.5px] font-semibold uppercase tracking-[0.05em] text-[#03A601]">
@@ -1560,8 +1560,8 @@ function OrderTrackingInner() {
           className="flex w-full items-center justify-between gap-3 rounded-[26px] bg-[#0C8FDE] p-4 text-left text-black transition active:scale-[0.99]"
         >
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-black/14 text-[22px]">
-              🍔
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-black/14 text-black">
+              <Gamepad2 className="h-6 w-6" strokeWidth={2.1} />
             </div>
             <div className="min-w-0">
               <p className="inline-flex items-center gap-1 text-[10.5px] font-bold uppercase tracking-[0.05em] text-black/70">

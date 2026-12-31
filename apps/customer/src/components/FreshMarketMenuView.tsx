@@ -35,6 +35,7 @@ import {
 } from 'lucide-react';
 import { LazyImage } from '@/components/LazyImage';
 import { ModalPortal } from '@/components/ModalPortal';
+import { FoodCategoryIcon } from '@/components/FoodCategoryIcon';
 import { MiniGamesModal } from '@/components/games/MiniGamesModal';
 
 export interface MenuVariant {
@@ -163,18 +164,8 @@ function fmt(poisha: number) {
   );
 }
 
-function getCategoryEmoji(name: string): string {
-  const n = name.toLowerCase();
-  if (/burger|slider/.test(n)) return '🍔';
-  if (/pizza|flatbread/.test(n)) return '🍕';
-  if (/sandwich|wrap|sub|roll|panini/.test(n)) return '🥪';
-  if (/pasta|noodle|spaghetti|ramen/.test(n)) return '🍝';
-  if (/grill|kebab|bbq|steak|chicken|roast|tikka/.test(n)) return '🍢';
-  if (/starter|salad|appetizer|side|fries|soup/.test(n)) return '🥗';
-  if (/drink|beverage|coffee|tea|juice|shake|smoothie|mocktail/.test(n)) return '🥤';
-  if (/dessert|cake|sweet|ice cream|pastry|bakery/.test(n)) return '🍰';
-  if (/biryani|rice|polao|curry|main|signature|feast/.test(n)) return '🍛';
-  return '🍽️';
+function getCategoryEmoji(name: string): React.ReactNode {
+  return <FoodCategoryIcon name={name} className="h-7 w-7 text-[#1D4E1E]" />;
 }
 
 function getUnitPrice(item: MenuItemData, variant?: MenuVariant, addons: MenuAddon[] = []) {
@@ -1222,7 +1213,7 @@ export function FreshMarketMenuView({
                     className="h-full w-full rounded-full object-cover opacity-90"
                   />
                 ) : (
-                  '🥗'
+                  <FoodCategoryIcon name="salad" className="h-14 w-14 text-white/85" />
                 )}
               </div>
             </div>
@@ -1244,8 +1235,8 @@ export function FreshMarketMenuView({
             className="fm-card mt-4 flex w-full items-center justify-between gap-3 border border-[#DCE9DB] p-3.5 text-left transition hover:border-[#03A601]"
           >
             <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-[#E4F7E3] text-[22px]">
-                🍕
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-[#E4F7E3] text-[#03A601]">
+                <Gamepad2 className="h-6 w-6" strokeWidth={2.1} />
               </div>
               <div className="min-w-0">
                 <p className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.05em] text-[#03A601]">

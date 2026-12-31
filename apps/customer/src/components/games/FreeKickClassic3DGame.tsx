@@ -295,9 +295,9 @@ export function FreeKickClassic3DGame({ theme }: { theme: CustomerThemeKey }) {
   const modeTabs = (
     <div className="flex flex-wrap items-center justify-center gap-2">
       {[
-        { id: 'shooting_race' as const, label: '⚡ Shooting Race' },
-        { id: 'free_kick' as const, label: '🎯 Free Kick Classic' },
-        { id: 'penalty' as const, label: '🏆 Penalty Shootout' },
+        { id: 'shooting_race' as const, label: 'Shooting Race' },
+        { id: 'free_kick' as const, label: 'Free Kick Classic' },
+        { id: 'penalty' as const, label: 'Penalty Shootout' },
       ].map((m) => (
         <button
           key={m.id}
@@ -517,8 +517,7 @@ export function FreeKickClassic3DGame({ theme }: { theme: CustomerThemeKey }) {
                 <div className="inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 text-[14px] backdrop-blur-md">
                   {Array.from({ length: fkState!.maxLives }).map((_, i) => (
                     <span key={i} className={i < fkState!.lives ? 'opacity-100' : 'opacity-25 grayscale'}>
-                      ⚽
-                    </span>
+                      </span>
                   ))}
                 </div>
                 <span className="inline-flex w-fit items-center gap-1 rounded-full bg-black/55 px-2.5 py-0.5 text-[10.5px] font-bold text-white backdrop-blur-md">
@@ -573,8 +572,7 @@ export function FreeKickClassic3DGame({ theme }: { theme: CustomerThemeKey }) {
         {!isRace && fkState?.stage.bullseye && !isFinished && (
           <div className="pointer-events-none absolute left-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-[#EF4444]/90 px-3 py-1 text-[11px] font-extrabold text-white shadow">
             <Target className="h-3.5 w-3.5" />
-            Bullseye +100 &amp; +1 ⚽
-          </div>
+            Bullseye +100 &amp; +1 Life</div>
         )}
 
         {showSwipeHint && !isFinished && (
@@ -607,7 +605,7 @@ export function FreeKickClassic3DGame({ theme }: { theme: CustomerThemeKey }) {
               <p className="text-[22px] font-black tracking-tight">{popup.label}</p>
               {popup.points > 0 && (
                 <p className="text-[14px] font-extrabold text-[#FDE047]">
-                  +{popup.points} pts{popup.extraLife ? ' · +1 ⚽' : ''}
+                  +{popup.points} pts{popup.extraLife ? ' · +1 Life' : ''}
                 </p>
               )}
             </div>
@@ -667,18 +665,18 @@ export function FreeKickClassic3DGame({ theme }: { theme: CustomerThemeKey }) {
       <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-2xl bg-black/20 px-4 py-2 text-[11px] font-bold text-white/85">
         {isRace ? (
           <>
-            <span>🔵 Blue +10</span>
-            <span>🔴 Red +25</span>
-            <span>🟡 Moving Gold +50</span>
-            <span>🔥 3 Streak = ON FIRE 2×</span>
+            <span>Blue +10</span>
+            <span>Red +25</span>
+            <span>Moving Gold +50</span>
+            <span>3 Streak = ON FIRE 2×</span>
           </>
         ) : (
           <>
-            <span>⚽ Goal +15</span>
+            <span>Goal +15</span>
             <span>⬆️ Under Bar +40</span>
-            <span>🎯 Post +70</span>
-            <span>🔥 Top Corner +90</span>
-            <span>🔴 Bullseye +100 &amp; +1 Life</span>
+            <span>Post +70</span>
+            <span>Top Corner +90</span>
+            <span>Bullseye +100 &amp; +1 Life</span>
           </>
         )}
       </div>

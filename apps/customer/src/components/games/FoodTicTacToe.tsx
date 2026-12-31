@@ -47,37 +47,37 @@ const WIN_LINES: ReadonlyArray<[number, number, number]> = [
 ];
 
 const CLASSIC_FOODS: FoodToken[] = [
-  { id: 'classic-burger', name: 'Burger', shortName: 'Burger', emoji: '🍔', fromMenu: false },
-  { id: 'classic-pizza', name: 'Pizza', shortName: 'Pizza', emoji: '🍕', fromMenu: false },
-  { id: 'classic-chicken', name: 'Crispy Chicken', shortName: 'Chicken', emoji: '🍗', fromMenu: false },
-  { id: 'classic-fries', name: 'Loaded Fries', shortName: 'Fries', emoji: '🍟', fromMenu: false },
-  { id: 'classic-taco', name: 'Taco', shortName: 'Taco', emoji: '🌮', fromMenu: false },
-  { id: 'classic-donut', name: 'Donut', shortName: 'Donut', emoji: '🍩', fromMenu: false },
-  { id: 'classic-boba', name: 'Boba Tea', shortName: 'Boba', emoji: '🧋', fromMenu: false },
-  { id: 'classic-cake', name: 'Cake', shortName: 'Cake', emoji: '🍰', fromMenu: false },
+  { id: 'classic-burger', name: 'Burger', shortName: 'Burger', emoji: 'BG', fromMenu: false },
+  { id: 'classic-pizza', name: 'Pizza', shortName: 'Pizza', emoji: 'PZ', fromMenu: false },
+  { id: 'classic-chicken', name: 'Crispy Chicken', shortName: 'Chicken', emoji: 'CK', fromMenu: false },
+  { id: 'classic-fries', name: 'Loaded Fries', shortName: 'Fries', emoji: 'FR', fromMenu: false },
+  { id: 'classic-taco', name: 'Taco', shortName: 'Taco', emoji: 'TC', fromMenu: false },
+  { id: 'classic-donut', name: 'Donut', shortName: 'Donut', emoji: 'DN', fromMenu: false },
+  { id: 'classic-boba', name: 'Boba Tea', shortName: 'Boba', emoji: 'BB', fromMenu: false },
+  { id: 'classic-cake', name: 'Cake', shortName: 'Cake', emoji: 'CA', fromMenu: false },
 ];
 
 function inferFoodEmoji(name: string): string {
   const n = name.toLowerCase();
-  if (/burger|slider|whopper/.test(n)) return '🍔';
-  if (/pizza|flatbread|margherita/.test(n)) return '🍕';
-  if (/fries|fry|chips/.test(n)) return '🍟';
-  if (/chicken|wing|tender|nugget|bucket|crispy|roast|broast/.test(n)) return '🍗';
-  if (/taco|burrito|quesadilla/.test(n)) return '🌮';
-  if (/sandwich|wrap|sub|roll|shawarma|panini/.test(n)) return '🥪';
-  if (/pasta|spaghetti|macaroni|lasagna/.test(n)) return '🍝';
-  if (/noodle|ramen|chowmein|maggi/.test(n)) return '🍜';
-  if (/biryani|rice|polao|fried rice|curry|kacchi|khichuri/.test(n)) return '🍛';
-  if (/kebab|grill|bbq|steak|tikka|tandoori|skew/.test(n)) return '🍢';
-  if (/salad|soup|starter|appetizer|platter/.test(n)) return '🥗';
-  if (/coffee|latte|espresso|cappuccino|mocha/.test(n)) return '☕';
-  if (/tea|boba|bubble|chai|matcha/.test(n)) return '🧋';
-  if (/juice|shake|smoothie|mocktail|drink|cola|soda|mojito|lassi|cold/.test(n)) return '🥤';
-  if (/donut|doughnut/.test(n)) return '🍩';
-  if (/ice cream|gelato|sundae|scoop/.test(n)) return '🍨';
-  if (/cake|brownie|pastry|sweet|dessert|cheesecake|waffle|pancake/.test(n)) return '🍰';
-  if (/bread|croissant|bun|bakery|muffin|cookie/.test(n)) return '🥐';
-  return '🍽️';
+  if (/burger|slider|whopper/.test(n)) return 'BG';
+  if (/pizza|flatbread|margherita/.test(n)) return 'PZ';
+  if (/fries|fry|chips/.test(n)) return 'FR';
+  if (/chicken|wing|tender|nugget|bucket|crispy|roast|broast/.test(n)) return 'CK';
+  if (/taco|burrito|quesadilla/.test(n)) return 'TC';
+  if (/sandwich|wrap|sub|roll|shawarma|panini/.test(n)) return 'SW';
+  if (/pasta|spaghetti|macaroni|lasagna/.test(n)) return 'PS';
+  if (/noodle|ramen|chowmein|maggi/.test(n)) return 'ND';
+  if (/biryani|rice|polao|fried rice|curry|kacchi|khichuri/.test(n)) return 'RC';
+  if (/kebab|grill|bbq|steak|tikka|tandoori|skew/.test(n)) return 'KB';
+  if (/salad|soup|starter|appetizer|platter/.test(n)) return 'SL';
+  if (/coffee|latte|espresso|cappuccino|mocha/.test(n)) return 'CF';
+  if (/tea|boba|bubble|chai|matcha/.test(n)) return 'BB';
+  if (/juice|shake|smoothie|mocktail|drink|cola|soda|mojito|lassi|cold/.test(n)) return 'DR';
+  if (/donut|doughnut/.test(n)) return 'DN';
+  if (/ice cream|gelato|sundae|scoop/.test(n)) return 'IC';
+  if (/cake|brownie|pastry|sweet|dessert|cheesecake|waffle|pancake/.test(n)) return 'CA';
+  if (/bread|croissant|bun|bakery|muffin|cookie/.test(n)) return 'BK';
+  return 'FD';
 }
 
 function shortenLabel(name: string): string {

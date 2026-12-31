@@ -231,13 +231,13 @@ export function PenaltyShootout3DGame({ theme }: { theme: CustomerThemeKey }) {
         const msg =
           evaluated.outcome === 'goal'
             ? evaluated.topBins
-              ? `🚀 TOP BINS! ${pKit.starName} scores for ${pKit.code}!`
-              : `⚽ GOAL! ${pKit.starName} buries it!`
+              ? `TOP BINS! ${pKit.starName} scores for ${pKit.code}!`
+              : `GOAL! ${pKit.starName} buries it!`
             : evaluated.outcome === 'saved'
-              ? `🧤 SAVED by ${oKit.code} keeper!`
+              ? `SAVED by ${oKit.code} keeper!`
               : evaluated.outcome === 'post'
-                ? `💥 Off the woodwork!`
-                : `😬 Over the crossbar!`;
+                ? `Off the woodwork!`
+                : `Over the crossbar!`;
 
         setMatch((prev) =>
           prev
@@ -287,12 +287,12 @@ export function PenaltyShootout3DGame({ theme }: { theme: CustomerThemeKey }) {
         const oKit = getTeamKit(match.opponentTeamId);
         const msg =
           evaluated.outcome === 'saved'
-            ? `🧤 MASSIVE SAVE by ${pKit.code}!`
+            ? `MASSIVE SAVE by ${pKit.code}!`
             : evaluated.outcome === 'post'
-              ? `🍀 ${oKit.code} rattles the post!`
+              ? `${oKit.code} rattles the post!`
               : evaluated.outcome === 'over'
-                ? `🙌 ${oKit.code} blazes it over!`
-                : `⚽ ${oKit.starName} scores for ${oKit.code}`;
+                ? `${oKit.code} blazes it over!`
+                : `${oKit.starName} scores for ${oKit.code}`;
 
         setMatch((prev) =>
           prev
@@ -648,7 +648,7 @@ export function PenaltyShootout3DGame({ theme }: { theme: CustomerThemeKey }) {
             <div className="flex items-center justify-between text-[11px] font-bold text-white/80">
               <span>Shot Power</span>
               <span>
-                {power > 0.92 ? '⚠️ Too High!' : power >= 0.72 ? '🔥 Top-Bins Sweet Spot' : 'Balanced'}
+                {power > 0.92 ? 'Too High!' : power >= 0.72 ? 'Top-Bins Sweet Spot' : 'Balanced'}
               </span>
             </div>
             <div className="relative h-4 overflow-hidden rounded-full bg-white/12">
@@ -705,7 +705,7 @@ export function PenaltyShootout3DGame({ theme }: { theme: CustomerThemeKey }) {
       {!match.winner && !isShooting && (
         <div className="space-y-2.5 rounded-[22px] border border-white/15 bg-[#0B1B36] p-4 text-white shadow-xl">
           <p className="text-center text-[12.5px] font-extrabold text-[#7DD3FC]">
-            🧤 Pick where your goalkeeper should dive to stop {oMatchKit.starName}!
+            Pick where your goalkeeper should dive to stop {oMatchKit.starName}!
           </p>
           <div className="grid grid-cols-3 gap-2">
             {zoneButtons.map((zb) => (

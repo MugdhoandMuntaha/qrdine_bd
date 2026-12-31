@@ -37,6 +37,7 @@ import {
 } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
 import { ModalPortal } from '@/components/ModalPortal';
+import { FoodCategoryIcon } from '@/components/FoodCategoryIcon';
 import { MenuSkeleton } from '@/components/Skeletons';
 import { useDebounce } from '@/lib/hooks';
 import { rememberCustomerTheme } from '@/lib/theme';
@@ -139,18 +140,8 @@ function fmt(poisha: number) {
   return '৳' + (poisha / 100).toLocaleString('en-BD', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 }
 
-function getCategoryEmoji(name: string): string {
-  const n = name.toLowerCase();
-  if (/burger|slider/.test(n)) return '🍔';
-  if (/pizza|flatbread/.test(n)) return '🍕';
-  if (/sandwich|wrap|sub|roll|panini/.test(n)) return '🥪';
-  if (/pasta|noodle|spaghetti|ramen/.test(n)) return '🍝';
-  if (/grill|kebab|bbq|steak|chicken|roast|tikka/.test(n)) return '🍢';
-  if (/starter|salad|appetizer|side|fries|soup/.test(n)) return '🥗';
-  if (/drink|beverage|coffee|tea|juice|shake|smoothie|mocktail/.test(n)) return '🥤';
-  if (/dessert|cake|sweet|ice cream|pastry|bakery/.test(n)) return '🍰';
-  if (/biryani|rice|polao|curry|main|signature|feast/.test(n)) return '🍛';
-  return '🍽️';
+function getCategoryEmoji(name: string): React.ReactNode {
+  return <FoodCategoryIcon name={name} className="h-5 w-5" />;
 }
 
 function makeCartKey(itemId: string, variantId?: string, addonIds?: string[]) {
@@ -258,7 +249,7 @@ function ItemDetailView({
   onAdd,
 }: {
   item: MenuItem;
-  categoryEmoji: string;
+  categoryEmoji: React.ReactNode;
   cardTone: CardTone;
   orderingEnabled: boolean;
   isFavorite: boolean;
@@ -1369,7 +1360,7 @@ function RestaurantMenuPageInner({ initialTheme }: { initialTheme: CustomerTheme
           <div className="no-scrollbar -mx-4 flex items-center gap-2.5 overflow-x-auto px-4 pb-1">
             {[{ id: 'all', name: 'All' }, ...categories].map((cat) => {
               const active = activeCategory === cat.id && !searchQuery.trim();
-              const emoji = cat.id === 'all' ? '🔥' : getCategoryEmoji(cat.name);
+              const emoji = cat.id === 'all' ? <Flame className="h-4 w-4 text-[#FF943B]" /> : getCategoryEmoji(cat.name);
               return (
                 <button
                   key={cat.id}

@@ -3,6 +3,7 @@ import { Camera, QrCode, UtensilsCrossed, BellRing, Gamepad2, ArrowRight, Mail, 
 import { BrandMark } from '@/components/BrandMark';
 import { QuickQrBar } from '@/components/QuickQrBar';
 import { MobileMenuButton } from '@/components/MobileMenuDrawer';
+import { GameBadgeIcon } from '@/components/FoodCategoryIcon';
 import { GAME_CATALOG } from '@/components/games/gameCatalog';
 
 export default function CustomerHomePage() {
@@ -163,9 +164,10 @@ export default function CustomerHomePage() {
                 <div
                   className={`relative flex h-[112px] items-center justify-center bg-gradient-to-br ${game.accentGradient}`}
                 >
-                  <span className="text-[46px] drop-shadow-lg transition group-hover:scale-110">
-                    {game.emoji}
-                  </span>
+                  <GameBadgeIcon
+                    id={game.id}
+                    className="h-11 w-11 text-white drop-shadow-lg transition group-hover:scale-110"
+                  />
                   <span className="absolute left-3 top-3 rounded-full bg-black/45 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.04em] text-white backdrop-blur-sm">
                     {game.engineBadge}
                   </span>

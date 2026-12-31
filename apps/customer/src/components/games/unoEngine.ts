@@ -80,9 +80,9 @@ const NUMBER_VALUES: readonly UnoCardValue[] = ['1', '2', '3', '4', '5', '6', '7
 const ACTION_VALUES: readonly UnoCardValue[] = ['skip', 'reverse', 'draw2'];
 
 const BOT_PROFILES: ReadonlyArray<{ name: string; avatar: string }> = [
-  { name: 'Chef Bot', avatar: '👨‍🍳' },
-  { name: 'Sous Bot', avatar: '👩‍🍳' },
-  { name: 'Pastry Bot', avatar: '🧁' },
+  { name: 'Chef Bot', avatar: 'CB' },
+  { name: 'Sous Bot', avatar: 'SB' },
+  { name: 'Pastry Bot', avatar: 'PB' },
 ];
 
 const COLOR_LABELS: Record<UnoColor, string> = {
@@ -396,7 +396,7 @@ export function createInitialMatch(options: {
         players.push({
           id: 'p-0',
           name: playerNames?.[0]?.trim() || 'You',
-          avatar: '😎',
+          avatar: 'P1',
           isBot: false,
           hand: [],
           saidUno: false,
@@ -417,7 +417,7 @@ export function createInitialMatch(options: {
         });
       }
     } else {
-      const avatars = ['😎', '🤩', '😄', '🥳'];
+      const avatars = ['P1', 'P2', 'P3', 'P4'];
       players.push({
         id: `p-${i}`,
         name: playerNames?.[i]?.trim() || `Player ${i + 1}`,
@@ -529,7 +529,7 @@ export function playCard(
   let unoSuffix = '';
   if (actor.hand.length === 1) {
     if (actor.saidUno) {
-      unoSuffix = ' · UNO! 🎉';
+      unoSuffix = ' · UNO!';
       lastActionTone = 'uno';
     } else if (actor.isBot && rng() < 0.78) {
       actor.saidUno = true;
@@ -850,7 +850,7 @@ export function shoutUno(state: UnoGameState, playerIndex: number): UnoGameState
     players,
     unoVulnerablePlayerIndex:
       state.unoVulnerablePlayerIndex === playerIndex ? null : state.unoVulnerablePlayerIndex,
-    statusMessage: `${player.name} shouted UNO! 🎉`,
+    statusMessage: `${player.name} shouted UNO!`,
     lastActionTone: 'uno',
     moveSeq: state.moveSeq + 1,
   };
