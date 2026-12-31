@@ -673,7 +673,7 @@ export function FreeKickClassic3DGame({ theme }: { theme: CustomerThemeKey }) {
         ) : (
           <>
             <span>Goal +15</span>
-            <span>⬆️ Under Bar +40</span>
+            <span>Under Bar +40</span>
             <span>Post +70</span>
             <span>Top Corner +90</span>
             <span>Bullseye +100 &amp; +1 Life</span>

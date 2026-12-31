@@ -31,7 +31,7 @@ export function readLastRestaurantContext(): StoredRestaurantContext | null {
   return null;
 }
 
-export function readLastRestaurantMenuHref(fallback = '/scan'): string {
+export function readLastRestaurantMenuHref(fallback = '/'): string {
   const rest = readLastRestaurantContext();
   return rest ? buildRestaurantMenuHref(rest) : fallback;
 }

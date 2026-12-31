@@ -5,11 +5,11 @@ import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import {
   Home,
-  QrCode,
   UtensilsCrossed,
   Receipt,
   Gift,
   Gamepad2,
+  User,
   SlidersHorizontal,
   ChevronLeft,
   ChevronRight,
@@ -78,7 +78,7 @@ export function CustomerAppShell({ children }: { children: React.ReactNode }) {
   const searchParams = useSearchParams();
   const theme = useCustomerTheme();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [menuHref, setMenuHref] = useState('/scan');
+  const [menuHref, setMenuHref] = useState('/');
   const [bagCount, setBagCount] = useState(0);
   const [memberPoints, setMemberPoints] = useState(0);
   const isPopNavigationRef = useRef(false);
@@ -156,7 +156,7 @@ export function CustomerAppShell({ children }: { children: React.ReactNode }) {
           const seg = pathname.split('/')[2];
           if (seg) setMenuHref(`/r/${encodeURIComponent(seg)}`);
         } else {
-          setMenuHref('/scan');
+          setMenuHref('/');
         }
 
         const cartRaw = window.localStorage.getItem('qrdine_active_bag_count');
@@ -199,7 +199,7 @@ export function CustomerAppShell({ children }: { children: React.ReactNode }) {
         label: 'Menu',
         href: menuHref,
         icon: UtensilsCrossed,
-        active: pathname.startsWith('/r/'),
+        active: pathname.startsWith('/r/') || (menuHref === '/' && pathname === '/'),
         badge: bagCount > 0 ? bagCount : undefined,
       },
       {
@@ -210,13 +210,6 @@ export function CustomerAppShell({ children }: { children: React.ReactNode }) {
         active: pathname.startsWith('/games'),
       },
       {
-        id: 'scan',
-        label: 'Scan',
-        href: '/scan',
-        icon: QrCode,
-        active: pathname.startsWith('/scan') || pathname.startsWith('/q/'),
-      },
-      {
         id: 'orders',
         label: 'Orders',
         href: '/customer/orders',
@@ -224,11 +217,14 @@ export function CustomerAppShell({ children }: { children: React.ReactNode }) {
         active: pathname.startsWith('/customer/orders') || pathname.startsWith('/track/'),
       },
       {
-        id: 'referrals',
-        label: 'Referrals',
-        href: '/referrals',
-        icon: Gift,
-        active: pathname.startsWith('/referrals'),
+        id: 'profile',
+        label: 'Profile',
+        href: '/profile',
+        icon: User,
+        active:
+          pathname.startsWith('/profile') ||
+          pathname.startsWith('/referrals') ||
+          pathname.startsWith('/onboarding'),
       },
     ],
     [pathname, menuHref, bagCount]
@@ -236,17 +232,13 @@ export function CustomerAppShell({ children }: { children: React.ReactNode }) {
 
   const sideExtraItems: NavItem[] = useMemo(
     () => [
-      ...(menuHref === '/scan'
-        ? [
-            {
-              id: 'home',
-              label: 'Home',
-              href: '/',
-              icon: Home,
-              active: pathname === '/',
-            },
-          ]
-        : []),
+      {
+        id: 'referrals',
+        label: 'Referrals',
+        href: '/referrals',
+        icon: Gift,
+        active: pathname.startsWith('/referrals'),
+      },
       {
         id: 'onboarding',
         label: 'Preferences',
@@ -255,7 +247,7 @@ export function CustomerAppShell({ children }: { children: React.ReactNode }) {
         active: pathname.startsWith('/onboarding'),
       },
     ],
-    [pathname, menuHref]
+    [pathname]
   );
 
   if (!showNav) {
@@ -327,7 +319,7 @@ export function CustomerAppShell({ children }: { children: React.ReactNode }) {
       >
         <div className="flex flex-col gap-5 p-3">
           <div className="flex items-center justify-between gap-2 px-1 pt-1">
-            <Link href={menuHref !== '/scan' ? menuHref : '/'} className="flex items-center gap-2.5 overflow-hidden">
+            <Link href={menuHref} className="flex items-center gap-2.5 overflow-hidden">
               <BrandMark className={`${brandIconCls} shrink-0`} />
               {!sidebarCollapsed && (
                 <span className="truncate font-display text-[19px] tracking-[0.02em]">
@@ -380,7 +372,7 @@ export function CustomerAppShell({ children }: { children: React.ReactNode }) {
         {!sidebarCollapsed && (
           <div className="p-3">
             <Link
-              href="/customer/orders"
+              href="/profile"
               className={`block rounded-2xl p-3 transition hover:opacity-90 ${
                 isCrispy || isFresh
                   ? 'border border-black/10 bg-black/[0.03]'
@@ -408,12 +400,12 @@ export function CustomerAppShell({ children }: { children: React.ReactNode }) {
         aria-label="Mobile Bottom Navigation"
         className={`ct-mobile-bottom-nav fixed bottom-[calc(10px+env(safe-area-inset-bottom))] left-3 right-3 z-30 mx-auto max-w-[460px] rounded-[28px] px-1.5 py-1.5 backdrop-blur-xl md:hidden ${bottomBarSurface}`}
       >
-        <div className="relative grid grid-cols-5 items-center">
+        <div className="relative grid grid-cols-4 items-center">
           {/* Sliding Liquid Droplet Indicator */}
           {activeIndex >= 0 && (
             <div
               aria-hidden="true"
-              className="ct-liquid-track pointer-events-none absolute inset-y-0 left-0 w-1/5 p-0.5"
+              className="ct-liquid-track pointer-events-none absolute inset-y-0 left-0 w-1/4 p-0.5"
               style={{ transform: `translateX(${activeIndex * 100}%)` }}
             >
               <div
@@ -426,7 +418,6 @@ export function CustomerAppShell({ children }: { children: React.ReactNode }) {
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = item.active;
-            const isCenterScan = item.id === 'scan';
             return (
               <Link
                 key={item.id}
@@ -434,39 +425,23 @@ export function CustomerAppShell({ children }: { children: React.ReactNode }) {
                 aria-current={isActive ? 'page' : undefined}
                 className="group relative z-10 flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-[22px] px-1 py-1 transition-all duration-200 ease-in-out active:scale-95"
               >
-                {isCenterScan ? (
-                  <span
-                    className={`relative -mt-6 flex h-12 w-12 items-center justify-center rounded-full transition-all duration-300 ease-in-out ${activePopIconCls} ${
-                      isActive ? '-translate-y-1 scale-110' : 'group-hover:-translate-y-0.5 group-hover:scale-105'
-                    }`}
-                  >
-                    <Icon className="h-[22px] w-[22px]" strokeWidth={2.3} />
-                  </span>
-                ) : (
-                  <span
-                    className={`ct-nav-icon-wrap relative flex h-9 w-9 items-center justify-center rounded-full ${
-                      isActive
-                        ? `ct-nav-icon-active ${activePopIconCls}`
-                        : 'bg-transparent group-hover:scale-105'
-                    }`}
-                  >
-                    <Icon className="h-[19px] w-[19px]" strokeWidth={isActive ? 2.4 : 1.9} />
-                    {item.badge ? (
-                      <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-600 px-1 text-[9.5px] font-bold text-white">
-                        {item.badge}
-                      </span>
-                    ) : null}
-                  </span>
-                )}
+                <span
+                  className={`ct-nav-icon-wrap relative flex h-9 w-9 items-center justify-center rounded-full ${
+                    isActive
+                      ? `ct-nav-icon-active ${activePopIconCls}`
+                      : 'bg-transparent group-hover:scale-105'
+                  }`}
+                >
+                  <Icon className="h-[19px] w-[19px]" strokeWidth={isActive ? 2.4 : 1.9} />
+                  {item.badge ? (
+                    <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-600 px-1 text-[9.5px] font-bold text-white">
+                      {item.badge}
+                    </span>
+                  ) : null}
+                </span>
                 <span
                   className={`text-[10.5px] leading-none transition-all duration-200 ease-in-out ${
-                    isCenterScan
-                      ? isActive
-                        ? `mt-0.5 ${activeTextCls}`
-                        : 'mt-0.5 font-bold opacity-90'
-                      : isActive
-                        ? `-mt-0.5 ${activeTextCls}`
-                        : 'font-medium opacity-80'
+                    isActive ? `-mt-0.5 ${activeTextCls}` : 'font-medium opacity-80'
                   }`}
                 >
                   {item.label}

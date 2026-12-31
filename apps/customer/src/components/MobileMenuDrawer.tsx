@@ -9,9 +9,9 @@ import {
   Mail,
   Menu,
   Phone,
-  QrCode,
   Receipt,
   SlidersHorizontal,
+  User,
   UserPlus,
   X,
 } from 'lucide-react';
@@ -68,11 +68,11 @@ export function MobileMenuButton({
       : 'hover:bg-white/10 text-white';
 
   const links = [
-    { href: '/scan', label: 'Scan Table QR', icon: QrCode },
-    { href: '/customer/orders', label: 'My Orders & Account', icon: Receipt },
+    { href: '/customer/orders', label: 'Orders', icon: Receipt },
+    { href: '/profile', label: 'Profile & Account', icon: User },
     { href: '/referrals', label: 'Referrals & Rewards', icon: Gift },
-    { href: '/games', label: '3D Game Arcade', icon: Gamepad2 },
-    { href: '/onboarding', label: 'Dining Preferences', icon: SlidersHorizontal },
+    { href: '/games', label: 'Games', icon: Gamepad2 },
+    { href: '/onboarding', label: 'Preferences', icon: SlidersHorizontal },
     { href: '/login', label: 'Sign In', icon: LogIn },
     { href: '/register', label: 'Create Account', icon: UserPlus },
   ];

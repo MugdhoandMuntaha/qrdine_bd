@@ -33,7 +33,6 @@ import {
   ScanLine,
   Home,
   ShoppingBag,
-  Gamepad2,
 } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
 import { ModalPortal } from '@/components/ModalPortal';
@@ -43,7 +42,6 @@ import { useDebounce } from '@/lib/hooks';
 import { rememberCustomerTheme } from '@/lib/theme';
 import { FreshMarketMenuView } from '@/components/FreshMarketMenuView';
 import { CrispyFlameMenuView } from '@/components/CrispyFlameMenuView';
-import { MiniGamesModal } from '@/components/games/MiniGamesModal';
 
 interface Variant {
   id: string;
@@ -889,7 +887,6 @@ function RestaurantMenuPageInner({ initialTheme }: { initialTheme: CustomerTheme
   const [selectedItemInfo, setSelectedItemInfo] = useState<{ item: MenuItem; tone: CardTone } | null>(null);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [gamesOpen, setGamesOpen] = useState(false);
   const [serviceSheetOpen, setServiceSheetOpen] = useState(false);
   const [serviceFeedback, setServiceFeedback] = useState('');
   const [serviceBusy, setServiceBusy] = useState<string | null>(null);
@@ -1146,10 +1143,10 @@ function RestaurantMenuPageInner({ initialTheme }: { initialTheme: CustomerTheme
               {error || 'This restaurant menu could not be loaded.'}
             </p>
             <Link
-              href="/scan"
+              href="/"
               className="cf-flame-btn mt-6 inline-flex min-h-[48px] w-full items-center justify-center rounded-full px-5 text-[14px] font-bold"
             >
-              Scan Table QR
+              Back to Home
             </Link>
           </div>
         </div>
@@ -1169,10 +1166,10 @@ function RestaurantMenuPageInner({ initialTheme }: { initialTheme: CustomerTheme
               {error || 'This restaurant menu could not be loaded.'}
             </p>
             <Link
-              href="/scan"
+              href="/"
               className="fm-green-grad mt-6 inline-flex min-h-[48px] w-full items-center justify-center rounded-full px-5 text-[14px] font-semibold"
             >
-              Scan Table QR
+              Back to Home
             </Link>
           </div>
         </div>
@@ -1188,8 +1185,8 @@ function RestaurantMenuPageInner({ initialTheme }: { initialTheme: CustomerTheme
           <p className="mt-1.5 text-[14px] font-medium text-black/80">
             {error || 'This restaurant menu could not be loaded.'}
           </p>
-          <Link href="/scan" className="fd-pill-white mt-6 min-h-[48px] w-full text-[14px]">
-            Scan Table QR
+          <Link href="/" className="fd-pill-white mt-6 min-h-[48px] w-full text-[14px]">
+            Back to Home
           </Link>
         </div>
       </div>
@@ -1582,9 +1579,8 @@ function RestaurantMenuPageInner({ initialTheme }: { initialTheme: CustomerTheme
 
               <nav className="space-y-2">
                 {[
-                  { href: '/', label: 'QR Dine Home', icon: Home },
-                  { href: '/scan', label: 'Scan Table QR', icon: ScanLine },
-                  { href: '/customer/orders', label: 'My Orders & Loyalty', icon: User },
+                  { href: '/customer/orders', label: 'Orders', icon: Receipt },
+                  { href: '/profile', label: 'Profile & Account', icon: User },
                 ].map((link) => {
                   const Icon = link.icon;
                   return (
@@ -1599,17 +1595,6 @@ function RestaurantMenuPageInner({ initialTheme }: { initialTheme: CustomerTheme
                     </Link>
                   );
                 })}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDrawerOpen(false);
-                    setGamesOpen(true);
-                  }}
-                  className="flex min-h-[50px] w-full items-center gap-3 rounded-full bg-[#0C8FDE] px-4 text-left text-[14px] font-bold text-black transition hover:brightness-105"
-                >
-                  <Gamepad2 className="h-4.5 w-4.5 text-black" strokeWidth={2.2} />
-                  <span>3D Game Arcade</span>
-                </button>
                 <button
                   type="button"
                   onClick={() => {
@@ -1774,14 +1759,6 @@ function RestaurantMenuPageInner({ initialTheme }: { initialTheme: CustomerTheme
           </Link>
         </div>
       </FoodSheet>
-
-      <MiniGamesModal
-        open={gamesOpen}
-        onClose={() => setGamesOpen(false)}
-        theme="food_pop_maroon"
-        restaurantName={restaurant.name}
-        menuFoods={items.map((i) => ({ id: i.id, name: i.name, imageUrl: i.image_url }))}
-      />
     </div>
   );
 }

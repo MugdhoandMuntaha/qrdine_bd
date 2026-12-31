@@ -28,18 +28,15 @@ import {
   CreditCard,
   Wallet,
   History,
-  ScanLine,
   Loader2,
   AlertCircle,
   Check,
   ChevronRight,
   MapPin,
-  Gamepad2,
 } from 'lucide-react';
 import { LazyImage } from '@/components/LazyImage';
 import { ModalPortal } from '@/components/ModalPortal';
 import { FoodCategoryIcon } from '@/components/FoodCategoryIcon';
-import { MiniGamesModal } from '@/components/games/MiniGamesModal';
 import type {
   FreshMarketMenuProps,
   MenuItemData,
@@ -766,7 +763,6 @@ export function CrispyFlameMenuView({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [serviceOpen, setServiceOpen] = useState(false);
   const [offersOpen, setOffersOpen] = useState(false);
-  const [gamesOpen, setGamesOpen] = useState(false);
   const [appliedCoupon, setAppliedCoupon] = useState('');
   const menuSectionRef = useRef<HTMLElement | null>(null);
 
@@ -1298,35 +1294,6 @@ export function CrispyFlameMenuView({
           </div>
         </section>
 
-        {/* Mini Games Launcher — Food Tic-Tac-Toe */}
-        <button
-          type="button"
-          onClick={() => setGamesOpen(true)}
-          className="cf-card mt-4 flex w-full items-center justify-between gap-3 p-3.5 text-left transition hover:border-[#E3430C]/50 hover:translate-y-[-1px]"
-        >
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-[#FEC28E]/65 text-[#E3430C]">
-              <Gamepad2 className="h-6 w-6" strokeWidth={2.1} />
-            </div>
-            <div className="min-w-0">
-              <p className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.05em] text-[#733F32]">
-                <Gamepad2 className="h-3.5 w-3.5 text-[#E3430C]" />
-                Mini Games · Play While You Wait
-              </p>
-              <p className="truncate text-[14.5px] font-extrabold text-[#140905]">
-                3D Game Arcade
-              </p>
-              <p className="truncate text-[11.5px] text-[#7B716A]">
-                Free Kick 3D · UNO 3D · Tic-Tac-Toe 3D · Burger Stack
-              </p>
-            </div>
-          </div>
-          <span className="cf-flame-btn inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[12px] font-bold">
-            Play
-            <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.5} />
-          </span>
-        </button>
-
         {/* 7. Full Menu Grid */}
         <section ref={menuSectionRef} className="mt-6">
           <div className="mb-3 flex items-center justify-between">
@@ -1486,23 +1453,21 @@ export function CrispyFlameMenuView({
                     {serviceFeedback}
                   </p>
                 )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDrawerOpen(false);
-                    setGamesOpen(true);
-                  }}
+                <Link
+                  href="/customer/orders"
+                  onClick={() => setDrawerOpen(false)}
                   className="cf-card flex w-full items-center gap-3 px-4 py-3 text-left text-[13px] font-bold"
                 >
-                  <Gamepad2 className="h-4 w-4 text-[#E3430C]" />
-                  3D Game Arcade (UNO · TTT · Stack)
-                </button>
+                  <Receipt className="h-4 w-4 text-[#E3430C]" />
+                  Orders
+                </Link>
                 <Link
-                  href="/scan"
-                  className="cf-card flex w-full items-center gap-3 px-4 py-3 text-[13px] font-bold"
+                  href="/profile"
+                  onClick={() => setDrawerOpen(false)}
+                  className="cf-card flex w-full items-center gap-3 px-4 py-3 text-left text-[13px] font-bold"
                 >
-                  <ScanLine className="h-4 w-4 text-[#E3430C]" />
-                  Scan Another Table QR
+                  <User className="h-4 w-4 text-[#E3430C]" />
+                  Profile &amp; Account
                 </Link>
               </div>
             </div>
@@ -1676,13 +1641,6 @@ export function CrispyFlameMenuView({
         </div>
         </ModalPortal>
       )}
-      <MiniGamesModal
-        open={gamesOpen}
-        onClose={() => setGamesOpen(false)}
-        theme="crispy_flame_cream"
-        restaurantName={restaurant.name}
-        menuFoods={items.map((i) => ({ id: i.id, name: i.name, imageUrl: i.image_url }))}
-      />
     </div>
   );
 }

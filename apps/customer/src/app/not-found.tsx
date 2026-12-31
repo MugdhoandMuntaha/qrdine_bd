@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Compass, Home, QrCode, Receipt, Gamepad2 } from 'lucide-react';
+import { ArrowLeft, Compass, Home, User, Receipt, Gamepad2 } from 'lucide-react';
 import { useCustomerTheme } from '@/lib/theme';
 
 export default function CustomerNotFoundPage() {
@@ -62,25 +62,25 @@ export default function CustomerNotFoundPage() {
 
         <div className="mt-7 grid grid-cols-3 gap-2.5 text-left">
           <Link
-            href="/scan"
+            href="/profile"
             className="flex flex-col gap-1 rounded-2xl border border-current/12 p-3 transition hover:bg-black/5"
           >
-            <QrCode className="h-4.5 w-4.5 opacity-80" />
-            <span className="text-[12.5px] font-bold">Scan QR</span>
+            <User className="h-4.5 w-4.5 opacity-80" />
+            <span className="text-[12.5px] font-bold">Profile</span>
           </Link>
           <Link
             href="/customer/orders"
             className="flex flex-col gap-1 rounded-2xl border border-current/12 p-3 transition hover:bg-black/5"
           >
             <Receipt className="h-4.5 w-4.5 opacity-80" />
-            <span className="text-[12.5px] font-bold">My Orders</span>
+            <span className="text-[12.5px] font-bold">Orders</span>
           </Link>
           <Link
             href="/games"
             className="flex flex-col gap-1 rounded-2xl border border-current/12 p-3 transition hover:bg-black/5"
           >
             <Gamepad2 className="h-4.5 w-4.5 opacity-80" />
-            <span className="text-[12.5px] font-bold">3D Arcade</span>
+            <span className="text-[12.5px] font-bold">Games</span>
           </Link>
         </div>
       </div>

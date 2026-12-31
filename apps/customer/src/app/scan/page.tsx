@@ -1,18 +1,15 @@
 'use client';
 
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { QrScannerView } from '@/components/QrScannerView';
+import { readLastRestaurantMenuHref } from '@/lib/lastRestaurant';
 
-export default function ScanQrPage() {
+export default function ScanRedirectPage() {
   const router = useRouter();
 
-  return (
-    <QrScannerView
-      mode="page"
-      onClose={() => {
-        if (window.history.length > 1) router.back();
-        else router.push('/');
-      }}
-    />
-  );
+  useEffect(() => {
+    router.replace(readLastRestaurantMenuHref('/'));
+  }, [router]);
+
+  return null;
 }

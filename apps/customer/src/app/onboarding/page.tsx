@@ -224,10 +224,10 @@ export default function CustomerOnboardingPage() {
             <p className="mt-1.5 text-[14px] opacity-80">{doneMessage}</p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Link
-                href="/scan"
+                href="/profile"
                 className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-6 text-[14px] font-bold ${primaryBtnCls}`}
               >
-                Scan Table QR
+                View My Profile
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <button
@@ -235,7 +235,7 @@ export default function CustomerOnboardingPage() {
                 onClick={() => router.push('/customer/orders')}
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-current/20 px-5 text-[14px] font-semibold"
               >
-                View My Profile
+                View Orders
               </button>
             </div>
           </section>

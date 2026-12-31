@@ -30,13 +30,10 @@ import {
   Wallet,
   History,
   ChevronRight,
-  ScanLine,
-  Gamepad2,
 } from 'lucide-react';
 import { LazyImage } from '@/components/LazyImage';
 import { ModalPortal } from '@/components/ModalPortal';
 import { FoodCategoryIcon } from '@/components/FoodCategoryIcon';
-import { MiniGamesModal } from '@/components/games/MiniGamesModal';
 
 export interface MenuVariant {
   id: string;
@@ -914,7 +911,6 @@ export function FreshMarketMenuView({
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [claimedCoupon, setClaimedCoupon] = useState('');
   const [serviceOpen, setServiceOpen] = useState(false);
-  const [gamesOpen, setGamesOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'home' | 'faves'>('home');
   const [toast, setToast] = useState('');
 
@@ -994,13 +990,6 @@ export function FreshMarketMenuView({
           </div>
 
           <div className="flex items-center gap-2">
-            <Link
-              href="/scan"
-              aria-label="Scan QR code"
-              className="flex h-[40px] w-[40px] items-center justify-center rounded-full bg-white text-[#1C1C1C] shadow-[0_2px_10px_rgba(0,0,0,0.05)]"
-            >
-              <ScanLine className="h-4.5 w-4.5" strokeWidth={1.9} />
-            </Link>
             <button
               type="button"
               onClick={() => setServiceOpen(true)}
@@ -1225,36 +1214,6 @@ export function FreshMarketMenuView({
               <span className="h-1.5 w-1.5 rounded-full bg-[#D0D5D0]" />
             </div>
           </section>
-        )}
-
-        {/* Mini Games Launcher — Food Tic-Tac-Toe */}
-        {activeTab === 'home' && (
-          <button
-            type="button"
-            onClick={() => setGamesOpen(true)}
-            className="fm-card mt-4 flex w-full items-center justify-between gap-3 border border-[#DCE9DB] p-3.5 text-left transition hover:border-[#03A601]"
-          >
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-[#E4F7E3] text-[#03A601]">
-                <Gamepad2 className="h-6 w-6" strokeWidth={2.1} />
-              </div>
-              <div className="min-w-0">
-                <p className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.05em] text-[#03A601]">
-                  <Gamepad2 className="h-3.5 w-3.5" />
-                  Mini Games · Play While You Wait
-                </p>
-                <p className="truncate text-[14.5px] font-bold text-[#1C1C1C]">
-                  3D Game Arcade
-                </p>
-                <p className="truncate text-[11.5px] text-[#545454]">
-                  Free Kick 3D · UNO 3D · Tic-Tac-Toe 3D · Burger Stack
-                </p>
-              </div>
-            </div>
-            <span className="fm-green-grad shrink-0 rounded-full px-3.5 py-2 text-[12px] font-semibold">
-              Play
-            </span>
-          </button>
         )}
 
         {/* Section Header + 2-Column Dish Grid */}
@@ -1535,21 +1494,6 @@ export function FreshMarketMenuView({
               </div>
             )}
 
-            <button
-              type="button"
-              onClick={() => {
-                setServiceOpen(false);
-                setGamesOpen(true);
-              }}
-              className="fm-card flex w-full items-center justify-between p-3.5 text-left text-[13.5px] font-semibold text-[#1C1C1C]"
-            >
-              <span className="flex items-center gap-2.5">
-                <Gamepad2 className="h-4.5 w-4.5 text-[#03A601]" />
-                Play Food Tic-Tac-Toe
-              </span>
-              <ChevronRight className="h-4 w-4 text-[#8A8A8A]" />
-            </button>
-
             <div className="fm-card p-4">
               <p className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.04em] text-[#767676]">
                 <History className="h-3.5 w-3.5" />
@@ -1578,13 +1522,6 @@ export function FreshMarketMenuView({
         </div>
         </ModalPortal>
       )}
-      <MiniGamesModal
-        open={gamesOpen}
-        onClose={() => setGamesOpen(false)}
-        theme="fresh_market_green"
-        restaurantName={restaurant.name}
-        menuFoods={items.map((i) => ({ id: i.id, name: i.name, imageUrl: i.image_url }))}
-      />
     </div>
   );
 }

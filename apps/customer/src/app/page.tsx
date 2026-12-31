@@ -1,7 +1,6 @@
 import Link from 'next/link';
-import { Camera, QrCode, UtensilsCrossed, BellRing, Gamepad2, ArrowRight, Mail, Phone } from 'lucide-react';
+import { QrCode, UtensilsCrossed, BellRing, Gamepad2, ArrowRight, Mail, Phone, User } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
-import { QuickQrBar } from '@/components/QuickQrBar';
 import { MobileMenuButton } from '@/components/MobileMenuDrawer';
 import { GameBadgeIcon } from '@/components/FoodCategoryIcon';
 import { GAME_CATALOG } from '@/components/games/gameCatalog';
@@ -41,23 +40,25 @@ export default function CustomerHomePage() {
 
             <div className="flex flex-wrap items-center gap-3">
               <Link
-                href="/scan"
+                href="/customer/orders"
                 className="fd-pill-orange min-h-[50px] px-7 text-[15px]"
               >
-                <Camera className="h-4.5 w-4.5" strokeWidth={2.3} />
-                Scan Table QR
+                My Orders
               </Link>
               <Link
                 href="/games"
                 className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full border border-white/25 bg-[#7F2A20] px-6 text-[15px] font-bold text-white transition hover:bg-[#923429]"
               >
                 <Gamepad2 className="h-4.5 w-4.5 text-[#FF943B]" strokeWidth={2.3} />
-                3D Game Arcade
+                Games
               </Link>
-            </div>
-
-            <div className="max-w-[460px] pt-1">
-              <QuickQrBar />
+              <Link
+                href="/profile"
+                className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full border border-white/25 bg-[#7F2A20] px-6 text-[15px] font-bold text-white transition hover:bg-[#923429]"
+              >
+                <User className="h-4.5 w-4.5 text-[#FF943B]" strokeWidth={2.3} />
+                Profile
+              </Link>
             </div>
           </div>
 
@@ -194,20 +195,17 @@ export default function CustomerHomePage() {
         {/* Customer-Only Footer */}
         <footer className="flex flex-col gap-5 border-t border-white/12 pt-6 text-[13px] text-white/75 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap gap-x-5 gap-y-2">
-            <Link href="/scan" className="font-medium transition hover:text-[#FF943B]">
-              Scan QR
-            </Link>
             <Link href="/customer/orders" className="font-medium transition hover:text-[#FF943B]">
-              My Orders
+              Orders
+            </Link>
+            <Link href="/profile" className="font-medium transition hover:text-[#FF943B]">
+              Profile
             </Link>
             <Link href="/referrals" className="font-medium transition hover:text-[#FF943B]">
               Referrals
             </Link>
-            <Link href="/onboarding" className="font-medium transition hover:text-[#FF943B]">
-              Preferences
-            </Link>
             <Link href="/games" className="font-medium transition hover:text-[#FF943B]">
-              3D Arcade
+              Games
             </Link>
           </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-white/70">
