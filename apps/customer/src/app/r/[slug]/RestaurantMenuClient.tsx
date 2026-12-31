@@ -954,6 +954,7 @@ function RestaurantMenuPageInner({ initialTheme }: { initialTheme: CustomerTheme
           localStorage.setItem(
             'qrdine_last_restaurant',
             JSON.stringify({
+              restaurantId: data.restaurant.id,
               slug: data.restaurant.slug,
               name: data.restaurant.name,
               tableId: tableId || null,
@@ -961,6 +962,7 @@ function RestaurantMenuPageInner({ initialTheme }: { initialTheme: CustomerTheme
               themePreset: resolvedPreset,
             })
           );
+          window.dispatchEvent(new Event('qrdine-context-updated'));
         } catch {
           // ignore
         }

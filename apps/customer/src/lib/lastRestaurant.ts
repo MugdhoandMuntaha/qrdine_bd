@@ -1,4 +1,5 @@
 export interface StoredRestaurantContext {
+  restaurantId?: string | null;
   slug: string;
   name?: string;
   tableId?: string | null;

@@ -15,6 +15,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
+import { CallWaiterButton } from '@/components/CallWaiterButton';
 import { TierBadge } from '@/components/TierBadge';
 import { useCustomerTheme } from '@/lib/theme';
 import { readLastRestaurantMenuHref } from '@/lib/lastRestaurant';
@@ -451,6 +452,9 @@ export function CustomerAppShell({ children }: { children: React.ReactNode }) {
           })}
         </div>
       </nav>
+
+      {/* Persistent Floating Call Waiter Button & Table Service Modal */}
+      <CallWaiterButton theme={theme} bagCount={bagCount} pathname={pathname} />
     </div>
   );
 }
