@@ -30,6 +30,7 @@ function extractQrCode(input: string): string {
 export function QuickQrBar() {
   const router = useRouter();
   const [code, setCode] = useState('');
+  const [qrMsg, setQrMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [scannerOpen, setScannerOpen] = useState(false);
   const [lastRest, setLastRest] = useState<LastRestaurant | null>(null);
 
@@ -50,7 +51,15 @@ export function QuickQrBar() {
   function handleOpen(e: React.FormEvent) {
     e.preventDefault();
     const clean = extractQrCode(code);
-    if (!clean) return;
+    if (!clean) {
+      setQrMsg({ type: 'err', text: 'Please enter a table QR code or paste a QR link.' });
+      return;
+    }
+    if (clean.length < 3) {
+      setQrMsg({ type: 'err', text: 'QR code must be at least 3 characters.' });
+      return;
+    }
+    setQrMsg({ type: 'ok', text: `Opening table code "${clean}"…` });
     router.push(`/q/${encodeURIComponent(clean)}`);
   }
 
@@ -71,23 +80,23 @@ export function QuickQrBar() {
       {lastRest && lastHref && (
         <Link
           href={lastHref}
-          className="flex min-h-[72px] items-center justify-between gap-3 rounded-[26px] bg-[#DE950C] px-5 py-3.5 text-black transition active:scale-[0.99]"
+          className="flex min-h-[72px] items-center justify-between gap-3 rounded-[26px] border border-white/14 bg-[#530901] px-5 py-3.5 text-white transition hover:bg-[#5e0b02] active:scale-[0.99]"
         >
           <div className="flex min-w-0 items-center gap-3.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black/12 text-black">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FF943B]/18 text-[#FF943B]">
               <UtensilsCrossed className="h-4.5 w-4.5" strokeWidth={2.2} />
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-black/65">
+              <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-white/65">
                 Continue Ordering
               </p>
-              <p className="truncate text-[16px] font-bold leading-tight text-black">
+              <p className="truncate text-[16px] font-bold leading-tight text-white">
                 {lastRest.name}
                 {lastRest.tableNumber ? ` · Table ${lastRest.tableNumber}` : ''}
               </p>
             </div>
           </div>
-          <span className="fd-pill-white shrink-0 px-4 py-2 text-[13px]">
+          <span className="fd-pill-orange shrink-0 px-4 py-2 text-[13px]">
             Resume
             <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.4} />
           </span>
@@ -105,7 +114,10 @@ export function QuickQrBar() {
             name="qrCode"
             type="text"
             value={code}
-            onChange={(e) => setCode(e.target.value)}
+            onChange={(e) => {
+              setCode(e.target.value);
+              if (qrMsg) setQrMsg(null);
+            }}
             placeholder="Table QR code…"
             aria-label="Table QR code or link"
             className="h-[40px] w-full bg-transparent text-[14px] text-white placeholder:text-white/70 focus:outline-none"
@@ -121,13 +133,23 @@ export function QuickQrBar() {
         </button>
         <button
           type="submit"
-          disabled={!code.trim()}
           className="fd-pill-white h-[40px] shrink-0 px-4 text-[13px]"
         >
           Open
           <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.4} />
         </button>
       </form>
+
+      {qrMsg && (
+        <p
+          role="status"
+          className={`px-3 text-[12.5px] font-semibold ${
+            qrMsg.type === 'ok' ? 'text-emerald-300' : 'text-[#FFD29D]'
+          }`}
+        >
+          {qrMsg.text}
+        </p>
+      )}
 
       {scannerOpen && (
         <QrScannerView mode="modal" onClose={() => setScannerOpen(false)} />

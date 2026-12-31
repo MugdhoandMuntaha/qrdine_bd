@@ -279,10 +279,18 @@ export function CustomerAppShell({ children }: { children: React.ReactNode }) {
       : 'text-white/80 hover:bg-white/10 hover:text-white';
 
   const bottomBarSurface = isCrispy
-    ? 'border-t border-[#EEDBC9] bg-[#FDFCFA]/95 text-[#7B716A] shadow-[0_-8px_28px_rgba(20,9,5,0.08)]'
+    ? 'border border-[#EEDBC9] bg-[#FDFCFA]/95 text-[#7B716A] shadow-[0_12px_34px_rgba(20,9,5,0.14)]'
     : isFresh
-      ? 'border-t border-[#DCE9DB] bg-white/95 text-[#545454] shadow-[0_-8px_28px_rgba(0,0,0,0.08)]'
-      : 'border-t border-white/14 bg-[#530901]/95 text-white/70 shadow-[0_-10px_30px_rgba(0,0,0,0.35)]';
+      ? 'border border-[#DCE9DB] bg-white/95 text-[#545454] shadow-[0_12px_34px_rgba(0,0,0,0.12)]'
+      : 'border border-white/14 bg-[#530901]/95 text-white/75 shadow-[0_14px_38px_rgba(0,0,0,0.45)]';
+
+  const liquidDropletCls = isCrispy
+    ? 'bg-[#E3430C]/14 border border-[#E3430C]/25'
+    : isFresh
+      ? 'bg-[#03A601]/14 border border-[#03A601]/25'
+      : 'bg-[#FF943B]/18 border border-[#FF943B]/30';
+
+  const activeIndex = navItems.findIndex((item) => item.active);
 
   const activePopIconCls = isCrispy
     ? 'bg-[#E3430C] text-white ring-4 ring-[#FDFCFA] shadow-[0_8px_18px_rgba(227,67,12,0.38)]'
@@ -303,7 +311,7 @@ export function CustomerAppShell({ children }: { children: React.ReactNode }) {
       : 'h-8 w-8 text-[#FF943B]';
 
   return (
-    <div className="flex min-h-screen w-full">
+    <div className="flex min-h-screen w-full max-w-full overflow-x-clip">
       {/* Persistent Desktop Sidebar */}
       <aside
         aria-label="Customer Sidebar Navigation"
@@ -383,51 +391,67 @@ export function CustomerAppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main Content Area with Follow-Through Page Transition */}
-      <div className="min-w-0 flex-1 pb-[78px] md:pb-0">
+      <div className="min-w-0 max-w-full flex-1 overflow-x-clip pb-[112px] md:pb-0">
         <div key={pathname} className="ct-page-transition min-h-screen">
           {children}
         </div>
       </div>
 
-      {/* Persistent Alive Mobile Bottom Navigation Bar */}
+      {/* Persistent Rounded Floating Mobile Bottom Navigation Bar with Liquid Animation */}
       <nav
         aria-label="Mobile Bottom Navigation"
-        className={`fixed inset-x-0 bottom-0 z-40 flex h-[66px] items-center justify-around px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden ${bottomBarSurface}`}
+        className={`ct-mobile-bottom-nav fixed bottom-[calc(10px+env(safe-area-inset-bottom))] left-3 right-3 z-30 mx-auto max-w-[460px] rounded-[28px] px-1.5 py-1.5 backdrop-blur-xl md:hidden ${bottomBarSurface}`}
       >
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = item.active;
-          return (
-            <Link
-              key={item.id}
-              href={item.href}
-              aria-current={isActive ? 'page' : undefined}
-              className="group relative flex min-h-[44px] min-w-[56px] flex-col items-center justify-center gap-0.5 px-1.5 py-1 transition-all duration-200 ease-in-out active:scale-95"
+        <div className="relative grid grid-cols-5 items-center">
+          {/* Sliding Liquid Droplet Indicator */}
+          {activeIndex >= 0 && (
+            <div
+              aria-hidden="true"
+              className="ct-liquid-track pointer-events-none absolute inset-y-0 left-0 w-1/5 p-0.5"
+              style={{ transform: `translateX(${activeIndex * 100}%)` }}
             >
-              <span
-                className={`ct-nav-icon-wrap relative flex h-9 w-9 items-center justify-center rounded-full ${
-                  isActive
-                    ? `ct-nav-icon-active ${activePopIconCls}`
-                    : 'bg-transparent group-hover:scale-105'
-                }`}
+              <div
+                key={activeIndex}
+                className={`ct-liquid-droplet h-full w-full rounded-[22px] ${liquidDropletCls}`}
+              />
+            </div>
+          )}
+
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = item.active;
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                aria-current={isActive ? 'page' : undefined}
+                className="group relative z-10 flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-[22px] px-1 py-1 transition-all duration-200 ease-in-out active:scale-95"
               >
-                <Icon className="h-[19px] w-[19px]" strokeWidth={isActive ? 2.4 : 1.9} />
-                {'badge' in item && item.badge ? (
-                  <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-600 px-1 text-[9.5px] font-bold text-white">
-                    {item.badge}
-                  </span>
-                ) : null}
-              </span>
-              <span
-                className={`text-[10.5px] leading-none transition-all duration-200 ease-in-out ${
-                  isActive ? `-mt-0.5 ${activeTextCls}` : 'font-medium opacity-80'
-                }`}
-              >
-                {item.label}
-              </span>
-            </Link>
-          );
-        })}
+                <span
+                  className={`ct-nav-icon-wrap relative flex h-9 w-9 items-center justify-center rounded-full ${
+                    isActive
+                      ? `ct-nav-icon-active ${activePopIconCls}`
+                      : 'bg-transparent group-hover:scale-105'
+                  }`}
+                >
+                  <Icon className="h-[19px] w-[19px]" strokeWidth={isActive ? 2.4 : 1.9} />
+                  {item.badge ? (
+                    <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-600 px-1 text-[9.5px] font-bold text-white">
+                      {item.badge}
+                    </span>
+                  ) : null}
+                </span>
+                <span
+                  className={`text-[10.5px] leading-none transition-all duration-200 ease-in-out ${
+                    isActive ? `-mt-0.5 ${activeTextCls}` : 'font-medium opacity-80'
+                  }`}
+                >
+                  {item.label}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
       </nav>
     </div>
   );

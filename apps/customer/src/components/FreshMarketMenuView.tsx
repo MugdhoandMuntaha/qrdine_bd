@@ -974,17 +974,22 @@ export function FreshMarketMenuView({
         {/* Top Greeting / Table Header */}
         <header className="flex items-center justify-between gap-3 py-2">
           <div className="flex min-w-0 items-center gap-3">
-            <Link
-              href="/"
-              aria-label="Back to QR Dine home"
-              className="flex h-[42px] w-[42px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#DCEDD9] text-[16px] font-bold text-[#1D4E1E] shadow-xs"
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('home');
+                setActiveCategory('all');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              aria-label={`${restaurant.name} menu top`}
+              className="flex h-[42px] w-[42px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#DCEDD9] text-[16px] font-bold text-[#1D4E1E] shadow-xs transition hover:scale-105"
             >
               {restaurant.logo_url ? (
                 <img src={restaurant.logo_url} alt={restaurant.name} className="h-full w-full object-cover" />
               ) : (
                 restaurant.name.slice(0, 1).toUpperCase()
               )}
-            </Link>
+            </button>
             <div className="min-w-0">
               <p className="truncate text-[14px] font-semibold text-[#1C1C1C]">
                 Hello {greetingName}
@@ -1414,7 +1419,7 @@ export function FreshMarketMenuView({
 
       {/* Floating Bag Action Pill (unified with persistent bottom navigation) */}
       {totalBagCount > 0 && (
-        <div className="fixed inset-x-0 bottom-[78px] z-30 mx-auto flex max-w-[490px] justify-center px-4 md:bottom-6 md:max-w-[920px] md:justify-end">
+        <div className="fixed inset-x-0 bottom-[calc(94px+env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-[490px] justify-center px-4 md:bottom-6 md:max-w-[920px] md:justify-end">
           <button
             type="button"
             aria-label={`Open cart (${totalBagCount} items)`}

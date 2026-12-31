@@ -1,7 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { Wrench, Clock, ShieldCheck } from 'lucide-react';
-import { APP_URLS } from '@qrdine/ui/urls';
+import { Wrench, Clock, Mail } from 'lucide-react';
 import { CustomerTopBar } from '@/components/CustomerTopBar';
 
 export const dynamic = 'force-dynamic';
@@ -33,7 +32,7 @@ export default async function MaintenancePage() {
   const state = await fetchMaintenanceState();
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#6D0D02] text-white">
+    <div className="ct-shell ct-themed-surface flex min-h-screen flex-col">
       <CustomerTopBar backHref="/" backLabel="Home" title="Service Status" />
 
       <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col justify-center px-4 py-10">
@@ -81,11 +80,11 @@ export default async function MaintenancePage() {
               Return Home
             </Link>
             <a
-              href={APP_URLS.superAdmin}
+              href="mailto:support@qrdine.app"
               className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#FF943B] hover:underline"
             >
-              <ShieldCheck className="h-4 w-4" />
-              Super Admin
+              <Mail className="h-4 w-4" />
+              Contact Support
             </a>
           </div>
         </div>

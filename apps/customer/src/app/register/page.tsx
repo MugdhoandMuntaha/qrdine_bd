@@ -113,7 +113,9 @@ export default function RegisterPage() {
 
       <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col justify-center px-4 py-8">
         <div className="mb-6 flex flex-col items-center text-center">
-          <BrandMark className="h-12 w-12 text-[#FF943B]" />
+          <Link href="/" aria-label="QR Dine Home" className="transition hover:scale-105">
+            <BrandMark className="h-12 w-12 text-[#FF943B]" />
+          </Link>
           <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.06em] text-[#FF943B]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#3ECF8E]" />
             Supabase Auth

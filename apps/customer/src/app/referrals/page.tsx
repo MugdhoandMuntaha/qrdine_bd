@@ -2,13 +2,17 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  AlertCircle,
   Check,
+  CheckCircle2,
   Copy,
   Gift,
+  Plus,
   Share2,
   Sparkles,
   Users,
   Wallet,
+  X,
 } from 'lucide-react';
 import { CustomerTopBar } from '@/components/CustomerTopBar';
 import { TierProgressCard } from '@/components/TierBadge';
@@ -19,6 +23,7 @@ import {
   type DataTableFilterFacet,
 } from '@/components/ReusableDataTable';
 import { useCustomerTheme } from '@/lib/theme';
+import { validateField } from '@/lib/validation';
 
 interface ReferralRecord {
   id: string;
@@ -30,63 +35,43 @@ interface ReferralRecord {
   codeUsed: string;
 }
 
-const DEFAULT_REFERRALS: ReferralRecord[] = [
-  {
-    id: 'ref-101',
-    inviteeName: 'Nusrat Jahan',
-    restaurantName: 'Spice Garden Dhaka',
-    status: 'rewarded',
-    rewardPoints: 250,
-    dateLabel: '2026-12-29',
-    codeUsed: 'QRDINE-MUGDHO',
-  },
-  {
-    id: 'ref-102',
-    inviteeName: 'Tanvir Ahmed',
-    restaurantName: 'Flame & Crust',
-    status: 'completed',
-    rewardPoints: 150,
-    dateLabel: '2026-12-30',
-    codeUsed: 'QRDINE-MUGDHO',
-  },
-  {
-    id: 'ref-103',
-    inviteeName: 'Sadia Islam',
-    restaurantName: 'Fresh Market Bistro',
-    status: 'pending',
-    rewardPoints: 150,
-    dateLabel: '2026-12-31',
-    codeUsed: 'QRDINE-MUGDHO',
-  },
-];
-
 export default function CustomerReferralsPage() {
   const theme = useCustomerTheme();
-  const [records, setRecords] = useState<ReferralRecord[]>(DEFAULT_REFERRALS);
+  const [records, setRecords] = useState<ReferralRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
-  const [toast, setToast] = useState('');
+  const [inviteeName, setInviteeName] = useState('');
+  const [inviteRestaurant, setInviteRestaurant] = useState('');
+  const [toast, setToast] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const referralCode = 'QRDINE-VIP250';
-  const referralUrl =
-    typeof window !== 'undefined'
-      ? `${window.location.origin}/onboarding?ref=${referralCode}`
-      : `https://qrdine.app/onboarding?ref=${referralCode}`;
+  const [referralUrl, setReferralUrl] = useState(`https://qrdine.app/onboarding?ref=${referralCode}`);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      try {
-        const saved = window.localStorage.getItem('qrdine_referral_records_v1');
-        if (saved) {
-          setRecords(JSON.parse(saved) as ReferralRecord[]);
-        }
-      } catch {
-        // ignore
+    if (typeof window !== 'undefined') {
+      setReferralUrl(`${window.location.origin}/onboarding?ref=${referralCode}`);
+    }
+    try {
+      const saved = window.localStorage.getItem('qrdine_referral_records_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) setRecords(parsed as ReferralRecord[]);
       }
+    } catch {
+      setToast({ type: 'error', text: 'Could not read saved referral history from this browser.' });
+    } finally {
       setLoading(false);
-    }, 220);
-    return () => clearTimeout(timer);
+    }
   }, []);
+
+  const persistRecords = (next: ReferralRecord[]) => {
+    setRecords(next);
+    try {
+      window.localStorage.setItem('qrdine_referral_records_v1', JSON.stringify(next));
+    } catch {
+      setToast({ type: 'error', text: 'Could not save referral updates locally.' });
+    }
+  };
 
   const totalEarned = useMemo(
     () => records.filter((r) => r.status === 'rewarded').reduce((s, r) => s + r.rewardPoints, 0),
@@ -103,6 +88,12 @@ export default function CustomerReferralsPage() {
       ? 'border border-[#DCE9DB] bg-white text-[#1C1C1C] shadow-md'
       : 'border border-white/14 bg-[#530901]/85 text-white shadow-xl';
 
+  const inputCls = isCrispy
+    ? 'border border-[#EEDBC9] bg-white text-[#140905] placeholder:text-[#7B716A]'
+    : isFresh
+      ? 'border border-[#DCE9DB] bg-[#F8FCF8] text-[#1C1C1C] placeholder:text-[#545454]'
+      : 'border border-white/20 bg-white/10 text-white placeholder:text-white/50';
+
   const primaryBtnCls = isCrispy
     ? 'bg-[#E3430C] text-white hover:bg-[#c93808]'
     : isFresh
@@ -113,9 +104,10 @@ export default function CustomerReferralsPage() {
     try {
       await navigator.clipboard.writeText(referralUrl);
       setCopied(true);
+      setToast({ type: 'success', text: 'Referral link copied to clipboard.' });
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      setToast('Copy failed — please copy manually.');
+      setToast({ type: 'error', text: 'Copy failed — please select and copy the code manually.' });
     }
   };
 
@@ -127,12 +119,38 @@ export default function CustomerReferralsPage() {
           text: `Use my QR Dine code ${referralCode} on your next table order!`,
           url: referralUrl,
         });
+        setToast({ type: 'success', text: 'Referral invite shared.' });
         return;
-      } catch {
-        // fallback to copy
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') return;
       }
     }
     await handleCopy();
+  };
+
+  const handleAddInvite = (e: React.FormEvent) => {
+    e.preventDefault();
+    const err = validateField(inviteeName, {
+      required: "Please enter your friend's name.",
+      minLength: { value: 2, message: 'Name must be at least 2 characters.' },
+    });
+    if (err) {
+      setToast({ type: 'error', text: err });
+      return;
+    }
+    const newRecord: ReferralRecord = {
+      id: `ref-${Date.now()}`,
+      inviteeName: inviteeName.trim(),
+      restaurantName: inviteRestaurant.trim() || 'Any QR Dine Venue',
+      status: 'pending',
+      rewardPoints: 250,
+      dateLabel: new Date().toISOString().slice(0, 10),
+      codeUsed: referralCode,
+    };
+    persistRecords([newRecord, ...records]);
+    setInviteeName('');
+    setInviteRestaurant('');
+    setToast({ type: 'success', text: `Invite tracked for ${newRecord.inviteeName}. Share your link to complete!` });
   };
 
   const columns: DataTableColumn<ReferralRecord>[] = [
@@ -201,21 +219,25 @@ export default function CustomerReferralsPage() {
       id: 'export',
       label: 'Export CSV',
       onAction: (selected) => {
-        const csv = [
-          'id,invitee,restaurant,status,points,date',
-          ...selected.map(
-            (r) =>
-              `${r.id},"${r.inviteeName}","${r.restaurantName}",${r.status},${r.rewardPoints},${r.dateLabel}`
-          ),
-        ].join('\n');
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'qrdine-referrals.csv';
-        a.click();
-        URL.revokeObjectURL(url);
-        setToast(`Exported ${selected.length} referral record(s).`);
+        try {
+          const csv = [
+            'id,invitee,restaurant,status,points,date',
+            ...selected.map(
+              (r) =>
+                `${r.id},"${r.inviteeName}","${r.restaurantName}",${r.status},${r.rewardPoints},${r.dateLabel}`
+            ),
+          ].join('\n');
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'qrdine-referrals.csv';
+          a.click();
+          URL.revokeObjectURL(url);
+          setToast({ type: 'success', text: `Exported ${selected.length} referral record(s) to CSV.` });
+        } catch {
+          setToast({ type: 'error', text: 'Failed to export referral records.' });
+        }
       },
     },
     {
@@ -223,29 +245,45 @@ export default function CustomerReferralsPage() {
       label: 'Archive Selected',
       destructive: true,
       confirmTitle: 'Archive selected referrals?',
-      confirmDescription: 'Archived referral entries will be hidden from your local referral list.',
+      confirmDescription: 'Archived referral entries will be removed from your local referral list.',
       onAction: (selected) => {
         const ids = new Set(selected.map((s) => s.id));
-        const next = records.filter((r) => !ids.has(r.id));
-        setRecords(next);
-        try {
-          window.localStorage.setItem('qrdine_referral_records_v1', JSON.stringify(next));
-        } catch {
-          // ignore
-        }
-        setToast(`Archived ${selected.length} referral record(s).`);
+        persistRecords(records.filter((r) => !ids.has(r.id)));
+        setToast({ type: 'success', text: `Archived ${selected.length} referral record(s).` });
       },
     },
   ];
 
   return (
     <div className="ct-shell min-h-screen pb-16">
-      <CustomerTopBar title="Referrals & Affiliate" backHref="/" theme={theme} />
+      <CustomerTopBar title="Referrals & Affiliate" backHref="/" />
 
       <main className="mx-auto max-w-[920px] space-y-6 px-4 pt-6 sm:px-5">
         {toast && (
-          <div className="rounded-2xl border border-emerald-400/35 bg-emerald-500/15 px-4 py-2.5 text-[13px] font-semibold">
-            {toast}
+          <div
+            role="status"
+            className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-[13px] font-semibold ${
+              toast.type === 'success'
+                ? 'border-emerald-400/40 bg-emerald-500/15'
+                : 'border-red-400/45 bg-red-500/20'
+            }`}
+          >
+            <span className="inline-flex items-center gap-2">
+              {toast.type === 'success' ? (
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+              ) : (
+                <AlertCircle className="h-4 w-4 shrink-0 text-red-300" />
+              )}
+              <span>{toast.text}</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setToast(null)}
+              aria-label="Dismiss message"
+              className="rounded-lg p-1 opacity-70 hover:opacity-100"
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
         )}
 
@@ -317,13 +355,41 @@ export default function CustomerReferralsPage() {
               <span className="text-[12.5px] font-semibold">Affiliate Tier</span>
               <Sparkles className="h-4.5 w-4.5" />
             </div>
-            <TierProgressCard tier="silver" points={totalEarned + 500} lightSurface={lightSurface} />
+            <TierProgressCard tier="bronze" points={totalEarned} lightSurface={lightSurface} />
           </div>
         </section>
 
+        {/* Log New Referral Invite */}
+        <form onSubmit={handleAddInvite} className={`rounded-[24px] p-5 ${cardCls}`}>
+          <h2 className="text-[16px] font-bold">Track a Friend Invite</h2>
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <input
+              type="text"
+              value={inviteeName}
+              onChange={(e) => setInviteeName(e.target.value)}
+              placeholder="Friend's name *"
+              className={`min-h-[44px] rounded-xl px-3.5 text-[13.5px] focus:outline-none ${inputCls}`}
+            />
+            <input
+              type="text"
+              value={inviteRestaurant}
+              onChange={(e) => setInviteRestaurant(e.target.value)}
+              placeholder="Restaurant (optional)"
+              className={`min-h-[44px] rounded-xl px-3.5 text-[13.5px] focus:outline-none ${inputCls}`}
+            />
+            <button
+              type="submit"
+              className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-4 text-[13.5px] font-bold ${primaryBtnCls}`}
+            >
+              <Plus className="h-4 w-4" />
+              Add Invite
+            </button>
+          </div>
+        </form>
+
         {/* Reusable Data Table with Filtering & Bulk Actions */}
         <section className="space-y-3">
-          <h2 className="text-[18px] font-bold">Referral & Commission Activity</h2>
+          <h2 className="text-[18px] font-bold">Referral Activity</h2>
           <ReusableDataTable
             rows={records}
             getRowId={(r) => r.id}
@@ -333,6 +399,8 @@ export default function CustomerReferralsPage() {
             facets={facets}
             bulkActions={bulkActions}
             loading={loading}
+            emptyTitle="No referrals yet"
+            emptyDescription="Share your referral link or add a friend invite above to start earning bonus points."
             lightSurface={lightSurface}
           />
         </section>

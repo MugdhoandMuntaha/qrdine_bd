@@ -20,9 +20,20 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'QR Dine — Scan, Order & Enjoy',
+  title: {
+    default: 'QR Dine — Scan, Order & Enjoy',
+    template: '%s | QR Dine',
+  },
   description:
-    'Mobile QR ordering: scan your table code, discover signature dishes, customize, and track live.',
+    'Scan your restaurant table QR code to browse the live menu, customize dishes, order instantly, earn loyalty rewards, and track prep in real time.',
+  icons: {
+    icon: [
+      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: '/favicon.ico', sizes: 'any' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: '/icon.svg',
+  },
 };
 
 const THEME_INIT_SCRIPT = `(function(){try{var valid={food_pop_maroon:1,fresh_market_green:1,crispy_flame_cream:1};var t=new URLSearchParams(window.location.search).get('theme');if(!t||!valid[t]){t=localStorage.getItem('qrdine_active_theme');}if(!t||!valid[t]){var last=JSON.parse(localStorage.getItem('qrdine_last_restaurant')||'null');t=last&&last.themePreset;}if(!t||!valid[t]){t='food_pop_maroon';}document.documentElement.dataset.customerTheme=t;}catch(e){document.documentElement.dataset.customerTheme='food_pop_maroon';}})();`;

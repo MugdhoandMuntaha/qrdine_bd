@@ -1,13 +1,13 @@
 import Link from 'next/link';
-import { Camera, User, QrCode, UtensilsCrossed, BellRing, Gamepad2, ArrowRight } from 'lucide-react';
-import { APP_URLS } from '@qrdine/ui/urls';
+import { Camera, QrCode, UtensilsCrossed, BellRing, Gamepad2, ArrowRight, Mail, Phone } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
 import { QuickQrBar } from '@/components/QuickQrBar';
+import { MobileMenuButton } from '@/components/MobileMenuDrawer';
 import { GAME_CATALOG } from '@/components/games/gameCatalog';
 
 export default function CustomerHomePage() {
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#6D0D02] pb-16 text-white">
+    <div className="ct-shell ct-themed-surface min-h-screen overflow-x-clip pb-16">
       {/* Top Brand & Account Bar */}
       <header className="mx-auto flex h-[68px] max-w-[520px] items-center justify-between px-5 pt-2 md:max-w-[980px]">
         <Link href="/" className="flex items-center gap-2.5" aria-label="QR Dine Home">
@@ -17,30 +17,8 @@ export default function CustomerHomePage() {
           </span>
         </Link>
 
-        <div className="flex items-center gap-3.5">
-          <div className="flex items-center gap-1.5" aria-hidden="true">
-            <span className="h-2 w-2 rounded-full bg-[#953C25]" />
-            <span className="h-2 w-2 rounded-full bg-[#FF943B]" />
-            <span className="h-2 w-2 rounded-full bg-[#953C25]" />
-            <span className="h-2 w-2 rounded-full bg-[#953C25]" />
-          </div>
-
-          <Link
-            href="/games"
-            aria-label="3D Game Arcade"
-            title="3D Game Arcade"
-            className="fd-icon-btn"
-          >
-            <Gamepad2 className="h-4.5 w-4.5" strokeWidth={2.1} />
-          </Link>
-
-          <Link
-            href="/customer/orders"
-            aria-label="My Orders and Account"
-            className="fd-icon-btn"
-          >
-            <User className="h-4.5 w-4.5" strokeWidth={2.1} />
-          </Link>
+        <div className="flex items-center gap-2.5">
+          <MobileMenuButton />
         </div>
       </header>
 
@@ -87,13 +65,14 @@ export default function CustomerHomePage() {
             <img
               src="/images/hero-spaghetti.jpg"
               alt="Delicious spaghetti twirled on a fork"
+              decoding="async"
               style={{
                 WebkitMaskImage:
                   'radial-gradient(ellipse 74% 86% at 50% 68%, #000 56%, transparent 100%)',
                 maskImage:
                   'radial-gradient(ellipse 74% 86% at 50% 68%, #000 56%, transparent 100%)',
               }}
-              className="mx-auto h-[290px] w-[320px] select-none object-cover object-[50%_72%] lg:h-[430px] lg:w-[400px]"
+              className="mx-auto h-[260px] w-full max-w-[320px] select-none object-cover object-[50%_72%] sm:h-[290px] lg:h-[430px] lg:max-w-[400px]"
             />
           </div>
         </section>
@@ -113,32 +92,32 @@ export default function CustomerHomePage() {
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="flex flex-col justify-between rounded-[28px] bg-[#DE950C] p-5 text-black">
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-black/14">
+            <div className="flex flex-col justify-between rounded-[28px] border border-white/14 bg-[#530901]/90 p-5 text-white">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FF943B]/18 text-[#FF943B]">
                 <QrCode className="h-5 w-5" strokeWidth={2.3} />
               </div>
               <div className="mt-5">
                 <h3 className="text-[19px] font-bold leading-tight">Scan Table QR</h3>
-                <p className="mt-1.5 text-[13.5px] font-medium leading-snug text-black/80">
+                <p className="mt-1.5 text-[13.5px] font-medium leading-snug text-white/80">
                   Point your phone camera or our scanner at the QR code placed on your restaurant table.
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-col justify-between rounded-[28px] bg-[#0C8FDE] p-5 text-black">
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-black/14">
+            <div className="flex flex-col justify-between rounded-[28px] border border-white/14 bg-[#530901]/90 p-5 text-white">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FF943B]/18 text-[#FF943B]">
                 <UtensilsCrossed className="h-5 w-5" strokeWidth={2.3} />
               </div>
               <div className="mt-5">
                 <h3 className="text-[19px] font-bold leading-tight">Explore Their Menu</h3>
-                <p className="mt-1.5 text-[13.5px] font-medium leading-snug text-black/80">
+                <p className="mt-1.5 text-[13.5px] font-medium leading-snug text-white/80">
                   That restaurant&apos;s own menu, dishes, prices, and selected storefront theme load automatically.
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-col justify-between rounded-[28px] bg-[#7F2A20] p-5 text-white">
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FF943B] text-black">
+            <div className="flex flex-col justify-between rounded-[28px] border border-white/14 bg-[#530901]/90 p-5 text-white">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FF943B]/18 text-[#FF943B]">
                 <BellRing className="h-5 w-5" strokeWidth={2.3} />
               </div>
               <div className="mt-5">
@@ -181,10 +160,8 @@ export default function CustomerHomePage() {
                 href={game.href}
                 className="group flex flex-col overflow-hidden rounded-[26px] border border-white/14 bg-[#530901]/85 shadow-xl transition hover:-translate-y-1 hover:border-[#FF943B]/60"
               >
-                <div
-                  className={`relative flex h-[112px] items-center justify-center bg-gradient-to-br ${game.accentGradient}`}
-                >
-                  <span className="text-[46px] drop-shadow-lg transition group-hover:scale-110">
+                <div className="relative flex h-[112px] items-center justify-center border-b border-white/10 bg-[#7F2A20]/55">
+                  <span className="text-[46px] drop-shadow-sm transition group-hover:scale-110">
                     {game.emoji}
                   </span>
                   <span className="absolute left-3 top-3 rounded-full bg-black/45 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.04em] text-white backdrop-blur-sm">
@@ -210,26 +187,40 @@ export default function CustomerHomePage() {
           </div>
         </section>
 
-        {/* Minimal Footer */}
-        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-6 text-[13px] text-white/75">
-          <div className="flex flex-wrap gap-5">
-            <Link href="/games" className="font-medium transition hover:text-[#FF943B]">
-              Games Arcade
+        {/* Customer-Only Footer */}
+        <footer className="flex flex-col gap-5 border-t border-white/12 pt-6 text-[13px] text-white/75 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            <Link href="/scan" className="font-medium transition hover:text-[#FF943B]">
+              Scan QR
             </Link>
             <Link href="/customer/orders" className="font-medium transition hover:text-[#FF943B]">
               My Orders
             </Link>
-            <Link href="/login" className="font-medium transition hover:text-[#FF943B]">
-              Sign In
+            <Link href="/referrals" className="font-medium transition hover:text-[#FF943B]">
+              Referrals
             </Link>
-            <Link href="/register" className="font-medium transition hover:text-[#FF943B]">
-              Create Account
+            <Link href="/onboarding" className="font-medium transition hover:text-[#FF943B]">
+              Preferences
+            </Link>
+            <Link href="/games" className="font-medium transition hover:text-[#FF943B]">
+              3D Arcade
             </Link>
           </div>
-          <div className="flex flex-wrap gap-4 text-white/55">
-            <a href={APP_URLS.admin} className="transition hover:text-white">Admin</a>
-            <a href={APP_URLS.staff} className="transition hover:text-white">POS</a>
-            <a href={APP_URLS.kitchen} className="transition hover:text-white">KDS</a>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-white/70">
+            <a
+              href="mailto:support@qrdine.app"
+              className="inline-flex items-center gap-1.5 transition hover:text-[#FF943B]"
+            >
+              <Mail className="h-3.5 w-3.5" />
+              support@qrdine.app
+            </a>
+            <a
+              href="tel:+8801700000000"
+              className="inline-flex items-center gap-1.5 transition hover:text-[#FF943B]"
+            >
+              <Phone className="h-3.5 w-3.5" />
+              +880 1700-000000
+            </a>
           </div>
         </footer>
       </main>

@@ -63,7 +63,6 @@ export default function GamesArcadePage() {
         title="3D Game Arcade"
         backHref={backHref}
         backLabel={backLabel}
-        theme={theme}
         rightSlot={
           <span className="inline-flex h-8 items-center gap-1 rounded-full bg-black/10 px-2.5 text-[11px] font-extrabold">
             <Box className="h-3.5 w-3.5" />

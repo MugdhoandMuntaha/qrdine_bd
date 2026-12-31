@@ -8,6 +8,15 @@ export type CustomerThemeKey =
   | 'crispy_flame_cream';
 
 export const ACTIVE_THEME_STORAGE_KEY = 'qrdine_active_theme';
+export const THEME_CHANGE_EVENT = 'qrdine-theme-changed';
+
+function isValidTheme(val?: string | null): val is CustomerThemeKey {
+  return (
+    val === 'fresh_market_green' ||
+    val === 'crispy_flame_cream' ||
+    val === 'food_pop_maroon'
+  );
+}
 
 export function normalizeCustomerTheme(raw?: string | null): CustomerThemeKey {
   if (raw === 'fresh_market_green') return 'fresh_market_green';
@@ -27,14 +36,15 @@ export function rememberCustomerTheme(theme: CustomerThemeKey): void {
   } catch {
     // ignore DOM failures
   }
+  try {
+    window.dispatchEvent(new CustomEvent(THEME_CHANGE_EVENT, { detail: theme }));
+  } catch {
+    // ignore event dispatch failures
+  }
 }
 
 export function readStoredCustomerTheme(urlOverride?: string | null): CustomerThemeKey {
-  if (
-    urlOverride === 'fresh_market_green' ||
-    urlOverride === 'crispy_flame_cream' ||
-    urlOverride === 'food_pop_maroon'
-  ) {
+  if (isValidTheme(urlOverride)) {
     return urlOverride;
   }
   if (typeof window === 'undefined') return 'food_pop_maroon';
@@ -42,26 +52,21 @@ export function readStoredCustomerTheme(urlOverride?: string | null): CustomerTh
   try {
     const sp = new URLSearchParams(window.location.search);
     const qp = sp.get('theme');
-    if (
-      qp === 'fresh_market_green' ||
-      qp === 'crispy_flame_cream' ||
-      qp === 'food_pop_maroon'
-    ) {
-      return qp;
-    }
+    if (isValidTheme(qp)) return qp;
   } catch {
     // ignore
   }
 
   try {
     const saved = window.localStorage.getItem(ACTIVE_THEME_STORAGE_KEY);
-    if (
-      saved === 'fresh_market_green' ||
-      saved === 'crispy_flame_cream' ||
-      saved === 'food_pop_maroon'
-    ) {
-      return saved;
-    }
+    if (isValidTheme(saved)) return saved;
+  } catch {
+    // ignore
+  }
+
+  try {
+    const domTheme = document.documentElement.dataset.customerTheme;
+    if (isValidTheme(domTheme)) return domTheme;
   } catch {
     // ignore
   }
@@ -70,13 +75,7 @@ export function readStoredCustomerTheme(urlOverride?: string | null): CustomerTh
     const last = JSON.parse(window.localStorage.getItem('qrdine_last_restaurant') || 'null') as {
       themePreset?: string | null;
     } | null;
-    if (
-      last?.themePreset === 'fresh_market_green' ||
-      last?.themePreset === 'crispy_flame_cream' ||
-      last?.themePreset === 'food_pop_maroon'
-    ) {
-      return last.themePreset;
-    }
+    if (isValidTheme(last?.themePreset)) return last.themePreset;
   } catch {
     // ignore
   }
@@ -86,28 +85,43 @@ export function readStoredCustomerTheme(urlOverride?: string | null): CustomerTh
 
 export function useCustomerTheme(override?: string | null): CustomerThemeKey {
   const [theme, setTheme] = useState<CustomerThemeKey>(() =>
-    override === 'fresh_market_green' ||
-    override === 'crispy_flame_cream' ||
-    override === 'food_pop_maroon'
-      ? override
-      : 'food_pop_maroon'
+    isValidTheme(override) ? override : 'food_pop_maroon'
   );
 
   useEffect(() => {
-    const resolved = readStoredCustomerTheme(override);
-    setTheme(resolved);
-    try {
-      document.documentElement.dataset.customerTheme = resolved;
-      if (
-        override === 'fresh_market_green' ||
-        override === 'crispy_flame_cream' ||
-        override === 'food_pop_maroon'
-      ) {
-        window.localStorage.setItem(ACTIVE_THEME_STORAGE_KEY, resolved);
+    const sync = () => {
+      const resolved = readStoredCustomerTheme(override);
+      setTheme(resolved);
+      try {
+        document.documentElement.dataset.customerTheme = resolved;
+      } catch {
+        // ignore DOM failures
       }
-    } catch {
-      // ignore
-    }
+    };
+
+    sync();
+
+    const onThemeEvent = (e: Event) => {
+      const detail = (e as CustomEvent<string>).detail;
+      if (!isValidTheme(override) && isValidTheme(detail)) {
+        setTheme(detail);
+      } else {
+        sync();
+      }
+    };
+
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === ACTIVE_THEME_STORAGE_KEY || e.key === 'qrdine_last_restaurant') {
+        sync();
+      }
+    };
+
+    window.addEventListener(THEME_CHANGE_EVENT, onThemeEvent);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener(THEME_CHANGE_EVENT, onThemeEvent);
+      window.removeEventListener('storage', onStorage);
+    };
   }, [override]);
 
   return theme;

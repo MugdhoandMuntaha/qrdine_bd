@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
+import { MobileMenuButton } from '@/components/MobileMenuDrawer';
 import { useCustomerTheme, type CustomerThemeKey } from '@/lib/theme';
 
 export function CustomerTopBar({
@@ -65,7 +66,8 @@ export function CustomerTopBar({
         {title ? <p className={titleCls}>{title}</p> : <div className="flex-1" />}
 
         <div className="flex min-w-[42px] shrink-0 items-center justify-end gap-2">
-          {rightSlot ?? <span className="h-[42px] w-[42px]" aria-hidden="true" />}
+          {rightSlot}
+          <MobileMenuButton theme={activeTheme} />
         </div>
       </div>
     </header>

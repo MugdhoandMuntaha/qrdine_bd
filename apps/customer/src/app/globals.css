@@ -78,6 +78,8 @@ body {
   font-family: var(--font-body), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 @layer components {
@@ -384,10 +386,10 @@ body {
    * -------------------------------------------------------------------------- */
   :root {
     --ct-bg: #6d0d02;
-    --ct-surface: #7f2a20;
-    --ct-surface-2: #530901;
+    --ct-surface: #530901;
+    --ct-surface-2: #7f2a20;
     --ct-text: #ffffff;
-    --ct-muted: rgba(255, 255, 255, 0.75);
+    --ct-muted: rgba(255, 255, 255, 0.78);
     --ct-accent: #ff943b;
     --ct-accent-ink: #000000;
     --ct-spinner: #ff943b;
@@ -395,6 +397,13 @@ body {
     --ct-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
     --ct-selection-bg: #ff943b;
     --ct-selection-ink: #000000;
+
+    /* 60-30-10 Color Rule tokens */
+    --color-60: var(--ct-bg);
+    --color-30: var(--ct-surface);
+    --color-30-elevated: var(--ct-surface-2);
+    --color-10: var(--ct-accent);
+    --color-10-ink: var(--ct-accent-ink);
   }
 
   [data-customer-theme='crispy_flame_cream'] {
@@ -411,6 +420,13 @@ body {
     --ct-shadow: 0 6px 20px rgba(140, 75, 30, 0.08);
     --ct-selection-bg: #e3430c;
     --ct-selection-ink: #ffffff;
+
+    /* 60-30-10 Color Rule tokens */
+    --color-60: #fdefe2;
+    --color-30: #fdf9f5;
+    --color-30-elevated: #fae6d2;
+    --color-10: #e3430c;
+    --color-10-ink: #ffffff;
   }
 
   [data-customer-theme='fresh_market_green'] {
@@ -427,6 +443,39 @@ body {
     --ct-shadow: 0 6px 20px rgba(15, 47, 16, 0.07);
     --ct-selection-bg: #03a601;
     --ct-selection-ink: #ffffff;
+
+    /* 60-30-10 Color Rule tokens */
+    --color-60: #f6f6f6;
+    --color-30: #ffffff;
+    --color-30-elevated: #e4f7e3;
+    --color-10: #03a601;
+    --color-10-ink: #ffffff;
+  }
+
+  /* Reusable 60-30-10 Color Rule utility classes */
+  .surface-60 {
+    background-color: var(--color-60);
+    color: var(--ct-text);
+  }
+
+  .surface-30 {
+    background-color: var(--color-30);
+    color: var(--ct-text);
+    border: 1px solid var(--ct-border);
+  }
+
+  .accent-10 {
+    background-color: var(--color-10);
+    color: var(--color-10-ink);
+  }
+
+  .accent-10-text {
+    color: var(--color-10);
+  }
+
+  .accent-10-soft {
+    background-color: color-mix(in srgb, var(--color-10) 16%, transparent);
+    color: var(--color-10);
   }
 
   .ct-body {
@@ -648,20 +697,29 @@ html[data-scroll-locked="true"] body {
   -webkit-overflow-scrolling: touch;
 }
 
-/* Follow-through page navigation transitions */
+/* Follow-through page navigation transitions (transform-free so position: fixed sheets always anchor to viewport) */
 @keyframes ctPageEnter {
   0% {
     opacity: 0;
-    transform: translateY(10px) scale(0.994);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
   }
 }
 
 .ct-page-transition {
-  animation: ctPageEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: ctPageEnter 220ms ease-out;
+}
+
+/* Smoothly hide floating mobile bottom navbar whenever a modal, sheet, or drawer is open */
+.ct-mobile-bottom-nav {
+  transition: transform 220ms ease-in-out, opacity 200ms ease-in-out;
+}
+
+html[data-scroll-locked="true"] .ct-mobile-bottom-nav {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translateY(130%) !important;
 }
 
 /* Alive bottom navigation icon pop & ease-in-out transitions */
@@ -683,6 +741,35 @@ html[data-scroll-locked="true"] body {
 
 .ct-nav-icon-active {
   animation: ctNavIconPop 320ms ease-in-out forwards;
+}
+
+/* Liquid sliding droplet indicator for rounded bottom navbar */
+@keyframes ctLiquidStretch {
+  0% {
+    transform: scaleX(0.88) scaleY(1.06);
+    border-radius: 9999px;
+  }
+  38% {
+    transform: scaleX(1.22) scaleY(0.88);
+    border-radius: 44% 56% 52% 48% / 58% 42% 58% 42%;
+  }
+  72% {
+    transform: scaleX(0.96) scaleY(1.04);
+    border-radius: 52% 48% 46% 54% / 48% 52% 48% 52%;
+  }
+  100% {
+    transform: scaleX(1) scaleY(1);
+    border-radius: 22px;
+  }
+}
+
+.ct-liquid-track {
+  transition: transform 420ms cubic-bezier(0.34, 1.48, 0.64, 1);
+  will-change: transform;
+}
+
+.ct-liquid-droplet {
+  animation: ctLiquidStretch 420ms cubic-bezier(0.34, 1.48, 0.64, 1) both;
 }
 
 /* Skeleton loader shimmer */

@@ -155,7 +155,6 @@ export default function CustomerOnboardingPage() {
       <CustomerTopBar
         title="Dining Onboarding"
         backHref="/"
-        theme={theme}
         rightSlot={
           <span className="inline-flex items-center gap-1.5 rounded-full bg-black/10 px-3 py-1 text-[11px] font-semibold">
             <Save className="h-3.5 w-3.5" />

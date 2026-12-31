@@ -1375,7 +1375,7 @@ export function CrispyFlameMenuView({
 
       {/* Floating Bag Action Pill (unified with persistent bottom navigation) */}
       {totalBagCount > 0 && (
-        <div className="fixed inset-x-0 bottom-[78px] z-30 mx-auto flex max-w-[490px] justify-center px-4 md:bottom-6 md:max-w-[920px] md:justify-end">
+        <div className="fixed inset-x-0 bottom-[calc(94px+env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-[490px] justify-center px-4 md:bottom-6 md:max-w-[920px] md:justify-end">
           <button
             type="button"
             onClick={() => setCheckoutOpen(true)}
