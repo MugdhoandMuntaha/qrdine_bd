@@ -226,7 +226,7 @@ export async function placeOrderInTenant(
       );
     }
 
-    // 4. Revalidate menu items, prices, availability & stock server-side
+    // 4. Revalidate menu items, prices, availability & stock server-side (batched to eliminate N+1)
     let subtotalPoisha = 0;
     let maxItemPrep = settings.default_prep_minutes;
     const preparedLines: Array<{
@@ -245,8 +245,21 @@ export async function placeOrderInTenant(
 
     const unavailableItems: string[] = [];
 
-    for (const line of input.items) {
-      const { rows: miRows } = await db.query<{
+    const uniqueMenuItemIds = Array.from(new Set(input.items.map((l) => l.menuItemId)));
+    const uniqueVariantIds = Array.from(
+      new Set(input.items.map((l) => l.variantId).filter((v): v is string => Boolean(v)))
+    );
+    const uniqueAddonIds = Array.from(
+      new Set(input.items.flatMap((l) => l.addonIds ?? []))
+    );
+
+    const [
+      { rows: allMenuItems },
+      { rows: allInventoryRows },
+      { rows: allVariantRows },
+      { rows: allAddonRows },
+    ] = await Promise.all([
+      db.query<{
         id: string;
         name: string;
         price_poisha: string;
@@ -258,54 +271,86 @@ export async function placeOrderInTenant(
         deleted_at: string | null;
       }>(
         `SELECT id, name, price_poisha, cost_poisha, availability_status, preparation_minutes, station_code, is_published, deleted_at
-         FROM menu_items WHERE restaurant_id = $1 AND id = $2 LIMIT 1`,
-        [input.restaurantId, line.menuItemId]
-      );
+         FROM menu_items WHERE restaurant_id = $1 AND id = ANY($2::uuid[])`,
+        [input.restaurantId, uniqueMenuItemIds]
+      ),
+      db.query<{
+        id: string;
+        linked_menu_item_id: string;
+        current_stock: string;
+        min_threshold: string;
+        oversell_policy: string;
+      }>(
+        `SELECT id, linked_menu_item_id, current_stock, min_threshold, oversell_policy
+         FROM inventory_items
+         WHERE restaurant_id = $1 AND linked_menu_item_id = ANY($2::uuid[])
+         FOR UPDATE`,
+        [input.restaurantId, uniqueMenuItemIds]
+      ),
+      uniqueVariantIds.length > 0
+        ? db.query<{
+            id: string;
+            menu_item_id: string;
+            name: string;
+            price_delta_poisha: string;
+            is_available: boolean;
+          }>(
+            `SELECT id, menu_item_id, name, price_delta_poisha, is_available
+             FROM item_variants
+             WHERE restaurant_id = $1 AND id = ANY($2::uuid[])`,
+            [input.restaurantId, uniqueVariantIds]
+          )
+        : Promise.resolve({ rows: [] }),
+      uniqueAddonIds.length > 0
+        ? db.query<{
+            id: string;
+            menu_item_id: string;
+            name: string;
+            price_poisha: string;
+            is_available: boolean;
+          }>(
+            `SELECT id, menu_item_id, name, price_poisha, is_available
+             FROM item_addons
+             WHERE restaurant_id = $1 AND id = ANY($2::uuid[])`,
+            [input.restaurantId, uniqueAddonIds]
+          )
+        : Promise.resolve({ rows: [] }),
+    ]);
 
-      if (miRows.length === 0 || miRows[0].deleted_at || !miRows[0].is_published) {
+    const menuItemMap = new Map(allMenuItems.map((m) => [m.id, m]));
+    const inventoryMap = new Map(allInventoryRows.map((i) => [i.linked_menu_item_id, i]));
+    const variantMap = new Map(allVariantRows.map((v) => [`${v.menu_item_id}:${v.id}`, v]));
+    const addonMap = new Map(allAddonRows.map((a) => [`${a.menu_item_id}:${a.id}`, a]));
+
+    const inventoryUpdates: Array<{ id: string; nextStock: number }> = [];
+    const soldOutItemIds: string[] = [];
+    const lowStockItemIds: string[] = [];
+
+    for (const line of input.items) {
+      const mi = menuItemMap.get(line.menuItemId);
+      if (!mi || mi.deleted_at || !mi.is_published) {
         throw new DomainError('One or more selected menu items are no longer available', 409, 'ITEM_UNAVAILABLE');
       }
-      const mi = miRows[0];
 
       if (mi.availability_status === 'sold_out' || mi.availability_status === 'temporarily_unavailable') {
         unavailableItems.push(mi.name);
         continue;
       }
 
-      // Check linked inventory if present
-      const { rows: invRows } = await db.query<{
-        id: string;
-        current_stock: string;
-        min_threshold: string;
-        oversell_policy: string;
-      }>(
-        `SELECT id, current_stock, min_threshold, oversell_policy FROM inventory_items
-         WHERE restaurant_id = $1 AND linked_menu_item_id = $2 FOR UPDATE`,
-        [input.restaurantId, mi.id]
-      );
-
-      if (invRows.length > 0) {
-        const inv = invRows[0];
+      const inv = inventoryMap.get(mi.id);
+      if (inv) {
         const currentStock = Number(inv.current_stock);
         if (inv.oversell_policy === 'block' && currentStock < line.quantity) {
           unavailableItems.push(`${mi.name} (only ${Math.max(0, Math.floor(currentStock))} left)`);
           continue;
         }
         const nextStock = currentStock - line.quantity;
-        await db.query(
-          `UPDATE inventory_items SET current_stock = $1, updated_at = NOW() WHERE restaurant_id = $2 AND id = $3`,
-          [nextStock, input.restaurantId, inv.id]
-        );
+        inv.current_stock = String(nextStock);
+        inventoryUpdates.push({ id: inv.id, nextStock });
         if (nextStock <= 0 && inv.oversell_policy === 'block') {
-          await db.query(
-            `UPDATE menu_items SET availability_status = 'sold_out', updated_at = NOW() WHERE restaurant_id = $1 AND id = $2`,
-            [input.restaurantId, mi.id]
-          );
+          soldOutItemIds.push(mi.id);
         } else if (nextStock <= Number(inv.min_threshold)) {
-          await db.query(
-            `UPDATE menu_items SET availability_status = 'low_stock', updated_at = NOW() WHERE restaurant_id = $1 AND id = $2 AND availability_status = 'in_stock'`,
-            [input.restaurantId, mi.id]
-          );
+          lowStockItemIds.push(mi.id);
         }
       }
 
@@ -313,30 +358,22 @@ export async function placeOrderInTenant(
       let variantName: string | null = null;
 
       if (line.variantId) {
-        const { rows: varRows } = await db.query<{ name: string; price_delta_poisha: string; is_available: boolean }>(
-          `SELECT name, price_delta_poisha, is_available FROM item_variants
-           WHERE restaurant_id = $1 AND menu_item_id = $2 AND id = $3 LIMIT 1`,
-          [input.restaurantId, mi.id, line.variantId]
-        );
-        if (varRows.length === 0 || !varRows[0].is_available) {
+        const variant = variantMap.get(`${mi.id}:${line.variantId}`);
+        if (!variant || !variant.is_available) {
           throw new DomainError(`Selected option for ${mi.name} is unavailable`, 409, 'VARIANT_UNAVAILABLE');
         }
-        variantName = varRows[0].name;
-        unitPrice += Number(varRows[0].price_delta_poisha);
+        variantName = variant.name;
+        unitPrice += Number(variant.price_delta_poisha);
       }
 
       let addonsPerUnit = 0;
       const resolvedAddons: Array<{ id: string; name: string; price: number }> = [];
       for (const addonId of line.addonIds ?? []) {
-        const { rows: adRows } = await db.query<{ id: string; name: string; price_poisha: string; is_available: boolean }>(
-          `SELECT id, name, price_poisha, is_available FROM item_addons
-           WHERE restaurant_id = $1 AND menu_item_id = $2 AND id = $3 LIMIT 1`,
-          [input.restaurantId, mi.id, addonId]
-        );
-        if (adRows.length > 0 && adRows[0].is_available) {
-          const ap = Number(adRows[0].price_poisha);
+        const ad = addonMap.get(`${mi.id}:${addonId}`);
+        if (ad && ad.is_available) {
+          const ap = Number(ad.price_poisha);
           addonsPerUnit += ap;
-          resolvedAddons.push({ id: adRows[0].id, name: adRows[0].name, price: ap });
+          resolvedAddons.push({ id: ad.id, name: ad.name, price: ap });
         }
       }
 
@@ -357,6 +394,36 @@ export async function placeOrderInTenant(
         specialInstructions: line.specialInstructions ?? null,
         addons: resolvedAddons,
       });
+    }
+
+    if (unavailableItems.length === 0) {
+      if (inventoryUpdates.length > 0) {
+        await db.query(
+          `UPDATE inventory_items AS inv
+           SET current_stock = u.next_stock, updated_at = NOW()
+           FROM UNNEST($2::uuid[], $3::numeric[]) AS u(id, next_stock)
+           WHERE inv.restaurant_id = $1 AND inv.id = u.id`,
+          [
+            input.restaurantId,
+            inventoryUpdates.map((u) => u.id),
+            inventoryUpdates.map((u) => u.nextStock),
+          ]
+        );
+      }
+      if (soldOutItemIds.length > 0) {
+        await db.query(
+          `UPDATE menu_items SET availability_status = 'sold_out', updated_at = NOW()
+           WHERE restaurant_id = $1 AND id = ANY($2::uuid[])`,
+          [input.restaurantId, Array.from(new Set(soldOutItemIds))]
+        );
+      }
+      if (lowStockItemIds.length > 0) {
+        await db.query(
+          `UPDATE menu_items SET availability_status = 'low_stock', updated_at = NOW()
+           WHERE restaurant_id = $1 AND id = ANY($2::uuid[]) AND availability_status = 'in_stock'`,
+          [input.restaurantId, Array.from(new Set(lowStockItemIds))]
+        );
+      }
     }
 
     if (unavailableItems.length > 0) {
@@ -536,49 +603,88 @@ export async function placeOrderInTenant(
       );
     }
 
-    // 9. Insert immutable order items, modifiers, station items, and stock movements
-    for (const pl of preparedLines) {
-      const { rows: [oi] } = await db.query<{ id: string }>(
+    // 9. Batch-insert immutable order items, modifiers, station items, and stock movements
+    if (preparedLines.length > 0) {
+      const { rows: insertedItems } = await db.query<{ id: string; station_code: string }>(
         `INSERT INTO order_items (
            restaurant_id, order_id, menu_item_id, item_name_snapshot, variant_name_snapshot,
            unit_price_poisha, unit_cost_poisha, quantity, modifiers_total_poisha, line_total_poisha,
            station_code, special_instructions
-         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id`,
+         )
+         SELECT $1, $2, u.menu_item_id, u.item_name, u.variant_name,
+                u.unit_price, u.unit_cost, u.quantity, u.modifiers_total, u.line_total,
+                u.station_code, u.special_instructions
+         FROM UNNEST(
+           $3::uuid[], $4::text[], $5::text[],
+           $6::bigint[], $7::bigint[], $8::int[], $9::bigint[], $10::bigint[],
+           $11::text[], $12::text[]
+         ) AS u(menu_item_id, item_name, variant_name, unit_price, unit_cost, quantity, modifiers_total, line_total, station_code, special_instructions)
+         RETURNING id, station_code`,
         [
           input.restaurantId,
           order.id,
-          pl.menuItemId,
-          pl.itemName,
-          pl.variantName,
-          pl.unitPrice,
-          pl.unitCost,
-          pl.quantity,
-          pl.modifiersTotal,
-          pl.lineTotal,
-          pl.stationCode,
-          pl.specialInstructions,
+          preparedLines.map((p) => p.menuItemId),
+          preparedLines.map((p) => p.itemName),
+          preparedLines.map((p) => p.variantName),
+          preparedLines.map((p) => p.unitPrice),
+          preparedLines.map((p) => p.unitCost),
+          preparedLines.map((p) => p.quantity),
+          preparedLines.map((p) => p.modifiersTotal),
+          preparedLines.map((p) => p.lineTotal),
+          preparedLines.map((p) => p.stationCode),
+          preparedLines.map((p) => p.specialInstructions),
         ]
       );
 
-      for (const ad of pl.addons) {
+      const modOrderItemIds: string[] = [];
+      const modAddonIds: string[] = [];
+      const modNames: string[] = [];
+      const modPrices: number[] = [];
+
+      for (let i = 0; i < preparedLines.length; i++) {
+        const oi = insertedItems[i];
+        for (const ad of preparedLines[i].addons) {
+          modOrderItemIds.push(oi.id);
+          modAddonIds.push(ad.id);
+          modNames.push(ad.name);
+          modPrices.push(ad.price);
+        }
+      }
+
+      if (modOrderItemIds.length > 0) {
         await db.query(
           `INSERT INTO order_item_modifiers (restaurant_id, order_item_id, addon_id, modifier_name_snapshot, unit_price_poisha)
-           VALUES ($1, $2, $3, $4, $5)`,
-          [input.restaurantId, oi.id, ad.id, ad.name, ad.price]
+           SELECT $1, u.order_item_id, u.addon_id, u.name, u.price
+           FROM UNNEST($2::uuid[], $3::uuid[], $4::text[], $5::bigint[]) AS u(order_item_id, addon_id, name, price)`,
+          [input.restaurantId, modOrderItemIds, modAddonIds, modNames, modPrices]
         );
       }
 
       await db.query(
         `INSERT INTO order_station_items (restaurant_id, order_id, order_item_id, station_code, status)
-         VALUES ($1, $2, $3, $4, 'pending')`,
-        [input.restaurantId, order.id, oi.id, pl.stationCode]
+         SELECT $1, $2, u.order_item_id, u.station_code, 'pending'
+         FROM UNNEST($3::uuid[], $4::text[]) AS u(order_item_id, station_code)`,
+        [
+          input.restaurantId,
+          order.id,
+          insertedItems.map((oi) => oi.id),
+          insertedItems.map((oi) => oi.station_code),
+        ]
       );
 
       await db.query(
         `INSERT INTO stock_movements (restaurant_id, inventory_item_id, movement_type, quantity_delta, reason, order_id, actor_user_id)
-         SELECT $1, id, 'sale_deduct', $2, $3, $4, $5
-         FROM inventory_items WHERE restaurant_id = $1 AND linked_menu_item_id = $6`,
-        [input.restaurantId, -pl.quantity, `Order #${tokenNumber}`, order.id, input.createdByUserId ?? null, pl.menuItemId]
+         SELECT $1, inv.id, 'sale_deduct', -u.qty, $3, $4, $5
+         FROM UNNEST($2::uuid[], $6::numeric[]) AS u(menu_item_id, qty)
+         JOIN inventory_items inv ON inv.restaurant_id = $1 AND inv.linked_menu_item_id = u.menu_item_id`,
+        [
+          input.restaurantId,
+          preparedLines.map((p) => p.menuItemId),
+          `Order #${tokenNumber}`,
+          order.id,
+          input.createdByUserId ?? null,
+          preparedLines.map((p) => p.quantity),
+        ]
       );
     }
 

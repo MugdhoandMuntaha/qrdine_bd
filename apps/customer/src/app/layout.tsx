@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import { Anton, Plus_Jakarta_Sans } from 'next/font/google';
 import { DialogScrollLock } from '@qrdine/ui/DialogScrollLock';
+import { CustomerAppShell } from '@/components/CustomerAppShell';
 import './globals.css';
 
 const anton = Anton({
@@ -33,7 +35,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body className="ct-body min-h-screen antialiased">
         <DialogScrollLock />
-        {children}
+        <Suspense fallback={<div className="min-h-screen">{children}</div>}>
+          <CustomerAppShell>{children}</CustomerAppShell>
+        </Suspense>
       </body>
     </html>
   );

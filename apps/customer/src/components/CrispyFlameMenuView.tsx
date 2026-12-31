@@ -36,6 +36,7 @@ import {
   MapPin,
   Gamepad2,
 } from 'lucide-react';
+import { LazyImage } from '@/components/LazyImage';
 import { MiniGamesModal } from '@/components/games/MiniGamesModal';
 import type {
   FreshMarketMenuProps,
@@ -868,11 +869,11 @@ export function CrispyFlameMenuView({
         {/* Warm Photo Frame */}
         <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[12px] bg-[#FAE6D2]/65">
           {item.image_url ? (
-            <img
+            <LazyImage
               src={item.image_url}
               alt={item.name}
+              wrapperClassName="h-full w-full"
               className="h-full w-full object-cover"
-              loading="lazy"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-4xl">
@@ -1206,9 +1207,10 @@ export function CrispyFlameMenuView({
                       }`}
                     >
                       {cat.thumb ? (
-                        <img
+                        <LazyImage
                           src={cat.thumb}
                           alt={cat.name}
+                          wrapperClassName="h-11 w-11 rounded-full"
                           className="h-11 w-11 rounded-full object-cover"
                         />
                       ) : (
@@ -1286,9 +1288,10 @@ export function CrispyFlameMenuView({
 
             <div className="relative h-28 w-28 shrink-0 sm:h-32 sm:w-32">
               {promoDish?.image_url ? (
-                <img
+                <LazyImage
                   src={promoDish.image_url}
                   alt={promoDish.name}
+                  wrapperClassName="h-full w-full rounded-[18px]"
                   className="h-full w-full rounded-[18px] object-cover shadow-md"
                 />
               ) : (
@@ -1370,69 +1373,23 @@ export function CrispyFlameMenuView({
         </section>
       </div>
 
-      {/* 8. Sticky Bottom Navigation Bar with Raised Center Orders FAB */}
-      <nav
-        aria-label="Customer Navigation"
-        className="cf-bottom-nav fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-[490px] items-center justify-around px-2 pb-[calc(8px+env(safe-area-inset-bottom))] pt-2 md:max-w-[920px]"
-      >
-        <button
-          type="button"
-          onClick={() => {
-            setActiveCategory('all');
-            setFilterMode('all');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          className="flex min-w-[54px] flex-col items-center gap-0.5 text-[10.5px] font-semibold text-[#E3430C]"
-        >
-          <Home className="h-5 w-5 fill-[#E3430C]/15" strokeWidth={2.2} />
-          <span>Home</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => menuSectionRef.current?.scrollIntoView({ behavior: 'smooth' })}
-          className="flex min-w-[54px] flex-col items-center gap-0.5 text-[10.5px] font-medium text-[#7B716A] hover:text-[#140905]"
-        >
-          <LayoutGrid className="h-5 w-5" strokeWidth={1.9} />
-          <span>Menu</span>
-        </button>
-
-        {/* Raised Center Flame Orange-Red Orders FAB */}
-        <button
-          type="button"
-          onClick={() => setCheckoutOpen(true)}
-          aria-label="Open Orders and Bag"
-          className="-mt-7 flex flex-col items-center gap-1"
-        >
-          <span className="cf-flame-btn relative flex h-[56px] w-[56px] items-center justify-center rounded-full ring-4 ring-[#FDEFE2]">
-            <Receipt className="h-6 w-6" strokeWidth={2.1} />
-            {totalBagCount > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#140905] px-1 text-[10px] font-bold text-white">
-                {totalBagCount}
-              </span>
-            )}
-          </span>
-          <span className="text-[10.5px] font-bold text-[#140905]">Orders</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setOffersOpen(true)}
-          className="flex min-w-[54px] flex-col items-center gap-0.5 text-[10.5px] font-medium text-[#7B716A] hover:text-[#140905]"
-        >
-          <Tag className="h-5 w-5" strokeWidth={1.9} />
-          <span>Offers</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setServiceOpen(true)}
-          className="flex min-w-[54px] flex-col items-center gap-0.5 text-[10.5px] font-medium text-[#7B716A] hover:text-[#140905]"
-        >
-          <User className="h-5 w-5" strokeWidth={1.9} />
-          <span>Profile</span>
-        </button>
-      </nav>
+      {/* Floating Bag Action Pill (unified with persistent bottom navigation) */}
+      {totalBagCount > 0 && (
+        <div className="fixed inset-x-0 bottom-[78px] z-30 mx-auto flex max-w-[490px] justify-center px-4 md:bottom-6 md:max-w-[920px] md:justify-end">
+          <button
+            type="button"
+            onClick={() => setCheckoutOpen(true)}
+            aria-label="Open Orders and Bag"
+            className="cf-flame-btn flex min-h-[48px] items-center gap-2.5 rounded-full px-6 text-[13.5px] font-bold shadow-xl ring-2 ring-[#FDEFE2]"
+          >
+            <Receipt className="h-4.5 w-4.5" strokeWidth={2.2} />
+            <span>View Bag</span>
+            <span className="rounded-full bg-[#140905] px-2 py-0.5 text-[11px] font-bold text-white">
+              {totalBagCount}
+            </span>
+          </button>
+        </div>
+      )}
 
       {/* Modals & Sheets */}
       {selectedItem && (

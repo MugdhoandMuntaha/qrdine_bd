@@ -7,6 +7,7 @@ import { writeAuditLog } from '@/lib/audit';
 import { realtimeBus } from '@/lib/realtime/bus';
 import { fetchTenantEntitlements } from '@/lib/entitlements';
 import { sanitizeImageUrl } from '@/lib/security';
+import { invalidatePublicMenuCaches } from '@/lib/cache/cache-store';
 import crypto from 'crypto';
 
 export async function GET() {
@@ -247,6 +248,7 @@ export async function PATCH(req: NextRequest) {
       }
     });
 
+    invalidatePublicMenuCaches();
     return NextResponse.json({ ok: true });
   } catch (err) {
     return handleApiError(err);

@@ -1,0 +1,434 @@
+'use client';
+
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import { usePathname, useSearchParams } from 'next/navigation';
+import {
+  Home,
+  QrCode,
+  UtensilsCrossed,
+  Receipt,
+  Gift,
+  Gamepad2,
+  SlidersHorizontal,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
+import { BrandMark } from '@/components/BrandMark';
+import { TierBadge } from '@/components/TierBadge';
+import { useCustomerTheme } from '@/lib/theme';
+import { throttle } from '@/lib/hooks';
+
+const SCROLL_STORAGE_KEY = 'qrdine_scroll_positions_v1';
+
+const CHROMELESS_PREFIXES = [
+  '/login',
+  '/register',
+  '/forgot-password',
+  '/reset-password',
+  '/verify-email',
+  '/auth/',
+  '/checkout/',
+  '/maintenance',
+];
+
+const CHROMELESS_GAME_ARENAS = [
+  '/games/burger-stack',
+  '/games/penalty-shootout',
+  '/games/tic-tac-toe',
+  '/games/uno',
+];
+
+function shouldShowPersistentNav(pathname: string): boolean {
+  if (!pathname) return true;
+  if (CHROMELESS_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return false;
+  if (CHROMELESS_GAME_ARENAS.some((prefix) => pathname.startsWith(prefix))) return false;
+  return true;
+}
+
+function readScrollMap(): Record<string, number> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.sessionStorage.getItem(SCROLL_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, number>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeScrollPos(key: string, y: number) {
+  if (typeof window === 'undefined') return;
+  try {
+    const map = readScrollMap();
+    map[key] = Math.max(0, Math.round(y));
+    const keys = Object.keys(map);
+    if (keys.length > 40) {
+      delete map[keys[0]];
+    }
+    window.sessionStorage.setItem(SCROLL_STORAGE_KEY, JSON.stringify(map));
+  } catch {
+    // ignore storage quota failures
+  }
+}
+
+export function CustomerAppShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname() || '/';
+  const searchParams = useSearchParams();
+  const theme = useCustomerTheme();
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [lastSlug, setLastSlug] = useState<string | null>(null);
+  const [bagCount, setBagCount] = useState(0);
+  const [memberPoints, setMemberPoints] = useState(0);
+  const isPopNavigationRef = useRef(false);
+
+  const routeKey = useMemo(() => {
+    const qs = searchParams?.toString();
+    return qs ? `${pathname}?${qs}` : pathname;
+  }, [pathname, searchParams]);
+
+  // Track browser back/forward navigation for exact scroll restoration
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    const onPopState = () => {
+      isPopNavigationRef.current = true;
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  // Save current scroll position (throttled) and restore on return
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const saveCurrent = throttle(() => {
+      writeScrollPos(routeKey, window.scrollY);
+    }, 120);
+
+    const onPageHide = () => {
+      writeScrollPos(routeKey, window.scrollY);
+    };
+
+    window.addEventListener('scroll', saveCurrent, { passive: true });
+    window.addEventListener('pagehide', onPageHide);
+
+    // Restore saved scroll position when returning to a previously visited page
+    const map = readScrollMap();
+    const savedY = map[routeKey];
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+
+    if (typeof savedY === 'number' && savedY > 0) {
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: savedY, behavior: 'instant' as ScrollBehavior });
+      });
+      retryTimer = setTimeout(() => {
+        if (Math.abs(window.scrollY - savedY) > 24) {
+          window.scrollTo({ top: savedY, behavior: 'instant' as ScrollBehavior });
+        }
+      }, 120);
+    } else if (!isPopNavigationRef.current) {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    }
+    isPopNavigationRef.current = false;
+
+    return () => {
+      saveCurrent.cancel();
+      window.removeEventListener('scroll', saveCurrent);
+      window.removeEventListener('pagehide', onPageHide);
+      if (retryTimer) clearTimeout(retryTimer);
+      writeScrollPos(routeKey, window.scrollY);
+    };
+  }, [routeKey]);
+
+  // Read last visited restaurant slug, cart count, and loyalty points from localStorage
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const syncLocalContext = () => {
+      try {
+        const last = JSON.parse(window.localStorage.getItem('qrdine_last_restaurant') || 'null') as {
+          slug?: string;
+        } | null;
+        if (last?.slug) setLastSlug(last.slug);
+        else if (pathname.startsWith('/r/')) {
+          const seg = pathname.split('/')[2];
+          if (seg) setLastSlug(seg);
+        }
+
+        const cartRaw = window.localStorage.getItem('qrdine_active_bag_count');
+        if (cartRaw) setBagCount(Math.max(0, Number(cartRaw) || 0));
+
+        const ptsRaw = window.localStorage.getItem('qrdine_loyalty_points');
+        if (ptsRaw) setMemberPoints(Math.max(0, Number(ptsRaw) || 0));
+      } catch {
+        // ignore
+      }
+    };
+
+    syncLocalContext();
+    window.addEventListener('storage', syncLocalContext);
+    window.addEventListener('qrdine-context-updated', syncLocalContext);
+    return () => {
+      window.removeEventListener('storage', syncLocalContext);
+      window.removeEventListener('qrdine-context-updated', syncLocalContext);
+    };
+  }, [pathname]);
+
+  const showNav = shouldShowPersistentNav(pathname);
+  const menuHref = lastSlug ? `/r/${encodeURIComponent(lastSlug)}` : '/scan';
+
+  const isCrispy = theme === 'crispy_flame_cream';
+  const isFresh = theme === 'fresh_market_green';
+
+  interface NavItem {
+    id: string;
+    label: string;
+    href: string;
+    icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+    active: boolean;
+    badge?: number;
+  }
+
+  const navItems: NavItem[] = useMemo(
+    () => [
+      {
+        id: 'home',
+        label: 'Home',
+        href: '/',
+        icon: Home,
+        active: pathname === '/',
+      },
+      {
+        id: 'scan',
+        label: 'Scan',
+        href: '/scan',
+        icon: QrCode,
+        active: pathname.startsWith('/scan') || pathname.startsWith('/q/'),
+      },
+      {
+        id: 'menu',
+        label: 'Menu',
+        href: menuHref,
+        icon: UtensilsCrossed,
+        active: pathname.startsWith('/r/'),
+        badge: bagCount > 0 ? bagCount : undefined,
+      },
+      {
+        id: 'orders',
+        label: 'Orders',
+        href: '/customer/orders',
+        icon: Receipt,
+        active: pathname.startsWith('/customer/orders') || pathname.startsWith('/track/'),
+      },
+      {
+        id: 'referrals',
+        label: 'Referrals',
+        href: '/referrals',
+        icon: Gift,
+        active: pathname.startsWith('/referrals'),
+      },
+    ],
+    [pathname, menuHref, bagCount]
+  );
+
+  const sideExtraItems: NavItem[] = useMemo(
+    () => [
+      {
+        id: 'games',
+        label: '3D Arcade',
+        href: '/games',
+        icon: Gamepad2,
+        active: pathname.startsWith('/games'),
+      },
+      {
+        id: 'onboarding',
+        label: 'Preferences',
+        href: '/onboarding',
+        icon: SlidersHorizontal,
+        active: pathname.startsWith('/onboarding'),
+      },
+    ],
+    [pathname]
+  );
+
+  if (!showNav) {
+    return (
+      <div key={pathname} className="ct-page-transition min-h-screen">
+        {children}
+      </div>
+    );
+  }
+
+  const sidebarSurface = isCrispy
+    ? 'border-r border-[#EEDBC9] bg-[#FDFCFA] text-[#140905]'
+    : isFresh
+      ? 'border-r border-[#DCE9DB] bg-white text-[#1C1C1C]'
+      : 'border-r border-white/12 bg-[#530901] text-white';
+
+  const activeSideCls = isCrispy
+    ? 'bg-[#E3430C] text-white shadow-sm'
+    : isFresh
+      ? 'bg-[#03A601] text-white shadow-sm'
+      : 'bg-[#FF943B] text-black shadow-sm';
+
+  const idleSideCls = isCrispy
+    ? 'text-[#733F32] hover:bg-[#FDEFE2]'
+    : isFresh
+      ? 'text-[#545454] hover:bg-[#E4F7E3]/70'
+      : 'text-white/80 hover:bg-white/10 hover:text-white';
+
+  const bottomBarSurface = isCrispy
+    ? 'border-t border-[#EEDBC9] bg-[#FDFCFA]/95 text-[#7B716A] shadow-[0_-8px_28px_rgba(20,9,5,0.08)]'
+    : isFresh
+      ? 'border-t border-[#DCE9DB] bg-white/95 text-[#545454] shadow-[0_-8px_28px_rgba(0,0,0,0.08)]'
+      : 'border-t border-white/14 bg-[#530901]/95 text-white/70 shadow-[0_-10px_30px_rgba(0,0,0,0.35)]';
+
+  const activePopIconCls = isCrispy
+    ? 'bg-[#E3430C] text-white ring-4 ring-[#FDFCFA] shadow-[0_8px_18px_rgba(227,67,12,0.38)]'
+    : isFresh
+      ? 'bg-[#03A601] text-white ring-4 ring-white shadow-[0_8px_18px_rgba(3,166,1,0.32)]'
+      : 'bg-[#FF943B] text-black ring-4 ring-[#530901] shadow-[0_8px_20px_rgba(255,148,59,0.42)]';
+
+  const activeTextCls = isCrispy
+    ? 'text-[#E3430C] font-bold'
+    : isFresh
+      ? 'text-[#03A601] font-bold'
+      : 'text-[#FF943B] font-bold';
+
+  const brandIconCls = isCrispy
+    ? 'h-8 w-8 text-[#E3430C]'
+    : isFresh
+      ? 'h-8 w-8 text-[#03A601]'
+      : 'h-8 w-8 text-[#FF943B]';
+
+  return (
+    <div className="flex min-h-screen w-full">
+      {/* Persistent Desktop Sidebar */}
+      <aside
+        aria-label="Customer Sidebar Navigation"
+        className={`hidden md:sticky md:top-0 md:flex md:h-screen md:shrink-0 md:flex-col md:justify-between md:transition-all md:duration-200 ${sidebarSurface} ${
+          sidebarCollapsed ? 'md:w-[76px]' : 'md:w-[232px]'
+        }`}
+      >
+        <div className="flex flex-col gap-5 p-3">
+          <div className="flex items-center justify-between gap-2 px-1 pt-1">
+            <Link href="/" className="flex items-center gap-2.5 overflow-hidden">
+              <BrandMark className={`${brandIconCls} shrink-0`} />
+              {!sidebarCollapsed && (
+                <span className="truncate font-display text-[19px] tracking-[0.02em]">
+                  QR DINE
+                </span>
+              )}
+            </Link>
+            <button
+              type="button"
+              onClick={() => setSidebarCollapsed((c) => !c)}
+              aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg opacity-70 transition hover:bg-black/10 hover:opacity-100"
+            >
+              {sidebarCollapsed ? (
+                <ChevronRight className="h-4 w-4" />
+              ) : (
+                <ChevronLeft className="h-4 w-4" />
+              )}
+            </button>
+          </div>
+
+          <nav className="flex flex-col gap-1" aria-label="Sidebar links">
+            {[...navItems, ...sideExtraItems].map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  title={sidebarCollapsed ? item.label : undefined}
+                  className={`group flex min-h-[40px] items-center gap-3 rounded-xl px-3 text-[13.5px] font-semibold transition-all duration-200 ease-in-out ${
+                    item.active ? activeSideCls : idleSideCls
+                  }`}
+                >
+                  <Icon
+                    className="h-4.5 w-4.5 shrink-0 transition-transform duration-200 ease-in-out group-hover:scale-110"
+                    strokeWidth={item.active ? 2.3 : 1.9}
+                  />
+                  {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
+                  {!sidebarCollapsed && 'badge' in item && item.badge ? (
+                    <span className="ml-auto rounded-full bg-black/20 px-2 py-0.5 text-[11px] font-bold">
+                      {item.badge}
+                    </span>
+                  ) : null}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        {!sidebarCollapsed && (
+          <div className="p-3">
+            <Link
+              href="/customer/orders"
+              className={`block rounded-2xl p-3 transition hover:opacity-90 ${
+                isCrispy || isFresh
+                  ? 'border border-black/10 bg-black/[0.03]'
+                  : 'border border-white/12 bg-white/[0.06]'
+              }`}
+            >
+              <TierBadge points={memberPoints} compact lightSurface={isCrispy || isFresh} />
+              <p className="mt-1.5 text-[11.5px] opacity-75">
+                {memberPoints.toLocaleString()} loyalty pts • View perks
+              </p>
+            </Link>
+          </div>
+        )}
+      </aside>
+
+      {/* Main Content Area with Follow-Through Page Transition */}
+      <div className="min-w-0 flex-1 pb-[78px] md:pb-0">
+        <div key={pathname} className="ct-page-transition min-h-screen">
+          {children}
+        </div>
+      </div>
+
+      {/* Persistent Alive Mobile Bottom Navigation Bar */}
+      <nav
+        aria-label="Mobile Bottom Navigation"
+        className={`fixed inset-x-0 bottom-0 z-40 flex h-[66px] items-center justify-around px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden ${bottomBarSurface}`}
+      >
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const isActive = item.active;
+          return (
+            <Link
+              key={item.id}
+              href={item.href}
+              aria-current={isActive ? 'page' : undefined}
+              className="group relative flex min-h-[44px] min-w-[56px] flex-col items-center justify-center gap-0.5 px-1.5 py-1 transition-all duration-200 ease-in-out active:scale-95"
+            >
+              <span
+                className={`ct-nav-icon-wrap relative flex h-9 w-9 items-center justify-center rounded-full ${
+                  isActive
+                    ? `ct-nav-icon-active ${activePopIconCls}`
+                    : 'bg-transparent group-hover:scale-105'
+                }`}
+              >
+                <Icon className="h-[19px] w-[19px]" strokeWidth={isActive ? 2.4 : 1.9} />
+                {'badge' in item && item.badge ? (
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-600 px-1 text-[9.5px] font-bold text-white">
+                    {item.badge}
+                  </span>
+                ) : null}
+              </span>
+              <span
+                className={`text-[10.5px] leading-none transition-all duration-200 ease-in-out ${
+                  isActive ? `-mt-0.5 ${activeTextCls}` : 'font-medium opacity-80'
+                }`}
+              >
+                {item.label}
+              </span>
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}

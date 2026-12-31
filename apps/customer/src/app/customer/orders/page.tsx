@@ -22,6 +22,18 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { CustomerTopBar } from '@/components/CustomerTopBar';
+import { OrdersSkeleton } from '@/components/Skeletons';
+import { TierProgressCard } from '@/components/TierBadge';
+import { ConfirmDestructiveModal } from '@/components/ConfirmDestructiveModal';
+import { GracefulErrorCard } from '@/components/ErrorBoundary';
+import {
+  ReusableDataTable,
+  type BulkActionItem,
+  type DataTableColumn,
+  type DataTableFilterFacet,
+} from '@/components/ReusableDataTable';
+import { useAutosave } from '@/lib/hooks';
+import { validateBdPhone, validateField } from '@/lib/validation';
 import { useCustomerTheme } from '@/lib/theme';
 import { useLiveSync } from '@qrdine/ui/useLiveSync';
 
@@ -148,7 +160,8 @@ const TABS: Array<{ id: AccountTab; label: string; icon: React.ComponentType<{ c
 ];
 
 export default function CustomerOrdersPage() {
-  useCustomerTheme();
+  const theme = useCustomerTheme();
+  const isLightTheme = theme === 'crispy_flame_cream' || theme === 'fresh_market_green';
   const router = useRouter();
   const [tab, setTab] = useState<AccountTab>('orders');
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
@@ -157,7 +170,9 @@ export default function CustomerOrdersPage() {
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [lastRest, setLastRest] = useState<LastRestaurant | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [confirmAction, setConfirmAction] = useState<'logout' | 'revoke_sessions' | null>(null);
 
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
@@ -170,7 +185,27 @@ export default function CustomerOrdersPage() {
   const [newPassword, setNewPassword] = useState('');
   const [deactivateText, setDeactivateText] = useState('');
 
+  const profileDraft = React.useMemo(
+    () => ({ fullName, phone, whatsapp, defaultCity, dietaryNotes }),
+    [fullName, phone, whatsapp, defaultCity, dietaryNotes]
+  );
+
+  const { status: autosaveStatus, clearDraft: clearProfileDraft } = useAutosave({
+    storageKey: 'qrdine_profile_draft_v1',
+    data: profileDraft,
+    enabled: !loading && Boolean(profile),
+    delayMs: 800,
+  });
+
+  const nameValidationError = validateField(fullName, {
+    required: 'Full name is required.',
+    minLength: { value: 2, message: 'Name must be at least 2 characters.' },
+  });
+  const phoneValidationError = validateBdPhone(phone, false);
+  const whatsappValidationError = validateBdPhone(whatsapp, false);
+
   const loadAll = useCallback(async () => {
+    setLoadError(null);
     try {
       const meRes = await fetch('/api/auth/me');
       const me = await meRes.json();
@@ -195,7 +230,15 @@ export default function CustomerOrdersPage() {
         setBookings(b.bookings || []);
       }
       if (loyRes.ok) {
-        setWallet(await loyRes.json());
+        const lw: LoyaltyWalletData = await loyRes.json();
+        setWallet(lw);
+        try {
+          const totalPts = (lw.accounts || []).reduce((sum, a) => sum + (a.points_balance || 0), 0);
+          window.localStorage.setItem('qrdine_loyalty_points', String(totalPts));
+          window.dispatchEvent(new Event('qrdine-context-updated'));
+        } catch {
+          // ignore
+        }
       }
       if (profRes.ok) {
         const p: ProfileData = await profRes.json();
@@ -206,6 +249,8 @@ export default function CustomerOrdersPage() {
         setDefaultCity(p.globalProfile?.default_city ?? '');
         setDietaryNotes(p.globalProfile?.dietary_notes ?? '');
       }
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : 'Unable to load account data.');
     } finally {
       setLoading(false);
     }
@@ -265,8 +310,29 @@ export default function CustomerOrdersPage() {
 
   async function saveGlobalProfile(e: React.FormEvent) {
     e.preventDefault();
+    if (nameValidationError || phoneValidationError || whatsappValidationError) {
+      setMsg({
+        type: 'err',
+        text: nameValidationError || phoneValidationError || whatsappValidationError || 'Check fields.',
+      });
+      return;
+    }
     setSavingProfile(true);
     setMsg(null);
+    const prevProfile = profile;
+    // Optimistic UI update
+    if (profile?.globalProfile) {
+      setProfile({
+        ...profile,
+        globalProfile: {
+          ...profile.globalProfile,
+          full_name: fullName,
+          whatsapp_number: whatsapp || null,
+          default_city: defaultCity || null,
+          dietary_notes: dietaryNotes || null,
+        },
+      });
+    }
     try {
       const res = await fetch('/api/public/customer/profile', {
         method: 'PATCH',
@@ -282,9 +348,11 @@ export default function CustomerOrdersPage() {
       });
       const j = await res.json();
       if (!res.ok) throw new Error(j.error || 'Could not update profile');
+      clearProfileDraft();
       setMsg({ type: 'ok', text: 'Profile updated.' });
       await loadAll();
     } catch (err) {
+      setProfile(prevProfile);
       setMsg({ type: 'err', text: err instanceof Error ? err.message : 'Update failed' });
     } finally {
       setSavingProfile(false);
@@ -293,6 +361,16 @@ export default function CustomerOrdersPage() {
 
   async function toggleTenantMarketing(restaurantId: string, nextOptIn: boolean) {
     setMsg(null);
+    const prevProfile = profile;
+    // Optimistic toggle
+    if (profile) {
+      setProfile({
+        ...profile,
+        tenantProfiles: profile.tenantProfiles.map((tp) =>
+          tp.restaurant_id === restaurantId ? { ...tp, marketing_opt_in: nextOptIn } : tp
+        ),
+      });
+    }
     const res = await fetch('/api/public/customer/profile', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -304,6 +382,7 @@ export default function CustomerOrdersPage() {
     });
     const j = await res.json();
     if (!res.ok) {
+      setProfile(prevProfile);
       setMsg({ type: 'err', text: j.error || 'Failed to update marketing preference' });
       return;
     }
@@ -313,7 +392,6 @@ export default function CustomerOrdersPage() {
         ? 'Subscribed to promotional emails for this restaurant.'
         : 'Unsubscribed from promotional emails for this restaurant.',
     });
-    await loadAll();
   }
 
   async function changePassword(e: React.FormEvent) {
@@ -336,6 +414,13 @@ export default function CustomerOrdersPage() {
 
   async function revokeOtherSessions() {
     setMsg(null);
+    const prevProfile = profile;
+    if (profile) {
+      setProfile({
+        ...profile,
+        sessions: profile.sessions.filter((s) => s.isCurrent),
+      });
+    }
     const res = await fetch('/api/public/customer/profile', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -344,7 +429,9 @@ export default function CustomerOrdersPage() {
     const j = await res.json();
     if (res.ok) {
       setMsg({ type: 'ok', text: j.message || 'Other sessions signed out.' });
-      await loadAll();
+    } else {
+      setProfile(prevProfile);
+      setMsg({ type: 'err', text: j.error || 'Failed to revoke sessions.' });
     }
   }
 
@@ -388,11 +475,150 @@ export default function CustomerOrdersPage() {
 
   if (loading) {
     return (
-      <div className="ct-shell flex min-h-screen items-center justify-center">
-        <Loader2 className="ct-spinner h-8 w-8 animate-spin" />
+      <div className="ct-shell min-h-screen pb-16">
+        <CustomerTopBar backHref="/" backLabel="Home" title="My Account" />
+        <OrdersSkeleton />
       </div>
     );
   }
+
+  if (loadError) {
+    return (
+      <div className="ct-shell min-h-screen px-4 pt-8 pb-16">
+        <CustomerTopBar backHref="/" backLabel="Home" title="My Account" />
+        <GracefulErrorCard
+          title="Could not load your account"
+          message={loadError}
+          onRetry={() => {
+            setLoading(true);
+            void loadAll();
+          }}
+        />
+      </div>
+    );
+  }
+
+  const orderColumns: DataTableColumn<CustomerOrder>[] = [
+    {
+      key: 'token',
+      header: 'Order',
+      sortable: true,
+      sortValue: (o) => o.token_number,
+      render: (o) => (
+        <Link href={`/r/${encodeURIComponent(o.restaurant_slug)}`} className="block">
+          <span className="font-mono text-[13.5px] font-bold text-[#FF943B]">
+            #{o.token_number}
+          </span>
+          <p className="text-[13px] font-semibold">{o.restaurant_name}</p>
+        </Link>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      sortable: true,
+      sortValue: (o) => o.status,
+      render: (o) => (
+        <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold capitalize">
+          {o.status.replace(/_/g, ' ')}
+        </span>
+      ),
+    },
+    {
+      key: 'total',
+      header: 'Total',
+      sortable: true,
+      sortValue: (o) => Number(o.total_poisha),
+      render: (o) => (
+        <div className="font-mono font-bold tabular-nums">
+          {fmt(o.total_poisha)}
+          <p className="font-sans text-[11px] font-normal capitalize opacity-70">
+            {o.payment_status}
+          </p>
+        </div>
+      ),
+    },
+    {
+      key: 'date',
+      header: 'Date',
+      sortable: true,
+      sortValue: (o) => new Date(o.created_at).getTime(),
+      render: (o) => (
+        <span className="text-[12px] opacity-75">
+          {new Date(o.created_at).toLocaleString('en-BD', {
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+          })}
+        </span>
+      ),
+    },
+  ];
+
+  const orderFacets: DataTableFilterFacet<CustomerOrder>[] = [
+    {
+      key: 'status',
+      label: 'Status',
+      options: [
+        { value: 'pending', label: 'Pending' },
+        { value: 'preparing', label: 'Preparing' },
+        { value: 'ready', label: 'Ready' },
+        { value: 'served', label: 'Served' },
+        { value: 'completed', label: 'Completed' },
+        { value: 'cancelled', label: 'Cancelled' },
+      ],
+      matches: (row, val) => row.status.toLowerCase().includes(val),
+    },
+    {
+      key: 'payment',
+      label: 'Payment',
+      options: [
+        { value: 'paid', label: 'Paid' },
+        { value: 'pending', label: 'Pending' },
+        { value: 'unpaid', label: 'Unpaid' },
+      ],
+      matches: (row, val) => row.payment_status.toLowerCase() === val,
+    },
+  ];
+
+  const orderBulkActions: BulkActionItem<CustomerOrder>[] = [
+    {
+      id: 'export-csv',
+      label: 'Export CSV',
+      onAction: (selected) => {
+        const csv = [
+          'token,restaurant,status,payment,total_bdt,created_at',
+          ...selected.map(
+            (o) =>
+              `${o.token_number},"${o.restaurant_name}",${o.status},${o.payment_status},${(
+                Number(o.total_poisha) / 100
+              ).toFixed(2)},${o.created_at}`
+          ),
+        ].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'qrdine-orders.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+        setMsg({ type: 'ok', text: `Exported ${selected.length} order(s) to CSV.` });
+      },
+    },
+    {
+      id: 'copy-tokens',
+      label: 'Copy Tokens',
+      onAction: async (selected) => {
+        try {
+          await navigator.clipboard.writeText(selected.map((o) => `#${o.token_number}`).join(', '));
+          setMsg({ type: 'ok', text: `Copied ${selected.length} order token(s).` });
+        } catch {
+          setMsg({ type: 'err', text: 'Could not copy order tokens.' });
+        }
+      },
+    },
+  ];
 
   const verified = Boolean(profile?.identity?.isVerifiedCustomer);
   const lastHref = lastRest
@@ -417,7 +643,7 @@ export default function CustomerOrdersPage() {
         rightSlot={
           <button
             type="button"
-            onClick={() => void logout()}
+            onClick={() => setConfirmAction('logout')}
             aria-label="Sign Out"
             className="fd-icon-btn"
           >
@@ -524,9 +750,9 @@ export default function CustomerOrdersPage() {
 
         {/* ORDERS TAB */}
         {tab === 'orders' && (
-          <section className="fd-card-maroon overflow-hidden">
+          <section className="space-y-4">
             {orders.length === 0 ? (
-              <div className="px-6 py-12 text-center">
+              <div className="fd-card-maroon px-6 py-12 text-center">
                 <Receipt className="mx-auto h-8 w-8 text-[#FF943B]" strokeWidth={1.8} />
                 <p className="font-display mt-3 text-[24px] text-white">No Orders Yet</p>
                 <p className="mx-auto mt-1 max-w-xs text-[13px] text-white/75">
@@ -537,47 +763,16 @@ export default function CustomerOrdersPage() {
                 </Link>
               </div>
             ) : (
-              <div className="divide-y divide-white/12">
-                {orders.map((o) => (
-                  <Link
-                    key={o.id}
-                    href={`/r/${encodeURIComponent(o.restaurant_slug)}`}
-                    className="flex min-h-[76px] items-center justify-between gap-3 px-5 py-4 transition hover:bg-white/5"
-                  >
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[15px] font-bold text-[#FF943B]">
-                          #{o.token_number}
-                        </span>
-                        <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold capitalize text-white">
-                          {o.status.replace(/_/g, ' ')}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 truncate text-[15px] font-bold text-white">
-                        {o.restaurant_name}
-                      </p>
-                      <p className="mt-0.5 inline-flex items-center gap-1 text-[12px] text-white/65">
-                        <Clock className="h-3 w-3" />
-                        {new Date(o.created_at).toLocaleString('en-BD', {
-                          month: 'short',
-                          day: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
-                      </p>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-2">
-                      <div className="text-right">
-                        <p className="font-mono text-[16px] font-bold tabular-nums text-white">
-                          {fmt(o.total_poisha)}
-                        </p>
-                        <p className="text-[12px] capitalize text-white/65">{o.payment_status}</p>
-                      </div>
-                      <ChevronRight className="h-4 w-4 text-white/50" />
-                    </div>
-                  </Link>
-                ))}
-              </div>
+              <ReusableDataTable
+                rows={orders}
+                getRowId={(o) => o.id}
+                columns={orderColumns}
+                searchPlaceholder="Search token or restaurant…"
+                searchText={(o) => `${o.token_number} ${o.restaurant_name} ${o.status}`}
+                facets={orderFacets}
+                bulkActions={orderBulkActions}
+                lightSurface={isLightTheme}
+              />
             )}
           </section>
         )}
@@ -644,19 +839,26 @@ export default function CustomerOrdersPage() {
               ) : (
                 <div className="divide-y divide-white/12">
                   {wallet.accounts.map((acc) => (
-                    <div key={acc.id} className="flex items-center justify-between gap-3 px-5 py-4">
-                      <div>
-                        <p className="text-[15px] font-bold text-white">{acc.restaurant_name}</p>
-                        <p className="text-[12px] capitalize text-white/70">
-                          Tier: {acc.tier} · Lifetime {acc.lifetime_points} pts
-                        </p>
+                    <div key={acc.id} className="space-y-3 px-5 py-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <div>
+                          <p className="text-[15px] font-bold text-white">{acc.restaurant_name}</p>
+                          <p className="text-[12px] capitalize text-white/70">
+                            Lifetime {acc.lifetime_points} pts
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-display text-[28px] leading-none text-[#FF943B]">
+                            {acc.points_balance}
+                          </p>
+                          <p className="text-[11px] font-semibold uppercase text-white/60">points</p>
+                        </div>
                       </div>
-                      <div className="text-right">
-                        <p className="font-display text-[28px] leading-none text-[#FF943B]">
-                          {acc.points_balance}
-                        </p>
-                        <p className="text-[11px] font-semibold uppercase text-white/60">points</p>
-                      </div>
+                      <TierProgressCard
+                        tier={acc.tier}
+                        points={acc.points_balance}
+                        lightSurface={isLightTheme}
+                      />
                     </div>
                   ))}
                 </div>
@@ -724,19 +926,37 @@ export default function CustomerOrdersPage() {
         {tab === 'profile' && (
           <div className="space-y-4">
             <form onSubmit={saveGlobalProfile} className="fd-card-maroon space-y-4 p-5">
-              <h2 className="font-display text-[22px] leading-none text-[#FF943B]">Personal Details</h2>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-display text-[22px] leading-none text-[#FF943B]">Personal Details</h2>
+                <span className="text-[11.5px] font-semibold opacity-75">
+                  {autosaveStatus === 'saving'
+                    ? 'Autosaving draft…'
+                    : autosaveStatus === 'saved'
+                      ? 'Draft autosaved'
+                      : 'Autosave ready'}
+                </span>
+              </div>
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-[12px] font-semibold text-white/75">Full Name</label>
+                  <label className="mb-1.5 block text-[12px] font-semibold text-white/75">Full Name *</label>
                   <input value={fullName} onChange={(e) => setFullName(e.target.value)} className="fd-input-dark" />
+                  {nameValidationError && (
+                    <p className="mt-1 text-[11.5px] text-red-300">{nameValidationError}</p>
+                  )}
                 </div>
                 <div>
                   <label className="mb-1.5 block text-[12px] font-semibold text-white/75">Phone</label>
                   <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="fd-input-dark" />
+                  {phoneValidationError && (
+                    <p className="mt-1 text-[11.5px] text-red-300">{phoneValidationError}</p>
+                  )}
                 </div>
                 <div>
                   <label className="mb-1.5 block text-[12px] font-semibold text-white/75">WhatsApp</label>
                   <input type="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} className="fd-input-dark" />
+                  {whatsappValidationError && (
+                    <p className="mt-1 text-[11.5px] text-red-300">{whatsappValidationError}</p>
+                  )}
                 </div>
                 <div>
                   <label className="mb-1.5 block text-[12px] font-semibold text-white/75">City</label>
@@ -827,7 +1047,7 @@ export default function CustomerOrdersPage() {
                   <h2 className="font-display text-[22px] leading-none text-[#FF943B]">Active Sessions</h2>
                   <button
                     type="button"
-                    onClick={() => void revokeOtherSessions()}
+                    onClick={() => setConfirmAction('revoke_sessions')}
                     className="text-[12px] font-bold text-white underline underline-offset-2 hover:text-[#FF943B]"
                   >
                     Sign Out Others
@@ -877,6 +1097,24 @@ export default function CustomerOrdersPage() {
           </div>
         )}
       </main>
+
+      <ConfirmDestructiveModal
+        open={confirmAction !== null}
+        title={confirmAction === 'logout' ? 'Sign out of QR Dine?' : 'Sign out all other devices?'}
+        description={
+          confirmAction === 'logout'
+            ? 'You will need to sign in again to view your saved orders, loyalty points, and bookings.'
+            : 'All other active sessions on other browsers or phones will be signed out immediately.'
+        }
+        confirmLabel={confirmAction === 'logout' ? 'Sign Out' : 'Revoke Sessions'}
+        onCancel={() => setConfirmAction(null)}
+        onConfirm={async () => {
+          const act = confirmAction;
+          setConfirmAction(null);
+          if (act === 'logout') await logout();
+          else if (act === 'revoke_sessions') await revokeOtherSessions();
+        }}
+      />
     </div>
   );
 }

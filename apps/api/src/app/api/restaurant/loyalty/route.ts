@@ -5,7 +5,7 @@ import { withTenantContext } from '@/lib/db';
 import { DomainError, handleApiError } from '@/lib/api-helpers';
 import { writeAuditLog } from '@/lib/audit';
 import {
-  expireOverduePointsForAccount,
+  expireOverduePointsForRestaurant,
   getOrCreateLoyaltyAccount,
   getOrCreateLoyaltyProgram,
   getRestaurantCrmSummary,
@@ -212,20 +212,8 @@ export async function POST(req: NextRequest) {
         return { nextBalance: nextBal };
       }
 
-      // run_expiry
-      const { rows: accounts } = await db.query<{ id: string }>(
-        `SELECT id FROM loyalty_accounts WHERE restaurant_id = $1`,
-        [ctx.restaurantId]
-      );
-      let totalExpired = 0;
-      for (const a of accounts) {
-        const res = await expireOverduePointsForAccount(db, {
-          restaurantId: ctx.restaurantId,
-          loyaltyAccountId: a.id,
-        });
-        totalExpired += res.expiredPoints;
-      }
-      return { totalExpired };
+      // run_expiry (set-based, zero N+1)
+      return expireOverduePointsForRestaurant(db, ctx.restaurantId);
     });
 
     return NextResponse.json({ ok: true, ...result });

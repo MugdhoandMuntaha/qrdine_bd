@@ -105,11 +105,15 @@ export async function expireOverduePointsForAccount(
   if (!acc) return { expiredPoints: 0 };
 
   let totalToExpire = 0;
+  const overdueIds: string[] = [];
   for (const row of overdue) {
     totalToExpire += row.remaining_points;
+    overdueIds.push(row.id);
+  }
+  if (overdueIds.length > 0) {
     await db.query(
-      `UPDATE loyalty_transactions SET remaining_points = 0, expired_at = NOW() WHERE id = $1`,
-      [row.id]
+      `UPDATE loyalty_transactions SET remaining_points = 0, expired_at = NOW() WHERE id = ANY($1::uuid[])`,
+      [overdueIds]
     );
   }
 
@@ -127,6 +131,75 @@ export async function expireOverduePointsForAccount(
   }
 
   return { expiredPoints: actualDeduct };
+}
+
+/**
+ * Set-based expiry sweep for an entire restaurant (eliminates per-account N+1 queries).
+ */
+export async function expireOverduePointsForRestaurant(
+  db: DbExecutor,
+  restaurantId: string
+): Promise<{ totalExpired: number }> {
+  const { rows: expiredByAcc } = await db.query<{
+    loyalty_account_id: string;
+    total_expired: string;
+  }>(
+    `WITH overdue AS (
+       UPDATE loyalty_transactions
+       SET remaining_points = 0, expired_at = NOW()
+       WHERE restaurant_id = $1
+         AND tx_type = 'earn'
+         AND remaining_points > 0
+         AND expires_at IS NOT NULL
+         AND expires_at <= NOW()
+       RETURNING loyalty_account_id, remaining_points
+     )
+     SELECT loyalty_account_id, SUM(remaining_points)::bigint AS total_expired
+     FROM overdue
+     GROUP BY loyalty_account_id`,
+    [restaurantId]
+  );
+
+  if (expiredByAcc.length === 0) return { totalExpired: 0 };
+
+  const { rows: updatedAccounts } = await db.query<{
+    id: string;
+    deducted: number;
+  }>(
+    `WITH targets AS (
+       SELECT u.id, LEAST(la.points_balance, u.amt)::int AS deducted
+       FROM UNNEST($2::uuid[], $3::int[]) AS u(id, amt)
+       JOIN loyalty_accounts la ON la.restaurant_id = $1 AND la.id = u.id
+       WHERE LEAST(la.points_balance, u.amt) > 0
+     )
+     UPDATE loyalty_accounts la
+     SET points_balance = la.points_balance - t.deducted,
+         updated_at = NOW()
+     FROM targets t
+     WHERE la.id = t.id
+     RETURNING la.id, t.deducted`,
+    [
+      restaurantId,
+      expiredByAcc.map((r) => r.loyalty_account_id),
+      expiredByAcc.map((r) => Number(r.total_expired)),
+    ]
+  );
+
+  if (updatedAccounts.length > 0) {
+    await db.query(
+      `INSERT INTO loyalty_transactions (restaurant_id, loyalty_account_id, tx_type, points_delta, note)
+       SELECT $1, u.id, 'expire', -u.deducted, 'Points expired per program expiry policy'
+       FROM UNNEST($2::uuid[], $3::int[]) AS u(id, deducted)`,
+      [
+        restaurantId,
+        updatedAccounts.map((a) => a.id),
+        updatedAccounts.map((a) => a.deducted),
+      ]
+    );
+  }
+
+  const totalExpired = updatedAccounts.reduce((sum, a) => sum + a.deducted, 0);
+  return { totalExpired };
 }
 
 /**
@@ -305,14 +378,23 @@ export async function redeemLoyaltyReward(
      ORDER BY expires_at ASC NULLS LAST, created_at ASC`,
     [params.restaurantId, acc.id]
   );
+  const consumeIds: string[] = [];
+  const consumeAmounts: number[] = [];
   for (const b of earnBatches) {
     if (toConsume <= 0) break;
     const take = Math.min(b.remaining_points, toConsume);
-    await db.query(
-      `UPDATE loyalty_transactions SET remaining_points = remaining_points - $1 WHERE id = $2`,
-      [take, b.id]
-    );
+    consumeIds.push(b.id);
+    consumeAmounts.push(take);
     toConsume -= take;
+  }
+  if (consumeIds.length > 0) {
+    await db.query(
+      `UPDATE loyalty_transactions AS lt
+       SET remaining_points = lt.remaining_points - u.take
+       FROM UNNEST($1::uuid[], $2::int[]) AS u(id, take)
+       WHERE lt.id = u.id`,
+      [consumeIds, consumeAmounts]
+    );
   }
 
   const txIdem = `redeem:${params.idempotencyKey}`;

@@ -36,6 +36,8 @@ import {
   Gamepad2,
 } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
+import { MenuSkeleton } from '@/components/Skeletons';
+import { useDebounce } from '@/lib/hooks';
 import { rememberCustomerTheme } from '@/lib/theme';
 import { FreshMarketMenuView } from '@/components/FreshMarketMenuView';
 import { CrispyFlameMenuView } from '@/components/CrispyFlameMenuView';
@@ -1081,6 +1083,16 @@ function RestaurantMenuPageInner({ initialTheme }: { initialTheme: CustomerTheme
 
   const totalBagCount = useMemo(() => cart.reduce((s, ci) => s + ci.quantity, 0), [cart]);
   const totalBagSubtotal = useMemo(() => calcCartSubtotal(cart), [cart]);
+  const debouncedSearch = useDebounce(searchQuery, 220);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('qrdine_active_bag_count', String(totalBagCount));
+      window.dispatchEvent(new Event('qrdine-context-updated'));
+    } catch {
+      // ignore
+    }
+  }, [totalBagCount]);
 
   const categoryMap = useMemo(() => {
     const map = new Map<string, Category>();
@@ -1089,7 +1101,7 @@ function RestaurantMenuPageInner({ initialTheme }: { initialTheme: CustomerTheme
   }, [categories]);
 
   const displayedItems = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = debouncedSearch.trim().toLowerCase();
     return items.filter((item) => {
       if (activeCategory !== 'all' && !q && item.category_id !== activeCategory) {
         return false;
@@ -1101,26 +1113,26 @@ function RestaurantMenuPageInner({ initialTheme }: { initialTheme: CustomerTheme
         (item.dietary_labels || []).some((d) => d.toLowerCase().includes(q))
       );
     });
-  }, [items, activeCategory, searchQuery]);
+  }, [items, activeCategory, debouncedSearch]);
 
   if (loading) {
     if (provisionalTheme === 'crispy_flame_cream') {
       return (
-        <div className="cf-shell flex min-h-screen items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-[#E3430C]" />
+        <div className="cf-shell min-h-screen pb-16">
+          <MenuSkeleton />
         </div>
       );
     }
     if (provisionalTheme === 'fresh_market_green') {
       return (
-        <div className="fm-shell flex min-h-screen items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-[#03A601]" />
+        <div className="fm-shell min-h-screen pb-16">
+          <MenuSkeleton />
         </div>
       );
     }
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#6D0D02]">
-        <Loader2 className="h-8 w-8 animate-spin text-[#FF943B]" />
+      <div className="min-h-screen bg-[#6D0D02] pb-16">
+        <MenuSkeleton />
       </div>
     );
   }
@@ -1522,7 +1534,7 @@ function RestaurantMenuPageInner({ initialTheme }: { initialTheme: CustomerTheme
 
       {/* Floating Cart Pill — Shown only when cart has items (keeps Screen 2 spotless when empty) */}
       {totalBagCount > 0 && (
-        <div className="fixed inset-x-0 bottom-[calc(18px+env(safe-area-inset-bottom))] z-30 flex justify-center px-4">
+        <div className="fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-30 flex justify-center px-4 md:bottom-6">
           <button
             type="button"
             onClick={() => setCheckoutOpen(true)}

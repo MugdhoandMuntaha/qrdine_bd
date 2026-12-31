@@ -34,7 +34,10 @@ import {
   ArrowLeft,
   Plus,
   MoreHorizontal,
+  Keyboard,
 } from 'lucide-react';
+import { CommandPalette, type CommandPaletteItem } from '@/components/admin/CommandPalette';
+import { KeyboardShortcutsModal } from '@/components/admin/KeyboardShortcutsModal';
 import { StatusBadge, orderStatusTone } from '@qrdine/ui/Badge';
 import { TablesQrPanel } from '@qrdine/ui/restaurant/TablesPaymentsTab';
 import { OverviewTab, type OverviewSummary } from '@/components/admin/OverviewTab';
@@ -120,7 +123,11 @@ export default function RestaurantAdminPage() {
   const [error, setError] = useState('');
   const [statusBusy, setStatusBusy] = useState(false);
   const [navSearch, setNavSearch] = useState('');
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const searchRef = React.useRef<HTMLInputElement | null>(null);
+  const chordRef = React.useRef<string | null>(null);
+  const chordTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const applyAdminThemeAttr = useCallback((theme: AdminPanelTheme) => {
     if (typeof document === 'undefined') return;
@@ -132,14 +139,62 @@ export default function RestaurantAdminPage() {
   }, []);
 
   useEffect(() => {
+    function isTypingTarget(target: EventTarget | null) {
+      if (!(target instanceof HTMLElement)) return false;
+      const tag = target.tagName.toLowerCase();
+      return tag === 'input' || tag === 'textarea' || tag === 'select' || target.isContentEditable;
+    }
+
     function onKeyDown(e: KeyboardEvent) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        searchRef.current?.focus();
+        setPaletteOpen((o) => !o);
+        return;
+      }
+
+      if (isTypingTarget(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const key = e.key.toLowerCase();
+      if (e.key === '?' || (e.shiftKey && key === '/')) {
+        e.preventDefault();
+        setShortcutsOpen((o) => !o);
+        return;
+      }
+      if (key === '[') {
+        e.preventDefault();
+        setSidebarCollapsed((c) => !c);
+        return;
+      }
+      if (chordRef.current === 'g') {
+        chordRef.current = null;
+        if (chordTimerRef.current) clearTimeout(chordTimerRef.current);
+        const map: Record<string, AdminTab> = {
+          o: 'overview',
+          d: 'orders',
+          m: 'menu',
+          f: 'layout',
+          e: 'employees',
+          s: 'setup',
+        };
+        if (map[key]) {
+          e.preventDefault();
+          setTab(map[key]);
+        }
+        return;
+      }
+      if (key === 'g') {
+        chordRef.current = 'g';
+        if (chordTimerRef.current) clearTimeout(chordTimerRef.current);
+        chordTimerRef.current = setTimeout(() => {
+          chordRef.current = null;
+        }, 900);
       }
     }
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      if (chordTimerRef.current) clearTimeout(chordTimerRef.current);
+    };
   }, []);
 
   useEffect(() => {
@@ -1392,6 +1447,56 @@ export default function RestaurantAdminPage() {
           </div>
         </main>
       </div>
+
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        items={(() => {
+          const tabItems: CommandPaletteItem[] = TABS.map((t) => ({
+            id: `tab-${t.id}`,
+            label: t.label,
+            description: t.shortDesc,
+            group: t.group,
+            icon: t.icon,
+            onSelect: () => setTab(t.id),
+          }));
+          const actionItems: CommandPaletteItem[] = [
+            {
+              id: 'act-refresh',
+              label: 'Refresh Live Data',
+              description: 'Reload overview metrics and order counts',
+              group: 'Actions',
+              shortcut: 'R',
+              icon: RefreshCw,
+              onSelect: () => void loadOverview(),
+            },
+            {
+              id: 'act-sidebar',
+              label: sidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar',
+              description: 'Toggle left navigation rail width',
+              group: 'Actions',
+              shortcut: '[',
+              icon: PanelLeft,
+              onSelect: () => setSidebarCollapsed((c) => !c),
+            },
+            {
+              id: 'act-shortcuts',
+              label: 'Keyboard Shortcuts',
+              description: 'View all admin keyboard shortcuts',
+              group: 'Actions',
+              shortcut: '?',
+              icon: Keyboard,
+              onSelect: () => setShortcutsOpen(true),
+            },
+          ];
+          return [...tabItems, ...actionItems];
+        })()}
+      />
+
+      <KeyboardShortcutsModal
+        open={shortcutsOpen}
+        onClose={() => setShortcutsOpen(false)}
+      />
     </div>
   );
 }

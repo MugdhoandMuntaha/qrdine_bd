@@ -33,6 +33,7 @@ import {
   ScanLine,
   Gamepad2,
 } from 'lucide-react';
+import { LazyImage } from '@/components/LazyImage';
 import { MiniGamesModal } from '@/components/games/MiniGamesModal';
 
 export interface MenuVariant {
@@ -1328,9 +1329,10 @@ export function FreshMarketMenuView({
                     {/* Inner Photo Frame */}
                     <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[14px] bg-[#E6F3E5]">
                       {item.image_url ? (
-                        <img
+                        <LazyImage
                           src={item.image_url}
                           alt={item.name}
+                          wrapperClassName="h-full w-full"
                           className="h-full w-full object-cover"
                         />
                       ) : (
@@ -1410,77 +1412,23 @@ export function FreshMarketMenuView({
         </section>
       </div>
 
-      {/* Detached Floating White Capsule Bottom Navigation Bar */}
-      <nav
-        aria-label="Primary navigation"
-        className="fm-floating-nav fixed bottom-[calc(14px+env(safe-area-inset-bottom))] left-4 right-4 z-40 mx-auto flex h-[62px] max-w-[400px] items-center justify-between p-1.5"
-      >
-        <button
-          type="button"
-          onClick={() => {
-            setActiveTab('home');
-            setCheckoutOpen(false);
-            setServiceOpen(false);
-          }}
-          className={`flex h-12 items-center justify-center gap-1.5 rounded-full transition ${
-            activeTab === 'home'
-              ? 'fm-green-grad px-4 text-[11px] font-semibold uppercase tracking-[0.04em]'
-              : 'w-12 text-[#2C2C2C]'
-          }`}
-        >
-          <Home className="h-5 w-5" strokeWidth={activeTab === 'home' ? 2.2 : 1.8} />
-          {activeTab === 'home' && <span>Home</span>}
-        </button>
-
-        <button
-          type="button"
-          aria-label={`Open cart (${totalBagCount} items)`}
-          onClick={() => setCheckoutOpen(true)}
-          className="relative flex h-12 w-12 items-center justify-center rounded-full text-[#2C2C2C] transition hover:bg-[#F2F2F2]"
-        >
-          <ShoppingBag className="h-5 w-5" strokeWidth={1.8} />
-          {totalBagCount > 0 && (
-            <span className="fm-green-grad absolute right-1.5 top-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 text-[10px] font-bold">
+      {/* Floating Bag Action Pill (unified with persistent bottom navigation) */}
+      {totalBagCount > 0 && (
+        <div className="fixed inset-x-0 bottom-[78px] z-30 mx-auto flex max-w-[490px] justify-center px-4 md:bottom-6 md:max-w-[920px] md:justify-end">
+          <button
+            type="button"
+            aria-label={`Open cart (${totalBagCount} items)`}
+            onClick={() => setCheckoutOpen(true)}
+            className="fm-green-grad flex min-h-[48px] items-center gap-2.5 rounded-full px-6 text-[13.5px] font-bold shadow-xl ring-2 ring-white"
+          >
+            <ShoppingBag className="h-4.5 w-4.5" strokeWidth={2.1} />
+            <span>View Bag</span>
+            <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-[#03A601]">
               {totalBagCount}
             </span>
-          )}
-        </button>
-
-        <button
-          type="button"
-          aria-label="Favorites"
-          onClick={() => {
-            setActiveTab('faves');
-            setCheckoutOpen(false);
-            setServiceOpen(false);
-          }}
-          className={`flex h-12 items-center justify-center gap-1.5 rounded-full transition ${
-            activeTab === 'faves'
-              ? 'fm-green-grad px-4 text-[11px] font-semibold uppercase tracking-[0.04em]'
-              : 'w-12 text-[#2C2C2C]'
-          }`}
-        >
-          <Heart className="h-5 w-5" strokeWidth={activeTab === 'faves' ? 2.2 : 1.8} />
-          {activeTab === 'faves' && <span>Saved</span>}
-        </button>
-
-        <button
-          type="button"
-          aria-label="Orders and table service"
-          onClick={() => setServiceOpen(true)}
-          className="flex h-12 w-12 items-center justify-center rounded-full text-[#2C2C2C] transition hover:bg-[#F2F2F2]"
-        >
-          <Receipt className="h-5 w-5" strokeWidth={1.8} />
-        </button>
-
-        <Link
-          href="/customer/orders?theme=fresh_market_green"
-          aria-label="My Account"
-          className="flex h-12 w-12 items-center justify-center rounded-full text-[#2C2C2C] transition hover:bg-[#F2F2F2]"
-        >
-          <User className="h-5 w-5" strokeWidth={1.8} />
-        </Link>
-      </nav>
+          </button>
+        </div>
+      )}
 
       {/* Product Details Sheet */}
       {selectedItem && (

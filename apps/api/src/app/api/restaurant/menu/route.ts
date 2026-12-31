@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { requireTenantAuth } from '@/lib/auth/session';
 import { withTenantContext } from '@/lib/db';
 import { handleApiError, DomainError } from '@/lib/api-helpers';
+import { invalidatePublicMenuCaches } from '@/lib/cache/cache-store';
 import { assertMenuItemLimit } from '@/lib/entitlements';
 import { slugify } from '@/lib/utils';
 import { sanitizeImageUrl } from '@/lib/security';
@@ -213,6 +214,7 @@ export async function POST(req: NextRequest) {
       return item;
     });
 
+    invalidatePublicMenuCaches();
     return NextResponse.json({ ok: true, created }, { status: 201 });
   } catch (err) {
     return handleApiError(err);
@@ -400,6 +402,7 @@ export async function PATCH(req: NextRequest) {
       }
     });
 
+    invalidatePublicMenuCaches();
     return NextResponse.json({ ok: true });
   } catch (err) {
     return handleApiError(err);

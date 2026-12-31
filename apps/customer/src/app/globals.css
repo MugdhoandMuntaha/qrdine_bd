@@ -647,3 +647,72 @@ html[data-scroll-locked="true"] body {
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
+
+/* Follow-through page navigation transitions */
+@keyframes ctPageEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.994);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ct-page-transition {
+  animation: ctPageEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Alive bottom navigation icon pop & ease-in-out transitions */
+@keyframes ctNavIconPop {
+  0% {
+    transform: translateY(0) scale(0.92);
+  }
+  55% {
+    transform: translateY(-9px) scale(1.12);
+  }
+  100% {
+    transform: translateY(-7px) scale(1.06);
+  }
+}
+
+.ct-nav-icon-wrap {
+  transition: transform 280ms ease-in-out, background-color 260ms ease-in-out, color 240ms ease-in-out, box-shadow 280ms ease-in-out;
+}
+
+.ct-nav-icon-active {
+  animation: ctNavIconPop 320ms ease-in-out forwards;
+}
+
+/* Skeleton loader shimmer */
+@keyframes ctSkeletonShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.ct-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.08) 25%,
+    rgba(255, 255, 255, 0.18) 50%,
+    rgba(255, 255, 255, 0.08) 75%
+  );
+  background-size: 200% 100%;
+  animation: ctSkeletonShimmer 1.4s ease-in-out infinite;
+}
+
+[data-customer-theme='crispy_flame_cream'] .ct-skeleton,
+[data-customer-theme='fresh_market_green'] .ct-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.06) 25%,
+    rgba(0, 0, 0, 0.12) 50%,
+    rgba(0, 0, 0, 0.06) 75%
+  );
+  background-size: 200% 100%;
+}
