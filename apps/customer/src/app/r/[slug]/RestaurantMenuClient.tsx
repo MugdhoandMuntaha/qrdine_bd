@@ -1537,7 +1537,7 @@ function RestaurantMenuPageInner({ initialTheme }: { initialTheme: CustomerTheme
 
       {/* Floating Cart Pill — Shown only when cart has items (keeps Screen 2 spotless when empty) */}
       {totalBagCount > 0 && (
-        <div className="fixed inset-x-0 bottom-[calc(94px+env(safe-area-inset-bottom))] z-20 flex justify-center px-4 md:bottom-6">
+        <div className="fixed inset-x-0 bottom-[calc(104px+env(safe-area-inset-bottom))] z-20 flex justify-center px-4 md:bottom-6">
           <button
             type="button"
             onClick={() => setCheckoutOpen(true)}

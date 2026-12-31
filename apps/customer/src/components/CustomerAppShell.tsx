@@ -200,19 +200,19 @@ export function CustomerAppShell({ children }: { children: React.ReactNode }) {
         active: pathname === '/',
       },
       {
-        id: 'scan',
-        label: 'Scan',
-        href: '/scan',
-        icon: QrCode,
-        active: pathname.startsWith('/scan') || pathname.startsWith('/q/'),
-      },
-      {
         id: 'menu',
         label: 'Menu',
         href: menuHref,
         icon: UtensilsCrossed,
         active: pathname.startsWith('/r/'),
         badge: bagCount > 0 ? bagCount : undefined,
+      },
+      {
+        id: 'scan',
+        label: 'Scan',
+        href: '/scan',
+        icon: QrCode,
+        active: pathname.startsWith('/scan') || pathname.startsWith('/q/'),
       },
       {
         id: 'orders',
@@ -420,6 +420,7 @@ export function CustomerAppShell({ children }: { children: React.ReactNode }) {
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = item.active;
+            const isCenterScan = item.id === 'scan';
             return (
               <Link
                 key={item.id}
@@ -427,23 +428,39 @@ export function CustomerAppShell({ children }: { children: React.ReactNode }) {
                 aria-current={isActive ? 'page' : undefined}
                 className="group relative z-10 flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-[22px] px-1 py-1 transition-all duration-200 ease-in-out active:scale-95"
               >
-                <span
-                  className={`ct-nav-icon-wrap relative flex h-9 w-9 items-center justify-center rounded-full ${
-                    isActive
-                      ? `ct-nav-icon-active ${activePopIconCls}`
-                      : 'bg-transparent group-hover:scale-105'
-                  }`}
-                >
-                  <Icon className="h-[19px] w-[19px]" strokeWidth={isActive ? 2.4 : 1.9} />
-                  {item.badge ? (
-                    <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-600 px-1 text-[9.5px] font-bold text-white">
-                      {item.badge}
-                    </span>
-                  ) : null}
-                </span>
+                {isCenterScan ? (
+                  <span
+                    className={`relative -mt-6 flex h-12 w-12 items-center justify-center rounded-full transition-all duration-300 ease-in-out ${activePopIconCls} ${
+                      isActive ? '-translate-y-1 scale-110' : 'group-hover:-translate-y-0.5 group-hover:scale-105'
+                    }`}
+                  >
+                    <Icon className="h-[22px] w-[22px]" strokeWidth={2.3} />
+                  </span>
+                ) : (
+                  <span
+                    className={`ct-nav-icon-wrap relative flex h-9 w-9 items-center justify-center rounded-full ${
+                      isActive
+                        ? `ct-nav-icon-active ${activePopIconCls}`
+                        : 'bg-transparent group-hover:scale-105'
+                    }`}
+                  >
+                    <Icon className="h-[19px] w-[19px]" strokeWidth={isActive ? 2.4 : 1.9} />
+                    {item.badge ? (
+                      <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-600 px-1 text-[9.5px] font-bold text-white">
+                        {item.badge}
+                      </span>
+                    ) : null}
+                  </span>
+                )}
                 <span
                   className={`text-[10.5px] leading-none transition-all duration-200 ease-in-out ${
-                    isActive ? `-mt-0.5 ${activeTextCls}` : 'font-medium opacity-80'
+                    isCenterScan
+                      ? isActive
+                        ? `mt-0.5 ${activeTextCls}`
+                        : 'mt-0.5 font-bold opacity-90'
+                      : isActive
+                        ? `-mt-0.5 ${activeTextCls}`
+                        : 'font-medium opacity-80'
                   }`}
                 >
                   {item.label}
