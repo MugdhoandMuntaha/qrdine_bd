@@ -37,6 +37,7 @@ import {
   Gamepad2,
 } from 'lucide-react';
 import { LazyImage } from '@/components/LazyImage';
+import { ModalPortal } from '@/components/ModalPortal';
 import { MiniGamesModal } from '@/components/games/MiniGamesModal';
 import type {
   FreshMarketMenuProps,
@@ -160,11 +161,11 @@ function CrispyDetailSheet({
       role="dialog"
       aria-modal="true"
       aria-label={item.name}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#140905]/55 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-[60] flex h-[100dvh] w-screen items-center justify-center bg-[#140905]/55 p-3 backdrop-blur-[2px] sm:p-4"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[90dvh] w-full max-w-[460px] flex-col overflow-hidden rounded-t-[26px] bg-[#FDF9F5] text-[#140905] shadow-2xl sm:rounded-[26px]"
+        className="flex max-h-[86dvh] w-full max-w-[460px] flex-col overflow-hidden rounded-[26px] bg-[#FDF9F5] text-[#140905] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Photo Header */}
@@ -514,11 +515,11 @@ function CrispyCheckoutSheet({
       role="dialog"
       aria-modal="true"
       aria-label="Your Order"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#140905]/55 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-[60] flex h-[100dvh] w-screen items-center justify-center bg-[#140905]/55 p-3 backdrop-blur-[2px] sm:p-4"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[92dvh] w-full max-w-[460px] flex-col overflow-hidden rounded-t-[26px] bg-[#FDEFE2] text-[#140905] shadow-2xl sm:rounded-[26px]"
+        className="flex max-h-[86dvh] w-full max-w-[460px] flex-col overflow-hidden rounded-[26px] bg-[#FDEFE2] text-[#140905] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex shrink-0 items-center justify-between border-b border-[#EEDBC9] bg-[#FDFCFA] px-5 py-3.5">
@@ -1393,40 +1394,45 @@ export function CrispyFlameMenuView({
 
       {/* Modals & Sheets */}
       {selectedItem && (
-        <CrispyDetailSheet
-          item={selectedItem}
-          orderingEnabled={restaurant.orderingEnabled}
-          isFav={favorites.has(selectedItem.id)}
-          onToggleFav={() => onToggleFavorite(selectedItem.id)}
-          onClose={() => setSelectedItem(null)}
-          onAdd={(variant, addons, note, qty) => {
-            onAddToCart(selectedItem, variant, addons, note, qty);
-            setSelectedItem(null);
-          }}
-        />
+        <ModalPortal>
+          <CrispyDetailSheet
+            item={selectedItem}
+            orderingEnabled={restaurant.orderingEnabled}
+            isFav={favorites.has(selectedItem.id)}
+            onToggleFav={() => onToggleFavorite(selectedItem.id)}
+            onClose={() => setSelectedItem(null)}
+            onAdd={(variant, addons, note, qty) => {
+              onAddToCart(selectedItem, variant, addons, note, qty);
+              setSelectedItem(null);
+            }}
+          />
+        </ModalPortal>
       )}
 
       {checkoutOpen && (
-        <CrispyCheckoutSheet
-          restaurant={restaurant}
-          settings={settings}
-          tableId={tableId}
-          tableNumber={tableNumber}
-          cart={cart}
-          signedInUser={signedInUser}
-          initialCoupon={appliedCoupon}
-          onUpdateQty={onUpdateQty}
-          onClose={() => setCheckoutOpen(false)}
-          onPlaced={onOrderPlaced}
-        />
+        <ModalPortal>
+          <CrispyCheckoutSheet
+            restaurant={restaurant}
+            settings={settings}
+            tableId={tableId}
+            tableNumber={tableNumber}
+            cart={cart}
+            signedInUser={signedInUser}
+            initialCoupon={appliedCoupon}
+            onUpdateQty={onUpdateQty}
+            onClose={() => setCheckoutOpen(false)}
+            onPlaced={onOrderPlaced}
+          />
+        </ModalPortal>
       )}
 
       {/* Venue & Quick Navigation Drawer */}
       {drawerOpen && (
+        <ModalPortal>
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex bg-[#140905]/50 backdrop-blur-[2px]"
+          className="fixed inset-0 z-[60] flex h-[100dvh] w-screen bg-[#140905]/50 backdrop-blur-[2px]"
           onClick={() => setDrawerOpen(false)}
         >
           <div
@@ -1514,18 +1520,20 @@ export function CrispyFlameMenuView({
             <p className="text-[11px] text-[#8F8782]">Powered by QR Dine</p>
           </div>
         </div>
+        </ModalPortal>
       )}
 
       {/* Offers & Coupons Sheet */}
       {offersOpen && (
+        <ModalPortal>
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-end justify-center bg-[#140905]/50 backdrop-blur-[2px] sm:items-center sm:p-4"
+          className="fixed inset-0 z-[60] flex h-[100dvh] w-screen items-center justify-center bg-[#140905]/50 p-3 backdrop-blur-[2px] sm:p-4"
           onClick={() => setOffersOpen(false)}
         >
           <div
-            className="max-h-[88dvh] w-full max-w-[440px] overflow-y-auto overscroll-contain rounded-t-[26px] bg-[#FDEFE2] p-5 text-[#140905] shadow-2xl sm:rounded-[26px]"
+            className="max-h-[86dvh] w-full max-w-[440px] overflow-y-auto overscroll-contain rounded-[26px] bg-[#FDEFE2] p-5 text-[#140905] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between">
@@ -1572,18 +1580,20 @@ export function CrispyFlameMenuView({
             )}
           </div>
         </div>
+        </ModalPortal>
       )}
 
       {/* Profile, Recent Orders & Table Service Sheet */}
       {serviceOpen && (
+        <ModalPortal>
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-end justify-center bg-[#140905]/50 backdrop-blur-[2px] sm:items-center sm:p-4"
+          className="fixed inset-0 z-[60] flex h-[100dvh] w-screen items-center justify-center bg-[#140905]/50 p-3 backdrop-blur-[2px] sm:p-4"
           onClick={() => setServiceOpen(false)}
         >
           <div
-            className="max-h-[88dvh] w-full max-w-[440px] space-y-4 overflow-y-auto overscroll-contain rounded-t-[26px] bg-[#FDEFE2] p-5 text-[#140905] shadow-2xl sm:rounded-[26px]"
+            className="max-h-[86dvh] w-full max-w-[440px] space-y-4 overflow-y-auto overscroll-contain rounded-[26px] bg-[#FDEFE2] p-5 text-[#140905] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -1674,6 +1684,7 @@ export function CrispyFlameMenuView({
             </Link>
           </div>
         </div>
+        </ModalPortal>
       )}
       <MiniGamesModal
         open={gamesOpen}

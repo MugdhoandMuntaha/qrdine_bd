@@ -34,6 +34,7 @@ import {
   Gamepad2,
 } from 'lucide-react';
 import { LazyImage } from '@/components/LazyImage';
+import { ModalPortal } from '@/components/ModalPortal';
 import { MiniGamesModal } from '@/components/games/MiniGamesModal';
 
 export interface MenuVariant {
@@ -266,7 +267,7 @@ function FreshMarketDetailSheet({
       role="dialog"
       aria-modal="true"
       aria-label={`${item.name} details`}
-      className="fm-mint-stage fixed inset-0 z-50 flex flex-col text-[#1C1C1C]"
+      className="fm-mint-stage fixed inset-0 z-[60] flex h-[100dvh] w-screen flex-col text-[#1C1C1C]"
     >
       <div className="mx-auto flex h-full w-full max-w-[490px] flex-col">
         {/* Top Bar */}
@@ -660,11 +661,11 @@ function FreshMarketCheckoutSheet({
       role="dialog"
       aria-modal="true"
       aria-label="Your Cart"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 backdrop-blur-[2px] md:items-center md:p-4"
+      className="fixed inset-0 z-[60] flex h-[100dvh] w-screen items-center justify-center bg-black/45 p-3 backdrop-blur-[2px] md:p-4"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[92dvh] w-full max-w-[490px] flex-col overflow-hidden rounded-t-[28px] bg-[#F6F6F6] text-[#1C1C1C] shadow-2xl md:rounded-[28px]"
+        className="flex max-h-[86dvh] w-full max-w-[490px] flex-col overflow-hidden rounded-[26px] bg-[#F6F6F6] text-[#1C1C1C] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[#EAEAEA] bg-white px-5 py-4">
@@ -1437,54 +1438,59 @@ export function FreshMarketMenuView({
 
       {/* Product Details Sheet */}
       {selectedItem && (
-        <FreshMarketDetailSheet
-          item={selectedItem}
-          categoryName={categoryMap.get(selectedItem.category_id)?.name || ''}
-          isFavorite={favorites.has(selectedItem.id)}
-          orderingEnabled={orderingEnabled}
-          onToggleFavorite={() => onToggleFavorite(selectedItem.id)}
-          onClose={() => setSelectedItem(null)}
-          onAdd={(variant, addons, note, qty) => {
-            onAddToCart(selectedItem, variant, addons, note, qty);
-            setSelectedItem(null);
-            flashToast(`Added ${selectedItem.name}`);
-          }}
-          onOrderNow={(variant, addons, note, qty) => {
-            onAddToCart(selectedItem, variant, addons, note, qty);
-            setSelectedItem(null);
-            setCheckoutOpen(true);
-          }}
-        />
+        <ModalPortal>
+          <FreshMarketDetailSheet
+            item={selectedItem}
+            categoryName={categoryMap.get(selectedItem.category_id)?.name || ''}
+            isFavorite={favorites.has(selectedItem.id)}
+            orderingEnabled={orderingEnabled}
+            onToggleFavorite={() => onToggleFavorite(selectedItem.id)}
+            onClose={() => setSelectedItem(null)}
+            onAdd={(variant, addons, note, qty) => {
+              onAddToCart(selectedItem, variant, addons, note, qty);
+              setSelectedItem(null);
+              flashToast(`Added ${selectedItem.name}`);
+            }}
+            onOrderNow={(variant, addons, note, qty) => {
+              onAddToCart(selectedItem, variant, addons, note, qty);
+              setSelectedItem(null);
+              setCheckoutOpen(true);
+            }}
+          />
+        </ModalPortal>
       )}
 
       {/* Checkout Sheet */}
       {checkoutOpen && (
-        <FreshMarketCheckoutSheet
-          restaurant={restaurant}
-          settings={settings}
-          tableId={tableId}
-          tableNumber={tableNumber}
-          cart={cart}
-          activeCoupons={activeCoupons}
-          initialCoupon={claimedCoupon}
-          signedInUser={signedInUser}
-          onClose={() => setCheckoutOpen(false)}
-          onUpdateQty={onUpdateQty}
-          onPlaced={onOrderPlaced}
-        />
+        <ModalPortal>
+          <FreshMarketCheckoutSheet
+            restaurant={restaurant}
+            settings={settings}
+            tableId={tableId}
+            tableNumber={tableNumber}
+            cart={cart}
+            activeCoupons={activeCoupons}
+            initialCoupon={claimedCoupon}
+            signedInUser={signedInUser}
+            onClose={() => setCheckoutOpen(false)}
+            onUpdateQty={onUpdateQty}
+            onPlaced={onOrderPlaced}
+          />
+        </ModalPortal>
       )}
 
       {/* Table Service & Recent Orders Sheet */}
       {serviceOpen && (
+        <ModalPortal>
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Table Service & Orders"
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 backdrop-blur-[2px] md:items-center md:p-4"
+          className="fixed inset-0 z-[60] flex h-[100dvh] w-screen items-center justify-center bg-black/45 p-3 backdrop-blur-[2px] md:p-4"
           onClick={() => setServiceOpen(false)}
         >
           <div
-            className="max-h-[85dvh] w-full max-w-[460px] overflow-y-auto overscroll-contain rounded-t-[28px] bg-[#F6F6F6] p-5 text-[#1C1C1C] shadow-2xl md:rounded-[28px]"
+            className="max-h-[86dvh] w-full max-w-[460px] overflow-y-auto overscroll-contain rounded-[26px] bg-[#F6F6F6] p-5 text-[#1C1C1C] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between">
@@ -1579,6 +1585,7 @@ export function FreshMarketMenuView({
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
       <MiniGamesModal
         open={gamesOpen}

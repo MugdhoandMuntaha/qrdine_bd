@@ -36,6 +36,7 @@ import {
   Gamepad2,
 } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
+import { ModalPortal } from '@/components/ModalPortal';
 import { MenuSkeleton } from '@/components/Skeletons';
 import { useDebounce } from '@/lib/hooks';
 import { rememberCustomerTheme } from '@/lib/theme';
@@ -197,19 +198,20 @@ function FoodSheet({
   if (!open) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
-      role="dialog"
-      aria-modal="true"
-    >
+    <ModalPortal>
       <div
-        className="absolute inset-0 bg-black/65 backdrop-blur-[2px]"
-        onClick={onClose}
-      />
-      <div
-        className="relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[30px] bg-[#6D0D02] text-white shadow-2xl sm:max-w-[480px] sm:rounded-[30px]"
-        onClick={(e) => e.stopPropagation()}
+        className="fixed inset-0 z-[60] flex h-[100dvh] w-screen items-center justify-center p-3 sm:p-4"
+        role="dialog"
+        aria-modal="true"
       >
+        <div
+          className="absolute inset-0 bg-black/65 backdrop-blur-[2px]"
+          onClick={onClose}
+        />
+        <div
+          className="relative flex max-h-[86dvh] w-full flex-col overflow-hidden rounded-[26px] bg-[#6D0D02] text-white shadow-2xl sm:max-w-[480px]"
+          onClick={(e) => e.stopPropagation()}
+        >
         <div className="pt-2.5 sm:hidden">
           <div className="mx-auto h-[4px] w-10 rounded-full bg-white/25" />
         </div>
@@ -240,6 +242,7 @@ function FoodSheet({
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
       </div>
     </div>
+    </ModalPortal>
   );
 }
 
